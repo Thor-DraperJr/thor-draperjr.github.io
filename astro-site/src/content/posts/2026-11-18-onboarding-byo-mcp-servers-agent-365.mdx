@@ -1,0 +1,481 @@
+---
+title: "Onboarding External MCP Servers and Non-Microsoft Agents in Agent 365"
+date: 2026-11-18
+categories: [tech]
+tags: [technical, ai, security, governance, entra, microsoft-365]
+draft: true
+excerpt: "Register Streamable-HTTP MCP servers in Agent 365, configure Entra Agent Identity Blueprint permissions, and pair Global Secure Access telemetry with LiteLLM and Arize Phoenix."
+---
+
+import Figure from '../../components/Figure.astro';
+import Agent365ByoOnboardingFlow from '../../components/Agent365ByoOnboardingFlow.astro';
+
+Custom Model Context Protocol (MCP) servers and non-Microsoft agent runtimes often start outside tenant governance. Microsoft Agent 365 brings both into the enterprise control plane through Bring Your Own (BYO) MCP registration, Entra Agent ID blueprints, Global Secure Access network filtering, and OpenTelemetry trace ingestion.[1][2]
+
+My [agent risk and governance map](/tech/agent-risk-governance/) sizes controls to an agent's authority, and my guide to [managing MCP connections](/tech/managing-mcp-connections/) places network egress controls beside gateway policy. This walkthrough covers the wire-level onboarding commands, Graph API payloads, and OpenTelemetry contracts for external MCP servers and non-Microsoft runtimes, paired side by side with an open-source LiteLLM MCP gateway and Arize Phoenix.
+
+<Figure size="wide"><Agent365ByoOnboardingFlow /></Figure>
+
+## Register an external Streamable-HTTP MCP server
+
+The Agent 365 CLI command `a365 develop-mcp register-external-mcp-server` registers an externally hosted Streamable-HTTP MCP server with your tenant and provisions the Entra applications that broker runtime access.[2][3]
+
+The CLI enforces three input rules before it touches Microsoft Graph or the Agent 365 tooling service:[3][4]
+
+1. Start `--server-name` with `ext_` and keep the total length at 20 characters or fewer, such as `ext_OpsMcp`.
+2. Match every entry in `tools` verbatim to the tool names returned by the remote server's `tools/list` response, because mismatched names fail during gateway invocation.
+3. Select the target tenant with `az login --tenant <TENANT_ID>` prior to execution, and set `secretLifetimeMonths` (`1` to `24`) when Entra application management policies cap client-secret lifetimes.[4]
+
+```json
+{
+  "serverName": "ext_OpsMcp",
+  "serverUrl": "https://mcp.contoso.com/mcp/ops",
+  "publisherName": "Contoso Operations",
+  "description": "Non-mutating network and site diagnostics MCP server",
+  "authType": "EntraOAuth",
+  "remoteScopes": "api://11111111-2222-3333-4444-555555555555/Mcp.Tools.Read",
+  "secretLifetimeMonths": 6,
+  "tools": [
+    {
+      "name": "fleet_overview",
+      "description": "Return current site health and alert counts"
+    },
+    {
+      "name": "network_locate",
+      "description": "Resolve live device IPv4, MAC, and site router"
+    },
+    {
+      "name": "blast_radius",
+      "description": "Compute downstream dependency impact for a router or host"
+    }
+  ]
+}
+```
+
+```bash
+az login --tenant "<TENANT_ID>"
+
+a365 develop-mcp register-external-mcp-server \
+  --input-file ./ext-ops-mcp.json
+```
+
+### What happens under the hood
+
+In `microsoft/Agent365-devTools`, `RegisterCommandExecutor` runs a three-phase sequence across Microsoft Graph and `https://agent365.svc.cloud.microsoft`:[4]
+
+| Artifact | Provisioning phase | Role in the Agent 365 tooling path |
+|---|---|---|
+| `<Name>-A365Proxy` | `CreateEntraAppsAsync` (Graph) | Confidential client app (`ClientApp1Id` and client secret). Sent to Agent 365 to create the Power Platform custom connector, then patched with `a365ProxyRedirectUri` and `Tools.ListInvoke.All`. |
+| `<Name>-RemoteProxy` | `CreateEntraAppsAsync` (Graph, `EntraOAuth`) | Confidential client app (`ClientApp2Id` and client secret) for Entra-authenticated MCP origins. Patched with `remoteMCPServerProxyRedirectUri` and the target resource scope. |
+| `<Name>-PublicClients` | `CreateEntraAppsAsync` (Graph) | Public client app (`CopilotClientAppId`) patched with `Tools.ListInvoke.All` so interactive MCP hosts such as VS Code, Claude Code, and GitHub Copilot CLI can authenticate. |
+| MOS3 title (`mosTitleId`) | `POST /agents/externalMcpServers/add` | Packages `publisherName`, `description`, and `toolDescriptions` into Microsoft Online Services catalog metadata so admins can review and approve the server in `admin.cloud.microsoft`.[2][4] |
+| PPMI `<Name> - BYO` (`ppmiAppClientId`) | `POST /agents/externalMcpServers/add` | Entra resource app fronting `https://agent365.svc.cloud.microsoft/agents/servers/<Name>`. Exposes the `Tools.ListInvoke.All` OAuth2 scope that callers and agent identities request.[2][4] |
+
+{/* RECEIPT_ANCHOR: a365-onboarding-evidence.external_mcp_registration */}
+```json
+{
+  "endpoint": "POST https://agent365.svc.cloud.microsoft/agents/externalMcpServers/add",
+  "request": {
+    "serverName": "ext_OpsMcp",
+    "serverUrl": "https://mcp.contoso.com/mcp/ops",
+    "toolList": ["fleet_overview", "network_locate", "blast_radius"],
+    "toolDescriptions": {
+      "fleet_overview": "Return current site health and alert counts",
+      "network_locate": "Resolve live device IPv4, MAC, and site router",
+      "blast_radius": "Compute downstream dependency impact for a router or host"
+    },
+    "authType": "EntraOAuth",
+    "authMetadata": {
+      "clientApp1Id": "<EXT_OPSMCP_A365PROXY_APP_ID>",
+      "clientApp1Secret": "<REDACTED_SECRET>",
+      "clientApp2Id": "<EXT_OPSMCP_REMOTEPROXY_APP_ID>",
+      "clientApp2Secret": "<REDACTED_SECRET>"
+    },
+    "remoteServerScopes": "api://11111111-2222-3333-4444-555555555555/Mcp.Tools.Read",
+    "publisherName": "Contoso Operations",
+    "description": "Non-mutating network and site diagnostics MCP server",
+    "copilotClientAppId": "<EXT_OPSMCP_PUBLICCLIENTS_APP_ID>"
+  },
+  "response": {
+    "status": "Success",
+    "server": {
+      "serverName": "ext_OpsMcp",
+      "gatewayUrl": "https://agent365.svc.cloud.microsoft/agents/servers/ext_OpsMcp",
+      "ppmiAppClientId": "<PPMI_BYO_APP_CLIENT_ID>",
+      "ppmiAppDisplayName": "ext_OpsMcp - BYO",
+      "mosTitleId": "<MOS3_TITLE_ID>",
+      "a365ProxyRedirectUri": "https://global.consent.azure-apim.net/redirect/<CONNECTOR_ID>",
+      "remoteMCPServerProxyRedirectUri": "https://global.consent.azure-apim.net/redirect/<REMOTE_CONNECTOR_ID>"
+    }
+  }
+}
+```
+{/* /RECEIPT_ANCHOR: a365-onboarding-evidence.external_mcp_registration */}
+
+After registration finishes, a tenant administrator approves `ext_OpsMcp` under Agents and Tools in Microsoft 365 Admin Center (`admin.cloud.microsoft`) before agents invoke it.[2]
+
+## Configure the Entra Agent Identity Blueprint and inheritable permissions
+
+Non-Microsoft agent runtimes integrate with Entra Agent ID through a two-tier object model: a parent `#microsoft.graph.agentIdentityBlueprint` application and one or more child `#microsoft.graph.agentIdentity` service principals.[5][6]
+
+Create the blueprint through the Graph type-cast URI `POST /beta/applications/microsoft.graph.agentIdentityBlueprint` and pass at least one user or Microsoft 365 group in `sponsors@odata.bind`. Calling the type-cast URI authorizes the operation under `AgentIdentityBlueprint.Create` without requiring tenant-wide `Application.ReadWrite.All`. Next, instantiate the blueprint's service principal through `POST /v1.0/servicePrincipals/microsoft.graph.agentIdentityBlueprintPrincipal`. Creating a generic `servicePrincipal` for that `appId` blocks downstream child identity creation because Graph verifies the principal subtype.[4][5]
+
+### Stamp inheritable permissions for Microsoft 365 Admin Center
+
+Microsoft 365 Admin Center reads `inheritablePermissions` from the parent blueprint to render an agent's tool connections and observability status.[4][6] Stamp three `#microsoft.graph.enumeratedScopes` entries on `POST /beta/applications/microsoft.graph.agentIdentityBlueprint/{blueprintObjectId}/inheritablePermissions`:
+
+| Resource application | `resourceAppId` | Enumerated scope | Administrative and runtime effect |
+|---|---|---|---|
+| PPMI `<Name> - BYO` app | `<PPMI_BYO_APP_CLIENT_ID>` | `Tools.ListInvoke.All` | Authorizes child agent identities to list and invoke the registered BYO MCP server through Agent 365, and renders the tool binding in `admin.cloud.microsoft`.[2][4] |
+| Agent 365 Observability API | `9b975845-388f-4429-889e-eab1ef63949c` | `Agent365.Observability.OtelWrite` | Permits child agent tokens to export OpenTelemetry spans to `agent365.svc.cloud.microsoft`.[4][10] |
+| Power Platform API | `8578e004-a5c6-46e7-913e-12f58912df43` | `Connectivity.Connections.Read` | Enables connector health and connection inspection across Agent 365 admin experiences.[4] |
+
+Graph applies each `inheritablePermissions` write as a read-modify-write across the collection. Issuing parallel `POST` calls can return `201 Created` on every request while overwriting an earlier entry. Send one resource write at a time and read back `GET /beta/applications/microsoft.graph.agentIdentityBlueprint/{blueprintObjectId}/inheritablePermissions` until every `resourceAppId` persists.[4]
+
+### Instantiate the agent identity, grant scopes, and register the instance
+
+Once the blueprint, its `agentIdentityBlueprintPrincipal`, and its `inheritablePermissions` settle, complete the runtime onboarding in three steps:[3][7][8]
+
+```bash
+# 1. Create the parent blueprint (type-cast URI; sponsors@odata.bind required on create)
+curl -sS -X POST "https://graph.microsoft.com/beta/applications/microsoft.graph.agentIdentityBlueprint" \
+  -H "Authorization: Bearer $GRAPH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "displayName": "Contoso Operations Runtime Blueprint",
+    "signInAudience": "AzureADMyOrg",
+    "sponsors@odata.bind": [
+      "https://graph.microsoft.com/v1.0/users/<SPONSOR_USER_OBJECT_ID>"
+    ]
+  }'
+
+# 2. Create the typed blueprint principal (must be agentIdentityBlueprintPrincipal)
+curl -sS -X POST "https://graph.microsoft.com/v1.0/servicePrincipals/microsoft.graph.agentIdentityBlueprintPrincipal" \
+  -H "Authorization: Bearer $GRAPH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "appId": "<BLUEPRINT_APP_ID>"
+  }'
+
+# 3. Stamp enumeratedScopes sequentially (repeat for 9b975845-... and 8578e004-..., then GET to verify)
+curl -sS -X POST "https://graph.microsoft.com/beta/applications/microsoft.graph.agentIdentityBlueprint/<BLUEPRINT_OBJECT_ID>/inheritablePermissions" \
+  -H "Authorization: Bearer $GRAPH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "resourceAppId": "<PPMI_BYO_APP_CLIENT_ID>",
+    "inheritableScopes": {
+      "@odata.type": "#microsoft.graph.enumeratedScopes",
+      "scopes": ["Tools.ListInvoke.All"]
+    }
+  }'
+
+# 4. Instantiate the child agent identity from the blueprint
+curl -sS -X POST "https://graph.microsoft.com/v1.0/servicePrincipals/microsoft.graph.agentIdentity" \
+  -H "Authorization: Bearer $GRAPH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "displayName": "Contoso Operations Coordinator Agent",
+    "agentIdentityBlueprintId": "<BLUEPRINT_APP_ID>",
+    "sponsors@odata.bind": [
+      "https://graph.microsoft.com/v1.0/users/<SPONSOR_USER_OBJECT_ID>"
+    ]
+  }'
+
+# 5. Grant tenant-wide AllPrincipals oauth2PermissionGrants or backfill BYO MCP access via CLI
+a365 develop-mcp grant-agents-access \
+  --blueprint-id "<BLUEPRINT_APP_ID>" \
+  --server-name "ext_OpsMcp"
+
+# 6. Register the external agent instance in the Agent 365 / Entra Agent Registry
+curl -sS -X POST "https://graph.microsoft.com/beta/agentRegistry/agentInstances" \
+  -H "Authorization: Bearer $GRAPH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "displayName": "Contoso Operations Coordinator Agent",
+    "ownerIds": ["<OWNER_USER_OBJECT_ID>"],
+    "sourceAgentId": "contoso-ops-coordinator-v1",
+    "originatingStore": "Custom Agent Runtime",
+    "agentIdentityBlueprintId": "<BLUEPRINT_APP_ID>",
+    "agentIdentityId": "<AGENT_IDENTITY_SP_OBJECT_ID>",
+    "url": "https://agents.contoso.com/a2a/ops-coordinator",
+    "preferredTransport": "JSONRPC"
+  }'
+```
+
+{/* RECEIPT_ANCHOR: a365-onboarding-evidence.blueprint_identity_registry */}
+```json
+{
+  "blueprint": {
+    "@odata.type": "#microsoft.graph.agentIdentityBlueprint",
+    "id": "<BLUEPRINT_OBJECT_ID>",
+    "appId": "<BLUEPRINT_APP_ID>",
+    "displayName": "Contoso Operations Runtime Blueprint",
+    "signInAudience": "AzureADMyOrg"
+  },
+  "blueprintPrincipal": {
+    "@odata.type": "#microsoft.graph.agentIdentityBlueprintPrincipal",
+    "id": "<BLUEPRINT_PRINCIPAL_SP_ID>",
+    "appId": "<BLUEPRINT_APP_ID>"
+  },
+  "inheritablePermissions": [
+    {
+      "resourceAppId": "<PPMI_BYO_APP_CLIENT_ID>",
+      "inheritableScopes": {
+        "@odata.type": "#microsoft.graph.enumeratedScopes",
+        "kind": "enumerated",
+        "scopes": ["Tools.ListInvoke.All"]
+      }
+    },
+    {
+      "resourceAppId": "9b975845-388f-4429-889e-eab1ef63949c",
+      "inheritableScopes": {
+        "@odata.type": "#microsoft.graph.enumeratedScopes",
+        "kind": "enumerated",
+        "scopes": ["Agent365.Observability.OtelWrite"]
+      }
+    },
+    {
+      "resourceAppId": "8578e004-a5c6-46e7-913e-12f58912df43",
+      "inheritableScopes": {
+        "@odata.type": "#microsoft.graph.enumeratedScopes",
+        "kind": "enumerated",
+        "scopes": ["Connectivity.Connections.Read"]
+      }
+    }
+  ],
+  "agentIdentity": {
+    "@odata.type": "#microsoft.graph.agentIdentity",
+    "id": "<AGENT_IDENTITY_SP_OBJECT_ID>",
+    "appId": "<AGENT_IDENTITY_CLIENT_ID>",
+    "agentIdentityBlueprintId": "<BLUEPRINT_APP_ID>",
+    "servicePrincipalType": "ServiceIdentity"
+  },
+  "oauth2PermissionGrants": [
+    {
+      "clientId": "<AGENT_IDENTITY_SP_OBJECT_ID>",
+      "consentType": "AllPrincipals",
+      "resourceId": "<PPMI_BYO_RESOURCE_SP_ID>",
+      "scope": "Tools.ListInvoke.All"
+    },
+    {
+      "clientId": "<AGENT_IDENTITY_SP_OBJECT_ID>",
+      "consentType": "AllPrincipals",
+      "resourceId": "<OBSERVABILITY_API_RESOURCE_SP_ID>",
+      "scope": "Agent365.Observability.OtelWrite"
+    },
+    {
+      "clientId": "<AGENT_IDENTITY_SP_OBJECT_ID>",
+      "consentType": "AllPrincipals",
+      "resourceId": "<POWER_PLATFORM_API_RESOURCE_SP_ID>",
+      "scope": "Connectivity.Connections.Read"
+    }
+  ],
+  "agentRegistryInstance": {
+    "id": "<AGENT_REGISTRY_INSTANCE_ID>",
+    "displayName": "Contoso Operations Coordinator Agent",
+    "originatingStore": "Custom Agent Runtime",
+    "agentIdentityBlueprintId": "<BLUEPRINT_APP_ID>",
+    "agentIdentityId": "<AGENT_IDENTITY_SP_OBJECT_ID>",
+    "preferredTransport": "JSONRPC"
+  }
+}
+```
+{/* /RECEIPT_ANCHOR: a365-onboarding-evidence.blueprint_identity_registry */}
+
+## Pair Agent 365 and Global Secure Access with LiteLLM and Arize Phoenix
+
+Enterprise security teams and runtime engineers ask different questions of the same tool call. Security and compliance teams want Entra identity attribution, network egress enforcement, Defender prompt-injection blocking, and Purview or Sentinel audit correlation. Runtime engineers want deterministic local schema guardrails, cloud-outage resilience, and full-payload trace replay without a 30-day SaaS retention ceiling.
+
+Running Microsoft Agent 365 and Entra Global Secure Access beside an open-source LiteLLM MCP gateway and Arize Phoenix satisfies both planes from one runtime path:[9][10][11][13]
+
+| Control dimension | Microsoft governance plane (Agent 365 + GSA) | Open-source runtime plane (LiteLLM + Arize Phoenix) |
+|---|---|---|
+| Network egress boundary | Entra Global Secure Access MCP Firewall inspects covered Streamable-HTTP traffic over TLS and enforces `#microsoft.graph.networkaccess.fqdnRule` filtering policies.[9] | Container network isolation and local TLS termination in front of internal MCP servers. |
+| Pre-execution tool policy | Agent 365 inline Defender evaluation returns `defender.status: Evaluated` or blocks risky tool calls with a correlation ID.[11] | LiteLLM `pre_mcp_call` executes local deterministic argument checks alongside the `agent_365` guardrail.[11] |
+| Cloud outage resilience | Depends on Entra and Agent 365 reachability. | `unreachable_fallback: fail_open` logs an unscanned error on upstream `5xx` or network timeouts while local `pre_mcp_call` rules remain enforced; explicit `4xx` blocks and `429` throttling still block.[11] |
+| Telemetry transport | OTLP/HTTP JSON `execute_tool` spans sent to `https://agent365.svc.cloud.microsoft/observability/otel/v1/traces` with `x-ms-tenant-id` and an `fmi_path` bearer token.[10] | Parallel OTLP export from the same OpenTelemetry Collector to self-hosted Arize Phoenix on port `6006`.[12][13] |
+| Retention and primary users | 30-day Agent 365 retention feeding Microsoft 365 Admin Center, Defender XDR, and Purview investigations.[10][14] | Operator-managed SQLite or PostgreSQL storage for engineering debugging, latency analysis, and regression replay.[13] |
+
+### LiteLLM MCP gateway with `unreachable_fallback: fail_open`
+
+LiteLLM sits in front of your Streamable-HTTP MCP servers and layers two `pre_mcp_call` hooks. A local deterministic guardrail stays `default_on: true` to reject malformed paths, unauthorized write verbs, or secret patterns in microseconds. The `agent_365` guardrail evaluates MCP tool calls against Microsoft Agent 365 and Defender.[11]
+
+Setting `unreachable_fallback: fail_open` separates policy blocks from cloud transport outages. When Agent 365 rejects a tool call (`4xx`) or throttles (`408` or `429`), LiteLLM blocks the request and never contacts the MCP server. When Agent 365 or Entra times out or returns `5xx`, LiteLLM logs the unscanned call at error level and lets local `pre_mcp_call` validation govern local execution.[11]
+
+```yaml
+litellm_settings:
+  callbacks: ["otel"]
+  drop_params: true
+
+mcp_servers:
+  ops_diagnostics_mcp:
+    url: "https://mcp-internal.contoso.com/mcp/ops"
+    transport: "http"
+    description: "Non-mutating network and site diagnostics MCP server"
+
+guardrails:
+  - guardrail_name: "local-layer2-mcp-guard"
+    litellm_params:
+      guardrail: layer2_guardrail.DeterministicMcpGuardrail
+      mode: ["pre_call", "pre_mcp_call"]
+      default_on: true
+
+  - guardrail_name: "microsoft-agent-365"
+    litellm_params:
+      guardrail: agent_365
+      mode: pre_mcp_call
+      default_on: true
+      unreachable_fallback: fail_open
+      tenant_id: os.environ/AGENT365_TENANT_ID
+      client_id: os.environ/AGENT365_CLIENT_ID
+      client_secret: os.environ/AGENT365_CLIENT_SECRET
+```
+
+### OpenTelemetry Collector fan-out to Arize Phoenix and Agent 365
+
+A single OpenTelemetry Collector receives OTLP spans from LiteLLM and your agent runtime on ports `4317` and `4318`, then splits delivery into two independent batch pipelines:[12]
+
+```yaml
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch/phoenix:
+    timeout: 2s
+    send_batch_size: 128
+  batch/a365:
+    timeout: 3s
+    send_batch_size: 64
+
+exporters:
+  otlphttp/phoenix:
+    endpoint: http://phoenix:6006
+  otlphttp/a365:
+    endpoint: http://a365-otel-forwarder:4319
+    encoding: json
+    retry_on_failure:
+      enabled: true
+      initial_interval: 2s
+      max_interval: 10s
+      max_elapsed_time: 15s
+
+service:
+  pipelines:
+    traces/phoenix:
+      receivers: [otlp]
+      processors: [batch/phoenix]
+      exporters: [otlphttp/phoenix]
+    traces/agent365:
+      receivers: [otlp]
+      processors: [batch/a365]
+      exporters: [otlphttp/a365]
+```
+
+The `a365-otel-forwarder` sidecar exchanges the parent blueprint credential with `fmi_path` set to the child agent identity's `appId` (`scope=9b975845-388f-4429-889e-eab1ef63949c/.default`), normalizes MCP tool spans into Microsoft's `execute_tool` semantic attributes, and posts OTLP/HTTP JSON to `https://agent365.svc.cloud.microsoft/observability/otel/v1/traces` with `x-ms-tenant-id`.[5][10]
+
+Microsoft notes that an HTTP `200` status from the OTLP trace endpoint confirms transport receipt rather than downstream indexing.[10] Populate `gen_ai.operation.name`, `gen_ai.tool.name`, `gen_ai.agent.id`, and `microsoft.agent365.tenant.id` on every span, then confirm arrival in both Arize Phoenix and Agent 365.
+
+{/* RECEIPT_ANCHOR: a365-telemetry-gsa-evidence.dual_plane_traces_and_gsa */}
+```json
+{
+  "tokenExchange": {
+    "tokenEndpoint": "POST https://login.microsoftonline.com/<TENANT_ID>/oauth2/v2.0/token",
+    "grantType": "client_credentials",
+    "clientId": "<BLUEPRINT_APP_ID>",
+    "fmiPath": "<AGENT_IDENTITY_CLIENT_ID>",
+    "scope": "9b975845-388f-4429-889e-eab1ef63949c/.default"
+  },
+  "gsaMcpFirewallPolicy": {
+    "filteringProfile": "Contoso-GSA-MCP-Inspection-Profile",
+    "tlsInspectionState": "enabled",
+    "allowRule": {
+      "@odata.type": "#microsoft.graph.networkaccess.fqdnRule",
+      "name": "Allow-Approved-External-MCP",
+      "action": "allow",
+      "destinations": ["agent365.svc.cloud.microsoft", "mcp.contoso.com"]
+    },
+    "blockRule": {
+      "@odata.type": "#microsoft.graph.networkaccess.fqdnRule",
+      "name": "Block-Unapproved-MCP-Origins",
+      "action": "block",
+      "destinations": ["unapproved-mcp.example.net"]
+    }
+  },
+  "otlpTraceExport": {
+    "endpoint": "POST https://agent365.svc.cloud.microsoft/observability/otel/v1/traces",
+    "headers": {
+      "Authorization": "Bearer <REDACTED_AGENTIC_FMI_TOKEN>",
+      "x-ms-tenant-id": "<TENANT_ID>",
+      "Content-Type": "application/json"
+    },
+    "executeToolSpan": {
+      "name": "execute_tool fleet_overview",
+      "kind": "SPAN_KIND_INTERNAL",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.system": "hermes-agent",
+        "gen_ai.agent.id": "<AGENT_IDENTITY_CLIENT_ID>",
+        "gen_ai.agent.name": "Contoso Operations Coordinator Agent",
+        "gen_ai.tool.name": "fleet_overview",
+        "gen_ai.tool.type": "extension",
+        "gen_ai.tool.call.id": "call_01J8Z9M4K2QX7R5V",
+        "microsoft.agent365.tenant.id": "<TENANT_ID>",
+        "session.id": "sess_ops_verification_01"
+      }
+    },
+    "agent365HttpStatus": 200,
+    "phoenixGraphqlSpanVerified": true
+  }
+}
+```
+{/* /RECEIPT_ANCHOR: a365-telemetry-gsa-evidence.dual_plane_traces_and_gsa */}
+
+## Limits and verification checklist
+
+Three platform boundaries shape how you operate this stack in production:
+
+4. Microsoft 365 Admin Center approves or rejects a BYO MCP server at the server level; enforce per-tool or per-argument restrictions in LiteLLM `pre_mcp_call` guardrails or on the MCP server itself.[2][11]
+5. Entra Global Secure Access inspects remote HTTP and Streamable-HTTP MCP traffic from endpoints running the Global Secure Access client with TLS inspection enabled; local `stdio` subprocess tools never traverse the network firewall.[9]
+6. Agent 365 observability retains trace data for 30 days; retain longer engineering traces in Arize Phoenix and forward security telemetry to Microsoft Sentinel.[13][14]
+
+Before putting an external agent and BYO MCP server into production, run four end-to-end checks against a non-mutating diagnostic tool call:
+
+7. Confirm `GET /beta/applications/microsoft.graph.agentIdentityBlueprint/<BLUEPRINT_OBJECT_ID>/inheritablePermissions` returns all three `#microsoft.graph.enumeratedScopes` entries (`Tools.ListInvoke.All`, `Agent365.Observability.OtelWrite`, and `Connectivity.Connections.Read`) and that `admin.cloud.microsoft` renders the tool connection.
+8. Verify token acquisition using `fmi_path=<AGENT_IDENTITY_CLIENT_ID>` yields an access token whose `oid` matches the child `#microsoft.graph.agentIdentity` service principal.
+9. Trigger one allowed MCP tool call and one policy-violating tool call through LiteLLM and Global Secure Access, verifying that the blocked call never reaches the MCP origin.
+10. Query Arize Phoenix (`:6006`) and Agent 365 observability to confirm the `execute_tool` span arrived in both sinks with matching `traceId`, `gen_ai.agent.id`, and `gen_ai.tool.name` attributes.
+
+## Sources
+
+[1] [Choose an Agent 365 integration option](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option)
+
+[2] [Bring your own (BYO) MCP server in Microsoft Agent 365](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-byo-mcp-server)
+
+[3] [Agent 365 CLI develop-mcp command reference](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/reference/cli/develop-mcp)
+
+[4] [Microsoft Agent 365 DevTools CLI source (RegisterCommandExecutor, SetupHelpers, and New-A365AgentBlueprint.ps1)](https://github.com/microsoft/Agent365-devTools)
+
+[5] [Integrate third-party agents with Microsoft Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/configure-third-party-agents)
+
+[6] [Configure inheritable permissions on agent identity blueprints](https://learn.microsoft.com/en-us/entra/agent-id/configure-inheritable-permissions-blueprints)
+
+[7] [Create agentIdentity in Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/agentidentity-post?view=graph-rest-1.0)
+
+[8] [Agent Registry agentInstance resource type in Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/resources/agentinstance?view=graph-rest-beta)
+
+[9] [Configure MCP firewall in Microsoft Entra Global Secure Access](https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-configure-mcp-firewall)
+
+[10] [Microsoft Agent 365 observability data model and OTLP concepts](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/observability-concepts)
+
+[11] [Microsoft Agent 365 guardrail for LiteLLM MCP Gateway](https://docs.litellm.ai/docs/proxy/guardrails/microsoft_agent_365)
+
+[12] [OpenTelemetry Collector configuration and multiple pipelines](https://opentelemetry.io/docs/collector/configuration/)
+
+[13] [Arize Phoenix OpenTelemetry tracing and LiteLLM integration](https://arize.com/docs/phoenix/tracing/integrations-tracing/litellm)
+
+[14] [Agent 365 observability data handling, residency, and 30-day retention](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/data-residency-protection-compliance)

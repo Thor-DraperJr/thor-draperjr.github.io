@@ -1,0 +1,277 @@
+---
+const stages = [
+  {
+    index: '01',
+    name: 'BYO MCP registration',
+    role: 'a365 develop-mcp CLI',
+    detail: 'Creates A365Proxy and PublicClients apps, calls externalMcpServers/add, publishes the MOS3 title, and provisions the PPMI BYO resource.',
+    tone: 'caller',
+  },
+  {
+    index: '02',
+    name: 'Blueprint and identity',
+    role: 'Microsoft Graph',
+    detail: 'Creates agentIdentityBlueprint, stamps enumeratedScopes, instantiates child agentIdentity, and registers agentInstances.',
+    tone: 'gateway',
+  },
+  {
+    index: '03',
+    name: 'LiteLLM MCP gateway',
+    role: 'Runtime policy point',
+    detail: 'Runs local pre_mcp_call schema checks and invokes the Agent 365 guardrail with fail_open reachability fallback.',
+    tone: 'gateway',
+  },
+  {
+    index: '04',
+    name: 'GSA MCP firewall',
+    role: 'Covered network egress',
+    detail: 'Inspects outbound Streamable-HTTP MCP traffic over TLS and applies FQDN filtering rules before the MCP server executes.',
+    tone: 'network',
+  },
+  {
+    index: '05',
+    name: 'Dual-sink OTel',
+    role: 'Compliance and engineering',
+    detail: 'Fans out execute_tool spans from one OTel Collector to Arize Phoenix and to agent365.svc.cloud.microsoft via fmi_path tokens.',
+    tone: 'origin',
+  },
+] as const;
+
+const mermaidSource = `flowchart LR
+  A[01 BYO MCP Registration<br/>ext_Name + MOS3 + PPMI] --> B[02 Entra Blueprint & Identity<br/>enumeratedScopes + agentInstances]
+  B --> C[03 LiteLLM MCP Gateway<br/>Local pre_mcp_call + agent_365 fail_open]
+  C -->|Covered Streamable-HTTP egress| D(04 GSA MCP Firewall<br/>TLS + FQDN policy)
+  D --> E[External MCP Server]
+  C -->|OTLP execute_tool spans| F[05 OTel Collector]
+  F -->|Full payload + latency| G[Arize Phoenix :6006]
+  F -->|fmi_path bearer + x-ms-tenant-id| H[Agent 365 OTel Endpoint]`;
+---
+
+<figure class="a365-byo-flow" data-a365-byo-flow aria-labelledby="a365-byo-flow-heading">
+  <header class="byo-flow-header">
+    <span class="kicker">Onboarding and runtime path / Dual control plane</span>
+    <h3 id="a365-byo-flow-heading">External MCP onboarding and side-by-side runtime enforcement</h3>
+    <p class="takeaway">Agent 365, Entra Agent ID, and Global Secure Access govern tenant identity, egress, and compliance telemetry. LiteLLM and Arize Phoenix enforce local tool schemas and retain full engineering traces.</p>
+  </header>
+
+  <div class="byo-flow-body">
+    <ol class="byo-flow-track" aria-label="Five-stage onboarding and runtime flow across Microsoft Agent 365, Global Secure Access, LiteLLM, and Arize Phoenix">
+      {stages.map((stage) => (
+        <li class={`byo-node byo-node--${stage.tone}`}>
+          <span class="node-step">{stage.index}</span>
+          <strong>{stage.name}</strong>
+          <span class="node-role">{stage.role}</span>
+          <p>{stage.detail}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="byo-handoffs" aria-label="Control-plane boundaries">
+      <div class="handoff-card">
+        <span class="handoff-label">Admin center visibility contract</span>
+        <p>Microsoft 365 Admin Center reads inheritablePermissions on the parent blueprint (Tools.ListInvoke.All, Agent365.Observability.OtelWrite, and Connectivity.Connections.Read) to render tool connections.</p>
+      </div>
+      <div class="handoff-card">
+        <span class="handoff-label">Guardrail reachability boundary</span>
+        <p>Setting unreachable_fallback to fail_open lets local pre_mcp_call checks continue during cloud timeouts. Explicit Agent 365 4xx policy rejections and 429 throttling always block execution.</p>
+      </div>
+    </div>
+
+    <details class="mermaid-source">
+      <summary>Mermaid flowchart syntax</summary>
+      <pre><code>{mermaidSource}</code></pre>
+    </details>
+  </div>
+
+  <figcaption>
+    <p>Control placement across Microsoft Agent 365 onboarding, Global Secure Access egress inspection, LiteLLM pre-MCP guardrails, and dual-pipeline OpenTelemetry export. Documented contracts: [1], [4], [9], [10], [11], [13].</p>
+  </figcaption>
+</figure>
+
+<style>
+  .a365-byo-flow {
+    --ink: #132235;
+    --paper: #fbfaf6;
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid #c9c4b8;
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .a365-byo-flow * {
+    box-sizing: border-box;
+  }
+  .a365-byo-flow :is(p, h3, ol, li, pre) {
+    margin: 0;
+    color: inherit;
+  }
+  .byo-flow-header {
+    padding: clamp(20px, 2.8vw, 34px);
+    background: #132235;
+    color: #fbfaf6;
+  }
+  .kicker {
+    color: #a5b8ee;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .a365-byo-flow h3 {
+    color: inherit;
+    font-size: clamp(22px, 2.6vw, 30px);
+    line-height: 1.2;
+    margin: 0.45rem 0 0.75rem;
+  }
+  .takeaway {
+    font-size: 17px;
+    line-height: 1.5;
+    max-width: 68ch;
+    color: #e6ecf5;
+  }
+  .byo-flow-body {
+    padding: clamp(18px, 2.5vw, 30px);
+    display: grid;
+    gap: 20px;
+  }
+  .byo-flow-track {
+    list-style: none;
+    padding: 0 !important;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+  }
+  .byo-node {
+    position: relative;
+    padding: 14px;
+    border: 1px solid #6e7c89;
+    border-radius: 6px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .byo-node + .byo-node {
+    margin: 0 !important;
+  }
+  .byo-node + .byo-node::before {
+    content: '→';
+    position: absolute;
+    left: -20px;
+    top: 22px;
+    color: #132235;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .byo-node--caller {
+    background: #e8effa;
+    border-color: #5872a1;
+  }
+  .byo-node--network {
+    background: #f4f1ea;
+    border-style: dashed;
+  }
+  .byo-node--gateway {
+    background: #132235;
+    border-color: #008fd3;
+    border-width: 2px;
+    color: #fbfaf6;
+  }
+  .byo-node--origin {
+    border-top: 4px solid #72796b;
+    background: #f4f1ea;
+  }
+  .node-step {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #4f6272;
+  }
+  .byo-node--gateway .node-step {
+    color: #8bd7fb;
+  }
+  .byo-node strong {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .node-role {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334e68;
+  }
+  .byo-node--gateway .node-role {
+    color: #a5b8ee;
+  }
+  .byo-node p {
+    font-size: 15px;
+    line-height: 1.45;
+    margin-top: 2px;
+  }
+  .byo-handoffs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .handoff-card {
+    padding: 14px 16px;
+    background: #f4f1ea;
+    border-left: 4px solid #008fd3;
+    border-radius: 4px;
+  }
+  .handoff-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+    color: #132235;
+  }
+  .handoff-card p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .mermaid-source {
+    font-size: 14px;
+    color: #334e68;
+  }
+  .mermaid-source summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .mermaid-source pre {
+    margin-top: 8px;
+    padding: 12px 14px;
+    background: #132235;
+    color: #fbfaf6;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  figcaption {
+    padding: 16px clamp(18px, 2.5vw, 30px);
+    border-top: 1px solid #ccc6b8;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  @media (max-width: 900px) {
+    .byo-flow-track {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .byo-node + .byo-node::before {
+      content: '↓';
+      left: 16px;
+      top: -22px;
+    }
+    .byo-handoffs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
