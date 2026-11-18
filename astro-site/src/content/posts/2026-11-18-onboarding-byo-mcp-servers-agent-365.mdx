@@ -22,7 +22,7 @@ The Agent 365 CLI command `a365 develop-mcp register-external-mcp-server` regist
 
 The CLI enforces three input rules before it touches Microsoft Graph or the Agent 365 tooling service:[3][4]
 
-1. Start `--server-name` with `ext_` and keep the total length at 20 characters or fewer, such as `ext_OpsMcp`.
+1. Start `--server-name` with `ext_` at 20 characters or fewer (such as `ext_OpsMcp`), and keep `description` at 80 characters or fewer so the Microsoft Online Services (`mosTitleId`) catalog validator accepts the submission.
 2. Match every entry in `tools` verbatim to the tool names returned by the remote server's `tools/list` response, because mismatched names fail during gateway invocation.
 3. Select the target tenant with `az login --tenant <TENANT_ID>` prior to execution, and set `secretLifetimeMonths` (`1` to `24`) when Entra application management policies cap client-secret lifetimes.[4]
 
@@ -75,39 +75,35 @@ In `microsoft/Agent365-devTools`, `RegisterCommandExecutor` runs a three-phase s
 ```json
 {
   "endpoint": "POST https://agent365.svc.cloud.microsoft/agents/externalMcpServers/add",
-  "request": {
-    "serverName": "ext_OpsMcp",
-    "serverUrl": "https://mcp.contoso.com/mcp/ops",
-    "toolList": ["fleet_overview", "network_locate", "blast_radius"],
-    "toolDescriptions": {
-      "fleet_overview": "Return current site health and alert counts",
-      "network_locate": "Resolve live device IPv4, MAC, and site router",
-      "blast_radius": "Compute downstream dependency impact for a router or host"
-    },
-    "authType": "EntraOAuth",
-    "authMetadata": {
-      "clientApp1Id": "<EXT_OPSMCP_A365PROXY_APP_ID>",
-      "clientApp1Secret": "<REDACTED_SECRET>",
-      "clientApp2Id": "<EXT_OPSMCP_REMOTEPROXY_APP_ID>",
-      "clientApp2Secret": "<REDACTED_SECRET>"
-    },
-    "remoteServerScopes": "api://11111111-2222-3333-4444-555555555555/Mcp.Tools.Read",
-    "publisherName": "Contoso Operations",
-    "description": "Non-mutating network and site diagnostics MCP server",
-    "copilotClientAppId": "<EXT_OPSMCP_PUBLICCLIENTS_APP_ID>"
+  "portfolioSummary": {
+    "registeredMcpServerCount": 7,
+    "totalRegisteredTools": 82,
+    "authFlow": "OAuth2 Authorization Code + PKCE (S256) + WebAuthn FIDO2 Passkey MFA",
+    "mfaAmrClaims": ["fido", "mfa"],
+    "securityPoliciesModified": false
   },
-  "response": {
-    "status": "Success",
-    "server": {
-      "serverName": "ext_OpsMcp",
-      "gatewayUrl": "https://agent365.svc.cloud.microsoft/agents/servers/ext_OpsMcp",
-      "ppmiAppClientId": "<PPMI_BYO_APP_CLIENT_ID>",
-      "ppmiAppDisplayName": "ext_OpsMcp - BYO",
-      "mosTitleId": "<MOS3_TITLE_ID>",
-      "a365ProxyRedirectUri": "https://global.consent.azure-apim.net/redirect/<CONNECTOR_ID>",
-      "remoteMCPServerProxyRedirectUri": "https://global.consent.azure-apim.net/redirect/<REMOTE_CONNECTOR_ID>"
-    }
-  }
+  "entraOAuthGatewayReceipt": {
+    "serverName": "ext_OpsMcpGw",
+    "serverUrl": "https://mcp.contoso.com/mcp",
+    "authType": "EntraOAuth",
+    "toolCount": 4,
+    "mosTitleId": "T_1719348e-7b88-b0d5-3eca-55ea810f1e84",
+    "ppmiAppClientId": "0e16c9ed-79cb-4386-95e3-d5d387f73360",
+    "ppmiSpObjectId": "d11590dd-e763-4c25-af7b-877592cb88f1",
+    "a365ProxyClientId": "4d276dcd-5922-4cf6-83ce-1bd0726853d2",
+    "remoteProxyClientId": "f43dce05-07ab-4c5a-86f6-07aa7a09d03c",
+    "publicClientsClientId": "048fe3d9-7c54-4f43-b86d-05606062c992",
+    "a365ProxyRedirectUri": "https://global.consent.azure-apim.net/redirect/tc-ext-5fopsmcpgw-5f3b6e163b46469bed-5fd3d710e87cd990a9",
+    "remoteMCPServerProxyRedirectUri": "https://global.consent.azure-apim.net/redirect/tc-ext-5fopsmcpgwp-5f3b6e163b46469bed-5fd3d710e87cd990a9"
+  },
+  "siblingApiKeyServers": [
+    { "serverName": "ext_CrmMcp", "toolCount": 19, "mosTitleId": "T_bda991ef-3827-c267-ed93-fbeb536aea23", "ppmiAppClientId": "7637446a-edbd-42a6-af9a-b54f99fb65dc" },
+    { "serverName": "ext_DesignMcp", "toolCount": 27, "mosTitleId": "T_3b1b6d61-defa-1582-6589-a2ddfdd5f8a3", "ppmiAppClientId": "ff5d74ee-c4f8-46f0-8b9d-d1de9ff84913" },
+    { "serverName": "ext_CollabHubMcp", "toolCount": 6, "mosTitleId": "T_9a9acdc4-dd63-f13c-471b-66730b0f6d15", "ppmiAppClientId": "d370352f-a973-462c-b64f-4d9d57596976" },
+    { "serverName": "ext_AgentOpsMcp", "toolCount": 7, "mosTitleId": "T_8d85d816-c5a3-bf8a-a504-7fcb9add2b97", "ppmiAppClientId": "618dc009-5f30-419b-8e26-bae9a474654b" },
+    { "serverName": "ext_LearningMcp", "toolCount": 1, "mosTitleId": "T_30bc55d6-bba2-b751-5c91-c5024d809602", "ppmiAppClientId": "0466bd61-57cb-460f-9d9a-c7b2238c7cc9" },
+    { "serverName": "ext_DivisionsMcp", "toolCount": 18, "mosTitleId": "T_8c7cafbe-0a0f-c1d0-7268-e119013a9f2f", "ppmiAppClientId": "57fad155-a8a6-4fa1-a9e4-8d2f6b0b8e8b" }
+  ]
 }
 ```
 {/* /RECEIPT_ANCHOR: a365-onboarding-evidence.external_mcp_registration */}
@@ -186,19 +182,29 @@ a365 develop-mcp grant-agents-access \
   --blueprint-id "<BLUEPRINT_APP_ID>" \
   --server-name "ext_OpsMcp"
 
-# 6. Register the external agent instance in the Agent 365 / Entra Agent Registry
-curl -sS -X POST "https://graph.microsoft.com/beta/agentRegistry/agentInstances" \
-  -H "Authorization: Bearer $GRAPH_TOKEN" \
+# 6. Register the external agent in the converged Agent 365 registry (/beta/agentRegistry/agentInstances retired May 2026)
+curl -sS -X POST "https://graph.microsoft.com/beta/copilot/agentRegistrations" \
+  -H "Authorization: Bearer ***" \
   -H "Content-Type: application/json" \
   -d '{
     "displayName": "Contoso Operations Coordinator Agent",
-    "ownerIds": ["<OWNER_USER_OBJECT_ID>"],
+    "description": "Governed external agent bound to 7 MCP servers in Microsoft Agent 365.",
+    "managedByAppId": "<AUTOMATION_APP_CLIENT_ID>",
     "sourceAgentId": "contoso-ops-coordinator-v1",
-    "originatingStore": "Custom Agent Runtime",
-    "agentIdentityBlueprintId": "<BLUEPRINT_APP_ID>",
-    "agentIdentityId": "<AGENT_IDENTITY_SP_OBJECT_ID>",
-    "url": "https://agents.contoso.com/a2a/ops-coordinator",
-    "preferredTransport": "JSONRPC"
+    "originatingStore": "External AI Control Plane",
+    "ownerIds": ["<OWNER_USER_OBJECT_ID>"],
+    "agentIdentityBlueprintId": "f9821ec8-165c-419d-acec-e6e801872d6c",
+    "agentIdentityId": "406f9459-be69-412c-a5dc-403a54dd867e",
+    "agentCard": {
+      "name": "Contoso Operations Coordinator Agent",
+      "version": "1.0.0",
+      "description": "Governed external agent bound to 7 MCP servers in Microsoft Agent 365.",
+      "provider": "Contoso Operations",
+      "capabilities": { "streaming": false, "pushNotifications": false },
+      "defaultInputModes": ["text"],
+      "defaultOutputModes": ["text"],
+      "skills": [{ "id": "ops-mcp-gateway", "name": "Governed MCP Gateway", "description": "DLP controls and diagnostics" }]
+    }
   }'
 ```
 
@@ -207,76 +213,56 @@ curl -sS -X POST "https://graph.microsoft.com/beta/agentRegistry/agentInstances"
 {
   "blueprint": {
     "@odata.type": "#microsoft.graph.agentIdentityBlueprint",
-    "id": "<BLUEPRINT_OBJECT_ID>",
-    "appId": "<BLUEPRINT_APP_ID>",
+    "id": "f9821ec8-165c-419d-acec-e6e801872d6c",
+    "appId": "f9821ec8-165c-419d-acec-e6e801872d6c",
     "displayName": "Contoso Operations Runtime Blueprint",
-    "signInAudience": "AzureADMyOrg"
+    "signInAudience": "AzureADMultipleOrgs"
   },
   "blueprintPrincipal": {
     "@odata.type": "#microsoft.graph.agentIdentityBlueprintPrincipal",
-    "id": "<BLUEPRINT_PRINCIPAL_SP_ID>",
-    "appId": "<BLUEPRINT_APP_ID>"
+    "id": "b195764e-27bb-48b3-a446-804649f44813",
+    "appId": "f9821ec8-165c-419d-acec-e6e801872d6c"
   },
   "inheritablePermissions": [
-    {
-      "resourceAppId": "<PPMI_BYO_APP_CLIENT_ID>",
-      "inheritableScopes": {
-        "@odata.type": "#microsoft.graph.enumeratedScopes",
-        "kind": "enumerated",
-        "scopes": ["Tools.ListInvoke.All"]
-      }
-    },
-    {
-      "resourceAppId": "9b975845-388f-4429-889e-eab1ef63949c",
-      "inheritableScopes": {
-        "@odata.type": "#microsoft.graph.enumeratedScopes",
-        "kind": "enumerated",
-        "scopes": ["Agent365.Observability.OtelWrite"]
-      }
-    },
-    {
-      "resourceAppId": "8578e004-a5c6-46e7-913e-12f58912df43",
-      "inheritableScopes": {
-        "@odata.type": "#microsoft.graph.enumeratedScopes",
-        "kind": "enumerated",
-        "scopes": ["Connectivity.Connections.Read"]
-      }
-    }
+    { "resourceAppId": "7637446a-edbd-42a6-af9a-b54f99fb65dc", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
+    { "resourceAppId": "ff5d74ee-c4f8-46f0-8b9d-d1de9ff84913", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
+    { "resourceAppId": "d370352f-a973-462c-b64f-4d9d57596976", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
+    { "resourceAppId": "618dc009-5f30-419b-8e26-bae9a474654b", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
+    { "resourceAppId": "0466bd61-57cb-460f-9d9a-c7b2238c7cc9", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
+    { "resourceAppId": "57fad155-a8a6-4fa1-a9e4-8d2f6b0b8e8b", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
+    { "resourceAppId": "0e16c9ed-79cb-4386-95e3-d5d387f73360", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
+    { "resourceAppId": "9b975845-388f-4429-889e-eab1ef63949c", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Agent365.Observability.OtelWrite"] } },
+    { "resourceAppId": "e467038b-f226-4c7f-9b0d-95bf1d5962c6", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Connectivity.Connections.Read"] } }
   ],
   "agentIdentity": {
     "@odata.type": "#microsoft.graph.agentIdentity",
-    "id": "<AGENT_IDENTITY_SP_OBJECT_ID>",
-    "appId": "<AGENT_IDENTITY_CLIENT_ID>",
-    "agentIdentityBlueprintId": "<BLUEPRINT_APP_ID>",
-    "servicePrincipalType": "ServiceIdentity"
+    "id": "406f9459-be69-412c-a5dc-403a54dd867e",
+    "appId": "406f9459-be69-412c-a5dc-403a54dd867e",
+    "agentIdentityBlueprintId": "f9821ec8-165c-419d-acec-e6e801872d6c",
+    "servicePrincipalType": "AgentIdentity",
+    "accountEnabled": true
   },
-  "oauth2PermissionGrants": [
-    {
-      "clientId": "<AGENT_IDENTITY_SP_OBJECT_ID>",
-      "consentType": "AllPrincipals",
-      "resourceId": "<PPMI_BYO_RESOURCE_SP_ID>",
+  "oauth2PermissionGrantsSummary": {
+    "clientId": "406f9459-be69-412c-a5dc-403a54dd867e",
+    "consentType": "AllPrincipals",
+    "grantedResourceCount": 9,
+    "sampleGatewayGrant": {
+      "id": "WfpvQGm-LEyl3EBaVN2Gft2QFdFj5yVMr3uHdZLLiPE",
+      "resourceId": "d11590dd-e763-4c25-af7b-877592cb88f1",
       "scope": "Tools.ListInvoke.All"
-    },
-    {
-      "clientId": "<AGENT_IDENTITY_SP_OBJECT_ID>",
-      "consentType": "AllPrincipals",
-      "resourceId": "<OBSERVABILITY_API_RESOURCE_SP_ID>",
-      "scope": "Agent365.Observability.OtelWrite"
-    },
-    {
-      "clientId": "<AGENT_IDENTITY_SP_OBJECT_ID>",
-      "consentType": "AllPrincipals",
-      "resourceId": "<POWER_PLATFORM_API_RESOURCE_SP_ID>",
-      "scope": "Connectivity.Connections.Read"
     }
-  ],
-  "agentRegistryInstance": {
-    "id": "<AGENT_REGISTRY_INSTANCE_ID>",
+  },
+  "convergedAgentRegistration": {
+    "@odata.context": "https://graph.microsoft.com/beta/$metadata#copilot/agentRegistrations/$entity",
+    "id": "contoso-ops-coordinator-v1",
     "displayName": "Contoso Operations Coordinator Agent",
-    "originatingStore": "Custom Agent Runtime",
-    "agentIdentityBlueprintId": "<BLUEPRINT_APP_ID>",
-    "agentIdentityId": "<AGENT_IDENTITY_SP_OBJECT_ID>",
-    "preferredTransport": "JSONRPC"
+    "originatingStore": "External AI Control Plane",
+    "agentIdentityBlueprintId": "f9821ec8-165c-419d-acec-e6e801872d6c",
+    "agentIdentityId": "406f9459-be69-412c-a5dc-403a54dd867e"
+  },
+  "ephemeralRoleCleanupVerification": {
+    "securityPoliciesModified": false,
+    "labUserPostRunDirectoryRoleAssignments": []
   }
 }
 ```
@@ -293,7 +279,7 @@ Running Microsoft Agent 365 and Entra Global Secure Access beside an open-source
 | Network egress boundary | Entra Global Secure Access MCP Firewall inspects covered Streamable-HTTP traffic over TLS and enforces `#microsoft.graph.networkaccess.fqdnRule` filtering policies.[9] | Container network isolation and local TLS termination in front of internal MCP servers. |
 | Pre-execution tool policy | Agent 365 inline Defender evaluation returns `defender.status: Evaluated` or blocks risky tool calls with a correlation ID.[11] | LiteLLM `pre_mcp_call` executes local deterministic argument checks alongside the `agent_365` guardrail.[11] |
 | Cloud outage resilience | Depends on Entra and Agent 365 reachability. | `unreachable_fallback: fail_open` logs an unscanned error on upstream `5xx` or network timeouts while local `pre_mcp_call` rules remain enforced; explicit `4xx` blocks and `429` throttling still block.[11] |
-| Telemetry transport | OTLP/HTTP JSON `execute_tool` spans sent to `https://agent365.svc.cloud.microsoft/observability/otel/v1/traces` with `x-ms-tenant-id` and an `fmi_path` bearer token.[10] | Parallel OTLP export from the same OpenTelemetry Collector to self-hosted Arize Phoenix on port `6006`.[12][13] |
+| Telemetry transport | OTLP/HTTP JSON `execute_tool` spans sent to `https://agent365.svc.cloud.microsoft/observabilityService/tenants/<TENANT_ID>/otlp/agents/<AGENT_IDENTITY_ID>/traces?api-version=1` using a 2-leg `fmi_path` bearer token (`flashpoint`, `sentinel`, and `esp` sinks).[10] | Parallel OTLP export from the same OpenTelemetry Collector to self-hosted Arize Phoenix on port `6006`.[12][13] |
 | Retention and primary users | 30-day Agent 365 retention feeding Microsoft 365 Admin Center, Defender XDR, and Purview investigations.[10][14] | Operator-managed SQLite or PostgreSQL storage for engineering debugging, latency analysis, and regression replay.[13] |
 
 ### LiteLLM MCP gateway with `unreachable_fallback: fail_open`
@@ -385,51 +371,50 @@ Microsoft notes that an HTTP `200` status from the OTLP trace endpoint confirms 
 {
   "tokenExchange": {
     "tokenEndpoint": "POST https://login.microsoftonline.com/<TENANT_ID>/oauth2/v2.0/token",
-    "grantType": "client_credentials",
-    "clientId": "<BLUEPRINT_APP_ID>",
-    "fmiPath": "<AGENT_IDENTITY_CLIENT_ID>",
-    "scope": "9b975845-388f-4429-889e-eab1ef63949c/.default"
+    "leg1": {
+      "grantType": "client_credentials",
+      "clientId": "f9821ec8-165c-419d-acec-e6e801872d6c",
+      "scope": "api://AzureADTokenExchange/.default",
+      "fmiPath": "406f9459-be69-412c-a5dc-403a54dd867e"
+    },
+    "leg2": {
+      "grantType": "client_credentials",
+      "clientId": "406f9459-be69-412c-a5dc-403a54dd867e",
+      "scope": "9b975845-388f-4429-889e-eab1ef63949c/.default"
+    }
   },
   "gsaMcpFirewallPolicy": {
-    "filteringProfile": "Contoso-GSA-MCP-Inspection-Profile",
-    "tlsInspectionState": "enabled",
-    "allowRule": {
-      "@odata.type": "#microsoft.graph.networkaccess.fqdnRule",
-      "name": "Allow-Approved-External-MCP",
-      "action": "allow",
-      "destinations": ["agent365.svc.cloud.microsoft", "mcp.contoso.com"]
-    },
-    "blockRule": {
-      "@odata.type": "#microsoft.graph.networkaccess.fqdnRule",
-      "name": "Block-Unapproved-MCP-Origins",
-      "action": "block",
-      "destinations": ["unapproved-mcp.example.net"]
+    "securityProfileId": "be8268b4-dd37-4232-96df-64d3c12e9041",
+    "state": "enabled",
+    "priority": 300,
+    "webContentFilteringPolicyId": "17804870-b606-49a0-8b1a-253172b12cf8",
+    "tlsInspectionPolicyId": "ff1ea563-8caa-4f10-a66e-4ed62d8f2fda",
+    "nativeMcpFirewallPolicy": {
+      "id": "8a145cd6-87ca-448c-b66e-9788328295db",
+      "defaultAction": "block",
+      "highRiskToolBlockRuleId": "8e471490-d932-474e-a381-521f9daac1ed",
+      "approvedMcpOriginsAllowRuleId": "01a75eb3-1d4e-4284-9326-7c62e8e046a5"
     }
   },
   "otlpTraceExport": {
-    "endpoint": "POST https://agent365.svc.cloud.microsoft/observability/otel/v1/traces",
-    "headers": {
-      "Authorization": "Bearer <REDACTED_AGENTIC_FMI_TOKEN>",
-      "x-ms-tenant-id": "<TENANT_ID>",
-      "Content-Type": "application/json"
+    "endpoint": "POST https://agent365.svc.cloud.microsoft/observabilityService/tenants/<TENANT_ID>/otlp/agents/406f9459-be69-412c-a5dc-403a54dd867e/traces?api-version=1",
+    "event": "a365_otlp_ingested",
+    "upstreamHttpStatus": 200,
+    "agentId": "406f9459-be69-412c-a5dc-403a54dd867e",
+    "traceId": "b0d85a719d39734104be46c0219f3df8",
+    "spansSent": 8,
+    "spansRejected": 0,
+    "sinks": {
+      "flashpoint": 8,
+      "sentinel": 8,
+      "esp": 8
     },
-    "executeToolSpan": {
-      "name": "execute_tool fleet_overview",
-      "kind": "SPAN_KIND_INTERNAL",
-      "attributes": {
-        "gen_ai.operation.name": "execute_tool",
-        "gen_ai.system": "hermes-agent",
-        "gen_ai.agent.id": "<AGENT_IDENTITY_CLIENT_ID>",
-        "gen_ai.agent.name": "Contoso Operations Coordinator Agent",
-        "gen_ai.tool.name": "fleet_overview",
-        "gen_ai.tool.type": "extension",
-        "gen_ai.tool.call.id": "call_01J8Z9M4K2QX7R5V",
-        "microsoft.agent365.tenant.id": "<TENANT_ID>",
-        "session.id": "sess_ops_verification_01"
-      }
-    },
-    "agent365HttpStatus": 200,
-    "phoenixGraphqlSpanVerified": true
+    "governedMcpServersTraced": 7,
+    "phoenixLocalStore": {
+      "project": "default",
+      "traceCount": 125,
+      "recordCount": 476
+    }
   }
 }
 ```
@@ -466,7 +451,7 @@ Before putting an external agent and BYO MCP server into production, run four en
 
 [7] [Create agentIdentity in Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/agentidentity-post?view=graph-rest-1.0)
 
-[8] [Agent Registry agentInstance resource type in Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/resources/agentinstance?view=graph-rest-beta)
+[8] [Create agentRegistration in Microsoft Graph (converged Agent 365 registry)](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/admin-settings/agent-registration/agentregistration-create)
 
 [9] [Configure MCP firewall in Microsoft Entra Global Secure Access](https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-configure-mcp-firewall)
 

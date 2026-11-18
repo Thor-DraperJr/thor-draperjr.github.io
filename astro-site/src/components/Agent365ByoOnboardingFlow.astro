@@ -11,7 +11,7 @@ const stages = [
     index: '02',
     name: 'Blueprint and identity',
     role: 'Microsoft Graph',
-    detail: 'Creates agentIdentityBlueprint, stamps enumeratedScopes, instantiates child agentIdentity, and registers agentInstances.',
+    detail: 'Creates agentIdentityBlueprint, stamps enumeratedScopes, instantiates child agentIdentity, and registers copilot/agentRegistrations.',
     tone: 'gateway',
   },
   {
@@ -38,7 +38,7 @@ const stages = [
 ] as const;
 
 const mermaidSource = `flowchart LR
-  A[01 BYO MCP Registration<br/>ext_Name + MOS3 + PPMI] --> B[02 Entra Blueprint & Identity<br/>enumeratedScopes + agentInstances]
+  A[01 BYO MCP Registration<br/>ext_Name + MOS3 + PPMI] --> B[02 Entra Blueprint & Identity<br/>enumeratedScopes + agentRegistrations]
   B --> C[03 LiteLLM MCP Gateway<br/>Local pre_mcp_call + agent_365 fail_open]
   C -->|Covered Streamable-HTTP egress| D(04 GSA MCP Firewall<br/>TLS + FQDN policy)
   D --> E[External MCP Server]
