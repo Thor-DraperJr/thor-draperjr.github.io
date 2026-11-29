@@ -1,0 +1,270 @@
+---
+// Visual card stack displaying the three Microsoft Entra & Graph primitives
+// that turn a code-first agent runtime into a governed enterprise workload.
+const primitives = [
+  {
+    step: '01',
+    accent: 'blue',
+    badge: 'GRAPH TYPE',
+    typeName: '#microsoft.graph.agentIdentityBlueprint',
+    title: 'Agent Identity Blueprint',
+    role: 'Reusable template & credential root',
+    summary:
+      'Holds the X.509 Federated Identity (FMI) credential and declares inheritable permissions shared across agent instances.',
+    unlocks: [
+      'Tools.ListInvoke.All',
+      'Agent365.Observability.OtelWrite',
+      'Connectivity.Connections.Read',
+    ],
+  },
+  {
+    step: '02',
+    accent: 'green',
+    badge: 'GRAPH TYPE',
+    typeName: '#microsoft.graph.agentIdentity',
+    title: 'Agent Identity',
+    role: 'Per-boundary workload identity',
+    summary:
+      'Concrete workload identity issued per trust boundary, separating internal operations, customer-facing studio work, and fleet orchestration.',
+    unlocks: [
+      'Scoped per trust boundary',
+      'Conditional Access target',
+      'Zero shared static secrets',
+    ],
+  },
+  {
+    step: '03',
+    accent: 'slate',
+    badge: 'GRAPH BETA',
+    typeName: '/beta/copilot/agentRegistrations/{id}',
+    title: 'Converged Agent Registration',
+    role: 'Unified M365 & Defender registry record',
+    summary:
+      'Surfaces each agent in M365 Admin Center (Agents > Registry) and correlates OpenTelemetry spans in Defender (Assets > AI agents). Replaces /beta/agentRegistry/agentInstances.',
+    unlocks: [
+      'M365 Admin Center inventory',
+      'Defender AI asset correlation',
+      'Replaces retired agentInstances API',
+    ],
+  },
+];
+---
+
+<figure
+  class="a365-primitives"
+  aria-labelledby="a365-primitives-heading"
+>
+  <header class="pr-header">
+    <span class="pr-kicker">Entra + Microsoft Graph Primitives</span>
+    <h3 id="a365-primitives-heading">
+      Three objects turn a code-first runtime into a governed enterprise agent
+    </h3>
+    <p class="pr-takeaway">
+      No Copilot Studio or vendor agent SDK required. Wire the blueprint, issue an identity per trust boundary, and publish one converged registration record.
+    </p>
+  </header>
+
+  <div class="pr-grid">
+    {primitives.map((item) => (
+      <article class={`pr-card pr-card--${item.accent}`}>
+        <div class="pr-card-top">
+          <span class="pr-step" aria-hidden="true">{item.step}</span>
+          <div class="pr-titles">
+            <h4>{item.title}</h4>
+            <p class="pr-role">{item.role}</p>
+          </div>
+        </div>
+
+        <div class="pr-pill-row">
+          <span class="pr-pill-label">{item.badge}</span>
+          <code class="pr-pill-code">{item.typeName}</code>
+        </div>
+
+        <p class="pr-summary">{item.summary}</p>
+
+        <div class="pr-unlocks">
+          <span class="pr-unlocks-label">Unlocks</span>
+          <ul>
+            {item.unlocks.map((entry) => (
+              <li><code>{entry}</code></li>
+            ))}
+          </ul>
+        </div>
+      </article>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .a365-primitives {
+    --ink: #132235;
+    --paper: #fbfaf6;
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid #c9c4b8;
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .a365-primitives * {
+    box-sizing: border-box;
+  }
+  .a365-primitives :is(h3, h4, p, ul) {
+    margin: 0;
+  }
+  .pr-header {
+    padding: clamp(18px, 2.6vw, 28px);
+    background: #132235;
+    color: #fbfaf6;
+  }
+  .pr-kicker {
+    display: block;
+    color: #8bd7fb;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .pr-header h3 {
+    font-size: clamp(20px, 2.3vw, 26px);
+    line-height: 1.22;
+    margin: 0.38rem 0 0.5rem;
+    color: #fbfaf6;
+  }
+  .pr-takeaway {
+    font-size: 15px;
+    line-height: 1.5;
+    max-width: 72ch;
+    color: #e6ecf5;
+  }
+  .pr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    padding: clamp(14px, 2.2vw, 22px);
+    background: #f4f1ea;
+  }
+  .pr-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #d5d0c5;
+    border-top: 4px solid #006e93;
+    border-radius: 10px;
+  }
+  .pr-card--blue {
+    --card-accent: #006e93;
+    --card-tint: #eef5f9;
+    --card-border: #b6d6e4;
+    border-top-color: var(--card-accent);
+  }
+  .pr-card--green {
+    --card-accent: #009087;
+    --card-tint: #e9f7f4;
+    --card-border: #a9ddd6;
+    border-top-color: var(--card-accent);
+  }
+  .pr-card--slate {
+    --card-accent: #4c648f;
+    --card-tint: #eff3fa;
+    --card-border: #c2cde2;
+    border-top-color: var(--card-accent);
+  }
+  .pr-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .pr-step {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--card-accent);
+    color: #ffffff;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .pr-titles h4 {
+    font-size: 16px;
+    line-height: 1.25;
+    font-weight: 800;
+    color: #132235;
+  }
+  .pr-role {
+    font-size: 13px;
+    color: #4c6278;
+    margin-top: 2px;
+  }
+  .pr-pill-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    background: var(--card-tint);
+    border: 1px solid var(--card-border);
+  }
+  .pr-pill-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--card-accent);
+  }
+  .pr-pill-code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #132235;
+    background: transparent;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .pr-summary {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #24384d;
+  }
+  .pr-unlocks {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed #d8d3c8;
+  }
+  .pr-unlocks-label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #4c6278;
+    margin-bottom: 6px;
+  }
+  .pr-unlocks ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pr-unlocks li code {
+    display: inline-block;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11.5px;
+    line-height: 1.3;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: #f4f1ea;
+    border: 1px solid #d5d0c5;
+    color: #132235;
+    overflow-wrap: anywhere;
+  }
+</style>

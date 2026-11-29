@@ -8,25 +8,23 @@ excerpt: "How to register, isolate, monitor, and govern open-source containerize
 ---
 
 import Figure from '../../components/Figure.astro';
+import Agent365GraphPrimitives from '../../components/Agent365GraphPrimitives.astro';
 import Agent365ControlPlaneTopology from '../../components/Agent365ControlPlaneTopology.astro';
 import Agent365ControlPlaneFlow from '../../components/Agent365ControlPlaneFlow.astro';
+import Agent365OsBoundaryNote from '../../components/Agent365OsBoundaryNote.astro';
 import Agent365TerminalReplay from '../../components/Agent365TerminalReplay.astro';
 import Agent365TelemetryScorecard from '../../components/Agent365TelemetryScorecard.astro';
 import Agent365DefenseMatrix from '../../components/Agent365DefenseMatrix.astro';
 
-Security leaders keep asking the same practical question about Microsoft Agent 365: does it only govern agents built inside Copilot Studio, or can it govern code-first agents built with open-source frameworks running in your own containers?
+The practical question about Microsoft Agent 365 is whether it only governs agents built inside Copilot Studio, or whether it can govern code-first agents built with open-source frameworks running in your own containers.
 
 The short answer is yes, as long as you attach controls to the protocol boundaries instead of trying to rewrite every agent runtime around a vendor SDK. In production, I run the open-source Python **Hermes Agent** across Linux and WSL2 containers alongside a managed Windows 11 endpoint. Every agent identity, tool call, telemetry trace, and customer-facing draft passes through **Microsoft Entra Agent ID**, **Microsoft Agent 365**, **Global Secure Access (GSA)**, **Microsoft Defender**, and **Microsoft Purview**.
 
-Think of the walkthrough below like a live architecture talk. Each section starts with the concept anyone in the room can grasp, then goes straight into the exact Graph, gateway, and runtime mechanics verified live on November 29, 2026.
-
 ## Give every code-first agent a real enterprise identity
 
-Before a security team can govern an agent, the platform has to recognize that agent as a first-class workload instead of a mystery script running under a developer's personal login. Microsoft Agent 365 does not require Copilot Studio or a Microsoft agent SDK to do that. Any Python, Node, or Go agent becomes a governed enterprise entity when you wire up three Entra and Agent 365 primitives:
+Before a security team can govern an agent, the platform has to recognize that agent as a first-class workload instead of a mystery script running under a developer's personal login. Microsoft Agent 365 does not require Copilot Studio or a Microsoft agent SDK to do that. Any Python, Node, or Go agent becomes a governed enterprise entity once you wire three Entra and Microsoft Graph primitives together:
 
-1. **Agent Identity Blueprint (`#microsoft.graph.agentIdentityBlueprint`)**: The reusable template that holds the X.509 Federated Identity (FMI) credential and declares `inheritablePermissions` such as `Tools.ListInvoke.All`, `Agent365.Observability.OtelWrite`, and `Connectivity.Connections.Read`.
-2. **Agent Identity (`#microsoft.graph.agentIdentity`)**: The concrete workload identity issued per agent trust boundary, separating internal operations, customer-facing studio work, and fleet orchestration.
-3. **Converged Agent Registration (`/beta/copilot/agentRegistrations/{id}`)**: The registry record that surfaces each agent in Microsoft 365 Admin Center under `Agents > Registry` and correlates runtime OpenTelemetry (OTel) spans inside Microsoft Defender under `Assets > AI agents`. This endpoint replaces the retired `/beta/agentRegistry/agentInstances` API.
+<Figure size="wide"><Agent365GraphPrimitives /></Figure>
 
 One prerequisite trips up early pilots: identity hygiene. Global Secure Access clients and On-Behalf-Of (OBO) app registrations reject personal Microsoft accounts and external B2B guests. Licensing active native organizational members keeps token flows clean while upstream SaaS accounts (email, CRM, design tools) stay completely decoupled at the gateway layer.
 
@@ -67,9 +65,11 @@ Standardizing two open protocol boundaries solves that problem permanently: **Mo
 
 Three active enforcement planes back up what you just saw:
 
-1. **Identity control**: Conditional Access for Agent IDs (`/beta/identity/conditionalAccess/policies`) targets workload identities through `conditions.clientApplications.includeAgentIdServicePrincipals`. Standard `includeServicePrincipals` rules do not match `#microsoft.graph.agentIdentity` objects.
-2. **Layer 1 wire control**: The GSA MCP Firewall runs default-block with TLS inspection, an explicit allowlist of approved MCP servers, and per-tool blocks on decrypted Streamable HTTP and SSE JSON-RPC `tools/call` traffic. Note one OS boundary: Microsoft Defender for Endpoint (MDE) Plan 2 discovers local AI agents natively on Windows and macOS, while headless Linux and WSL2 containers are invisible to endpoint discovery and rely on the MCP gateway and egress lock.
+1. **Identity control**: Conditional Access for Agent IDs (`/beta/identity/conditionalAccess/policies`) targets workload identities through `conditions.clientApplications.includeAgentIdServicePrincipals`. Standard `includeServicePrincipals` rules do not match Entra Agent Identity workloads.
+2. **Layer 1 wire control**: The GSA MCP Firewall runs default-block with TLS inspection, an explicit allowlist of approved MCP servers, and per-tool blocks on decrypted Streamable HTTP and SSE JSON-RPC `tools/call` traffic.
 3. **Layer 2 gateway control with fail-open resilience**: The LiteLLM MCP Gateway enforces per-key tool scoping (`object_permission`), inline Microsoft Defender `pre_mcp_call` checks (`ThreatProtection.Evaluate.All` via delegated OBO JWT), and deterministic local guardrails (`default_on: true`). Setting `microsoft-agent-365` to `unreachable_fallback: fail_open` guarantees a tenant rotation or transient cloud outage never halts production workflows. In our live drill (`--disable-a365`), the production call returned `HTTP 200`, Arize Phoenix recorded the full trace locally, and the forwarder logged `fail_open_drops: 1`.
+
+<Figure size="text"><Agent365OsBoundaryNote /></Figure>
 
 ```yaml
 # LiteLLM Dual-Guardrail Configuration (Sanitized Excerpt)
@@ -93,7 +93,7 @@ guardrails:
 
 ## Stop a confused deputy from leaking PII across valid tools
 
-Here is the scenario every CISO puts on the whiteboard first. Access control alone cannot stop a confused deputy: an agent holds a valid token, reads a legitimate CRM record or a poisoned email with indirect prompt injection, and tries to pass client PII into an external social-drafting tool or trigger a bulk contact export.
+Access control alone cannot stop a confused deputy: an agent holds a valid token, reads a legitimate CRM record or a poisoned email with indirect prompt injection, and tries to pass client PII into an external social-drafting tool or trigger a bulk contact export.
 
 Prompt instructions will not hold that line. We stack four execution-time barriers instead:
 
@@ -106,7 +106,7 @@ Run through the three live gateway scenarios below to watch the command go in an
 
 <Figure size="wide"><Agent365TerminalReplay /></Figure>
 
-Under the hood, the external-connector PII check is intentionally deterministic and small enough to audit in one screen:
+The external-connector PII check is intentionally deterministic and small enough to audit in one screen:
 
 ```python
 # Deterministic PII Exfiltration Guard on External Connectors (Sanitized Excerpt)
@@ -131,7 +131,7 @@ Those controls are backed by live telemetry verified on November 29, 2026: `15,8
 
 ## Close the last two gaps: shadow MCP servers and public outputs
 
-Once identity, wire filtering, and PII blocks are running, two real-world surfaces remain.
+Once identity, wire filtering, and PII blocks are running, two operational surfaces remain.
 
 ### Bring every MCP server into the registry
 
