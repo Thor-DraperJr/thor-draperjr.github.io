@@ -1,0 +1,525 @@
+---
+// Interactive 3-stage goal cascade for "Goal Methodology".
+// Steps through how a vague wish narrows into a SMART goal and expands into
+// daily tasks that form a repeatable strategy, using the Kings Mountain Marathon example.
+const stages = [
+  {
+    id: 'wish',
+    step: '01',
+    tag: 'Too Broad',
+    label: 'Wish',
+    example: '"Be healthy" or "Lose weight"',
+    diagnosis: 'Bundles multiple large goals into one label. Progress stalls because you cannot tell what to do today or when you are done.',
+    rule: 'Wishes create distraction. Cut them down until only one concrete outcome remains.',
+    items: [
+      { label: 'Scope', value: 'Unbounded (fitness, nutrition, sleep, weight)' },
+      { label: 'Finish line', value: 'None defined' },
+      { label: 'Daily signal', value: 'Ambiguous; easy to drift' },
+    ],
+  },
+  {
+    id: 'goal',
+    step: '02',
+    tag: 'SMART Target',
+    label: 'Goal',
+    example: '"Run the Kings Mountain Marathon on October 9th, 2021"',
+    diagnosis: 'One specific, verifiable outcome with a fixed date. It forces trade-offs and gives every daily habit a clear reason to exist.',
+    rule: 'Goals create tasks. Once the target is concrete, the required work becomes obvious.',
+    smart: [
+      { letter: 'S', name: 'Specific', detail: 'Kings Mountain Marathon' },
+      { letter: 'M', name: 'Measurable', detail: '26.2 miles completed' },
+      { letter: 'A', name: 'Attainable', detail: 'Time to build conditioning' },
+      { letter: 'R', name: 'Relevant', detail: 'Matches values and interest' },
+      { letter: 'T', name: 'Timely', detail: 'October 9th, 2021 deadline' },
+    ],
+  },
+  {
+    id: 'tasks',
+    step: '03',
+    tag: 'Execution Layer',
+    label: 'Tasks to Strategy',
+    example: 'Stretching + 1 gallon of water daily + weekly mileage plan',
+    diagnosis: 'Daily activities are not goals on their own. Grouped in service of one SMART goal, they become the strategy that gets you from point A to point B.',
+    rule: 'Tasks do not create goals. Anchor every recurring habit to the target it serves.',
+    items: [
+      { label: 'Task 1', value: 'Register for the race and lock the calendar' },
+      { label: 'Task 2', value: 'Follow a structured weekly training plan' },
+      { label: 'Task 3', value: 'Routine stretching and daily hydration' },
+    ],
+  },
+];
+---
+
+<figure
+  class="gc-fig"
+  data-goal-cascade
+  aria-labelledby="gc-heading"
+>
+  <header class="gc-header">
+    <span class="gc-eyebrow">Goal Clarity Cascade</span>
+    <h3 id="gc-heading" class="gc-title">Narrow a wish into a SMART goal, then derive the tasks</h3>
+    <p class="gc-sub">
+      Step through the Kings Mountain Marathon example to see where most lists break down and how goals generate strategy.
+    </p>
+  </header>
+
+  <div class="gc-controls" role="toolbar" aria-label="Goal cascade stages">
+    <div class="gc-tabs" role="tablist" aria-label="Select cascade stage">
+      {stages.map((stage, idx) => (
+        <button
+          type="button"
+          class={`gc-tab ${idx === 1 ? 'is-active' : ''}`}
+          role="tab"
+          aria-selected={idx === 1 ? 'true' : 'false'}
+          data-gc-stage={stage.id}
+        >
+          <span class="gc-tab-step">{stage.step}</span>
+          <span>{stage.label}</span>
+        </button>
+      ))}
+    </div>
+    <button type="button" class="gc-replay" data-gc-replay>
+      Replay cascade
+    </button>
+  </div>
+
+  <div class="gc-rail" aria-hidden="true">
+    <div class="gc-node" data-gc-node="wish">
+      <span class="gc-node-num">01</span>
+      <span class="gc-node-name">Wish</span>
+    </div>
+    <span class="gc-connector"></span>
+    <div class="gc-node is-active" data-gc-node="goal">
+      <span class="gc-node-num">02</span>
+      <span class="gc-node-name">SMART Goal</span>
+    </div>
+    <span class="gc-connector"></span>
+    <div class="gc-node" data-gc-node="tasks">
+      <span class="gc-node-num">03</span>
+      <span class="gc-node-name">Tasks / Strategy</span>
+    </div>
+  </div>
+
+  <div class="gc-panels">
+    {stages.map((stage, idx) => (
+      <section
+        class={`gc-panel ${idx === 1 ? 'is-active' : ''}`}
+        role="tabpanel"
+        data-gc-panel={stage.id}
+        hidden={idx !== 1}
+      >
+        <div class="gc-panel-top">
+          <span class={`gc-badge gc-badge--${stage.id}`}>{stage.tag}</span>
+          <p class="gc-example">{stage.example}</p>
+        </div>
+
+        <p class="gc-diagnosis">{stage.diagnosis}</p>
+
+        {stage.smart ? (
+          <div class="gc-smart-grid" aria-label="SMART criteria breakdown">
+            {stage.smart.map((c, ci) => (
+              <div class="gc-smart-card" style={`--gc-delay: ${ci * 90}ms`}>
+                <span class="gc-smart-letter">{c.letter}</span>
+                <span class="gc-smart-name">{c.name}</span>
+                <span class="gc-smart-detail">{c.detail}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <dl class="gc-list">
+            {stage.items?.map((item, ii) => (
+              <div class="gc-list-row" style={`--gc-delay: ${ii * 90}ms`}>
+                <dt>{item.label}</dt>
+                <dd>{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <p class="gc-rule">{stage.rule}</p>
+      </section>
+    ))}
+  </div>
+
+  <figcaption class="gc-caption">
+    Goals sit between wishes and daily tasks: specific enough to verify, broad enough to organize a multi-month strategy.
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll('[data-goal-cascade]').forEach((root) => {
+    const order = ['wish', 'goal', 'tasks'];
+    const tabs = [...root.querySelectorAll('[data-gc-stage]')];
+    const panels = [...root.querySelectorAll('[data-gc-panel]')];
+    const nodes = [...root.querySelectorAll('[data-gc-node]')];
+    const replayBtn = root.querySelector('[data-gc-replay]');
+    let timers = [];
+
+    const clearTimers = () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers = [];
+    };
+
+    const setStage = (stageId) => {
+      tabs.forEach((tab) => {
+        const active = tab.getAttribute('data-gc-stage') === stageId;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((panel) => {
+        const active = panel.getAttribute('data-gc-panel') === stageId;
+        panel.classList.toggle('is-active', active);
+        panel.hidden = !active;
+      });
+      nodes.forEach((node) => {
+        const active = node.getAttribute('data-gc-node') === stageId;
+        node.classList.toggle('is-active', active);
+      });
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        clearTimers();
+        const id = tab.getAttribute('data-gc-stage');
+        if (id) setStage(id);
+      });
+    });
+
+    if (replayBtn) {
+      replayBtn.addEventListener('click', () => {
+        clearTimers();
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          setStage('goal');
+          return;
+        }
+        order.forEach((id, idx) => {
+          const t = window.setTimeout(() => setStage(id), idx * 1400);
+          timers.push(t);
+        });
+      });
+    }
+  });
+</script>
+
+<style>
+  .gc-fig {
+    container-type: inline-size;
+    margin: 0;
+    box-sizing: border-box;
+    width: 100%;
+    background: #fbfaf3;
+    color: #10262e;
+    border: 1px solid #c9d5cf;
+    border-radius: 16px;
+    overflow: hidden;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+    box-shadow: 0 18px 44px rgba(4, 27, 35, 0.08);
+  }
+  .gc-fig * {
+    box-sizing: border-box;
+  }
+  .gc-fig :is(h3, p, dl, dt, dd) {
+    margin: 0;
+  }
+
+  .gc-header {
+    padding: clamp(1.1rem, 0.8rem + 1.5cqw, 1.8rem);
+    background: linear-gradient(135deg, #062a36 0%, #006e93 100%);
+    color: #fbfaf3;
+  }
+  .gc-eyebrow {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff3b2;
+  }
+  .gc-title {
+    margin-top: 0.35rem;
+    font-size: clamp(1.08rem, 0.9rem + 1cqw, 1.45rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  .gc-sub {
+    margin-top: 0.45rem;
+    font-size: clamp(0.84rem, 0.78rem + 0.3cqw, 0.96rem);
+    line-height: 1.45;
+    color: #d9ecd4;
+    max-width: 62ch;
+  }
+
+  .gc-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem clamp(1.1rem, 0.8rem + 1.5cqw, 1.8rem);
+    background: #f3f6ef;
+    border-bottom: 1px solid #d5e1da;
+  }
+  .gc-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .gc-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.8rem;
+    border: 1px solid #b8cbc2;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #10262e;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+  .gc-tab:hover {
+    border-color: #006e93;
+  }
+  .gc-tab.is-active {
+    background: #006e93;
+    border-color: #006e93;
+    color: #ffffff;
+  }
+  .gc-tab-step {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.1rem 0.35rem;
+    border-radius: 999px;
+    background: #a0d2a8;
+    color: #062a36;
+  }
+  .gc-tab.is-active .gc-tab-step {
+    background: #fff3b2;
+    color: #062a36;
+  }
+
+  .gc-replay {
+    padding: 0.42rem 0.85rem;
+    border: 1px solid #009087;
+    border-radius: 999px;
+    background: transparent;
+    color: #006e63;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .gc-replay:hover {
+    background: #009087;
+    color: #ffffff;
+  }
+
+  .gc-rail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.9rem clamp(1.1rem, 0.8rem + 1.5cqw, 1.8rem) 0.25rem;
+  }
+  .gc-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid #cfdcd5;
+    background: #f6f2e2;
+    color: #3d5560;
+    font-size: 0.76rem;
+    font-weight: 700;
+    transition: transform 220ms ease, background-color 220ms ease, border-color 220ms ease;
+  }
+  .gc-node.is-active {
+    background: #fff3b2;
+    border-color: #006e93;
+    color: #062a36;
+    transform: translateY(-2px);
+  }
+  .gc-node-num {
+    font-weight: 800;
+    color: #006e93;
+  }
+  .gc-connector {
+    flex: 1 1 20px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, #009087 0 6px, transparent 6px 11px);
+  }
+
+  .gc-panels {
+    padding: clamp(1rem, 0.75rem + 1.2cqw, 1.6rem) clamp(1.1rem, 0.8rem + 1.5cqw, 1.8rem);
+  }
+  .gc-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    animation: gc-fade 240ms ease both;
+  }
+  .gc-panel[hidden] {
+    display: none;
+  }
+  .gc-panel-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+  .gc-badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .gc-badge--wish {
+    background: #fff3b2;
+    color: #062a36;
+  }
+  .gc-badge--goal {
+    background: #006e93;
+    color: #ffffff;
+  }
+  .gc-badge--tasks {
+    background: #009087;
+    color: #ffffff;
+  }
+  .gc-example {
+    font-size: clamp(0.98rem, 0.88rem + 0.5cqw, 1.18rem);
+    font-weight: 800;
+    color: #062a36;
+  }
+  .gc-diagnosis {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #2c444e;
+  }
+
+  .gc-smart-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .gc-smart-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.7rem;
+    border-radius: 10px;
+    background: #edf6ee;
+    border: 1px solid #a0d2a8;
+    animation: gc-rise 280ms ease both;
+    animation-delay: var(--gc-delay, 0ms);
+  }
+  .gc-smart-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 6px;
+    background: #006e93;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+  .gc-smart-name {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #062a36;
+  }
+  .gc-smart-detail {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: #2c444e;
+  }
+
+  .gc-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .gc-list-row {
+    padding: 0.7rem 0.8rem;
+    border-radius: 10px;
+    background: #f3f6ef;
+    border: 1px solid #c9dad0;
+    animation: gc-rise 280ms ease both;
+    animation-delay: var(--gc-delay, 0ms);
+  }
+  .gc-list-row dt {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #006e93;
+  }
+  .gc-list-row dd {
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: #10262e;
+  }
+
+  .gc-rule {
+    padding: 0.65rem 0.85rem;
+    border-left: 3px solid #009087;
+    background: #fff3b2;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #062a36;
+  }
+
+  .gc-caption {
+    padding: 0.75rem clamp(1.1rem, 0.8rem + 1.5cqw, 1.8rem);
+    border-top: 1px solid #d5e1da;
+    background: #f3f6ef;
+    font-size: 0.8rem;
+    color: #3d5560;
+  }
+
+  @keyframes gc-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes gc-rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @container (max-width: 680px) {
+    .gc-smart-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gc-list {
+      grid-template-columns: 1fr;
+    }
+    .gc-rail {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gc-panel,
+    .gc-smart-card,
+    .gc-list-row {
+      animation: none;
+    }
+    .gc-node,
+    .gc-tab,
+    .gc-replay {
+      transition: none;
+    }
+  }
+</style>

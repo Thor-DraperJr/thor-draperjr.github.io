@@ -1,0 +1,488 @@
+---
+const levels = [
+  {
+    level: '1',
+    label: 'Level 1',
+    subscription: 'Required subscription',
+    source: 'Closed source',
+    stance: 'Vendor-locked baseline',
+    summary: 'Ongoing payment is required for core features and the vendor controls the proprietary code.',
+    dependency: 'Active subscription, vendor cloud uptime, and proprietary software.',
+    exitPath: 'Audit the features your household uses, verify a local replacement, and test recovery before canceling.',
+    examples: [
+      {
+        name: 'Subscription camera plan',
+        layer: 'Cloud storage & alerts',
+        status: 'Moving away from',
+      },
+      {
+        name: 'Cloud-polled integrations',
+        layer: 'Ecobee / Google Assistant cloud link',
+        status: 'Cloud dependency remains',
+      },
+    ],
+  },
+  {
+    level: '2',
+    label: 'Level 2',
+    subscription: 'No required subscription',
+    source: 'Closed source',
+    stance: 'Legitimate progress',
+    summary: 'Required recurring fees are gone and local operation works, while the vendor still owns the app or firmware.',
+    dependency: 'Vendor firmware updates, proprietary app maintenance, and future security patches.',
+    exitPath: 'Local video feeds and alternative clients (Reolink), or plain local Markdown files readable in any editor (Obsidian).',
+    examples: [
+      {
+        name: 'Reolink camera',
+        layer: 'Local camera integration',
+        status: 'Stepping stone',
+      },
+      {
+        name: 'Obsidian',
+        layer: 'Local Markdown note editor',
+        status: 'In place',
+      },
+      {
+        name: 'LIFX & Lutron Caseta',
+        layer: 'Local control paths',
+        status: 'Keep useful hardware',
+      },
+    ],
+  },
+  {
+    level: '3',
+    label: 'Level 3',
+    subscription: 'No required subscription',
+    source: 'Open source (FOSS)',
+    stance: 'Preferred direction',
+    summary: 'No required subscription plus the four software freedoms: run, study, modify, and share. Optional paid hosting does not lower the score.',
+    dependency: 'Local hardware, power, storage, backups, maintenance time, and any closed downstream device firmware.',
+    exitPath: 'Independent operation and third-party or community maintenance even if the original vendor disappears.',
+    examples: [
+      {
+        name: 'Home Assistant',
+        layer: 'Controller layer',
+        status: 'In place',
+      },
+      {
+        name: 'Frigate (MIT)',
+        layer: 'Local recording & detection',
+        status: 'Next target',
+      },
+      {
+        name: 'ESPHome (GPLv3 / MIT)',
+        layer: 'Low-voltage sensor firmware',
+        status: 'Next target',
+      },
+    ],
+  },
+] as const;
+---
+
+<figure
+  class="di-matrix"
+  data-di-matrix
+  aria-labelledby="di-matrix-heading"
+>
+  <header class="di-header">
+    <div>
+      <span class="di-eyebrow">Interactive Rubric Companion</span>
+      <h3 id="di-matrix-heading">Filter by sovereignty level to inspect dependencies and exit paths</h3>
+    </div>
+
+    <div class="di-filters" role="group" aria-label="Filter digital sovereignty levels">
+      <button type="button" class="di-filter is-active" data-di-filter="all" aria-pressed="true">All Levels</button>
+      <button type="button" class="di-filter" data-di-filter="1" aria-pressed="false">Level 1</button>
+      <button type="button" class="di-filter" data-di-filter="2" aria-pressed="false">Level 2</button>
+      <button type="button" class="di-filter" data-di-filter="3" aria-pressed="false">Level 3</button>
+    </div>
+  </header>
+
+  <div class="di-grid" data-di-grid>
+    {levels.map((item) => (
+      <article class={`di-card di-card--l${item.level}`} data-di-level={item.level}>
+        <div class="di-card-top">
+          <span class="di-level-badge">{item.label}</span>
+          <span class="di-stance">{item.stance}</span>
+        </div>
+
+        <div class="di-criteria">
+          <span class="di-pill">{item.subscription}</span>
+          <span class="di-pill">{item.source}</span>
+        </div>
+
+        <p class="di-summary">{item.summary}</p>
+
+        <dl class="di-notes">
+          <div>
+            <dt>Remaining dependency</dt>
+            <dd>{item.dependency}</dd>
+          </div>
+          <div>
+            <dt>Exit path</dt>
+            <dd>{item.exitPath}</dd>
+          </div>
+        </dl>
+
+        <div class="di-examples">
+          <span class="di-examples-label">Scored by layer</span>
+          <ul>
+            {item.examples.map((ex) => (
+              <li>
+                <strong>{ex.name}</strong>
+                <span class="di-ex-meta">{ex.layer} &middot; {ex.status}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <figcaption>
+    Score the specific software or firmware layer, not the brand. A Level 3 controller paired with a Level 2 camera is a deliberate, practical step.
+  </figcaption>
+</figure>
+
+<style>
+  .di-matrix {
+    --di-antwerp: #006e93;
+    --di-benzol: #009087;
+    --di-cobalt: #a0d2a8;
+    --di-lemon: #fff3b2;
+    --di-night: #062a36;
+    --di-ink: #10262e;
+    --di-muted: #3d5560;
+    --di-paper: #fbfaf3;
+    --di-warm: #f6f2e2;
+    --di-line: rgba(16, 38, 46, 0.14);
+
+    margin: 0;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid var(--di-line);
+    border-radius: 18px;
+    background: linear-gradient(160deg, var(--di-paper) 0%, var(--di-warm) 100%);
+    color: var(--di-ink);
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .di-matrix * {
+    box-sizing: border-box;
+  }
+
+  .di-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .di-eyebrow {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--di-antwerp);
+    margin-bottom: 0.45rem;
+  }
+
+  .di-header h3 {
+    margin: 0;
+    font-size: clamp(1.16rem, 2.2vw, 1.42rem);
+    line-height: 1.25;
+    color: var(--di-ink);
+  }
+
+  .di-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .di-filter {
+    appearance: none;
+    border: 1px solid var(--di-line);
+    background: var(--di-paper);
+    color: var(--di-ink);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  .di-filter:hover {
+    border-color: var(--di-benzol);
+    color: var(--di-benzol);
+  }
+
+  .di-filter.is-active {
+    background: var(--di-night);
+    border-color: var(--di-night);
+    color: var(--di-lemon);
+  }
+
+  .di-filter:focus-visible {
+    outline: 3px solid var(--di-antwerp);
+    outline-offset: 2px;
+  }
+
+  .di-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .di-grid.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .di-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.2rem 1.15rem;
+    border-radius: 14px;
+    border: 1px solid var(--di-line);
+    background: var(--di-paper);
+    transition: transform 180ms ease, border-color 180ms ease;
+  }
+
+  .di-card[hidden] {
+    display: none;
+  }
+
+  .di-card--l1 {
+    border-top: 4px solid var(--di-antwerp);
+  }
+
+  .di-card--l2 {
+    border-top: 4px solid var(--di-benzol);
+  }
+
+  .di-card--l3 {
+    background: var(--di-night);
+    border-color: var(--di-night);
+    border-top: 4px solid var(--di-cobalt);
+    color: var(--di-paper);
+  }
+
+  .di-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .di-level-badge {
+    font-size: 0.84rem;
+    font-weight: 800;
+    padding: 0.22rem 0.68rem;
+    border-radius: 999px;
+    background: var(--di-antwerp);
+    color: #ffffff;
+  }
+
+  .di-card--l2 .di-level-badge {
+    background: var(--di-benzol);
+  }
+
+  .di-card--l3 .di-level-badge {
+    background: var(--di-lemon);
+    color: var(--di-night);
+  }
+
+  .di-stance {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--di-muted);
+  }
+
+  .di-card--l3 .di-stance {
+    color: var(--di-cobalt);
+  }
+
+  .di-criteria {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .di-pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.22rem 0.55rem;
+    border-radius: 6px;
+    background: rgba(16, 38, 46, 0.07);
+    color: var(--di-ink);
+  }
+
+  .di-card--l3 .di-pill {
+    background: rgba(160, 210, 168, 0.16);
+    color: var(--di-paper);
+  }
+
+  .di-summary {
+    margin: 0 0 0.95rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .di-notes {
+    margin: 0 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--di-line);
+  }
+
+  .di-card--l3 .di-notes {
+    border-top-color: rgba(160, 210, 168, 0.24);
+  }
+
+  .di-notes dt {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--di-antwerp);
+    margin-bottom: 0.2rem;
+  }
+
+  .di-card--l2 .di-notes dt {
+    color: var(--di-benzol);
+  }
+
+  .di-card--l3 .di-notes dt {
+    color: var(--di-lemon);
+  }
+
+  .di-notes dd {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.48;
+  }
+
+  .di-examples {
+    margin-top: auto;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--di-line);
+  }
+
+  .di-card--l3 .di-examples {
+    border-top-color: rgba(160, 210, 168, 0.24);
+  }
+
+  .di-examples-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--di-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .di-card--l3 .di-examples-label {
+    color: var(--di-cobalt);
+  }
+
+  .di-examples ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .di-examples li {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+    background: rgba(16, 38, 46, 0.04);
+  }
+
+  .di-card--l3 .di-examples li {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .di-ex-meta {
+    font-size: 0.74rem;
+    color: var(--di-muted);
+  }
+
+  .di-card--l3 .di-ex-meta {
+    color: var(--di-cobalt);
+  }
+
+  .di-matrix figcaption {
+    margin-top: 1.15rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--di-muted);
+  }
+
+  @media (max-width: 920px) {
+    .di-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .di-filter,
+    .di-card {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function initDigitalIndependenceMatrix() {
+    document.querySelectorAll<HTMLElement>('[data-di-matrix]').forEach((root) => {
+      if (root.dataset.diBound === 'true') return;
+      root.dataset.diBound = 'true';
+
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-di-filter]'));
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-di-level]'));
+      const grid = root.querySelector<HTMLElement>('[data-di-grid]');
+
+      function applyFilter(val: string) {
+        buttons.forEach((btn) => {
+          const active = btn.dataset.diFilter === val;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        cards.forEach((card) => {
+          const show = val === 'all' || card.dataset.diLevel === val;
+          card.hidden = !show;
+        });
+
+        grid?.classList.toggle('is-single', val !== 'all');
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyFilter(btn.dataset.diFilter ?? 'all');
+        });
+      });
+    });
+  }
+
+  initDigitalIndependenceMatrix();
+  document.addEventListener('astro:page-load', initDigitalIndependenceMatrix);
+</script>

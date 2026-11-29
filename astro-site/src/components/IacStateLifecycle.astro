@@ -1,0 +1,667 @@
+---
+// Interactive declarative IaC lifecycle toggle: Plan -> Apply -> Drift Detection.
+// Styled with Wada Sanzo #281 palette (#006E93, #009087, #A0D2A8, #FFF3B2).
+
+const modes = {
+  plan: {
+    id: 'plan',
+    tab: '1. Plan (What-If)',
+    badge: 'Dry-run evaluation',
+    headline: 'Compare Git template against live Azure state before changing anything',
+    description:
+      'Azure Resource Manager reads azuredeploy.json plus azuredeploy.parameters.json and diffs them against the target resource group. No live resources are touched.',
+    statusLabel: 'PLANNED DIFF',
+    statusTone: 'blue',
+    terminalTitle: 'az deployment group what-if --resource-group pipeline',
+    lines: [
+      { kind: 'cmd', text: '$ New-AzResourceGroupDeployment -WhatIf -TemplateFile azuredeploy.json -TemplateParameterFile azuredeploy.parameters.json' },
+      { kind: 'info', text: 'Scope: /subscriptions/<id>/resourceGroups/pipeline' },
+      { kind: 'add', text: '+ Microsoft.Storage/storageAccounts/thordraperjrpipeline' },
+      { kind: 'add', text: '    location: "eastus"  sku.name: "Standard_LRS"  kind: "StorageV2"' },
+      { kind: 'ok', text: 'Resource changes: 1 to create, 0 to modify, 0 to delete.' },
+    ],
+  },
+  apply: {
+    id: 'apply',
+    tab: '2. Apply (Deploy)',
+    badge: 'Idempotent convergence',
+    headline: 'GitHub Actions pushes the approved template and converges Azure to match',
+    description:
+      'On push to master, the workflow authenticates with the scoped service principal and runs azure/arm-deploy@v1. Re-running the same commit produces the same result.',
+    statusLabel: 'CONVERGED',
+    statusTone: 'green',
+    terminalTitle: 'github-actions / deploy-template',
+    lines: [
+      { kind: 'cmd', text: '$ azure/login@v1 -> Service Principal (Contributor on rg/pipeline)' },
+      { kind: 'cmd', text: '$ azure/arm-deploy@v1 -> ./azuredeploy.json + ./azuredeploy.parameters.json' },
+      { kind: 'ok', text: '[OK] Microsoft.Storage/storageAccounts/thordraperjrpipeline -> Succeeded' },
+      { kind: 'info', text: 'Deployment record written to pipeline / Deployments history.' },
+      { kind: 'ok', text: 'Desired state == Live state. Zero manual portal clicks.' },
+    ],
+  },
+  drift: {
+    id: 'drift',
+    tab: '3. Drift Detection',
+    badge: 'Out-of-band change caught',
+    headline: 'Manual portal edits break parity until the next pipeline run restores it',
+    description:
+      'Someone changes the storage account SKU in the Azure portal from Standard_LRS to Standard_GRS. The next What-If or pipeline run flags the mismatch and reconciles it back to code.',
+    statusLabel: 'DRIFT DETECTED',
+    statusTone: 'warn',
+    terminalTitle: 'drift-check / desired-vs-live',
+    lines: [
+      { kind: 'warn', text: '! Manual portal change detected on thordraperjrpipeline' },
+      { kind: 'diff', text: '~ sku.name: "Standard_GRS" (live) => "Standard_LRS" (azuredeploy.parameters.json)' },
+      { kind: 'info', text: 'Source of truth remains the Git repository, not the portal click.' },
+      { kind: 'cmd', text: '$ Re-run GitHub Actions workflow to reconcile live state -> Standard_LRS' },
+      { kind: 'ok', text: '[RECONCILED] Environment restored to version-controlled template.' },
+    ],
+  },
+} as const;
+---
+
+<figure
+  class="iac-life"
+  data-iac-life
+  data-mode="plan"
+  aria-labelledby="iac-life-heading"
+>
+  <header class="iac-header">
+    <span class="iac-kicker">Interactive State Model / Declarative IaC</span>
+    <h3 id="iac-life-heading">Plan, Apply, and Drift Detection in one loop</h3>
+    <p class="iac-takeaway">
+      Imperative scripts list steps; declarative templates declare the destination. Switch modes to see how Git, GitHub Actions, and Azure Resource Manager keep live infrastructure aligned with code.
+    </p>
+  </header>
+
+  <div class="iac-controls" role="toolbar" aria-label="IaC lifecycle stages">
+    <div class="iac-tabs" role="tablist" aria-label="Select IaC lifecycle mode">
+      <button type="button" class="iac-tab is-active" role="tab" aria-selected="true" data-iac-mode="plan">
+        1. Plan (What-If)
+      </button>
+      <button type="button" class="iac-tab" role="tab" aria-selected="false" data-iac-mode="apply">
+        2. Apply (Deploy)
+      </button>
+      <button type="button" class="iac-tab" role="tab" aria-selected="false" data-iac-mode="drift">
+        3. Drift Detection
+      </button>
+    </div>
+    <button type="button" class="iac-cycle" data-iac-cycle>
+      Cycle all 3
+    </button>
+  </div>
+
+  <div class="iac-body">
+    <div class="iac-diagram-wrap">
+      <svg
+        class="iac-svg"
+        viewBox="0 0 760 220"
+        role="img"
+        aria-label="Declarative IaC loop connecting Git Repo templates, GitHub Actions pipeline, Azure Resource Manager, and Live Resource Group with a drift feedback arrow."
+      >
+        <defs>
+          <marker id="iac-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#006e93" />
+          </marker>
+          <marker id="iac-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#009087" />
+          </marker>
+          <marker id="iac-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#b3261e" />
+          </marker>
+        </defs>
+
+        <!-- Forward edges -->
+        <path class="edge edge--plan" d="M 184 86 L 236 86" marker-end="url(#iac-arr-blue)" />
+        <path class="edge edge--apply" d="M 396 86 L 448 86" marker-end="url(#iac-arr-green)" />
+        <path class="edge edge--apply" d="M 592 86 L 620 86" marker-end="url(#iac-arr-green)" />
+
+        <!-- Drift / compare feedback arc -->
+        <path
+          class="edge edge--drift"
+          d="M 678 136 L 678 184 L 520 184 L 520 138"
+          marker-end="url(#iac-arr-warn)"
+        />
+        <text x="598" y="202" text-anchor="middle" class="svg-drift-label">State diff &amp; drift check</text>
+
+        <!-- Node 1: Git Repo -->
+        <g class="iac-node iac-node--git">
+          <rect x="20" y="38" width="164" height="96" rx="10" />
+          <text x="34" y="62" class="svg-kicker">SOURCE OF TRUTH</text>
+          <text x="34" y="84" class="svg-title">Git Repository</text>
+          <text x="34" y="104" class="svg-sub">azuredeploy.json</text>
+          <text x="34" y="120" class="svg-sub">parameters.json</text>
+        </g>
+
+        <!-- Node 2: GitHub Actions -->
+        <g class="iac-node iac-node--gha">
+          <rect x="240" y="38" width="156" height="96" rx="10" />
+          <text x="254" y="62" class="svg-kicker">CI/CD RUNNER</text>
+          <text x="254" y="84" class="svg-title">GitHub Actions</text>
+          <text x="254" y="104" class="svg-sub">on: push (master)</text>
+          <text x="254" y="120" class="svg-sub">Service Principal</text>
+        </g>
+
+        <!-- Node 3: ARM Engine -->
+        <g class="iac-node iac-node--arm">
+          <rect x="452" y="38" width="140" height="96" rx="10" />
+          <text x="466" y="62" class="svg-kicker svg-kicker--light">CONTROL PLANE</text>
+          <text x="466" y="84" class="svg-title svg-title--light">ARM Engine</text>
+          <text x="466" y="104" class="svg-sub svg-sub--light">Validates &amp; diffs</text>
+          <text x="466" y="120" class="svg-sub svg-sub--light">desired state</text>
+        </g>
+
+        <!-- Node 4: Live RG -->
+        <g class="iac-node iac-node--rg">
+          <rect x="624" y="38" width="116" height="96" rx="10" />
+          <text x="636" y="62" class="svg-kicker">LIVE CLOUD</text>
+          <text x="636" y="84" class="svg-title">RG: pipeline</text>
+          <text x="636" y="104" class="svg-sub">Storage Acct</text>
+          <text x="636" y="120" class="svg-sub" data-svg-sku>Standard_LRS</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="iac-detail-grid" aria-live="polite">
+      <div class="iac-narrative">
+        <div class="narrative-top">
+          <span class="mode-badge" data-iac-badge>{modes.plan.badge}</span>
+          <span class="status-pill status-pill--blue" data-iac-status>{modes.plan.statusLabel}</span>
+        </div>
+        <h4 data-iac-headline>{modes.plan.headline}</h4>
+        <p data-iac-desc>{modes.plan.description}</p>
+      </div>
+
+      <div class="iac-terminal">
+        <div class="term-bar">
+          <span class="term-dot"></span>
+          <span class="term-dot"></span>
+          <span class="term-dot"></span>
+          <span class="term-title" data-term-title>{modes.plan.terminalTitle}</span>
+        </div>
+        <div class="term-body" data-term-body>
+          {modes.plan.lines.map((line) => (
+            <div class={`term-line term-line--${line.kind}`}>{line.text}</div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="iac-caption">
+    Declarative ARM templates turn infrastructure changes into repeatable pull-and-push workflows instead of one-off portal clicks.
+  </figcaption>
+</figure>
+
+<script define:vars={{ modes }}>
+  function initIacLife() {
+    const roots = document.querySelectorAll('[data-iac-life]');
+    roots.forEach((root) => {
+      if (root.getAttribute('data-bound') === 'true') return;
+      root.setAttribute('data-bound', 'true');
+
+      const tabs = Array.from(root.querySelectorAll('[data-iac-mode]'));
+      const cycleBtn = root.querySelector('[data-iac-cycle]');
+      const badgeEl = root.querySelector('[data-iac-badge]');
+      const statusEl = root.querySelector('[data-iac-status]');
+      const headlineEl = root.querySelector('[data-iac-headline]');
+      const descEl = root.querySelector('[data-iac-desc]');
+      const termTitleEl = root.querySelector('[data-term-title]');
+      const termBodyEl = root.querySelector('[data-term-body]');
+      const skuEl = root.querySelector('[data-svg-sku]');
+
+      const order = ['plan', 'apply', 'drift'];
+      let timer = null;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const setMode = (modeKey) => {
+        const data = modes[modeKey];
+        if (!data) return;
+
+        root.setAttribute('data-mode', modeKey);
+
+        tabs.forEach((tab) => {
+          const active = tab.getAttribute('data-iac-mode') === modeKey;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        if (badgeEl) badgeEl.textContent = data.badge;
+        if (statusEl) {
+          statusEl.textContent = data.statusLabel;
+          statusEl.className = `status-pill status-pill--${data.statusTone}`;
+        }
+        if (headlineEl) headlineEl.textContent = data.headline;
+        if (descEl) descEl.textContent = data.description;
+        if (termTitleEl) termTitleEl.textContent = data.terminalTitle;
+        if (skuEl) skuEl.textContent = modeKey === 'drift' ? 'Standard_GRS (!)' : 'Standard_LRS';
+
+        if (termBodyEl) {
+          termBodyEl.innerHTML = '';
+          data.lines.forEach((line) => {
+            const div = document.createElement('div');
+            div.className = `term-line term-line--${line.kind}`;
+            div.textContent = line.text;
+            termBodyEl.appendChild(div);
+          });
+        }
+      };
+
+      const stopCycle = () => {
+        if (timer) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          stopCycle();
+          setMode(tab.getAttribute('data-iac-mode'));
+        });
+      });
+
+      cycleBtn?.addEventListener('click', () => {
+        stopCycle();
+        let idx = 0;
+        setMode(order[0]);
+        if (reducedMotion) return;
+        timer = window.setInterval(() => {
+          idx += 1;
+          if (idx >= order.length) {
+            stopCycle();
+            return;
+          }
+          setMode(order[idx]);
+        }, 1800);
+      });
+    });
+  }
+
+  initIacLife();
+  document.addEventListener('astro:page-load', initIacLife);
+</script>
+
+<style>
+  .iac-life {
+    --i-antwerp: #006e93;
+    --i-benzol: #009087;
+    --i-cobalt: #a0d2a8;
+    --i-lemon: #fff3b2;
+    --i-stage: #062a36;
+    --i-ink: #10262e;
+    --i-muted: #46606b;
+    --i-paper: #fbfaf3;
+    --i-sand: #f2ecda;
+    --i-border: #d4cebc;
+    --i-warn: #b3261e;
+
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    background: var(--i-paper);
+    color: var(--i-ink);
+    border: 1px solid var(--i-border);
+    border-radius: 14px;
+    overflow: hidden;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+
+  .iac-life * {
+    box-sizing: border-box;
+  }
+
+  .iac-life :is(h3, h4, p) {
+    margin: 0;
+  }
+
+  .iac-header {
+    padding: clamp(20px, 2.8vw, 30px);
+    background: var(--i-stage);
+    color: #fbfaf3;
+  }
+
+  .iac-kicker {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--i-cobalt);
+    margin-bottom: 8px;
+  }
+
+  .iac-header h3 {
+    font-size: clamp(21px, 2.5vw, 28px);
+    line-height: 1.2;
+    color: #ffffff;
+    margin-bottom: 8px;
+  }
+
+  .iac-takeaway {
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 66ch;
+    color: #dbe9ec;
+  }
+
+  .iac-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px clamp(16px, 2.5vw, 24px);
+    background: var(--i-sand);
+    border-bottom: 1px solid var(--i-border);
+  }
+
+  .iac-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .iac-tab {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid #b8c4c2;
+    background: #ffffff;
+    color: var(--i-ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  .iac-tab:hover {
+    border-color: var(--i-antwerp);
+  }
+
+  .iac-tab.is-active {
+    background: var(--i-antwerp);
+    border-color: var(--i-antwerp);
+    color: #ffffff;
+  }
+
+  .iac-cycle {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--i-benzol);
+    background: var(--i-benzol);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .iac-cycle:hover {
+    background: #00736c;
+  }
+
+  .iac-body {
+    padding: 16px clamp(16px, 2.5vw, 24px) 20px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .iac-diagram-wrap {
+    overflow-x: auto;
+  }
+
+  .iac-svg {
+    display: block;
+    width: 100%;
+    min-width: 620px;
+    height: auto;
+  }
+
+  .edge {
+    fill: none;
+    stroke: #b5c5c7;
+    stroke-width: 2.5;
+    stroke-dasharray: 5 4;
+    transition: stroke 240ms ease, opacity 240ms ease;
+  }
+
+  .iac-life[data-mode='plan'] .edge--plan {
+    stroke: var(--i-antwerp);
+    stroke-dasharray: none;
+  }
+
+  .iac-life[data-mode='apply'] .edge--plan,
+  .iac-life[data-mode='apply'] .edge--apply {
+    stroke: var(--i-benzol);
+    stroke-dasharray: none;
+  }
+
+  .iac-life[data-mode='drift'] .edge--drift {
+    stroke: var(--i-warn);
+    stroke-dasharray: none;
+    stroke-width: 3;
+  }
+
+  .svg-drift-label {
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--i-muted);
+  }
+
+  .iac-life[data-mode='drift'] .svg-drift-label {
+    fill: var(--i-warn);
+  }
+
+  .iac-node rect {
+    fill: #ffffff;
+    stroke: #b5c5c7;
+    stroke-width: 2;
+    transition: fill 220ms ease, stroke 220ms ease;
+  }
+
+  .iac-node--arm rect {
+    fill: var(--i-stage);
+    stroke: var(--i-antwerp);
+  }
+
+  .iac-life[data-mode='plan'] .iac-node--git rect {
+    stroke: var(--i-antwerp);
+    fill: #eef6f9;
+  }
+
+  .iac-life[data-mode='apply'] .iac-node--gha rect,
+  .iac-life[data-mode='apply'] .iac-node--rg rect {
+    stroke: var(--i-benzol);
+    fill: #eef7f4;
+  }
+
+  .iac-life[data-mode='drift'] .iac-node--rg rect {
+    stroke: var(--i-warn);
+    fill: #fdf1f0;
+  }
+
+  .svg-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    fill: var(--i-antwerp);
+  }
+
+  .svg-kicker--light {
+    fill: var(--i-cobalt);
+  }
+
+  .svg-title {
+    font-size: 14px;
+    font-weight: 800;
+    fill: var(--i-ink);
+  }
+
+  .svg-title--light {
+    fill: #ffffff;
+  }
+
+  .svg-sub {
+    font-size: 11px;
+    fill: var(--i-muted);
+  }
+
+  .svg-sub--light {
+    fill: #d8e6ea;
+  }
+
+  .iac-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .iac-narrative {
+    padding: 16px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid var(--i-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .narrative-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mode-badge {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--i-lemon);
+    color: var(--i-stage);
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .status-pill--blue {
+    background: rgba(0, 110, 147, 0.14);
+    color: var(--i-antwerp);
+  }
+
+  .status-pill--green {
+    background: rgba(0, 144, 135, 0.16);
+    color: #006b64;
+  }
+
+  .status-pill--warn {
+    background: rgba(179, 38, 30, 0.14);
+    color: var(--i-warn);
+  }
+
+  .iac-narrative h4 {
+    font-size: 17px;
+    line-height: 1.3;
+    color: var(--i-ink);
+  }
+
+  .iac-narrative p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--i-muted);
+  }
+
+  .iac-terminal {
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--i-stage);
+    border: 1px solid #0e4354;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #041b23;
+    border-bottom: 1px solid #13404f;
+  }
+
+  .term-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--i-cobalt);
+    opacity: 0.65;
+  }
+
+  .term-title {
+    margin-left: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #b7cfd4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .term-body {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .term-line--cmd {
+    color: #ffffff;
+  }
+
+  .term-line--info {
+    color: #b7cfd4;
+  }
+
+  .term-line--add,
+  .term-line--ok {
+    color: var(--i-cobalt);
+  }
+
+  .term-line--warn,
+  .term-line--diff {
+    color: var(--i-lemon);
+  }
+
+  .iac-caption {
+    padding: 12px clamp(16px, 2.5vw, 24px);
+    background: var(--i-sand);
+    border-top: 1px solid var(--i-border);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--i-muted);
+  }
+
+  @media (max-width: 780px) {
+    .iac-detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .iac-tab,
+    .edge,
+    .iac-node rect {
+      transition: none;
+    }
+  }
+</style>

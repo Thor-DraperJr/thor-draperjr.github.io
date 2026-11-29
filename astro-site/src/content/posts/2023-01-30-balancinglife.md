@@ -7,37 +7,31 @@ excerpt: "Between Microsoft, teaching at night, and SANS certifications, time bl
 draft: false
 ---
 
-As someone who works a full-time job at Microsoft, teaches part-time, and is also working on obtaining multiple certifications through the SANS Institute, I understand the importance of balancing work, education, and personal life. To help manage my time and stay organized, I've adopted the time blocking technique.
+Working full time at Microsoft, teaching part-time at night, and studying for multiple SANS Institute certifications left zero room for unscheduled hours. Time blocking is the only scheduling method that held up under that workload.
 
-## What is Time Blocking?
+## How time blocking prevents context drift
 
-Time blocking is a scheduling method where you allocate specific blocks of time for different tasks and activities. It helps you prioritize tasks, reduce distractions, and maximize productivity.
+Time blocking assigns every recurring commitment to a fixed window on the calendar. Instead of deciding every evening what deserves attention, you decide once and follow the block.
 
-## My Example Schedule
+That removes daily negotiation, keeps high-priority study from slipping behind urgent tasks, and protects recovery time from getting swallowed by work.
 
-Here's an example of my weekly schedule, which incorporates time blocking:
+## My weekday time-blocked schedule
 
-6:00 AM - 7:00 AM: Wake up, shower, and breakfast
+| Time block | Commitment |
+| --- | --- |
+| 6:00 AM - 7:00 AM | Wake up, shower, and breakfast |
+| 7:00 AM - 4:00 PM | Full-time work at Microsoft |
+| 4:00 PM - 5:00 PM | Exercise or run |
+| 5:00 PM - 6:00 PM | Study for SANS certification |
+| 6:00 PM - 7:00 PM | Dinner and downtime |
+| 7:00 PM - 10:00 PM | Teach part-time |
+| 10:00 PM - 11:00 PM | Study for SANS certification or personal project |
+| 11:00 PM - 12:00 AM | Wind down and prepare for bed |
 
-7:00 AM - 4:00 PM: Work at Microsoft
+## Why this structure held up
 
-4:00 PM - 5:00 PM: Exercise or run
+- Dedicated buffers for exercise, dinner, and wind-down keep a packed schedule from turning into burnout.
+- Splitting SANS study across two separate blocks guarantees progress even when the workday runs heavy.
+- Hard start and stop times stop one role from bleeding into the next.
 
-5:00 PM - 6:00 PM: Study for SANS certification
-
-6:00 PM - 7:00 PM: Dinner and downtime
-
-7:00 PM - 10:00 PM: Teach part-time
-
-10:00 PM - 11:00 PM: Study for SANS certification or work on a personal project
-
-11:00 PM - 12:00 AM: Wind down and prepare for bed
-
-## Advantages of Time Blocking
-
-- Helps you stay organized and focused on specific tasks
-- Prioritizes tasks based on their importance
-- Minimizes distractions and maximizes productivity
-- Allows you to allocate dedicated time for self-care and downtime
-
-Of course, this is just my example schedule, and everyone's schedule will look different based on their individual needs and responsibilities. The key is to find a time blocking system that works for you and stick to it. This will help you stay organized and focused, allowing you to achieve your goals and find a healthy balance between work, education, and personal life.
+Your exact blocks will differ based on your job and household responsibilities. Pick a repeatable layout you can actually keep, protect your recovery windows on the calendar, and let the schedule carry the discipline.

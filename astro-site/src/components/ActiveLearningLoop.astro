@@ -1,0 +1,464 @@
+---
+// Interactive dual-loop learning diagram for "Learning Techniques".
+// Lets readers switch between PQ4R (reading comprehension) and the Feynman Technique
+// (subject mastery), step through each stage, or replay the active feedback cycle.
+const modes = {
+  pq4r: {
+    id: 'pq4r',
+    title: 'PQ4R: Reading Comprehension',
+    subtitle: 'Turn passive documentation skimming into structured intake.',
+    steps: [
+      { code: 'P', name: 'Preview', action: 'Scan the opening paragraph, headers, captions, and closing paragraph first.' },
+      { code: 'Q', name: 'Question', action: 'Write down every question immediately, even "What did I just look at?"' },
+      { code: 'R1', name: 'Read', action: 'Read the docs, capture screenshots, and summarize every saved hyperlink.' },
+      { code: 'R2', name: 'Reflect', action: 'Compare against what you already knew and flag what surprised you.' },
+      { code: 'R3', name: 'Recite', action: 'Explain the concept out loud and document it in your own words.' },
+      { code: 'R4', name: 'Review', action: 'Check which questions remain unanswered and pull a second source.' },
+    ],
+  },
+  feynman: {
+    id: 'feynman',
+    title: 'Feynman Technique: Subject Mastery',
+    subtitle: 'Shorten the feedback loop so you cannot fool yourself into thinking you know it.',
+    steps: [
+      { code: '01', name: 'Identify', action: 'Pick one concrete concept or technical term to master.' },
+      { code: '02', name: 'Teach', action: 'Explain it to a brand-new student. No audience? Record a video.' },
+      { code: '03', name: 'Review', action: 'Watch the recording back to catch every spot where you stalled or hedged.' },
+      { code: '04', name: 'Simplify', action: 'Rewrite the rough sections in plain terms and store them in a Knowledge Base.' },
+    ],
+  },
+};
+---
+
+<figure
+  class="al-fig"
+  data-learning-loop
+  aria-labelledby="al-heading"
+>
+  <header class="al-header">
+    <span class="al-eyebrow">Active Study Loops</span>
+    <h3 id="al-heading" class="al-title">Two repeatable loops replace passive reading</h3>
+    <p class="al-sub">
+      Switch between PQ4R for technical documentation and Feynman for subject mastery. Click any stage or replay the cycle.
+    </p>
+  </header>
+
+  <div class="al-controls" role="toolbar" aria-label="Learning technique selector">
+    <div class="al-tabs" role="tablist" aria-label="Select learning loop">
+      <button
+        type="button"
+        class="al-tab is-active"
+        role="tab"
+        aria-selected="true"
+        data-al-mode="pq4r"
+      >
+        PQ4R (Reading)
+      </button>
+      <button
+        type="button"
+        class="al-tab"
+        role="tab"
+        aria-selected="false"
+        data-al-mode="feynman"
+      >
+        Feynman (Mastery)
+      </button>
+    </div>
+    <button type="button" class="al-replay" data-al-replay>
+      Replay loop
+    </button>
+  </div>
+
+  {Object.values(modes).map((mode, mIdx) => (
+    <div
+      class={`al-stage ${mIdx === 0 ? 'is-active' : ''}`}
+      data-al-panel={mode.id}
+      hidden={mIdx !== 0}
+    >
+      <div class="al-stage-head">
+        <h4 class="al-mode-title">{mode.title}</h4>
+        <p class="al-mode-sub">{mode.subtitle}</p>
+      </div>
+
+      <div class="al-layout">
+        <ol class="al-steps" aria-label={`${mode.title} steps`}>
+          {mode.steps.map((step, sIdx) => (
+            <li>
+              <button
+                type="button"
+                class={`al-step-btn ${sIdx === 0 ? 'is-active' : ''}`}
+                data-al-step={sIdx}
+                aria-pressed={sIdx === 0 ? 'true' : 'false'}
+              >
+                <span class="al-code">{step.code}</span>
+                <span class="al-name">{step.name}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+
+        <div class="al-readout" aria-live="polite">
+          {mode.steps.map((step, sIdx) => (
+            <div
+              class={`al-detail ${sIdx === 0 ? 'is-active' : ''}`}
+              data-al-detail={sIdx}
+              hidden={sIdx !== 0}
+            >
+              <span class="al-detail-tag">Step {step.code} / {step.name}</span>
+              <p class="al-detail-text">{step.action}</p>
+            </div>
+          ))}
+          <div class="al-progress-track" aria-hidden="true">
+            <span class="al-progress-fill" data-al-progress style={`width: ${Math.round(100 / mode.steps.length)}%`}></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  ))}
+
+  <figcaption class="al-caption">
+    Intake without output feels productive until you try to explain it. Both loops force recall and written synthesis.
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll('[data-learning-loop]').forEach((root) => {
+    const modeTabs = [...root.querySelectorAll('[data-al-mode]')];
+    const panels = [...root.querySelectorAll('[data-al-panel]')];
+    const replayBtn = root.querySelector('[data-al-replay]');
+    let activeMode = 'pq4r';
+    let timers = [];
+
+    const clearTimers = () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers = [];
+    };
+
+    const setStep = (panel, idx) => {
+      const btns = [...panel.querySelectorAll('[data-al-step]')];
+      const details = [...panel.querySelectorAll('[data-al-detail]')];
+      const fill = panel.querySelector('[data-al-progress]');
+      btns.forEach((b, i) => {
+        const on = i === idx;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      details.forEach((d, i) => {
+        const on = i === idx;
+        d.classList.toggle('is-active', on);
+        d.hidden = !on;
+      });
+      if (fill && btns.length > 0) {
+        fill.style.width = `${Math.round(((idx + 1) / btns.length) * 100)}%`;
+      }
+    };
+
+    const setMode = (modeId) => {
+      activeMode = modeId;
+      modeTabs.forEach((tab) => {
+        const on = tab.getAttribute('data-al-mode') === modeId;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panels.forEach((panel) => {
+        const on = panel.getAttribute('data-al-panel') === modeId;
+        panel.classList.toggle('is-active', on);
+        panel.hidden = !on;
+        if (on) setStep(panel, 0);
+      });
+    };
+
+    modeTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        clearTimers();
+        const id = tab.getAttribute('data-al-mode');
+        if (id) setMode(id);
+      });
+    });
+
+    panels.forEach((panel) => {
+      panel.querySelectorAll('[data-al-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          clearTimers();
+          const idx = Number(btn.getAttribute('data-al-step') || '0');
+          setStep(panel, idx);
+        });
+      });
+    });
+
+    if (replayBtn) {
+      replayBtn.addEventListener('click', () => {
+        clearTimers();
+        const panel = panels.find((p) => p.getAttribute('data-al-panel') === activeMode);
+        if (!panel) return;
+        const count = panel.querySelectorAll('[data-al-step]').length;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          setStep(panel, 0);
+          return;
+        }
+        for (let i = 0; i < count; i += 1) {
+          const t = window.setTimeout(() => setStep(panel, i), i * 950);
+          timers.push(t);
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  .al-fig {
+    container-type: inline-size;
+    margin: 0;
+    box-sizing: border-box;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #062a36;
+    color: #eef5ea;
+    border: 1px solid #0b3d4c;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+    box-shadow: 0 22px 54px rgba(4, 27, 35, 0.24);
+  }
+  .al-fig * {
+    box-sizing: border-box;
+  }
+  .al-fig :is(h3, h4, p, ol) {
+    margin: 0;
+  }
+
+  .al-header {
+    padding: clamp(1.1rem, 0.8rem + 1.5cqw, 1.8rem);
+    background:
+      radial-gradient(120% 90% at 95% -15%, rgba(160, 210, 168, 0.22), transparent 55%),
+      linear-gradient(145deg, #041b23 0%, #0b3d4c 100%);
+  }
+  .al-eyebrow {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff3b2;
+  }
+  .al-title {
+    margin-top: 0.35rem;
+    font-size: clamp(1.08rem, 0.9rem + 1cqw, 1.48rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  .al-sub {
+    margin-top: 0.45rem;
+    font-size: clamp(0.84rem, 0.78rem + 0.3cqw, 0.95rem);
+    line-height: 1.45;
+    color: #cfe6d2;
+    max-width: 62ch;
+  }
+
+  .al-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem clamp(1.1rem, 0.8rem + 1.5cqw, 1.8rem);
+    background: #08333f;
+    border-top: 1px solid rgba(160, 210, 168, 0.18);
+    border-bottom: 1px solid rgba(160, 210, 168, 0.18);
+  }
+  .al-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .al-tab {
+    padding: 0.44rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(160, 210, 168, 0.38);
+    background: transparent;
+    color: #eef5ea;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+  .al-tab:hover {
+    border-color: #fff3b2;
+  }
+  .al-tab.is-active {
+    background: #009087;
+    border-color: #a0d2a8;
+    color: #ffffff;
+  }
+  .al-replay {
+    padding: 0.44rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid #fff3b2;
+    background: transparent;
+    color: #fff3b2;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .al-replay:hover {
+    background: #fff3b2;
+    color: #062a36;
+  }
+
+  .al-stage {
+    padding: clamp(1rem, 0.8rem + 1.2cqw, 1.6rem) clamp(1.1rem, 0.8rem + 1.5cqw, 1.8rem);
+  }
+  .al-stage[hidden] {
+    display: none;
+  }
+  .al-stage-head {
+    margin-bottom: 1rem;
+  }
+  .al-mode-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #a0d2a8;
+  }
+  .al-mode-sub {
+    margin-top: 0.2rem;
+    font-size: 0.84rem;
+    color: #cfe6d2;
+  }
+
+  .al-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+  .al-steps {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .al-step-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid rgba(160, 210, 168, 0.28);
+    background: rgba(11, 61, 76, 0.65);
+    color: #eef5ea;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+  }
+  .al-step-btn:hover {
+    border-color: #a0d2a8;
+  }
+  .al-step-btn.is-active {
+    background: #006e93;
+    border-color: #fff3b2;
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
+  .al-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    height: 1.75rem;
+    padding: 0 0.3rem;
+    border-radius: 6px;
+    background: #041b23;
+    color: #a0d2a8;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+  .al-step-btn.is-active .al-code {
+    background: #fff3b2;
+    color: #062a36;
+  }
+
+  .al-readout {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: #041b23;
+    border: 1px solid rgba(160, 210, 168, 0.32);
+  }
+  .al-detail {
+    animation: al-fade 220ms ease both;
+  }
+  .al-detail[hidden] {
+    display: none;
+  }
+  .al-detail-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff3b2;
+  }
+  .al-detail-text {
+    margin-top: 0.45rem;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    color: #ffffff;
+  }
+
+  .al-progress-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(160, 210, 168, 0.2);
+    overflow: hidden;
+  }
+  .al-progress-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #009087 0%, #a0d2a8 65%, #fff3b2 100%);
+    transition: width 260ms ease;
+  }
+
+  .al-caption {
+    padding: 0.75rem clamp(1.1rem, 0.8rem + 1.5cqw, 1.8rem);
+    border-top: 1px solid rgba(160, 210, 168, 0.18);
+    background: #041b23;
+    font-size: 0.8rem;
+    color: #cfe6d2;
+  }
+
+  @keyframes al-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @container (max-width: 680px) {
+    .al-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .al-detail {
+      animation: none;
+    }
+    .al-step-btn,
+    .al-progress-fill,
+    .al-tab,
+    .al-replay {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,472 @@
+---
+// Animated SVG DevOps lab loop for GitHub Copilot infrastructure workflows:
+// Issue -> Copilot IaC/Tests -> Pipeline Gate -> Azure Deploy, with step selection and replay.
+const steps = [
+  {
+    id: 'issue',
+    num: '01',
+    title: 'Intent & Scope',
+    short: 'Define resource group and target',
+    command: 'az group create --name copilot-devops-lab --location "East US"',
+    detail:
+      'Start with a bounded infrastructure goal instead of a vague prompt. Name the resource group, region, and security defaults before generating templates.',
+    guardrail: 'Check: region, naming prefix, and non-prod SKU set up front.',
+  },
+  {
+    id: 'copilot',
+    num: '02',
+    title: 'Copilot IaC & Tests',
+    short: 'Scaffold Bicep or Terraform from comments',
+    command: 'az bicep build --file main.bicep',
+    detail:
+      'Write explicit intent comments for Storage, VNet, and App Service. Copilot drafts the template; you verify TLS, public access flags, and parameter types locally.',
+    guardrail: 'Check: allowBlobPublicAccess: false and supportsHttpsTrafficOnly: true.',
+  },
+  {
+    id: 'gate',
+    num: '03',
+    title: 'Pipeline Gate',
+    short: 'GitHub Actions validates and deploys',
+    command: 'uses: azure/arm-deploy@v1 (scoped SP via AZURE_CREDENTIALS)',
+    detail:
+      'Push to a branch or main to run the workflow. Credentials stay in GitHub Secrets scoped to a single resource group rather than the whole subscription.',
+    guardrail: 'Check: service principal scoped to copilot-devops-lab only.',
+  },
+  {
+    id: 'deploy',
+    num: '04',
+    title: 'Deploy & Verify',
+    short: 'Live endpoint check and next iteration',
+    command: 'curl -f https://copilotlab-dev-webapp.azurewebsites.net/health || exit 1',
+    detail:
+      'Deployment is not done when ARM returns 200. The test-deployment job hits the live health endpoint before you tag the version or expand the lab.',
+    guardrail: 'Check: non-zero exit fails the workflow before tagging v1.0.0.',
+  },
+];
+---
+
+<figure
+  class="cdl-fig"
+  data-cdl-root
+  aria-labelledby="cdl-heading"
+>
+  <header class="cdl-header">
+    <span class="cdl-kicker">Interactive Walkthrough / Infrastructure Loop</span>
+    <h3 id="cdl-heading">How Copilot fits inside a guarded Azure DevOps loop</h3>
+    <p class="cdl-lead">
+      Vibe coding infrastructure only works when each generated template crosses a real validation and health gate before the next iteration.
+    </p>
+  </header>
+
+  <div class="cdl-toolbar" role="toolbar" aria-label="DevOps loop controls">
+    <div class="cdl-steps" role="tablist" aria-label="Select loop stage">
+      {steps.map((s, idx) => (
+        <button
+          type="button"
+          class={`cdl-btn ${idx === 0 ? 'is-active' : ''}`}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-cdl-step={idx}
+        >
+          <span class="cdl-btn-num">{s.num}</span>
+          <span>{s.title}</span>
+        </button>
+      ))}
+    </div>
+    <button type="button" class="cdl-replay" data-cdl-replay>
+      Replay loop
+    </button>
+  </div>
+
+  <div class="cdl-stage" data-active-step="0">
+    <svg
+      class="cdl-svg"
+      viewBox="0 0 880 260"
+      role="img"
+      aria-label="Animated four-stage DevOps loop: Intent and Scope to Copilot IaC and Tests to Pipeline Gate to Deploy and Verify, looping back for the next iteration."
+    >
+      <defs>
+        <marker id="cdl-arrow-antwerp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#006e93" />
+        </marker>
+        <marker id="cdl-arrow-benzol" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#009087" />
+        </marker>
+      </defs>
+
+      <!-- Loop track paths -->
+      <path class="cdl-edge" data-edge="0" d="M 205 92 L 245 92" marker-end="url(#cdl-arrow-antwerp)" />
+      <path class="cdl-edge" data-edge="1" d="M 425 92 L 465 92" marker-end="url(#cdl-arrow-antwerp)" />
+      <path class="cdl-edge" data-edge="2" d="M 645 92 L 685 92" marker-end="url(#cdl-arrow-antwerp)" />
+      <path
+        class="cdl-edge cdl-edge--return"
+        data-edge="3"
+        d="M 772 150 L 772 216 L 112 216 L 112 154"
+        marker-end="url(#cdl-arrow-benzol)"
+      />
+      <text x="440" y="236" text-anchor="middle" class="cdl-return-label">
+        ITERATE: FEED DEPLOYMENT SIGNALS BACK INTO THE NEXT PROMPT
+      </text>
+
+      <!-- Node 0: Intent -->
+      <g class="cdl-node" data-node="0" tabindex="0" role="button" aria-label="Stage 1: Intent and Scope">
+        <rect x="20" y="34" width="182" height="116" rx="12" class="cdl-box" />
+        <text x="36" y="60" class="cdl-node-num">01 / INTENT</text>
+        <text x="36" y="84" class="cdl-node-title">Issue &amp; Scope</text>
+        <text x="36" y="106" class="cdl-node-sub">Resource group</text>
+        <text x="36" y="124" class="cdl-node-sub">Region &amp; defaults</text>
+      </g>
+
+      <!-- Node 1: Copilot -->
+      <g class="cdl-node" data-node="1" tabindex="0" role="button" aria-label="Stage 2: Copilot IaC and Tests">
+        <rect x="248" y="34" width="174" height="116" rx="12" class="cdl-box" />
+        <text x="264" y="60" class="cdl-node-num">02 / AUTHOR</text>
+        <text x="264" y="84" class="cdl-node-title">Copilot IaC</text>
+        <text x="264" y="106" class="cdl-node-sub">Bicep / Terraform</text>
+        <text x="264" y="124" class="cdl-node-sub">Local syntax check</text>
+      </g>
+
+      <!-- Node 2: Gate -->
+      <g class="cdl-node" data-node="2" tabindex="0" role="button" aria-label="Stage 3: Pipeline Gate">
+        <rect x="468" y="34" width="174" height="116" rx="12" class="cdl-box" />
+        <text x="484" y="60" class="cdl-node-num">03 / GATE</text>
+        <text x="484" y="84" class="cdl-node-title">Pipeline Gate</text>
+        <text x="484" y="106" class="cdl-node-sub">GitHub Actions</text>
+        <text x="484" y="124" class="cdl-node-sub">Scoped SP secrets</text>
+      </g>
+
+      <!-- Node 3: Deploy -->
+      <g class="cdl-node" data-node="3" tabindex="0" role="button" aria-label="Stage 4: Deploy and Verify">
+        <rect x="688" y="34" width="172" height="116" rx="12" class="cdl-box" />
+        <text x="704" y="60" class="cdl-node-num">04 / VERIFY</text>
+        <text x="704" y="84" class="cdl-node-title">Azure Deploy</text>
+        <text x="704" y="106" class="cdl-node-sub">/health HTTP check</text>
+        <text x="704" y="124" class="cdl-node-sub">Git tag promotion</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="cdl-detail" aria-live="polite">
+    {steps.map((s, idx) => (
+      <div class={`cdl-panel ${idx === 0 ? 'is-visible' : ''}`} data-cdl-panel={idx}>
+        <div class="cdl-panel-top">
+          <span class="cdl-badge">{s.num} · {s.title}</span>
+          <span class="cdl-guardrail">{s.guardrail}</span>
+        </div>
+        <p class="cdl-panel-copy">{s.detail}</p>
+        <pre class="cdl-cmd"><code>{s.command}</code></pre>
+      </div>
+    ))}
+  </div>
+
+  <figcaption class="cdl-caption">
+    Select any stage or replay the loop to trace how comment-driven Bicep/Terraform prompts stay bounded by scoped credentials and live endpoint checks.
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll('[data-cdl-root]').forEach((root) => {
+    const stage = root.querySelector('.cdl-stage');
+    const buttons = root.querySelectorAll('[data-cdl-step]');
+    const panels = root.querySelectorAll('[data-cdl-panel]');
+    const nodes = root.querySelectorAll('[data-node]');
+    const replayBtn = root.querySelector('[data-cdl-replay]');
+    let timer = null;
+
+    function setStep(index) {
+      if (stage) stage.setAttribute('data-active-step', String(index));
+      buttons.forEach((btn, i) => {
+        const active = i === index;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((panel, i) => {
+        panel.classList.toggle('is-visible', i === index);
+      });
+    }
+
+    function stopReplay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopReplay();
+        setStep(Number(btn.getAttribute('data-cdl-step')));
+      });
+    });
+
+    nodes.forEach((node) => {
+      const activate = () => {
+        stopReplay();
+        setStep(Number(node.getAttribute('data-node')));
+      };
+      node.addEventListener('click', activate);
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
+      });
+    });
+
+    if (replayBtn) {
+      replayBtn.addEventListener('click', () => {
+        stopReplay();
+        let current = 0;
+        setStep(current);
+        timer = setInterval(() => {
+          current += 1;
+          if (current >= buttons.length) {
+            stopReplay();
+            return;
+          }
+          setStep(current);
+        }, 1250);
+      });
+    }
+  });
+</script>
+
+<style>
+  .cdl-fig {
+    margin: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fbfaf3;
+    border: 1px solid #d7d0be;
+    color: #10262e;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .cdl-fig * {
+    box-sizing: border-box;
+  }
+  .cdl-header {
+    padding: clamp(18px, 2.5vw, 28px);
+    background: #062a36;
+    color: #fbfaf3;
+  }
+  .cdl-kicker {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #a0d2a8;
+  }
+  .cdl-header h3 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: clamp(20px, 2.4vw, 27px);
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  .cdl-lead {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e2eee5;
+    max-width: 70ch;
+  }
+  .cdl-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px clamp(14px, 2.4vw, 24px);
+    background: #f6f2e2;
+    border-bottom: 1px solid #dfd7c3;
+  }
+  .cdl-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cdl-btn,
+  .cdl-replay {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid #b8c4c2;
+    background: #ffffff;
+    color: #10262e;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .cdl-btn-num {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11px;
+    color: #006e93;
+  }
+  .cdl-btn:hover,
+  .cdl-replay:hover {
+    border-color: #006e93;
+    background: #edf5f7;
+  }
+  .cdl-btn.is-active {
+    background: #006e93;
+    border-color: #006e93;
+    color: #ffffff;
+  }
+  .cdl-btn.is-active .cdl-btn-num {
+    color: #fff3b2;
+  }
+  .cdl-replay {
+    background: #009087;
+    border-color: #009087;
+    color: #ffffff;
+  }
+  .cdl-replay:hover {
+    background: #00756e;
+    border-color: #00756e;
+  }
+  .cdl-stage {
+    padding: clamp(14px, 2vw, 22px);
+    overflow-x: auto;
+    background: #fbfaf3;
+  }
+  .cdl-svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+  }
+  .cdl-box {
+    fill: #ffffff;
+    stroke: #b9c8cc;
+    stroke-width: 2;
+    transition: fill 180ms ease, stroke 180ms ease, stroke-width 180ms ease;
+  }
+  .cdl-node {
+    cursor: pointer;
+  }
+  .cdl-node-num {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    fill: #006e93;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  }
+  .cdl-node-title {
+    font-size: 15px;
+    font-weight: 800;
+    fill: #10262e;
+  }
+  .cdl-node-sub {
+    font-size: 11.5px;
+    fill: #3d5560;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  }
+  .cdl-edge {
+    fill: none;
+    stroke: #006e93;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 5;
+    animation: cdl-flow 1.8s linear infinite;
+    opacity: 0.45;
+    transition: opacity 180ms ease, stroke-width 180ms ease;
+  }
+  .cdl-edge--return {
+    stroke: #009087;
+  }
+  .cdl-return-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    fill: #006e63;
+  }
+
+  .cdl-stage[data-active-step='0'] [data-node='0'] .cdl-box,
+  .cdl-stage[data-active-step='1'] [data-node='1'] .cdl-box,
+  .cdl-stage[data-active-step='2'] [data-node='2'] .cdl-box,
+  .cdl-stage[data-active-step='3'] [data-node='3'] .cdl-box {
+    fill: #fff3b2;
+    stroke: #006e93;
+    stroke-width: 3;
+  }
+  .cdl-stage[data-active-step='0'] [data-edge='0'],
+  .cdl-stage[data-active-step='1'] [data-edge='1'],
+  .cdl-stage[data-active-step='2'] [data-edge='2'],
+  .cdl-stage[data-active-step='3'] [data-edge='3'] {
+    opacity: 1;
+    stroke-width: 3.4;
+  }
+
+  @keyframes cdl-flow {
+    to {
+      stroke-dashoffset: -22;
+    }
+  }
+
+  .cdl-detail {
+    padding: 16px clamp(16px, 2.5vw, 26px);
+    background: #f6f2e2;
+    border-top: 1px solid #dfd7c3;
+  }
+  .cdl-panel {
+    display: none;
+  }
+  .cdl-panel.is-visible {
+    display: block;
+  }
+  .cdl-panel-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .cdl-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #006e93;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .cdl-guardrail {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #006e63;
+  }
+  .cdl-panel-copy {
+    margin: 0 0 10px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #10262e;
+  }
+  .cdl-cmd {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #062a36;
+    color: #fff3b2;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.5px;
+    overflow-x: auto;
+  }
+  .cdl-caption {
+    padding: 12px clamp(16px, 2.5vw, 26px);
+    border-top: 1px solid #dfd7c3;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #3d5560;
+    background: #fbfaf3;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cdl-edge {
+      animation: none;
+    }
+  }
+</style>

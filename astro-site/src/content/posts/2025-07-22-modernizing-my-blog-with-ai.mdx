@@ -1,0 +1,234 @@
+---
+title: "Modernizing My Jekyll Blog with AI: A Complete Transformation Journey"
+date: 2025-07-22
+categories: [tech, career]
+tags: [technical, ai, career]
+excerpt: "How I rebuilt my minimal Jekyll blog into a structured, personal platform using AI assistance, including the exact prompts and design decisions that worked."
+draft: false
+---
+import Figure from '../../components/Figure.astro';
+import BlogModernizationDiff from '../../components/BlogModernizationDiff.astro';
+
+I rebuilt my minimal Jekyll blog with AI assistance, and the biggest lesson had nothing to do with clever CSS tricks. Generic design prompts produced generic templates. Writing specific, content-first prompts about my actual voice, technical tutorials, and personal branding gave me a site that finally reflected how I work.
+
+## Why the Original Minimal Jekyll Setup Stopped Working
+
+My original blog worked and held solid content from 2021-2025, but it looked identical to every other default Jekyll theme. For a site where I write technical tutorials and career advice, a blank default shell hid my voice instead of supporting it.
+
+**What I had:**
+- Basic Jekyll setup with a minimal default theme
+- Good content spanning 2021-2025
+- Barely mobile-responsive layouts
+- Zero personality in the design
+
+**What I wanted:**
+- Clean, readable design built for technical tutorials
+- Modern responsive grid and typography hierarchy
+- Authentic voice and humor without hiding behind a corporate title
+- A real nudge to publish more consistently
+
+<Figure size="wide"><BlogModernizationDiff /></Figure>
+
+## Phase 1: Building a Content-First Design System
+
+The first real shift happened when I stopped asking for "a better design" and wrote a concrete specification covering color, typography, layout primitives, and content types.
+
+### The Design System Prompt
+
+```text
+"Create a modern Jekyll blog foundation inspired by Thor's authentic, action-oriented writing style:
+
+Design System:
+- Professional color scheme: cybersecurity industry blues/grays with energetic accent colors
+- Typography: Clear hierarchy supporting structured content (headings, bullet points, code blocks)
+- Modern fonts: Inter for text, excellent monospace for code examples
+- Spacing system that makes technical tutorials easy to scan
+
+Technical Foundation:
+- Clean, semantic HTML5 structure
+- CSS Grid and Flexbox for responsive layouts
+- SASS architecture with design tokens (colors, typography, spacing)
+- Component-based styling approach
+- Mobile-first responsive design optimized for technical content
+- Performance-optimized build process
+- Excellent code syntax highlighting for Azure/AWS tutorials
+
+Content-First Design:
+- Layouts that support step-by-step tutorials with screenshots
+- Clear visual hierarchy for actionable advice and bullet points
+- Professional but approachable aesthetic reflecting Thor's authentic voice
+- Tutorial-friendly layouts with proper code block styling"
+```
+
+### Why Specificity Changed the Output
+
+Describing my actual content constraints gave the model real boundaries to design around:
+- Writing characteristics (structured, actionable, direct)
+- Content types (technical tutorials, career advice)
+- Audience (IT professionals, career changers)
+- Industry context (cybersecurity, cloud solutions)
+
+**Results:**
+- Design tokens system built with CSS custom properties
+- Inter font family paired with readable monospace code blocks
+- CSS Grid responsive layout
+- Component-based SASS architecture
+- Mobile-first layout that holds up on a phone
+
+## Phase 2: Replacing Rigid Category Tabs with a Cadence Timer
+
+Rigid top-level category tabs (Tech, Career, Business) made me hesitate whenever a post sat between topics. Dropping those tabs in favor of flexible tagging and a live countdown timer solved both navigation friction and publishing consistency.
+
+I told the model plainly: **"I want to be encouraged to blog about anything so they might not always fall into those categories."**
+
+Instead of rigid categories, we built three pieces:
+1. **Countdown Timer**: Displays time elapsed since my last post as a public nudge
+2. **Flexible Tagging**: Posts carry multiple tags without forced bucket navigation
+3. **Dynamic Messaging**: The timer shifts copy and state color as days pass
+
+The prompt that shifted the design was direct:
+```text
+"I don't like those tabs and sub headers. I want to be encouraged to blog about anything.
+Maybe we do something unique. Instead of those tabs maybe a count down clock since my last update?"
+```
+
+### How the Countdown Timer Works
+
+- **Motivational**: Shows "48+ days since last post" with escalating status copy
+- **Dynamic**: Changes state styling as time elapsed crosses 7-day and 30-day thresholds
+- **Personal**: Ties the site UI directly to my goal of writing consistently
+- **Distinctive**: Replaces boilerplate category chrome with something genuinely mine
+
+## Phase 3: Cutting Corporate Name-Dropping for Authentic Branding
+
+My original site leaned heavily on "Senior Security Solution Engineer at Microsoft" in the tagline and meta description. Using my employer's name as a personal credibility crutch felt wrong, so I replaced it with my own voice.
+
+**Before:**
+```yaml
+tagline: "Senior Security Solution Engineer at Microsoft"
+description: "Technical tutorials, career advice, and cybersecurity insights from a Senior Security Solution Engineer at Microsoft"
+```
+
+**After:**
+```yaml
+tagline: "Professional Breaker of Things (Then Fixer of Things)"
+description: "Where cybersecurity and cloud solutions meet questionable life choices. Join me for technical tutorials, career advice, and some other nonsense too."
+```
+
+That change worked because it matched how I actually talk, leaned on the "break then fix" cycle every engineer recognizes, and stood on its own without borrowing brand weight from an employer.
+
+## The Technical Implementation
+
+The modernized stack stayed lightweight: Jekyll 4.x, component-scoped SASS, CSS Grid, and vanilla ES6 JavaScript hosted on GitHub Pages.
+
+### Modern SASS Architecture
+```scss
+// Design tokens approach
+$primary-color: #2563eb;
+$secondary-color: #64748b;
+$accent-color: #f59e0b;
+$background: #ffffff;
+$surface: #f8fafc;
+```
+
+### Responsive CSS Grid
+```scss
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+```
+
+### Interactive Countdown Timer
+```javascript
+class LastPostCountdown {
+  constructor() {
+    this.lastPostDate = new Date('2025-06-04T00:00:00');
+    this.updateCountdown();
+    setInterval(() => this.updateCountdown(), 1000);
+  }
+
+  updateCountdown() {
+    const now = new Date();
+    const timeDiff = now - this.lastPostDate;
+    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+
+    // Dynamic messaging based on time elapsed
+    if (days < 7) {
+      this.setMessage("Fresh content!", "success");
+    } else if (days < 30) {
+      this.setMessage("Time for another post?", "warning");
+    } else {
+      this.setMessage("Time to break the silence!", "danger");
+    }
+  }
+}
+```
+
+### Technical Stack Summary
+- **Jekyll 4.x** with Liquid templating
+- **SASS/SCSS** with component-based architecture
+- **CSS Grid and Flexbox** for responsive layouts
+- **Vanilla JavaScript ES6+** for the countdown interaction
+- **Inter font family** from Google Fonts
+- **CSS custom properties** for design tokens
+- **Mobile-first responsive CSS** and semantic HTML
+- **GitHub Pages** for hosting
+
+## Reusable Prompt Patterns for Your Own Redesign
+
+If you want to rebuild your own site with AI, skip vague aesthetic requests and hand the model concrete specs for structure, voice, and constraints.
+
+**For Design System:**
+```text
+"Create a modern [your platform] foundation inspired by [your name]'s [describe your writing style]:
+
+Design System:
+- Professional color scheme for [your industry]
+- Typography supporting [your content types]
+- Modern fonts that reflect [your personality]
+- Spacing system for [your content structure]
+
+Technical Foundation:
+- [List your technical requirements]
+- [Specify responsive design needs]
+- [Include performance requirements]"
+```
+
+**For Personal Branding:**
+```text
+"Help me create authentic personal branding that:
+- Reflects my [describe your expertise] without [what you want to avoid]
+- Shows my personality through [humor/professionalism/etc.]
+- Appeals to [your target audience]
+- Differentiates from [competitor description]"
+```
+
+## What Comes After the Foundation
+
+Phases 1 and 2 established the design tokens, responsive layout, branding, and countdown loop. The remaining phases on the roadmap cover:
+- Enhanced individual post layouts
+- Search functionality
+- Newsletter integration
+- Performance and SEO tightening
+
+The foundation already does its job: the site reads like me, works cleanly on mobile, and the countdown timer pushed me to ship this post.
+
+## What Actually Made AI-Assisted Redesign Work
+
+AI-assisted web development works when you treat the model as an implementation partner while keeping full ownership of taste and constraints:
+- **State content and technical specs explicitly** instead of asking for "modern"
+- **Reject early drafts** when navigation or copy feels stiff
+- **Trust your instincts** on branding and voice before polishing CSS
+- **Solve real reader and author friction** rather than bolting on flashy widgets
+
+The code behind this rebuild lives in the [GitHub repository](https://github.com/Thor-DraperJr/thor-draperjr.github.io). If you are modernizing your own site and want to compare notes, reach out on [LinkedIn](https://www.linkedin.com/in/thor-draperjr/).

@@ -7,39 +7,32 @@ excerpt: "Sales teams rehearse rebuttals and forget to rehearse the yes. Here is
 draft: false
 ---
 
-Imagine walking into a sales presentation and right as you finish shaking hands with your prospect, they turn to you and say, “you know what? Forget the slides. I’m ready to sign”. Are you prepared to respond? How many of us aren’t ready for that moment? The answer might surprise you. We’ve been told “no” so often in the sales world that it almost becomes expected. That mindset is what we will focus on today. I’m going to go over how to *Plan for Success* and how this strategy can directly increase your closing ratio. After reading this – you’ll not only be prepared for the “yes”; you’ll anticipate it..
+Imagine walking into a sales presentation, shaking hands with your prospect, and hearing them say, "Forget the slides. I am ready to sign." Most reps freeze in that moment because sales teams rehearse objections all week and almost never rehearse the yes.
 
-### Here’s the agenda
+Planning for success changes how you prepare, how you run the room, and how you close.
 
-* Effective pre-call planning
-* Discussing “our” future
-* Defining a win
-* Leveling up by following up
+## Rehearse the close before you rehearse rebuttals
 
-### Effective pre-call planning
+Prepare for the call to go well first. Too many pre-call planning meetings spend the entire hour drilling rebuttals, which feels less like preparation and more like getting assigned a bad position in battle.
 
-Plan to win. It’s been extremely disheartening being inside a pre-call planning meeting where most of the conversation about the phone calls stays focused on what rebuttal we will be plunging headfirst into this week. These moments feel less like a pep talk and more like being assigned a crummy position in battle. Recently, I’ve challenged my clients to give me a clear and concise answer to how they would handle their client rushing for a close.
+Recently, I started challenging clients to give me a clear, concise answer for how they would respond if a prospect rushed to close on the spot. Are you ready to ask your qualifying questions? Are you ready to close immediately?
 
-Are you ready to ask your qualifying questions? Are you prepared to immediately close?
+Running that drill puts winning at the front of your mind. Getting caught off guard by a positive response creates doubt fast. The last thing you want a buyer thinking is, "If they are this surprised by a yes, what did I miss?"
 
-One of the reasons I love this experiment is that it puts winning at the forefront of your mind. It is a terrible feeling having a successful interaction and finding out that you were the person that wasn’t prepared for this to go well. You don’t want to give a person a reason to think, “if they normally don’t get a positive response, what did I miss?”.
+## Build a shared 30/60/90-day plan inside the meeting
 
-### Discussing “our” future
+Use the conversation to map out what a successful partnership looks like together. Walk through the first 30, 60, and 90 days, name the immediate plan of attack, and identify which pain point you will solve first.
 
-During the meeting, the strategy I like using best is planning for a successful partnership with the prospect. This is your chance to start discussing what a successful 30/60/90 day will like together. Here is where you start discussing the immediate plan of attack and which heartburn to alleviate first. I love this because it works in interviews as well. Most hiring managers have a pain point and that is what they’re looking to cure by adding someone new to their staff. This is your moment to imprint the idea that you are that solution. Your job is to create a shared vision that has you in it.
+This works in job interviews just as well as in sales calls. Hiring managers are trying to fix a specific problem by adding someone to the team. Framing the conversation around the work ahead puts you inside their picture of the solution.
 
-### Defining a win
+## Define a win as a clear decision, not just a signature
 
-A win isn’t always just a signature on a contract. Success is determined by the decisions being made. A clearly defined win comes from the prospect either moving forward or giving you an objection. Similar to cold calling, the best answer you can receive is “yes” or “no”. If you’re asked for more information by the end of your presentation, unfortunately, it looks like the table wasn’t set for a sales meeting. At some point, they thought this meeting was an information session and you just presented them with a live webinar.
+A win is any clear decision from the prospect: either moving forward or giving you a real objection. Just like cold calling, the two best answers you can hear are "yes" and "no."
 
-### Leveling up by following up
+If the meeting ends with the prospect asking you to send over more information, you did not set the table for a sales conversation. Somewhere along the way, they decided they were sitting in an information session, and you delivered a live webinar instead of a close.
 
-Lastly, the follow-up. This is the thing that you should be the most excited about. Consider this part the “feel-good” piece. This is where regardless of the decision, but, especially in the cases of rejection, you can reach out to that person and specifically ask for feedback on what the deciding factor was behind their decision. Ask if there was anything that you could have done differently. I’m telling you, don’t just ask these questions, really dig in. Especially in a lost prospect – what do you have to lose? This is a person who’s already decided not to move forward with a relationship with you, so what do you have to lose? This is a fresh moment where you can only win because you gain more insight into how you came across in this specific situation. Half of what makes for a great selling strategy is experience and what’s the point of great experience if you haven’t learned from your mistakes?
+## Ask for honest feedback when you lose
 
----
+Follow up every outcome, especially a rejection, and ask what drove the decision. Ask directly what the deciding factor was and what you could have done differently.
 
-Planning for Success is all about expecting the win and completely removing the opportunity to fail from your mind.
-
-Is there anything I missed? Is there a topic you’d like me to cover? Feel free to shoot me a message by using any of the links included in the footer!
-
-Thanks for reading!
+Push past polite surface answers. With a lost prospect, you have nothing left to lose; they have already decided not to move forward. That honesty gives you rare insight into how you actually came across in the room. Experience only sharpens your selling strategy if you pull the lesson out of the loss.

@@ -6,48 +6,19 @@ tags: [career, productivity]
 excerpt: "You check your tire alignment once a year for a smoother ride and better mileage. This is what happens when you run the same inspection on your goals."
 draft: false
 ---
-You’re supposed to check the alignment on your tires at least once a year. So on top of ensuring a smooth ride, you get benefits like gas mileage and proper road contact. That got me thinking. Shouldn’t we also check our personal alignment to our goals?
+You are supposed to check your tire alignment at least once a year for a smoother ride, better gas mileage, and solid road contact. Your personal goals drift for the exact same reasons a car does, and the same six inspection triggers tell you when to pull into the shop.
 
-## Introduction
+## Six triggers that mean your goals need realignment
 
-I’m going to beat the ‘take your care to the body shop’ metaphor to death in this article. I didn’t realize there were so many parallels.
+Treat these six events as mandatory checkpoints to verify whether your goals and daily tasks still match where you want to go.
 
-### Here’s the agenda
+1. **You get new tires (you add a new goal).** Before committing, confirm you actually want the outcome instead of reacting to a compelling YouTube video. A week later, the excitement often fades. I started noticing that my own feed algorithms were a surprisingly honest indicator: if the internet was not flooding me with videos and articles on a topic, I was not genuinely spending time on it. Checking your motivation up front separates real goals from distractions.
+2. **You lower or lift your vehicle (you hit a major milestone).** Earning a degree, landing a promotion, or passing a certification changes your baseline. Once you level up, check whether your supporting tasks still fit. As your qualifications and experience grow, your expectations for yourself should rise with them. If your barometer of success looks identical month after month, you are probably keeping the bar too low.
+3. **Suspension parts are replaced or adjusted (your environment changes).** A lot shifts between starting a long-term goal and finishing it: you move to a new city, start a new job, or build a different circle of people. I have written before about raising the average of the people you surround yourself with. When your environment changes radically, keeping the exact same strategy makes no sense.
+4. **You hit a curb or have a fender-bender (you take a hard setback).** Failure belongs in the process. The biggest shift in my sales career happened when I stopped chasing a "yes" and started chasing a "no." I no longer ended my day early after landing five meetings; reframing rejection let me count negative outcomes as progress toward the next win.
+5. **It has been a year since your last check (you are on autopilot).** Running on autopilot is not always bad, provided you still put a recurring review on the calendar. If tires deserve an annual alignment check, your goals deserve at least the same minimum cadence.
+6. **You feel uneven wear or a steering pull (your results stall).** When progress stops cold, do an honest audit of whether you still care about the target. Almost everyone sets a New Year's resolution that feels urgent on January 1st and disappears by March. Look closely at why it died. Sometimes you realize you just do not want to be vegan, and that is fine: there are other ways to be healthy.
 
-* Common Signs of Misalignment
-* Final Thoughts
+## How to keep your goals pointed in the right direction
 
-### Common Signs of Misalignment
-
-1. You get new tires.
-When you create a new goal, ask yourself if this is something you want. A common pitfall for goals is setting one that you’re only interested in because you saw a compelling YouTube video. It’s likely that in a week, you realize that you’re not interested in pursuing that goal at all. Funny enough, I started noticing that my algorithms were good indicators of what my goals were. If I wasn’t being flooded with video suggestions or random blog posts about something, it meant that the internet didn’t think I was interested in those topics.
-
-By being mindful at the beginning of the goal process, you allow yourself to ensure this is a goal and not a distraction. (READ: Creating Your Momentum | LinkedIn - for further distinction of goals versus distractions)
-2. You lower or lift your vehicle.
-I’m going to interpret this one as hitting a massive milestone or life-changing event. So, for instance, if a milestone was getting a degree, promotion, or certification, that should also indicate a quick goal alignment is due.
-
-As you level up, check to see if your tasks to support your goal are still appropriate. As your qualifications and experience increase, so should the expectations you have on yourself. If the barometer of success remains the same month after month, it could be a sign that you might be keeping the bar too low.
-3. Suspension parts that affect the tire angles are replaced or adjusted.
-Environment changes. So much can happen in between the time you start a long-term goal and finish. For example, you move to a new city, get a new job, and meet new people. I’ve written about raising the average of those you surround yourself with. If your situation radically changes, it’s foolish to think that your strategy can remain the same.
-4. You’ve had a fender-bender or a hard impact with a curb or road debris.
-Failure is a part of the journey. The most significant impact on my sales career came from when I stopped pursuing a ‘yes’ and started pursuing a ‘no’. It changed the game. Suddenly, I didn’t end my day after landing five meetings. Since my mentality shifted, I was able to view the negative outcome as a personal win.
-5. It’s been a year since your last one.
-This one speaks for itself. Occasionally, we can go on autopilot. That’s not necessarily a bad thing, but it does mean you’ll want to schedule some time for you to check in on your goals. If we are supposed to check in on our tires annually, I think that should be the bare minimum for your goals.
-6. You notice uneven tire wear, steering pull, or an off-center steering wheel.
-If your results have stalled or you haven’t made any progress toward them, do an honest assessment of whether this is a goal you genuinely care about.
-
-We’ve all had New Year’s resolutions that meant the world to us on January 1st. By March, those same resolutions haven’t been thought of in months. Take stock of what that goal was and why it failed. Sometimes you realize you just don’t want to be vegan. That’s okay. There are other ways to be healthy.
-
-### Final Thoughts
-
-Achieving your goals is hard.
-
-Be precious with the goals you take on, and be sure to surround yourself with people who encourage you to pursue them. Make sure you want your goals. Otherwise, they can veer into distraction territory. Also, trick the internet into helping you. If you’re going to be good at x, watch people talk about x. Invest in relevant learning resources. Acknowledge that failing stings, but it’s sure a great teacher.
-
-Good luck!
-
----
-
-Is there anything I missed? Is there a topic you'd like me to cover? Feel free to shoot me a message or leave a comment!
-
-Thanks for reading!
+Be selective with the goals you accept, because achieving them is hard enough without carrying distractions. Surround yourself with people who push you forward, and train your feeds to work for you: if you want to get good at a skill, watch practitioners talk about it and invest in real learning resources. Failing stings, yet it remains one of the fastest teachers you have.

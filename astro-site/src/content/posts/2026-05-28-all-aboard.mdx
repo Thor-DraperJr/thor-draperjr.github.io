@@ -34,7 +34,7 @@ A loop that important is not one you want improvised on a platform you do not co
 
 This is where the conversation moves off generic interoperability and onto the real advantage: a security platform carrying signals from development, operations, identity, data, and productivity at the same time. Not just the productivity surface. One fabric across every domain the agent crosses.
 
-Talking with customers, I hear the same two questions in every room. First: what is Microsoft doing? We are customer zero. We are living this on our own workforce before we ask anyone else to. Second: what are you seeing everywhere else? That answer changed. It used to be generic: the controls and platforms you could leverage, whatever was already on the truck. Frontier changed that. Now customers are sitting right next to the innovation, not waiting for it to ship and then figuring out the control story later.
+Talking with customers, I hear the same two questions in every room. First: what is Microsoft doing? We are customer zero. We are living this on our own workforce before we ask anyone else to. Second: what are you seeing everywhere else? That answer changed. It used to be generic: the controls and platforms you could use, whatever was already on the truck. Frontier changed that. Now customers are sitting right next to the innovation, not waiting for it to ship and then figuring out the control story later.
 
 <Figure size="wide"><AllAboardSlide n="04" /></Figure>
 
@@ -56,9 +56,9 @@ That question is the whole shift. The problem is no longer whether someone can b
 
 <Figure size="wide"><AllAboardSlide n="06" /></Figure>
 
-## Same lifecycle, two populations
+## Govern agents with the same lifecycle you run for people
 
-We need to talk about what this lifecycle looks like, because enterprises already know how to do this for people. They bring people in, scope what they can touch, review them on a schedule, and walk them out when they leave. They do it without thinking. The move is pointing that same engine at agents.
+Enterprises already run this lifecycle for people. They bring people in, scope what they can touch, review them on a schedule, and walk them out when they leave. They do it without thinking. The move is pointing that same engine at agents.
 
 The cleanest way to picture it is hiring a person. Before they start, they clear a background check. That is the template. They get a job code that says what the role can and cannot touch. That is least privilege. They get a manager who answers for them. That is the sponsor. They belong to a department that owns them on the org chart. That is the owner.
 
@@ -70,7 +70,7 @@ Now look at the documentation agent that starts drafting notes on the unit. If n
 
 <Figure size="wide"><AllAboardSlide n="07" /></Figure>
 
-To unlock the potential of agentic AI, we have to start with trust. And trust starts with security. I keep this one short on purpose because it is the hinge the whole talk turns on.
+Agentic AI only scales on trust, and trust starts with security. Everything else in this architecture turns on that hinge.
 
 Every executive nods at that sentence and then quietly asks the harder version: trust based on what? The answer is four plain questions about any agent. What is it? What can it touch? What did it do? Who is on the hook for it?
 
@@ -86,7 +86,9 @@ If you came up in security, you have seen this movie. Detection lived in silos: 
 
 <Figure size="wide"><AllAboardSlide n="09" /></Figure>
 
-The same consolidation is happening again, one level up. The seam no longer sits inside security. It runs across the org chart. Ops, Dev, the business, Identity, Security, every one of them is standing up agents, and the agent does not respect the line between them. We are not theorizing about this consolidation. We have seen this pattern before. XDR pulled a whole company's signal out of four silos into one timeline everyone trusted. That same pattern is what the agent estate now needs.
+## Consolidate the agent estate into one registry
+
+The same consolidation that produced XDR is now running one level up across the org chart. The seam no longer sits inside security. Ops, Dev, the business, Identity, Security, every one of them is standing up agents, and the agent does not respect the line between them. We are not theorizing about this consolidation. We have seen this pattern before. XDR pulled a whole company's signal out of four silos into one timeline everyone trusted. That same pattern is what the agent estate now needs.
 
 That same security chief cut straight to it: "How many agents do you think are running in our environment right now? Do we even have a sense, or do we need a tool to tell us?" The honest state of the shop was somewhere around eight hundred lightweight agents people had spun up, and fewer than ten were actually governed. Not because the team was careless. The count lived nowhere.
 
@@ -98,11 +100,9 @@ Two things then carry the bridge. [Microsoft Entra Agent ID](https://learn.micro
 
 <Figure size="wide"><AllAboardSlide n="10" /></Figure>
 
-## The six-step trip
+## Six steps from concept to retirement
 
-Once you have the number, the next question is obvious: see them, and then do what?
-
-What I have been working on is the end-to-end agent story, concept to production, and I think it comes down to six steps. We have shipped software for decades, but never like this. Building an app used to be a project with a team, a budget, and a place on next year's roadmap. Now a board member, a clinician, or someone in finance can have an idea on Tuesday and stand an agent up before lunch.
+Counting your agents only solves visibility; every agent still needs a six-step lifecycle from concept to retirement. We have shipped software for decades, but never like this. Building an app used to be a project with a team, a budget, and a place on next year's roadmap. Now a board member, a clinician, or someone in finance can have an idea on Tuesday and stand an agent up before lunch.
 
 That is the moment I say it out loud: all aboard. The platforms are converging onto one trip, and leaders are being asked to run the route as one connected operating model.
 
@@ -124,7 +124,9 @@ I want to be honest about traceability because it is boring until it is the only
 
 <Figure size="wide"><AllAboardSlide n="12" /></Figure>
 
-Now watch the same six steps play out the way they do in most environments today. Same trip, Build, Identify, Entitle, Run, Observe, Govern, but a different operator at every stop. A model vendor at Build. An identity vendor at Identify. A different tool at Entitle, another at Run, another for Observe, another for Govern. Six stops, six different operators. You are riding the local.
+## Six point tools versus one control plane
+
+Most enterprises already run those six steps today, but with a different operator at every stop. Same trip, Build, Identify, Entitle, Run, Observe, Govern, with a model vendor at Build, an identity vendor at Identify, a different tool at Entitle, another at Run, another for Observe, another for Govern. Six stops, six different operators. You are riding the local.
 
 None of those are bad products. Each one is real, and somebody bought it on purpose. But notice who stands in the gap between them. Six vendors means six buying cycles, six contracts, six dashboards, and one team, yours, stitching them together by hand every time someone asks what one agent did end to end. The trip already has an operator. It is you. You did not buy six tools. You signed up to be the integrator across all six, for free, every week.
 

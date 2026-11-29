@@ -1,5 +1,4 @@
 ---
-layout: post
 title: "Four Repos That Taught Me How to Work With AI, and Why I Deleted Them"
 date: 2026-09-02
 draft: false
@@ -8,13 +7,14 @@ tags: [technical, ai, cloud, career]
 excerpt: "I cut my GitHub account from 32 repositories to 9. Here is the rule I used, and what four of the deletions say about where AI actually helps."
 ---
 
+import Figure from '../../components/Figure.astro';
+import FourReposTimeline from '../../components/FourReposTimeline.astro';
+
 I spent an afternoon pruning my GitHub account from 32 repositories down to 9. Twenty-three deletions, five archive bundles kept on a local disk, and no attempt to preserve the contribution graph.
 
 Four of those repos are worth writing about before they go, because each one marks a point where the way I work with AI changed. Not the way I talk about AI at work. The way I actually sit down and build something. All four are deleted now and this post is the record; the history lives in bundles on my disk.
 
-First, why the rest went.
-
-## The pruning rule
+## How I decided which 23 repositories to delete
 
 A public repository is a claim that you maintain something. Thirty-two of them was a claim I could not back, and an account full of dead experiments makes the live work harder to find, not easier.
 
@@ -42,9 +42,9 @@ I ended up doing the same thing for the four repos below. Writing this post was 
 
 What I did not weigh at all: the green squares. Deleting repositories can change what shows up on a contribution graph, and I decided in about ten seconds that I did not care. A wall of green that represents abandoned work is a claim about volume. I would rather make a claim about maintenance.
 
-Now the four worth explaining.
+<Figure size="wide"><FourReposTimeline /></Figure>
 
-## 2021: I typed every line
+## 2021 (IaC-Pipeline): Hand-typing broke things slowly enough to stick
 
 `IaC-Pipeline` is four commits. An `azuredeploy.json`, a parameters file, and a GitHub Actions workflow I updated three times to get it green. There is no README. The [walkthrough I wrote about it](/tech/iac/) is longer than the repository.
 
@@ -52,7 +52,7 @@ That post opens with "I have a sneaking suspicion that Infrastructure as Code wi
 
 The learning was slow and it stuck. I still know what an ARM template does, because I hand-typed a broken one until it worked.
 
-## June 2025: the model typed, and I still had to know what broke
+## June 2025 (BoardGameWebAppWedding2025): AI wrote the app, not the Azure environment
 
 Nine days before the wedding, I decided our reception needed a board game app. Twenty games, a live view of which ones were in play, YouTube links for rules, updating across every guest's phone.
 
@@ -74,7 +74,7 @@ The app came out fast. Every single deployment problem was mine to diagnose. The
 
 That is the first thing these repos taught me. AI collapsed the time between idea and running code, and it did nothing to the time between running code and *deployed* code. The 2021 method was still what got me through the second half.
 
-## July 2025: the deploy loop is the real skill
+## July 2025 (WeddingTimeline): Fixing deployment meant removing work from the pipeline
 
 Two weeks later I built `WeddingTimeline`, a Next.js site so guests could see what was happening and when. This one got a custom domain, `thorandlina.love`, bought from Namecheap with a CNAME into Azure Static Web Apps.
 
@@ -94,7 +94,7 @@ There is also a commit called "Remove deployment secret from README and improve 
 
 Both of those are lessons the model cannot hand you. It will happily generate a README with your token in it, because you pasted your token into the conversation.
 
-## September 2025: the part AI could not do
+## September 2025 (identity-defense-in-depth): AI rendered the artifacts, not the sequencing
 
 `identity-defense-in-depth` is different from the other three. Nothing in it deploys. It is a maturity framework: nine capability layers from credential core out to telemetry and posture, an L0 through L5 ladder, and a set of stall patterns I kept seeing in real conversations. MFA plateau. Legacy protocol bypass. Static secret sprawl. Standing privilege nobody wants to own.
 
@@ -104,9 +104,9 @@ The taxonomy was mine. The ordering was mine, and the ordering is the entire val
 
 The model made me faster at everything downstream of the idea. It contributed nothing to the idea.
 
-## What I actually carry forward
+## The operating rule: delegate production, own the judgment
 
-Four repos, five years, one pattern.
+Let the model do the work you could do but do not need to learn, and do the work yourself when the point is the judgment. Four repos across five years point to that single split.
 
 | Repo | Year | What AI did | What it could not do |
 | --- | --- | --- | --- |
@@ -114,8 +114,6 @@ Four repos, five years, one pattern.
 | BoardGameWebApp | 2025 | Wrote the app in a day | See my Azure environment |
 | WeddingTimeline | 2025 | Wrote the site and the workflow | Know when to remove work |
 | identity-defense-in-depth | 2025 | Rendered and published the artifacts | Decide what order the layers go in |
-
-The rule I use now is boring, and I trust it: let the model do the work you could do but do not need to learn, and do the work yourself when the point is the judgment.
 
 The board game app was the right call for a model to write. I did not need to learn Vite the week of my wedding. The identity framework was the wrong call for a model to write, because the sequencing was the deliverable.
 

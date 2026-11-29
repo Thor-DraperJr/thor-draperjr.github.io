@@ -1,5 +1,4 @@
 ---
-layout: post
 title: "Building an Agentic Tool the Agent Can Actually Carry"
 date: 2026-06-09
 categories: [tech]
@@ -7,6 +6,8 @@ tags: [technical, ai, leadership]
 draft: false
 excerpt: "I set out to build a social-promotion helper in VS Code and learned a more useful lesson about agentic tooling: where a capability lives decides whether it travels. The first version worked and went nowhere. The second one snaps into any session."
 ---
+import Figure from '../../components/Figure.astro';
+import PortableSkillAnatomy from '../../components/PortableSkillAnatomy.astro';
 
 I wanted one thing. When I finish a blog post, keeping a consistent social presence should not mean spinning up a separate workflow. So I built a helper that reads my latest post, learns my writing voice from older posts, drafts a few variants, and puts a cost checkpoint in front of anything that spends money on the X API.
 
@@ -47,6 +48,8 @@ Distribution is where a feature I had been calling "Canvas" actually fits. It is
 
 The original extension did not go in the trash. It became an optional graphical front end over the same capability, instead of being the whole product.
 
+<Figure size="wide"><PortableSkillAnatomy /></Figure>
+
 ## The Guardrail That Still Matters Most
 
 Posting on an API looks cheap until scale and links show up. The cost rules are explicit and they sit at the moment of decision.
@@ -59,7 +62,7 @@ Drafting is local and free. Publishing is the only step that spends money, and i
 
 ## The Voice Rules Are Code Now
 
-The most valuable tool in the set is the least glamorous. It is the linter that checks a draft against how I actually write. No emoji. No em-dashes. No banned filler like "the goal is simple" or "game changer." No tidy "it is not this, it is that" constructions that give away a machine wrote the line.
+The most valuable tool in the set is the least glamorous. It is the linter that checks a draft against how I actually write. No emoji. No em-dashes. No stock hype filler or boilerplate framing slogans. No tidy binary contrast templates that give away a machine wrote the line.
 
 I learned this the direct way. An early run of my own tool produced drafts with em-dashes and a clean little flourish about being human-approved rather than autopilot. Both break my own rules. Encoding those rules as a deterministic check, rather than hoping the model remembers them, is what makes the output sound like me instead of like a competent stranger.
 

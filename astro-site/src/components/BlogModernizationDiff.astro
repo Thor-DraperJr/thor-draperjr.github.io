@@ -1,0 +1,330 @@
+---
+// Interactive Before/After architecture switcher comparing the legacy Jekyll theme
+// against the modernized design-token, cadence-driven, AI-assisted blog architecture.
+const layers = [
+  {
+    area: 'Design System',
+    beforeTitle: 'Default Minimal Theme',
+    beforeDetail: 'Generic Liquid theme defaults, hard-coded colors, cramped code blocks, barely responsive on phones.',
+    afterTitle: 'Design Tokens + Grid Components',
+    afterDetail: 'CSS custom properties, Inter + monospace hierarchy, mobile-first CSS Grid, and scoped component layouts.',
+  },
+  {
+    area: 'Navigation & Cadence',
+    beforeTitle: 'Rigid Category Tabs',
+    beforeDetail: 'Fixed Tech / Career / Business tabs that discouraged writing anything outside those three buckets.',
+    afterTitle: 'Flexible Tags + Countdown Clock',
+    afterDetail: 'Multi-tag filtering paired with a live days-since-last-post timer that nudges consistent publishing.',
+  },
+  {
+    area: 'Voice & Positioning',
+    beforeTitle: 'Employer-First Tagline',
+    beforeDetail: 'Lead bio leaned on corporate title ("Senior Security Solution Engineer at Microsoft") for credibility.',
+    afterTitle: 'Practitioner-First Branding',
+    afterDetail: '"Professional Breaker of Things (Then Fixer of Things)": direct humor and expertise without name-dropping.',
+  },
+  {
+    area: 'Build & Iteration Loop',
+    beforeTitle: 'Manual Theme Tweaks',
+    beforeDetail: 'Slow one-off CSS edits with vague goals; hard to evolve into interactive visuals or Astro components later.',
+    afterTitle: 'Prompt-Driven Component Architecture',
+    afterDetail: 'Explicit content-first specs fed to AI in phases, laying the structured foundation later carried into Astro.',
+  },
+];
+---
+
+<figure
+  class="bmd-fig"
+  data-bmd-root
+  aria-labelledby="bmd-heading"
+>
+  <header class="bmd-header">
+    <span class="bmd-kicker">Interactive Architecture Switcher / Before vs. After</span>
+    <h3 id="bmd-heading">What actually changed between the legacy blog and the AI-modernized stack</h3>
+    <p class="bmd-lead">
+      Toggle between the original minimal Jekyll setup, the modernized architecture, or a side-by-side comparison across all four layers.
+    </p>
+  </header>
+
+  <div class="bmd-controls" role="tablist" aria-label="Architecture view mode">
+    <button type="button" class="bmd-tab" role="tab" aria-selected="false" data-bmd-mode="before">
+      Before: Legacy Jekyll
+    </button>
+    <button type="button" class="bmd-tab is-active" role="tab" aria-selected="true" data-bmd-mode="compare">
+      Side-by-Side Diff
+    </button>
+    <button type="button" class="bmd-tab" role="tab" aria-selected="false" data-bmd-mode="after">
+      After: Modern + AI Workflow
+    </button>
+  </div>
+
+  <div class="bmd-stage" data-mode="compare">
+    <div class="bmd-summary-bar">
+      <div class="bmd-pill bmd-pill--before">
+        <span class="bmd-dot"></span>
+        Legacy: Rigid theme, employer bio, zero cadence loop
+      </div>
+      <div class="bmd-pill bmd-pill--after">
+        <span class="bmd-dot"></span>
+        Modernized: Tokenized CSS, countdown nudge, portable Astro-ready structure
+      </div>
+    </div>
+
+    <div class="bmd-grid">
+      {layers.map((layer) => (
+        <article class="bmd-row">
+          <div class="bmd-area">{layer.area}</div>
+          <div class="bmd-cards">
+            <div class="bmd-card bmd-card--before">
+              <span class="bmd-tag bmd-tag--before">Before</span>
+              <h4>{layer.beforeTitle}</h4>
+              <p>{layer.beforeDetail}</p>
+            </div>
+            <div class="bmd-card bmd-card--after">
+              <span class="bmd-tag bmd-tag--after">After</span>
+              <h4>{layer.afterTitle}</h4>
+              <p>{layer.afterDetail}</p>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <figcaption class="bmd-caption">
+    Specific content-first prompts changed structure, navigation, and positioning together rather than repainting an old theme.
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll('[data-bmd-root]').forEach((root) => {
+    const stage = root.querySelector('.bmd-stage');
+    const tabs = root.querySelectorAll('[data-bmd-mode]');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.getAttribute('data-bmd-mode') || 'compare';
+        if (stage) stage.setAttribute('data-mode', mode);
+        tabs.forEach((btn) => {
+          const active = btn === tab;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .bmd-fig {
+    margin: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fbfaf3;
+    border: 1px solid #d7d0be;
+    color: #10262e;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .bmd-fig * {
+    box-sizing: border-box;
+  }
+  .bmd-header {
+    padding: clamp(18px, 2.5vw, 28px);
+    background: #062a36;
+    color: #fbfaf3;
+  }
+  .bmd-kicker {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff3b2;
+  }
+  .bmd-header h3 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: clamp(20px, 2.4vw, 27px);
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  .bmd-lead {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e2eee5;
+    max-width: 70ch;
+  }
+  .bmd-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px clamp(14px, 2.4vw, 24px);
+    background: #f6f2e2;
+    border-bottom: 1px solid #dfd7c3;
+  }
+  .bmd-tab {
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid #b8c4c2;
+    background: #ffffff;
+    color: #10262e;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .bmd-tab:hover {
+    border-color: #006e93;
+    background: #edf5f7;
+  }
+  .bmd-tab.is-active {
+    background: #006e93;
+    border-color: #006e93;
+    color: #ffffff;
+  }
+  .bmd-stage {
+    padding: clamp(14px, 2.2vw, 24px);
+  }
+  .bmd-summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .bmd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .bmd-pill--before {
+    background: #ece4c8;
+    color: #3d5560;
+  }
+  .bmd-pill--after {
+    background: #e1f2e7;
+    color: #006e63;
+  }
+  .bmd-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .bmd-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bmd-row {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .bmd-area {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #0b3d4c;
+    color: #fff3b2;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .bmd-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .bmd-card {
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid #d7d0be;
+    transition: opacity 200ms ease, transform 200ms ease, border-color 200ms ease;
+  }
+  .bmd-card--before {
+    background: #f6f2e2;
+  }
+  .bmd-card--after {
+    background: #ffffff;
+    border-color: #009087;
+    box-shadow: inset 3px 0 0 #009087;
+  }
+  .bmd-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .bmd-tag--before {
+    background: #dfd7c3;
+    color: #3d5560;
+  }
+  .bmd-tag--after {
+    background: #a0d2a8;
+    color: #062a36;
+  }
+  .bmd-card h4 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #10262e;
+  }
+  .bmd-card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #3d5560;
+  }
+
+  .bmd-stage[data-mode='before'] .bmd-cards {
+    grid-template-columns: 1fr;
+  }
+  .bmd-stage[data-mode='before'] .bmd-card--after,
+  .bmd-stage[data-mode='before'] .bmd-pill--after {
+    display: none;
+  }
+  .bmd-stage[data-mode='after'] .bmd-cards {
+    grid-template-columns: 1fr;
+  }
+  .bmd-stage[data-mode='after'] .bmd-card--before,
+  .bmd-stage[data-mode='after'] .bmd-pill--before {
+    display: none;
+  }
+
+  .bmd-caption {
+    padding: 12px clamp(16px, 2.5vw, 26px);
+    border-top: 1px solid #dfd7c3;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #3d5560;
+    background: #f6f2e2;
+  }
+
+  @media (max-width: 720px) {
+    .bmd-row {
+      grid-template-columns: 1fr;
+    }
+    .bmd-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bmd-card,
+    .bmd-tab {
+      transition: none;
+    }
+  }
+</style>

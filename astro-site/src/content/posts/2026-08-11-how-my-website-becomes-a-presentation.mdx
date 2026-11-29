@@ -25,15 +25,11 @@ A typical request sounds like this:
 
 That request starts a process I set up for this site. One role builds the visual, another checks it in the browser, and I decide whether it's ready to publish.
 
-The five scenes throughout this article follow that process from my request to my final approval.
-
 <Figure size="wide"><CopilotVisualWorkflow scene={0} /></Figure>
 
 ## What I configured once
 
-I set up most of this process once in Markdown files under `.github`. Each request starts with the same rules, roles, and approval boundaries.
-
-I configured three types of Markdown files:
+Three Markdown file types under `.github` set the durable rules, repeatable prompts, and separate builder and reviewer roles so every visual request runs under the same approval boundaries:
 
 - **Instructions** are rules Copilot follows each time it works on the site.
 - **Prompts** are saved directions for jobs I do more than once, such as revising an article or building a visual.
@@ -90,6 +86,8 @@ Copilot uses only the roles needed for the request. My tool and approval setting
 <Figure size="wide"><CopilotVisualWorkflow scene={1} /></Figure>
 
 ## What happens after I ask
+
+Every visual request moves through six fixed stages: story analysis, visual brief, single-component build, eight-viewport browser audit, independent review, and final human approval.
 
 ### 1. Copilot reads the article
 
@@ -171,11 +169,11 @@ Visual Storytelling fixes the problem, reruns the affected viewport and nearby s
 
 `ACCEPT` means the visual met the brief at every supported size and the screenshots support that decision. The result then comes back to me for the final call.
 
-## What stays under my control
+## Which decisions stay under human approval
 
-My repository gives Copilot the process and boundaries for the job.
+Copilot handles file edits, builds, browser audits, and layout repairs, while I keep final approval over story intent, scope, public safety, git commits, and publication.
 
-With the required tools available and approved, Copilot can edit files, run the build, check the site in a browser, and repair problems. I still approve the decisions that carry consequences:
+With the required tools available and approved, the repository boundaries let Copilot execute the build loop while these decisions stay with me:
 
 - whether the visual explains the story I intended;
 - whether a proposed scope should expand;
@@ -189,7 +187,7 @@ I let Copilot handle the repeatable work while I stay responsible for what goes 
 
 ## The repository pieces
 
-The implementation for this article is small because the reusable system sits around it:
+Because the instructions, prompts, agents, and audit scripts are reusable across the site, adding a new interactive presentation requires only the article and one Astro visual component:
 
 ```text
 .github/

@@ -1,0 +1,617 @@
+---
+const stages = [
+  {
+    id: 'mfa-everywhere',
+    step: 'Stage 1',
+    level: 'L1 Baseline (Common Stall)',
+    title: 'MFA Everywhere',
+    blastRadius: 85,
+    blastLabel: 'High exposure',
+    dashboardClaim: '98% MFA enrolled. Compliance checkbox is green.',
+    realityGap: 'Legacy protocols still accept passwords, 8-hour tokens survive device compromise, and standing admin accounts remain intact.',
+    gateName: 'Gate 1: Legacy Suppression',
+    gateMetric: '< 2% legacy auth',
+    gateOutcome: 'Closes the password downgrade path so modern auth and telemetry actually see the traffic.',
+    stallPattern: 'MFA plateau & legacy bypass',
+  },
+  {
+    id: 'phishing-resistant',
+    step: 'Stage 2',
+    level: 'L2-L3 Credential Core',
+    title: 'Phishing-Resistant Auth',
+    blastRadius: 58,
+    blastLabel: 'Credential theft narrowed',
+    dashboardClaim: 'OTP/TOTP replaced with FIDO2, passkeys, and Windows Hello for Business.',
+    realityGap: 'Strong login alone still leaves hijacked session tokens and replay dwell time uncovered.',
+    gateName: 'Gate 2: Resistant Coverage',
+    gateMetric: '>= 70% resistant primary',
+    gateOutcome: 'Phishing and prompt-bombing collapse as reliable entry vectors across target personas.',
+    stallPattern: 'Enrollment metrics hiding weak factors',
+  },
+  {
+    id: 'conditional-access',
+    step: 'Stage 3',
+    level: 'L3 Adaptive & Least Privilege',
+    title: 'Conditional Access & JIT',
+    blastRadius: 32,
+    blastLabel: 'Privilege surface bounded',
+    dashboardClaim: 'Device posture, adaptive policy, delta-focused attestation, and managed identities enforced.',
+    realityGap: 'Static secrets and standing admin privileges still amplify any single compromised session until burned down.',
+    gateName: 'Gate 3: Standing Admin',
+    gateMetric: '0 standing privileged accounts',
+    gateOutcome: 'Compromise stops inheriting permanent rights; elevation requires JIT + peer approval.',
+    stallPattern: 'Governance theater & static secret sprawl',
+  },
+  {
+    id: 'continuous-risk',
+    step: 'Stage 4',
+    level: 'L4-L5 Continuous & Bound',
+    title: 'Continuous Risk & Containment',
+    blastRadius: 12,
+    blastLabel: 'Containment in minutes',
+    dashboardClaim: 'Token binding, Continuous Access Evaluation (CAE), and telemetry-driven containment run on clean signal.',
+    realityGap: 'Only pays off because legacy bypass, weak factors, and standing privilege were closed underneath it.',
+    gateName: 'Gate 4: Containment Speed',
+    gateMetric: '< 2 minutes to revoke',
+    gateOutcome: 'Session hijack stops being an all-day event and becomes a bounded, revocable incident.',
+    stallPattern: 'Alert noise without upstream hardening',
+  },
+] as const;
+---
+
+<figure
+  class="im-ladder"
+  data-identity-ladder
+  aria-labelledby="im-ladder-heading"
+>
+  <header class="im-header">
+    <div>
+      <span class="im-eyebrow">Identity Maturity &amp; Gate Progression</span>
+      <h3 id="im-ladder-heading">Four stages from MFA plateau to continuous containment</h3>
+    </div>
+    <div class="im-actions">
+      <button type="button" class="im-btn im-btn--accent" data-im-climb aria-pressed="false">Animate climb</button>
+      <button type="button" class="im-btn" data-im-reset>Reset</button>
+    </div>
+  </header>
+
+  <div class="im-grid">
+    <div class="im-rungs" role="tablist" aria-label="Identity maturity stages">
+      {stages.map((stage, idx) => (
+        <button
+          type="button"
+          role="tab"
+          class={`im-rung ${idx === 0 ? 'is-active' : ''}`}
+          id={`im-tab-${stage.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-controls={`im-panel-${stage.id}`}
+          data-im-step={idx}
+        >
+          <span class="im-rung-index">{idx + 1}</span>
+          <span class="im-rung-body">
+            <span class="im-rung-step">{stage.step} &middot; {stage.level}</span>
+            <span class="im-rung-title">{stage.title}</span>
+            <span class="im-rung-gate">{stage.gateMetric}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <div class="im-detail" aria-live="polite">
+      {stages.map((stage, idx) => (
+        <section
+          class={`im-panel ${idx === 0 ? 'is-active' : ''}`}
+          id={`im-panel-${stage.id}`}
+          role="tabpanel"
+          aria-labelledby={`im-tab-${stage.id}`}
+          hidden={idx !== 0}
+          data-im-panel={idx}
+        >
+          <div class="im-panel-head">
+            <span class="im-stage-pill">{stage.step}: {stage.title}</span>
+            <span class="im-stall-tag">Watch for: {stage.stallPattern}</span>
+          </div>
+
+          <div class="im-blast-box">
+            <div class="im-blast-meta">
+              <span>Residual blast-radius exposure</span>
+              <strong>{stage.blastLabel} ({stage.blastRadius}%)</strong>
+            </div>
+            <div class="im-blast-track" aria-hidden="true">
+              <span class="im-blast-fill" style={`width: ${stage.blastRadius}%`}></span>
+            </div>
+          </div>
+
+          <div class="im-compare">
+            <div class="im-box im-box--light">
+              <span class="im-box-label">What is in place</span>
+              <p>{stage.dashboardClaim}</p>
+            </div>
+            <div class="im-box im-box--dark">
+              <span class="im-box-label">What still routes around it</span>
+              <p>{stage.realityGap}</p>
+            </div>
+          </div>
+
+          <div class="im-gate-card">
+            <div class="im-gate-top">
+              <span class="im-gate-kicker">{stage.gateName}</span>
+              <span class="im-gate-metric">{stage.gateMetric}</span>
+            </div>
+            <p>{stage.gateOutcome}</p>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <figcaption>
+    Select each rung or animate the climb. Every stage earns the next only when its checkable gate number is met.
+  </figcaption>
+</figure>
+
+<style>
+  .im-ladder {
+    --im-antwerp: #006e93;
+    --im-benzol: #009087;
+    --im-cobalt: #a0d2a8;
+    --im-lemon: #fff3b2;
+    --im-night: #062a36;
+    --im-ink: #10262e;
+    --im-muted: #3d5560;
+    --im-paper: #fbfaf3;
+    --im-warm: #f6f2e2;
+    --im-line: rgba(16, 38, 46, 0.14);
+
+    margin: 0;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid var(--im-line);
+    border-radius: 18px;
+    background: linear-gradient(155deg, var(--im-paper) 0%, var(--im-warm) 100%);
+    color: var(--im-ink);
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .im-ladder * {
+    box-sizing: border-box;
+  }
+
+  .im-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .im-eyebrow {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--im-antwerp);
+    margin-bottom: 0.45rem;
+  }
+
+  .im-header h3 {
+    margin: 0;
+    font-size: clamp(1.16rem, 2.2vw, 1.44rem);
+    line-height: 1.25;
+    color: var(--im-ink);
+  }
+
+  .im-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .im-btn {
+    appearance: none;
+    border: 1px solid var(--im-line);
+    background: var(--im-paper);
+    color: var(--im-ink);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.48rem 0.9rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  .im-btn:hover {
+    border-color: var(--im-antwerp);
+    color: var(--im-antwerp);
+  }
+
+  .im-btn--accent {
+    background: var(--im-benzol);
+    border-color: var(--im-benzol);
+    color: #ffffff;
+  }
+
+  .im-btn--accent:hover {
+    background: var(--im-antwerp);
+    border-color: var(--im-antwerp);
+    color: #ffffff;
+  }
+
+  .im-btn:focus-visible,
+  .im-rung:focus-visible {
+    outline: 3px solid var(--im-antwerp);
+    outline-offset: 2px;
+  }
+
+  .im-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
+    gap: 1.15rem;
+    align-items: stretch;
+  }
+
+  .im-rungs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .im-rung {
+    appearance: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    text-align: left;
+    padding: 0.85rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid var(--im-line);
+    background: var(--im-paper);
+    color: var(--im-ink);
+    font: inherit;
+    cursor: pointer;
+    transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .im-rung:hover {
+    border-color: var(--im-benzol);
+    transform: translateX(3px);
+  }
+
+  .im-rung.is-active {
+    background: var(--im-night);
+    border-color: var(--im-night);
+    color: var(--im-paper);
+    transform: translateX(4px);
+  }
+
+  .im-rung-index {
+    flex: 0 0 auto;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: rgba(0, 110, 147, 0.14);
+    color: var(--im-antwerp);
+  }
+
+  .im-rung.is-active .im-rung-index {
+    background: var(--im-lemon);
+    color: var(--im-night);
+  }
+
+  .im-rung-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .im-rung-step {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--im-muted);
+  }
+
+  .im-rung.is-active .im-rung-step {
+    color: var(--im-cobalt);
+  }
+
+  .im-rung-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .im-rung-gate {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--im-benzol);
+  }
+
+  .im-rung.is-active .im-rung-gate {
+    color: var(--im-lemon);
+  }
+
+  .im-detail {
+    background: var(--im-paper);
+    border: 1px solid var(--im-line);
+    border-radius: 14px;
+    padding: clamp(1.1rem, 2.2vw, 1.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .im-panel.is-active {
+    animation: imSlideIn 240ms ease;
+  }
+
+  @keyframes imSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .im-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1.05rem;
+  }
+
+  .im-stage-pill {
+    font-size: 0.84rem;
+    font-weight: 800;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--im-antwerp);
+    color: #ffffff;
+  }
+
+  .im-stall-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: var(--im-lemon);
+    color: var(--im-night);
+  }
+
+  .im-blast-box {
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    background: rgba(16, 38, 46, 0.04);
+    border: 1px solid var(--im-line);
+    margin-bottom: 1rem;
+  }
+
+  .im-blast-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    margin-bottom: 0.45rem;
+    color: var(--im-muted);
+  }
+
+  .im-blast-meta strong {
+    color: var(--im-ink);
+  }
+
+  .im-blast-track {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(16, 38, 46, 0.1);
+    overflow: hidden;
+  }
+
+  .im-blast-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--im-benzol) 0%, var(--im-antwerp) 100%);
+    transition: width 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .im-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .im-box {
+    padding: 0.95rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--im-line);
+  }
+
+  .im-box--light {
+    background: rgba(160, 210, 168, 0.22);
+    border-color: rgba(0, 144, 135, 0.35);
+  }
+
+  .im-box--dark {
+    background: var(--im-night);
+    border-color: var(--im-night);
+    color: var(--im-paper);
+  }
+
+  .im-box-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    color: var(--im-benzol);
+  }
+
+  .im-box--dark .im-box-label {
+    color: var(--im-lemon);
+  }
+
+  .im-box p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .im-gate-card {
+    padding: 0.95rem 1.05rem;
+    border-radius: 12px;
+    border-left: 4px solid var(--im-benzol);
+    background: rgba(0, 110, 147, 0.07);
+  }
+
+  .im-gate-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .im-gate-kicker {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--im-antwerp);
+  }
+
+  .im-gate-metric {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--im-night);
+    background: var(--im-cobalt);
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+  }
+
+  .im-gate-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--im-ink);
+  }
+
+  .im-ladder figcaption {
+    margin-top: 1.15rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--im-muted);
+  }
+
+  @media (max-width: 840px) {
+    .im-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .im-compare {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .im-btn,
+    .im-rung,
+    .im-blast-fill {
+      transition: none;
+    }
+
+    .im-panel.is-active {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  function initIdentityLadder() {
+    document.querySelectorAll<HTMLElement>('[data-identity-ladder]').forEach((root) => {
+      if (root.dataset.imBound === 'true') return;
+      root.dataset.imBound = 'true';
+
+      const rungs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-im-step]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-im-panel]'));
+      const climbBtn = root.querySelector<HTMLButtonElement>('[data-im-climb]');
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-im-reset]');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let current = 0;
+      let timer: number | null = null;
+
+      function stopClimb() {
+        if (timer !== null) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+        if (climbBtn) {
+          climbBtn.setAttribute('aria-pressed', 'false');
+          climbBtn.textContent = 'Animate climb';
+        }
+      }
+
+      function setStage(idx: number) {
+        current = Math.max(0, Math.min(rungs.length - 1, idx));
+        rungs.forEach((btn, i) => {
+          const active = i === current;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((panel, i) => {
+          const active = i === current;
+          panel.classList.toggle('is-active', active);
+          panel.hidden = !active;
+        });
+      }
+
+      rungs.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          stopClimb();
+          setStage(i);
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        stopClimb();
+        setStage(0);
+      });
+
+      climbBtn?.addEventListener('click', () => {
+        if (timer !== null) {
+          stopClimb();
+          return;
+        }
+        setStage(0);
+        if (reducedMotion) return;
+        climbBtn.setAttribute('aria-pressed', 'true');
+        climbBtn.textContent = 'Stop climb';
+        timer = window.setInterval(() => {
+          if (current >= rungs.length - 1) {
+            stopClimb();
+            return;
+          }
+          setStage(current + 1);
+        }, 1700);
+      });
+    });
+  }
+
+  initIdentityLadder();
+  document.addEventListener('astro:page-load', initIdentityLadder);
+</script>

@@ -1,0 +1,684 @@
+---
+// Interactive dual-path learning flow for "Building a Framework".
+// Light Wada Sanzo #281 paper surface comparing Thor's Framework-First loop
+// against the old One-Off Lookup loop, with mode switching, animated SVG flow,
+// and clickable stage checks.
+const modes = {
+  framework: {
+    label: 'Framework-first loop',
+    summary: 'Every problem adds to a reusable mental model instead of vanishing after a single fix.',
+    outcomeTitle: 'Compounds into pattern recognition',
+    outcomeDetail: 'New problems map onto structure you already know, so you troubleshoot faster with less guesswork.',
+    steps: [
+      {
+        num: '1',
+        title: 'Read to finish',
+        sub: 'Full articles & books',
+        check: 'Break the 350-word skim habit. Finish the full piece so you see how concepts connect.',
+      },
+      {
+        num: '2',
+        title: 'Vendor docs first',
+        sub: 'Authoritative source',
+        check: 'Read dry vendor documentation instead of piecing together edited tutorials.',
+      },
+      {
+        num: '3',
+        title: 'Map the gap',
+        sub: '3 escalation checks',
+        check: 'Before asking for help: set a time box, bring full context, and verify your evidence.',
+      },
+      {
+        num: '4',
+        title: 'Test & interview',
+        sub: 'Invite discomfort',
+        check: 'Talk to experts and take interviews specifically to expose blind spots.',
+      },
+      {
+        num: '5',
+        title: 'Track the no\'s',
+        sub: 'Win-win reps',
+        check: 'Measure effort by reps and rejections so every miss sharpens your cadence.',
+      },
+    ],
+  },
+  lookup: {
+    label: 'One-off lookup',
+    summary: 'Chasing one quick fix solves today\'s symptom and leaves you starting from zero tomorrow.',
+    outcomeTitle: 'Resets on the next problem',
+    outcomeDetail: 'Without a shared structure underneath, every new issue feels unrelated and stalls your progress.',
+    steps: [
+      {
+        num: '1',
+        title: 'Skim & bounce',
+        sub: 'Under 350 words',
+        check: 'Scanning short posts trains you to drop context the moment a topic gets dense.',
+      },
+      {
+        num: '2',
+        title: 'Single video',
+        sub: 'Skipped edits',
+        check: 'One YouTube walkthrough shows one path and often edits past the step you need.',
+      },
+      {
+        num: '3',
+        title: 'Hunt a runbook',
+        sub: 'No workflow check',
+        check: 'Waiting for an exact runbook stalls when every real tech issue has unique details.',
+      },
+      {
+        num: '4',
+        title: 'Stay comfortable',
+        sub: 'Avoid blind spots',
+        check: 'Skipping hard conversations and interviews hides knowledge gaps until they cost you.',
+      },
+      {
+        num: '5',
+        title: 'Fear the miss',
+        sub: 'Fragile cadence',
+        check: 'Measuring only immediate wins makes cold outreach and hard practice exhausting.',
+      },
+    ],
+  },
+};
+---
+
+<figure
+  class="df-fig"
+  data-decision-framework
+  data-mode="framework"
+  aria-labelledby="df-heading"
+>
+  <header class="df-header">
+    <div>
+      <span class="df-eyebrow">Interactive Comparison / Learning Loop</span>
+      <h3 id="df-heading" class="df-title">Single-answer lookup vs. building a durable framework</h3>
+    </div>
+
+    <div class="df-controls" role="toolbar" aria-label="Learning mode comparison">
+      <div class="df-tablist" role="tablist" aria-label="Select learning approach">
+        <button
+          type="button"
+          role="tab"
+          class="df-mode-btn is-active"
+          aria-selected="true"
+          data-df-mode="framework"
+        >
+          Framework-first
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="df-mode-btn"
+          aria-selected="false"
+          data-df-mode="lookup"
+        >
+          One-off lookup
+        </button>
+      </div>
+      <button type="button" class="df-replay-btn" data-df-replay>
+        Replay flow
+      </button>
+    </div>
+  </header>
+
+  <p class="df-summary" data-df-summary aria-live="polite">
+    {modes.framework.summary}
+  </p>
+
+  <div class="df-stage">
+    <svg
+      class="df-svg"
+      viewBox="0 0 860 150"
+      role="img"
+      aria-label="Five-stage flow diagram connecting Read to finish, Vendor docs first, Map the gap, Test and interview, and Track the nos, with a return feedback arc."
+    >
+      <defs>
+        <marker id="df-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#009087" />
+        </marker>
+        <marker id="df-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#006e93" />
+        </marker>
+      </defs>
+
+      <!-- Forward flow line -->
+      <path
+        class="df-track"
+        d="M 86 58 L 774 58"
+      />
+      <path
+        class="df-flow-line"
+        d="M 86 58 L 774 58"
+        marker-end="url(#df-arrow-teal)"
+      />
+
+      <!-- Feedback return loop (solid in framework mode, muted in lookup mode) -->
+      <path
+        class="df-return-arc"
+        d="M 774 88 C 774 136, 86 136, 86 88"
+        marker-end="url(#df-arrow-blue)"
+      />
+      <text x="430" y="138" text-anchor="middle" class="df-arc-label" data-df-arc-label>
+        COMPOUNDS BACK INTO YOUR MENTAL MODEL
+      </text>
+
+      <!-- Step dots on the SVG rail -->
+      {[86, 258, 430, 602, 774].map((x, idx) => (
+        <g class={`df-rail-node ${idx === 0 ? 'is-active' : ''}`} data-df-rail={idx}>
+          <circle cx={x} cy="58" r="24" class="df-rail-outer" />
+          <circle cx={x} cy="58" r="18" class="df-rail-inner" />
+          <text x={x} y="63" text-anchor="middle" class="df-rail-num">{idx + 1}</text>
+        </g>
+      ))}
+    </svg>
+
+    <div class="df-cards" role="list">
+      {modes.framework.steps.map((step, idx) => (
+        <button
+          type="button"
+          class={`df-step-card ${idx === 0 ? 'is-active' : ''}`}
+          data-df-step={idx}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          <span class="df-step-num">Step 0{step.num}</span>
+          <strong class="df-step-title" data-df-step-title>{step.title}</strong>
+          <span class="df-step-sub" data-df-step-sub>{step.sub}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="df-inspector" aria-live="polite">
+    <div class="df-inspector-block">
+      <span class="df-inspector-kicker">Selected stage check</span>
+      <p class="df-inspector-text" data-df-check>{modes.framework.steps[0].check}</p>
+    </div>
+    <div class="df-inspector-outcome">
+      <span class="df-inspector-kicker">Resulting trajectory</span>
+      <strong class="df-outcome-title" data-df-outcome-title>{modes.framework.outcomeTitle}</strong>
+      <p class="df-outcome-detail" data-df-outcome-detail>{modes.framework.outcomeDetail}</p>
+    </div>
+  </div>
+
+  <figcaption class="df-caption">
+    Toggle between modes or select any step to see how each soft skill turns isolated fixes into a transferable career framework.
+  </figcaption>
+</figure>
+
+<script define:vars={{ modes }}>
+  function initDecisionFrameworks() {
+    const roots = document.querySelectorAll('[data-decision-framework]');
+    roots.forEach((root) => {
+      if (root.getAttribute('data-df-bound') === 'true') return;
+      root.setAttribute('data-df-bound', 'true');
+
+      const modeBtns = Array.from(root.querySelectorAll('[data-df-mode]'));
+      const replayBtn = root.querySelector('[data-df-replay]');
+      const stepCards = Array.from(root.querySelectorAll('[data-df-step]'));
+      const railNodes = Array.from(root.querySelectorAll('[data-df-rail]'));
+      const summaryEl = root.querySelector('[data-df-summary]');
+      const arcLabelEl = root.querySelector('[data-df-arc-label]');
+      const checkEl = root.querySelector('[data-df-check]');
+      const outcomeTitleEl = root.querySelector('[data-df-outcome-title]');
+      const outcomeDetailEl = root.querySelector('[data-df-outcome-detail]');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let currentMode = 'framework';
+      let currentStep = 0;
+      let replayTimers = [];
+
+      function clearReplay() {
+        replayTimers.forEach((id) => window.clearTimeout(id));
+        replayTimers = [];
+      }
+
+      function render() {
+        const data = modes[currentMode];
+        root.setAttribute('data-mode', currentMode);
+
+        modeBtns.forEach((btn) => {
+          const on = btn.getAttribute('data-df-mode') === currentMode;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+
+        if (summaryEl) summaryEl.textContent = data.summary;
+        if (outcomeTitleEl) outcomeTitleEl.textContent = data.outcomeTitle;
+        if (outcomeDetailEl) outcomeDetailEl.textContent = data.outcomeDetail;
+        if (arcLabelEl) {
+          arcLabelEl.textContent =
+            currentMode === 'framework'
+              ? 'COMPOUNDS BACK INTO YOUR MENTAL MODEL'
+              : 'NO RETURN LOOP: STARTS OVER ON THE NEXT ISSUE';
+        }
+
+        stepCards.forEach((card, idx) => {
+          const item = data.steps[idx];
+          const on = idx === currentStep;
+          card.classList.toggle('is-active', on);
+          card.setAttribute('aria-pressed', on ? 'true' : 'false');
+          const titleEl = card.querySelector('[data-df-step-title]');
+          const subEl = card.querySelector('[data-df-step-sub]');
+          if (titleEl) titleEl.textContent = item.title;
+          if (subEl) subEl.textContent = item.sub;
+        });
+
+        railNodes.forEach((node, idx) => {
+          node.classList.toggle('is-active', idx === currentStep);
+          node.classList.toggle('is-passed', idx < currentStep);
+        });
+
+        if (checkEl) checkEl.textContent = data.steps[currentStep].check;
+      }
+
+      function playSequence() {
+        clearReplay();
+        if (reducedMotion) {
+          currentStep = 0;
+          render();
+          return;
+        }
+        for (let i = 0; i < stepCards.length; i++) {
+          const id = window.setTimeout(() => {
+            currentStep = i;
+            render();
+          }, i * 650);
+          replayTimers.push(id);
+        }
+      }
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          clearReplay();
+          currentMode = btn.getAttribute('data-df-mode') || 'framework';
+          currentStep = 0;
+          render();
+        });
+      });
+
+      stepCards.forEach((card, idx) => {
+        card.addEventListener('click', () => {
+          clearReplay();
+          currentStep = idx;
+          render();
+        });
+      });
+
+      if (replayBtn) {
+        replayBtn.addEventListener('click', playSequence);
+      }
+
+      render();
+    });
+  }
+
+  initDecisionFrameworks();
+  document.addEventListener('astro:page-load', initDecisionFrameworks);
+</script>
+
+<style>
+  .df-fig {
+    container-type: inline-size;
+    margin: 0;
+    box-sizing: border-box;
+    width: 100%;
+    padding: clamp(1.15rem, 0.75rem + 1.8cqw, 2rem);
+    border-radius: 20px;
+    background: linear-gradient(180deg, #fffdf4 0%, #f6f2e2 100%);
+    color: #10262e;
+    border: 1px solid rgba(0, 110, 147, 0.22);
+    box-shadow: 0 18px 44px rgba(4, 27, 35, 0.08);
+  }
+
+  .df-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  .df-eyebrow {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #006e93;
+  }
+
+  .df-title {
+    margin: 0.25rem 0 0;
+    font-size: clamp(1.08rem, 0.85rem + 1.1cqw, 1.48rem);
+    line-height: 1.2;
+    font-weight: 800;
+    color: #041b23;
+  }
+
+  .df-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .df-tablist {
+    display: inline-flex;
+    padding: 0.22rem;
+    border-radius: 999px;
+    background: #ece4c8;
+    border: 1px solid rgba(16, 38, 46, 0.12);
+  }
+
+  .df-mode-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #10262e;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.36rem 0.8rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .df-mode-btn.is-active {
+    background: #006e93;
+    color: #ffffff;
+  }
+
+  .df-fig[data-mode='lookup'] .df-mode-btn.is-active {
+    background: #3d5560;
+    color: #ffffff;
+  }
+
+  .df-replay-btn {
+    appearance: none;
+    border: 1px solid #009087;
+    background: #ffffff;
+    color: #006e93;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .df-replay-btn:hover,
+  .df-replay-btn:focus-visible {
+    background: #009087;
+    color: #ffffff;
+    outline: none;
+  }
+
+  .df-summary {
+    margin: 0.85rem 0 1.1rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #3d5560;
+    max-width: 56ch;
+  }
+
+  .df-stage {
+    background: #ffffff;
+    border: 1px solid rgba(16, 38, 46, 0.1);
+    border-radius: 16px;
+    padding: 1rem;
+  }
+
+  .df-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+
+  .df-track {
+    fill: none;
+    stroke: rgba(16, 38, 46, 0.12);
+    stroke-width: 3;
+  }
+
+  .df-flow-line {
+    fill: none;
+    stroke: #009087;
+    stroke-width: 3.5;
+    stroke-dasharray: 10 8;
+    animation: df-march 1.6s linear infinite;
+  }
+
+  .df-fig[data-mode='lookup'] .df-flow-line {
+    stroke: #4f6670;
+    stroke-dasharray: 4 10;
+  }
+
+  .df-return-arc {
+    fill: none;
+    stroke: #006e93;
+    stroke-width: 2.5;
+    stroke-dasharray: 8 6;
+    animation: df-march-rev 2.2s linear infinite;
+    transition: opacity 220ms ease, stroke 220ms ease;
+  }
+
+  .df-fig[data-mode='lookup'] .df-return-arc {
+    stroke: #9fb5b0;
+    opacity: 0.45;
+    animation: none;
+  }
+
+  .df-arc-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    fill: #006e93;
+  }
+
+  .df-fig[data-mode='lookup'] .df-arc-label {
+    fill: #4f6670;
+  }
+
+  .df-rail-outer {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 2;
+    transition: stroke 180ms ease;
+  }
+
+  .df-rail-inner {
+    fill: #f6f2e2;
+    stroke: #006e93;
+    stroke-width: 2;
+    transition: fill 180ms ease, stroke 180ms ease;
+  }
+
+  .df-rail-num {
+    font-size: 13px;
+    font-weight: 800;
+    fill: #10262e;
+    transition: fill 180ms ease;
+  }
+
+  .df-rail-node.is-passed .df-rail-inner {
+    fill: #a0d2a8;
+    stroke: #009087;
+  }
+
+  .df-rail-node.is-active .df-rail-outer {
+    stroke: #009087;
+  }
+
+  .df-rail-node.is-active .df-rail-inner {
+    fill: #006e93;
+    stroke: #006e93;
+  }
+
+  .df-rail-node.is-active .df-rail-num {
+    fill: #fff3b2;
+  }
+
+  .df-fig[data-mode='lookup'] .df-rail-node.is-active .df-rail-inner {
+    fill: #3d5560;
+    stroke: #3d5560;
+  }
+
+  .df-cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .df-step-card {
+    appearance: none;
+    text-align: left;
+    padding: 0.7rem 0.72rem;
+    border-radius: 12px;
+    border: 1px solid rgba(16, 38, 46, 0.12);
+    background: #fbfaf3;
+    color: #10262e;
+    font: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  }
+
+  .df-step-card:hover,
+  .df-step-card:focus-visible {
+    border-color: #009087;
+    transform: translateY(-2px);
+    outline: none;
+  }
+
+  .df-step-card.is-active {
+    background: #fff3b2;
+    border-color: #006e93;
+  }
+
+  .df-step-num {
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #006e93;
+  }
+
+  .df-step-title {
+    font-size: 0.84rem;
+    line-height: 1.2;
+    color: #041b23;
+  }
+
+  .df-step-sub {
+    font-size: 0.74rem;
+    line-height: 1.3;
+    color: #3d5560;
+  }
+
+  .df-inspector {
+    margin-top: 0.9rem;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .df-inspector-block,
+  .df-inspector-outcome {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+  }
+
+  .df-inspector-block {
+    background: #ffffff;
+    border: 1px solid rgba(0, 144, 135, 0.25);
+    border-left: 4px solid #009087;
+  }
+
+  .df-inspector-outcome {
+    background: rgba(160, 210, 168, 0.24);
+    border: 1px solid rgba(0, 110, 147, 0.22);
+    border-left: 4px solid #006e93;
+  }
+
+  .df-fig[data-mode='lookup'] .df-inspector-outcome {
+    background: #ece4c8;
+    border-left-color: #4f6670;
+  }
+
+  .df-inspector-kicker {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #006e93;
+    margin-bottom: 0.28rem;
+  }
+
+  .df-inspector-text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.48;
+    color: #10262e;
+  }
+
+  .df-outcome-title {
+    display: block;
+    font-size: 0.92rem;
+    color: #041b23;
+    margin-bottom: 0.2rem;
+  }
+
+  .df-outcome-detail {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.42;
+    color: #3d5560;
+  }
+
+  .df-caption {
+    margin: 0.9rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: #4f6670;
+    font-weight: 600;
+  }
+
+  @keyframes df-march {
+    from { stroke-dashoffset: 36; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes df-march-rev {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: 28; }
+  }
+
+  @container (max-width: 720px) {
+    .df-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .df-inspector {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @container (max-width: 440px) {
+    .df-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .df-flow-line,
+    .df-return-arc {
+      animation: none;
+    }
+  }
+</style>

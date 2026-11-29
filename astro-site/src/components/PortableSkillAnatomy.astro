@@ -1,0 +1,429 @@
+---
+// Interactive layered anatomy of a portable agent skill and MCP capability split:
+// Trigger -> Instructions -> Verification Script -> Guardrails & Execution.
+const layers = [
+  {
+    id: 'trigger',
+    step: 'Layer 1',
+    name: 'Trigger & Distribution',
+    kind: 'Context',
+    home: 'GitHub Copilot Space',
+    travels: 'Shared URL or team workspace',
+    acts: 'No: grounds answers and shares the playbook',
+    summary:
+      'Makes the workflow discoverable without cloning a personal blog repo. Grouping the playbook and examples in a Space solves distribution without pretending a context container can execute code.',
+    artifact: 'Space contains: voice playbook + sample posts + MCP setup snippet',
+  },
+  {
+    id: 'instructions',
+    step: 'Layer 2',
+    name: 'Instructions & Workflow Order',
+    kind: 'Context',
+    home: 'Portable Agent Skill',
+    travels: 'Follows the author across every workspace',
+    acts: 'No: sequences the tools and voice rules',
+    summary:
+      'Encodes the order of operations: read the latest post, sample tone from earlier posts, draft standalone variants first, lint before showing, and never add a link unless requested.',
+    artifact: 'Skill rule: draft text-only first; keep message standalone before any URL',
+  },
+  {
+    id: 'verify',
+    step: 'Layer 3',
+    name: 'Verification Script',
+    kind: 'Capability',
+    home: 'Deterministic Voice Linter (MCP tool)',
+    travels: 'One MCP config snippet in any editor',
+    acts: 'Yes: rejects style violations before review',
+    summary:
+      'Turns style preferences into executable code. Catches emoji, em-dashes, hype phrasing, and machine-sounding contrast templates deterministically instead of hoping the model remembers.',
+    artifact: 'lint_draft(text) -> PASS or exact violation list',
+  },
+  {
+    id: 'guardrails',
+    step: 'Layer 4',
+    name: 'Guardrails & Cost Gate',
+    kind: 'Capability',
+    home: 'MCP Publish Tool + Approval Checkpoint',
+    travels: 'Any repo, any session; dry-run without creds',
+    acts: 'Yes: prices and publishes only after explicit go-ahead',
+    summary:
+      'Separates free local drafting from paid API calls. Displays exact cost at decision time ($0.015 text-only vs. $0.200 with a link) and blocks publishing until the exact text is confirmed.',
+    artifact: 'estimate_cost() -> $0.015 | publish_post(approved=true)',
+  },
+];
+---
+
+<figure
+  class="psa-fig"
+  data-psa-root
+  aria-labelledby="psa-heading"
+>
+  <header class="psa-header">
+    <span class="psa-kicker">Interactive Layer Map / Context vs. Capability</span>
+    <h3 id="psa-heading">Anatomy of an agentic tool that travels across repos</h3>
+    <p class="psa-lead">
+      Inspect each layer to see why separating context (distribution and instructions) from capability (deterministic linting and gated execution) turns a single-repo script into a portable tool.
+    </p>
+  </header>
+
+  <div class="psa-toolbar">
+    <div class="psa-legend">
+      <span class="psa-chip psa-chip--context">Context (Grounds)</span>
+      <span class="psa-chip psa-chip--capability">Capability (Acts)</span>
+    </div>
+    <button type="button" class="psa-trace" data-psa-trace>
+      Trace a run
+    </button>
+  </div>
+
+  <div class="psa-body">
+    <div class="psa-stack" role="tablist" aria-label="Portable skill layers">
+      {layers.map((layer, idx) => (
+        <button
+          type="button"
+          class={`psa-layer psa-layer--${layer.kind.toLowerCase()} ${idx === 0 ? 'is-active' : ''}`}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-psa-idx={idx}
+        >
+          <span class="psa-layer-top">
+            <span class="psa-step">{layer.step}</span>
+            <span class="psa-kind">{layer.kind}</span>
+          </span>
+          <span class="psa-name">{layer.name}</span>
+          <span class="psa-home">{layer.home}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="psa-inspector" aria-live="polite">
+      {layers.map((layer, idx) => (
+        <div class={`psa-panel ${idx === 0 ? 'is-visible' : ''}`} data-psa-panel={idx}>
+          <div class="psa-panel-head">
+            <span class={`psa-badge psa-badge--${layer.kind.toLowerCase()}`}>
+              {layer.step} · {layer.kind}
+            </span>
+            <h4>{layer.name}</h4>
+          </div>
+          <p class="psa-summary">{layer.summary}</p>
+          <dl class="psa-meta">
+            <div>
+              <dt>Lives in</dt>
+              <dd>{layer.home}</dd>
+            </div>
+            <div>
+              <dt>How it travels</dt>
+              <dd>{layer.travels}</dd>
+            </div>
+            <div>
+              <dt>Can it act?</dt>
+              <dd>{layer.acts}</dd>
+            </div>
+          </dl>
+          <pre class="psa-artifact"><code>{layer.artifact}</code></pre>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <figcaption class="psa-caption">
+    Context grounds the answer; capability executes against the world. Keeping them in separate layers lets the model carry the behavior while the MCP server carries the actions.
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll('[data-psa-root]').forEach((root) => {
+    const btns = root.querySelectorAll('[data-psa-idx]');
+    const panels = root.querySelectorAll('[data-psa-panel]');
+    const traceBtn = root.querySelector('[data-psa-trace]');
+    let timer = null;
+
+    function selectLayer(index) {
+      btns.forEach((btn, i) => {
+        const active = i === index;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((panel, i) => {
+        panel.classList.toggle('is-visible', i === index);
+      });
+    }
+
+    function stopTrace() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopTrace();
+        selectLayer(Number(btn.getAttribute('data-psa-idx')));
+      });
+    });
+
+    if (traceBtn) {
+      traceBtn.addEventListener('click', () => {
+        stopTrace();
+        let current = 0;
+        selectLayer(current);
+        timer = setInterval(() => {
+          current += 1;
+          if (current >= btns.length) {
+            stopTrace();
+            return;
+          }
+          selectLayer(current);
+        }, 1200);
+      });
+    }
+  });
+</script>
+
+<style>
+  .psa-fig {
+    margin: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fbfaf3;
+    border: 1px solid #d7d0be;
+    color: #10262e;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .psa-fig * {
+    box-sizing: border-box;
+  }
+  .psa-header {
+    padding: clamp(18px, 2.5vw, 28px);
+    background: #062a36;
+    color: #fbfaf3;
+  }
+  .psa-kicker {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff3b2;
+  }
+  .psa-header h3 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: clamp(20px, 2.4vw, 27px);
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  .psa-lead {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e2eee5;
+    max-width: 72ch;
+  }
+  .psa-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px clamp(14px, 2.4vw, 24px);
+    background: #f6f2e2;
+    border-bottom: 1px solid #dfd7c3;
+  }
+  .psa-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .psa-chip {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .psa-chip--context {
+    background: #fff3b2;
+    color: #062a36;
+  }
+  .psa-chip--capability {
+    background: #a0d2a8;
+    color: #062a36;
+  }
+  .psa-trace {
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid #006e93;
+    background: #006e93;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .psa-trace:hover {
+    background: #005873;
+  }
+  .psa-body {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.95fr) 1.25fr;
+    gap: 16px;
+    padding: clamp(14px, 2.2vw, 24px);
+    align-items: start;
+  }
+  .psa-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .psa-layer {
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 2px solid #d7d0be;
+    background: #ffffff;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+  }
+  .psa-layer:hover {
+    border-color: #006e93;
+    transform: translateX(2px);
+  }
+  .psa-layer--context.is-active {
+    border-color: #006e93;
+    background: #fff3b2;
+  }
+  .psa-layer--capability.is-active {
+    border-color: #009087;
+    background: #e4f3e7;
+  }
+  .psa-layer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .psa-step {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #006e93;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  }
+  .psa-kind {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #3d5560;
+  }
+  .psa-name {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    color: #10262e;
+  }
+  .psa-home {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: #3d5560;
+  }
+  .psa-inspector {
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #d7d0be;
+  }
+  .psa-panel {
+    display: none;
+  }
+  .psa-panel.is-visible {
+    display: block;
+  }
+  .psa-panel-head h4 {
+    margin: 8px 0 10px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #10262e;
+  }
+  .psa-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  .psa-badge--context {
+    background: #006e93;
+    color: #ffffff;
+  }
+  .psa-badge--capability {
+    background: #009087;
+    color: #ffffff;
+  }
+  .psa-summary {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #10262e;
+  }
+  .psa-meta {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #f6f2e2;
+  }
+  .psa-meta div {
+    display: grid;
+    grid-template-columns: 115px 1fr;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .psa-meta dt {
+    font-weight: 800;
+    color: #006e93;
+  }
+  .psa-meta dd {
+    margin: 0;
+    color: #10262e;
+  }
+  .psa-artifact {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #062a36;
+    color: #a0d2a8;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.5px;
+    overflow-x: auto;
+  }
+  .psa-caption {
+    padding: 12px clamp(16px, 2.5vw, 26px);
+    border-top: 1px solid #dfd7c3;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #3d5560;
+    background: #f6f2e2;
+  }
+
+  @media (max-width: 740px) {
+    .psa-body {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .psa-layer,
+    .psa-trace {
+      transition: none;
+    }
+    .psa-layer:hover {
+      transform: none;
+    }
+  }
+</style>

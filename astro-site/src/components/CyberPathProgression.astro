@@ -1,0 +1,592 @@
+---
+// Interactive cybersecurity career progression ladder grounded in the
+// post's Q&A: foundational IT/Security+, SOC/CySA+, focused specialization
+// (blue team/forensics vs. offensive CTFs/HackerOne), and mentor-guided
+// progression toward senior/cloud security engineering.
+const stages = [
+  {
+    id: 'foundation',
+    step: '01',
+    short: 'IT & Networking Base',
+    title: 'Foundational IT & Networking',
+    signal: 'General IT Ops / CompTIA Security+',
+    bestFit: 'Early in your transition or coming from a non-IT background with no production ops experience yet.',
+    focus: 'Learn how systems, identities, and networks actually operate in production. Security+ pairs well with a first general IT role.',
+    trap: 'Jumping straight to advanced offensive certs before you can troubleshoot the infrastructure you want to secure.',
+  },
+  {
+    id: 'blueteam',
+    step: '02',
+    short: 'SOC & Blue Team',
+    title: 'SOC & Blue Team Operations',
+    signal: 'SOC Internship / Analyst / CompTIA CySA+',
+    bestFit: 'You already understand IT fundamentals and want the widest entry ramp into dedicated cybersecurity roles.',
+    focus: 'Use CySA+ and SOC experience to build repeatable habits around triage, log analysis, and incident response workflows.',
+    trap: 'Treating a single short internship as a verdict on your pace instead of compounding defensive fundamentals.',
+  },
+  {
+    id: 'specialize',
+    step: '03',
+    short: 'Targeted Track & Proof',
+    title: 'Targeted Specialization & Proof of Work',
+    signal: 'Blue Team / Forensics (C|HFI) or Offensive (PenTest+, CTFs, HackerOne)',
+    bestFit: 'You have operational footing and need to stop bouncing between HTB machines, defensive labs, and random coding tutorials.',
+    focus: 'Pick one direction for a full quarter. For competitive offensive paths, CTF wins and HackerOne work carry as much weight as PenTest+.',
+    trap: 'Chasing every free resource at once until your study time fragments across five tracks with nothing finished.',
+  },
+  {
+    id: 'senior',
+    step: '04',
+    short: 'Senior & Cloud Security',
+    title: 'Senior & Cloud Security Engineering',
+    signal: 'Sr. Security Technical Specialist / Cloud Security / Mentor-Guided Growth',
+    bestFit: 'You are moving from general security practitioner into senior technical specialist or cloud security engineering roles.',
+    focus: 'Skip paid coaching pitches. Message practitioners on LinkedIn who hold your target title and ask for a focused 15-minute chat.',
+    trap: 'Following generic cert checklists instead of asking people in the exact role and company what their day-to-day requires.',
+  },
+] as const;
+---
+
+<figure
+  class="cp-ladder"
+  data-cyber-ladder
+  aria-labelledby="cp-ladder-heading"
+>
+  <header class="cp-header">
+    <span class="cp-kicker">Interactive Progression Ladder</span>
+    <h3 id="cp-ladder-heading">From foundational IT to senior security engineering</h3>
+    <p class="cp-takeaway">
+      Start where your current baseline actually sits. Broad IT and blue team fundamentals open the most doors early, while focused proof of work and practitioner mentorship steer the jump to senior roles.
+    </p>
+  </header>
+
+  <div class="cp-controls" role="toolbar" aria-label="Career progression stages">
+    <div class="cp-tabs" role="tablist" aria-label="Select a career stage">
+      {stages.map((stage, idx) => (
+        <button
+          type="button"
+          class={`cp-tab ${idx === 0 ? 'is-active' : ''}`}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-stage-btn={stage.id}
+        >
+          <span class="cp-tab-num">{stage.step}</span>
+          <span>{stage.short}</span>
+        </button>
+      ))}
+    </div>
+    <button type="button" class="cp-replay" data-stage-stepthrough>
+      Step through ladder
+    </button>
+  </div>
+
+  <div class="cp-stage" data-active-stage="foundation">
+    <svg
+      class="cp-svg"
+      viewBox="0 0 880 285"
+      role="img"
+      aria-label="Four-stage cybersecurity progression ladder from Foundational IT and Security+ to SOC and CySA+, Targeted Specialization with Blue Team or CTF and HackerOne proof, and Senior and Cloud Security Engineering."
+    >
+      <defs>
+        <marker id="cp-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#006E93" />
+        </marker>
+        <marker id="cp-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#009087" />
+        </marker>
+      </defs>
+
+      <!-- Subtle progression backdrop bands -->
+      <rect x="14" y="18" width="852" height="248" rx="12" fill="#f5f2ea" stroke="#d5cfc2" stroke-dasharray="5 4" />
+      <text x="30" y="39" class="svg-zone-label">PROGRESSION FROM GENERAL IT BASELINE TO TARGETED SENIOR ROLES</text>
+
+      <!-- Connecting stair-step paths -->
+      <path
+        class="cp-edge"
+        data-edge="1-2"
+        d="M 212 204 L 242 204 L 242 162 L 248 162"
+        marker-end="url(#cp-arrow-teal)"
+      />
+      <path
+        class="cp-edge"
+        data-edge="2-3"
+        d="M 432 162 L 462 162 L 462 120 L 468 120"
+        marker-end="url(#cp-arrow-teal)"
+      />
+      <path
+        class="cp-edge"
+        data-edge="3-4"
+        d="M 652 120 L 682 120 L 682 84 L 688 84"
+        marker-end="url(#cp-arrow-blue)"
+      />
+
+      <!-- Stage 1 -->
+      <g class="cp-node is-active" data-node="foundation" tabindex="0" role="button" aria-label="Stage 1: Foundational IT and Networking">
+        <rect x="28" y="162" width="184" height="84" rx="10" class="cp-card cp-card--1" />
+        <rect x="38" y="172" width="32" height="18" rx="4" fill="#FFF3B2" />
+        <text x="54" y="185" text-anchor="middle" class="svg-badge">01</text>
+        <text x="78" y="185" class="svg-kicker">ENTRY BASELINE</text>
+        <text x="38" y="207" class="svg-title">IT &amp; Networking</text>
+        <text x="38" y="226" class="svg-sub">IT Ops + Security+</text>
+      </g>
+
+      <!-- Stage 2 -->
+      <g class="cp-node" data-node="blueteam" tabindex="0" role="button" aria-label="Stage 2: SOC and Blue Team Operations">
+        <rect x="248" y="120" width="184" height="84" rx="10" class="cp-card cp-card--2" />
+        <rect x="258" y="130" width="32" height="18" rx="4" fill="#A0D2A8" />
+        <text x="274" y="143" text-anchor="middle" class="svg-badge">02</text>
+        <text x="298" y="143" class="svg-kicker">BROAD ENTRY</text>
+        <text x="258" y="165" class="svg-title">SOC &amp; Blue Team</text>
+        <text x="258" y="184" class="svg-sub">SOC + CySA+</text>
+      </g>
+
+      <!-- Stage 3 -->
+      <g class="cp-node" data-node="specialize" tabindex="0" role="button" aria-label="Stage 3: Targeted Specialization and Proof of Work">
+        <rect x="468" y="78" width="184" height="84" rx="10" class="cp-card cp-card--3" />
+        <rect x="478" y="88" width="32" height="18" rx="4" fill="#009087" />
+        <text x="494" y="101" text-anchor="middle" class="svg-badge svg-badge--light">03</text>
+        <text x="518" y="101" class="svg-kicker">PICK ONE LANE</text>
+        <text x="478" y="123" class="svg-title">Specialization</text>
+        <text x="478" y="142" class="svg-sub">C|HFI / CTF / HackerOne</text>
+      </g>
+
+      <!-- Stage 4 -->
+      <g class="cp-node" data-node="senior" tabindex="0" role="button" aria-label="Stage 4: Senior and Cloud Security Engineering">
+        <rect x="688" y="42" width="166" height="84" rx="10" class="cp-card cp-card--4" />
+        <rect x="698" y="52" width="32" height="18" rx="4" fill="#006E93" />
+        <text x="714" y="65" text-anchor="middle" class="svg-badge svg-badge--light">04</text>
+        <text x="738" y="65" class="svg-kicker">ROLE-ALIGNED</text>
+        <text x="698" y="87" class="svg-title">Cloud &amp; Senior Sec</text>
+        <text x="698" y="106" class="svg-sub">15-min Mentor Chats</text>
+      </g>
+
+      <!-- Anchor note for Thor's own path -->
+      <rect x="248" y="220" width="606" height="32" rx="6" fill="#FFF3B2" stroke="#d5c67a" />
+      <text x="262" y="240" class="svg-callout">
+        Real example from this post: Career switch at 29 -> First IT job (2020) -> Sr. Security Technical Specialist
+      </text>
+    </svg>
+  </div>
+
+  <div class="cp-detail" aria-live="polite" data-stage-detail>
+    <div class="cp-detail-head">
+      <span class="cp-detail-step" data-detail-step>Stage 01</span>
+      <h4 data-detail-title>{stages[0].title}</h4>
+      <span class="cp-detail-pill" data-detail-signal>{stages[0].signal}</span>
+    </div>
+    <dl class="cp-grid">
+      <div class="cp-cell">
+        <dt>Best fit when</dt>
+        <dd data-detail-fit>{stages[0].bestFit}</dd>
+      </div>
+      <div class="cp-cell">
+        <dt>What to focus on</dt>
+        <dd data-detail-focus>{stages[0].focus}</dd>
+      </div>
+      <div class="cp-cell cp-cell--warn">
+        <dt>Trap to avoid</dt>
+        <dd data-detail-trap>{stages[0].trap}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <figcaption>
+    <p>
+      Select any rung on the ladder or step through all four stages to compare where Security+, CySA+, C|HFI, PenTest+, hands-on labs, and practitioner mentorship fit.
+    </p>
+  </figcaption>
+</figure>
+
+<script define:vars={{ stages }}>
+  (() => {
+    const roots = document.querySelectorAll('[data-cyber-ladder]');
+    if (!roots.length) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const byId = Object.fromEntries(stages.map((s) => [s.id, s]));
+    const order = stages.map((s) => s.id);
+
+    roots.forEach((root) => {
+      const stageEl = root.querySelector('[data-active-stage]');
+      const tabs = Array.from(root.querySelectorAll('[data-stage-btn]'));
+      const nodes = Array.from(root.querySelectorAll('[data-node]'));
+      const stepBtn = root.querySelector('[data-stage-stepthrough]');
+
+      const detailStep = root.querySelector('[data-detail-step]');
+      const detailTitle = root.querySelector('[data-detail-title]');
+      const detailSignal = root.querySelector('[data-detail-signal]');
+      const detailFit = root.querySelector('[data-detail-fit]');
+      const detailFocus = root.querySelector('[data-detail-focus]');
+      const detailTrap = root.querySelector('[data-detail-trap]');
+
+      let timerId = null;
+
+      function clearTimer() {
+        if (timerId !== null) {
+          window.clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function setStage(id) {
+        const item = byId[id];
+        if (!item) return;
+
+        if (stageEl) stageEl.setAttribute('data-active-stage', id);
+
+        tabs.forEach((btn) => {
+          const active = btn.getAttribute('data-stage-btn') === id;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        const activeIndex = order.indexOf(id);
+        nodes.forEach((node) => {
+          const nodeId = node.getAttribute('data-node');
+          const idx = order.indexOf(nodeId);
+          node.classList.toggle('is-active', nodeId === id);
+          node.classList.toggle('is-reached', idx >= 0 && idx <= activeIndex);
+        });
+
+        if (detailStep) detailStep.textContent = `Stage ${item.step}`;
+        if (detailTitle) detailTitle.textContent = item.title;
+        if (detailSignal) detailSignal.textContent = item.signal;
+        if (detailFit) detailFit.textContent = item.bestFit;
+        if (detailFocus) detailFocus.textContent = item.focus;
+        if (detailTrap) detailTrap.textContent = item.trap;
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          clearTimer();
+          const id = btn.getAttribute('data-stage-btn');
+          if (id) setStage(id);
+        });
+      });
+
+      nodes.forEach((node) => {
+        const activate = () => {
+          clearTimer();
+          const id = node.getAttribute('data-node');
+          if (id) setStage(id);
+        };
+        node.addEventListener('click', activate);
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      stepBtn?.addEventListener('click', () => {
+        clearTimer();
+        let idx = 0;
+        setStage(order[idx]);
+        const delay = reducedMotion ? 900 : 1250;
+        timerId = window.setInterval(() => {
+          idx += 1;
+          if (idx >= order.length) {
+            clearTimer();
+            return;
+          }
+          setStage(order[idx]);
+        }, delay);
+      });
+
+      setStage('foundation');
+    });
+  })();
+</script>
+
+<style>
+  .cp-ladder {
+    --cp-ink: #132235;
+    --cp-paper: #fbfaf6;
+    --cp-blue: #006E93;
+    --cp-teal: #009087;
+    --cp-mint: #A0D2A8;
+    --cp-lemon: #FFF3B2;
+    --cp-border: #c9c4b8;
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: var(--cp-ink);
+    background: var(--cp-paper);
+    border: 1px solid var(--cp-border);
+    border-radius: 12px;
+    overflow: clip;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  }
+  .cp-ladder * {
+    box-sizing: border-box;
+  }
+  .cp-ladder :is(p, h3, h4, dl, dt, dd) {
+    margin: 0;
+    color: inherit;
+  }
+  .cp-header {
+    padding: clamp(20px, 2.8vw, 32px);
+    background: var(--cp-ink);
+    color: var(--cp-paper);
+  }
+  .cp-kicker {
+    display: block;
+    color: var(--cp-mint);
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .cp-header h3 {
+    font-size: clamp(21px, 2.5vw, 29px);
+    line-height: 1.2;
+    margin: 0.45rem 0 0.65rem;
+  }
+  .cp-takeaway {
+    font-size: 15.5px;
+    line-height: 1.5;
+    max-width: 72ch;
+    color: #e6ecf5;
+  }
+  .cp-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px clamp(16px, 2.4vw, 28px);
+    background: #f4f1ea;
+    border-bottom: 1px solid #d5d0c5;
+  }
+  .cp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cp-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid #b8c2cc;
+    background: #ffffff;
+    color: var(--cp-ink);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+  .cp-tab:hover {
+    border-color: var(--cp-blue);
+  }
+  .cp-tab:focus-visible,
+  .cp-replay:focus-visible,
+  .cp-node:focus-visible {
+    outline: 3px solid var(--cp-blue);
+    outline-offset: 2px;
+  }
+  .cp-tab.is-active {
+    background: var(--cp-blue);
+    border-color: var(--cp-blue);
+    color: #ffffff;
+  }
+  .cp-tab-num {
+    font-family: ui-monospace, 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    opacity: 0.85;
+  }
+  .cp-replay {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--cp-teal);
+    background: #ffffff;
+    color: var(--cp-teal);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .cp-replay:hover {
+    background: var(--cp-teal);
+    color: #ffffff;
+  }
+  .cp-stage {
+    padding: 14px clamp(12px, 2vw, 24px) 10px;
+    overflow-x: auto;
+    background: var(--cp-paper);
+  }
+  .cp-svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+  }
+  .svg-zone-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    fill: #4c6278;
+  }
+  .svg-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    fill: var(--cp-ink);
+    font-family: ui-monospace, 'JetBrains Mono', monospace;
+  }
+  .svg-badge--light {
+    fill: #ffffff;
+  }
+  .svg-kicker {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    fill: #3d5266;
+  }
+  .svg-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    fill: var(--cp-ink);
+  }
+  .svg-sub {
+    font-size: 11px;
+    fill: #2c445c;
+    font-family: ui-monospace, 'JetBrains Mono', monospace;
+  }
+  .svg-callout {
+    font-size: 11.5px;
+    font-weight: 700;
+    fill: var(--cp-ink);
+  }
+  .cp-edge {
+    fill: none;
+    stroke: var(--cp-teal);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 6 5;
+    animation: cp-flow 1.8s linear infinite;
+  }
+  .cp-edge[data-edge='3-4'] {
+    stroke: var(--cp-blue);
+  }
+  .cp-node {
+    cursor: pointer;
+    transition: opacity 180ms ease;
+  }
+  .cp-card {
+    fill: #ffffff;
+    stroke: #9fb0c0;
+    stroke-width: 1.75;
+    transition: stroke 180ms ease, stroke-width 180ms ease, fill 180ms ease;
+  }
+  .cp-node.is-reached .cp-card {
+    stroke: var(--cp-teal);
+  }
+  .cp-node.is-active .cp-card {
+    fill: #f0f9f7;
+    stroke: var(--cp-blue);
+    stroke-width: 3;
+  }
+  .cp-node[data-node='foundation'].is-active .cp-card {
+    fill: #fffbe0;
+  }
+  .cp-node[data-node='blueteam'].is-active .cp-card {
+    fill: #eaf6ec;
+  }
+  .cp-detail {
+    padding: 16px clamp(16px, 2.5vw, 28px) 18px;
+    background: #f4f1ea;
+    border-top: 1px solid #d5d0c5;
+  }
+  .cp-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .cp-detail-step {
+    font-family: ui-monospace, 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--cp-ink);
+    color: var(--cp-paper);
+  }
+  .cp-detail-head h4 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--cp-ink);
+  }
+  .cp-detail-pill {
+    margin-left: auto;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--cp-mint);
+    color: var(--cp-ink);
+  }
+  .cp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .cp-cell {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #d5d0c5;
+    border-left: 4px solid var(--cp-blue);
+  }
+  .cp-cell--warn {
+    background: #fffdf0;
+    border-left-color: var(--cp-teal);
+  }
+  .cp-cell dt {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cp-blue);
+    margin-bottom: 5px;
+  }
+  .cp-cell--warn dt {
+    color: var(--cp-teal);
+  }
+  .cp-cell dd {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--cp-ink);
+  }
+  figcaption {
+    padding: 13px clamp(16px, 2.5vw, 28px);
+    border-top: 1px solid #ccc6b8;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #334e68;
+  }
+  @keyframes cp-flow {
+    to {
+      stroke-dashoffset: -22;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cp-edge {
+      animation: none;
+    }
+    .cp-tab,
+    .cp-replay,
+    .cp-node,
+    .cp-card {
+      transition: none;
+    }
+  }
+</style>

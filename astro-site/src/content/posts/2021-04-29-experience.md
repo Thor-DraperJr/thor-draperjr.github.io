@@ -6,39 +6,25 @@ tags: [career, productivity]
 excerpt: "Everyone says to apply anyway and ignore the experience requirement. That advice is lazy on its own. Here is how to go build the experience instead of pretending you have it."
 draft: false
 ---
-Has anyone else heard the advice of “just ignore the experience requirement and apply anyway?” I agree (mainly because I’m a believer in you miss 100% of shots you don’t take). But I do feel like it’s a bit lazy. Don’t just blindly apply places, do something about it!
 
-## Introduction
+Everyone repeats the advice to ignore the experience requirement and apply anyway. Applying anyway has merit because you miss 100% of the shots you do not take, but stopping there is lazy.
 
-It sucks looking at an application and seeing that the ideal candidate has been doing that job in that company for the past 3-5 years. It turns out your first mistake was not being hired in 2016. But just ignoring the requirements and applying anyway still leaves you in the position of applying for something that you’re way underqualified for. However, there are some strategies you can deploy to help you overcome that rough feeling and give you some great anecdotes in an interview.
+Looking at a posting that asks for three to five years in the exact role feels like your first mistake was not getting hired in 2016. Ignoring the line still leaves you underqualified in the interview. Instead of waiting for permission, build the experience yourself so you walk into the room with real stories.
 
-Here’s the agenda:
-DIY
-Contribute
-Keep Learning
+## Do the job yourself on a small scale
 
-### DIY
+If you can perform any version of the target role on your own, start doing it. Becoming a solopreneur takes almost no overhead today: set up a free CRM (I use Zoho) and start reaching out to prospects. If cold outreach is not your style, open an Upwork or Fiverr profile and offer a focused service.
 
-If you can do the job yourself in some capacity, do it. It’s never been easier to become a solopreneur than today. Get yourself a free CRM (I use Zoho) and start reaching out to prospects. If you weren’t comfortable marketing yourself like that, just sign up for an Upwork or Fiverr account and offer a service.
+If you are trying to move into a new role inside your current company, build a process or presentation that solves a real team gap. I watched someone put together a training presentation tailored for new team members on his own initiative. The company adopted the deck, and he became the trainer for every new hire.
 
-For the intrapreneurs out there looking for a position in their own company, I suggest putting together a process and a presentation. I’ve seen instances where someone put together a training presentation tailored to their new team members. That presentation got adopted by the company, and he became a trainer for all new hires.
+## Contribute to real projects and communities
 
-### Contribute
+Reach out to someone already in the role you want and ask what projects could use an extra hand. Contributing solves a problem for them, strengthens your network, and gives them a reason to endorse your work.
 
-My first suggestion is to reach out to someone in the position and ask them if any projects come to mind that they would see value in you contributing to. This is an excellent way to add value to your network and get someone to endorse you.
+Join a local or virtual Meetup in your field and ask the organizer if you can give a talk. If public speaking is not your first choice, go on GitHub, message a project maintainer, and ask how you can contribute.
 
-Join a meetup group in your field. Reach out to the organizer and see if you can be a speaker for one of the meetings. Are you not feeling the interpersonal interaction? Go on GitHub and reach out to the maintainer of a project and ask to speak and see if you can contribute.
+## Learn the target stack hands-on
 
-### Keep Learning
+Research the companies you want to join and map out the tools they run. Check whether those vendors offer free or low-cost training, enroll in focused courses, and pursue relevant certifications.
 
-Level up. Get certifications. Enroll in courses. Research the company and find out their stack. If you know what products they use, check to see if they offer training on the product. Lab, find ways to get hands-on experience with a tool you’d be using if you were in that role.
-
-### In Summary
-
-Don’t stop improving. Put yourself in a position of power when the question “what makes you qualified for this position” comes up.
-
----
-
-Is there anything I missed? Is there a topic you'd like me to cover? Feel free to shoot me a message by using any of the links included in the footer!
-
-Thanks for reading!
+Do not stop at watching videos. Spin up a lab and get hands-on time with the exact software you would touch on day one. When an interviewer asks what makes you qualified for the role, you want to answer with work you already built, shipped, or configured.

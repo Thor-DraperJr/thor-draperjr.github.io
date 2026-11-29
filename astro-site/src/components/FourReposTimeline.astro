@@ -1,0 +1,651 @@
+---
+const repos = [
+  {
+    id: 'iac-pipeline',
+    year: '2021',
+    name: 'IaC-Pipeline',
+    commits: '4 commits',
+    stack: 'ARM JSON + GitHub Actions',
+    headline: 'I typed every line until the deploy turned green',
+    aiDid: 'Nothing. Frontier coding models were not in the loop yet.',
+    humanOwned: 'Read Microsoft docs, hand-typed broken JSON, read deployment errors, and fixed them until the mental model stuck.',
+    lesson: 'Slow transcription builds durable infrastructure instincts. I still know what an ARM template does because I debugged one line by line.',
+    retirement: 'Deleted from GitHub; full commit history kept as a local Git bundle. The walkthrough post carries the story.',
+    aiShare: 0,
+    humanShare: 100,
+  },
+  {
+    id: 'board-game-app',
+    year: 'Jun 2025',
+    name: 'BoardGameWebAppWedding2025',
+    commits: '12 commits in 1 day',
+    stack: 'React + Vite + Bicep + Azure SWA',
+    headline: 'The model wrote the app; I diagnosed the environment',
+    aiDid: 'Built a 20-game live reception app with rules links and real-time phone updates from empty repo to running code in one day.',
+    humanOwned: 'Fixed Vite Static Web App base path, added missing GitHub repo URL in Bicep, and wired up SWA CLI deployment.',
+    lesson: 'AI collapsed idea-to-running-code time and did nothing to running-code-to-deployed-code time. The model could not see my Azure environment.',
+    retirement: 'Event finished. Deleted from GitHub and archived to a local Git bundle once the lesson was documented.',
+    aiShare: 65,
+    humanShare: 35,
+  },
+  {
+    id: 'wedding-timeline',
+    year: 'Jul 2025',
+    name: 'WeddingTimeline',
+    commits: '5 deploy PRs in a row',
+    stack: 'Next.js + Custom Domain + Azure SWA',
+    headline: 'The deploy loop is the real skill, including what to delete',
+    aiDid: 'Scaffolded the Next.js schedule site and wrote four successive GitHub Actions build workflows.',
+    humanOwned: 'PR #5 fixed production by removing custom build steps and letting Azure build it. Caught and rotated a deployment token leaked in README.',
+    lesson: 'Models happily add complexity and echo secrets you paste into chat. Knowing when to remove work from a pipeline is human judgment.',
+    retirement: 'Wedding complete. Deleted from GitHub with the full history (including the token-rotation commit) preserved in a local bundle.',
+    aiShare: 55,
+    humanShare: 45,
+  },
+  {
+    id: 'identity-framework',
+    year: 'Sep 2025',
+    name: 'identity-defense-in-depth',
+    commits: '9 layers + L0 to L5 + 4 gates',
+    stack: 'Mermaid + SVG/PNG + Executive PDF',
+    headline: 'AI accelerated every artifact downstream of the judgment',
+    aiDid: 'Generated Mermaid diagrams, dark/light SVG and PNG build scripts, and PDF conversion in an afternoon instead of a week.',
+    humanOwned: 'Defined the 9-layer taxonomy, the 4 checkable pivot gates, and the sequencing claim born from real customer rooms.',
+    lesson: 'Anyone can list controls. Knowing that token binding fails without legacy suppression first is judgment the model cannot supply.',
+    retirement: 'Five unwritten placeholder docs broke the maintenance promise. Deleted from GitHub; the sequencing argument now lives as a blog post.',
+    aiShare: 40,
+    humanShare: 60,
+  },
+] as const;
+---
+
+<figure
+  class="fr-timeline"
+  data-four-repos-timeline
+  aria-labelledby="fr-timeline-heading"
+>
+  <header class="fr-header">
+    <div class="fr-header-copy">
+      <span class="fr-eyebrow">Four Repositories, Five Years</span>
+      <h3 id="fr-timeline-heading">Where AI took over production, and where human judgment stayed load-bearing</h3>
+    </div>
+    <div class="fr-controls" aria-label="Timeline playback controls">
+      <button type="button" class="fr-ctrl-btn" data-fr-prev aria-label="Previous repository">Prev</button>
+      <button type="button" class="fr-ctrl-btn fr-ctrl-btn--primary" data-fr-replay aria-pressed="false">Replay progression</button>
+      <button type="button" class="fr-ctrl-btn" data-fr-next aria-label="Next repository">Next</button>
+    </div>
+  </header>
+
+  <div class="fr-track" role="tablist" aria-label="Select a repository">
+    <div class="fr-track-bar" aria-hidden="true">
+      <span class="fr-track-fill" data-fr-fill></span>
+    </div>
+    <div class="fr-steps">
+      {repos.map((repo, idx) => (
+        <button
+          type="button"
+          role="tab"
+          class={`fr-step ${idx === 0 ? 'is-active' : ''}`}
+          id={`fr-tab-${repo.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-controls={`fr-panel-${repo.id}`}
+          data-fr-step={idx}
+        >
+          <span class="fr-step-dot" aria-hidden="true">{idx + 1}</span>
+          <span class="fr-step-meta">
+            <span class="fr-step-year">{repo.year}</span>
+            <span class="fr-step-name">{repo.name}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="fr-stage" aria-live="polite">
+    {repos.map((repo, idx) => (
+      <section
+        class={`fr-panel ${idx === 0 ? 'is-active' : ''}`}
+        id={`fr-panel-${repo.id}`}
+        role="tabpanel"
+        aria-labelledby={`fr-tab-${repo.id}`}
+        hidden={idx !== 0}
+        data-fr-panel={idx}
+      >
+        <div class="fr-panel-top">
+          <div>
+            <span class="fr-badge">{repo.year}</span>
+            <span class="fr-meta-pill">{repo.commits}</span>
+            <span class="fr-meta-pill">{repo.stack}</span>
+          </div>
+          <h4>{repo.headline}</h4>
+        </div>
+
+        <div class="fr-split-bar" aria-label={`Work split: ${repo.aiShare}% AI production, ${repo.humanShare}% human judgment`}>
+          <div class="fr-split-labels">
+            <span>AI production: <strong>{repo.aiShare}%</strong></span>
+            <span>Human judgment &amp; ops: <strong>{repo.humanShare}%</strong></span>
+          </div>
+          <div class="fr-meter" aria-hidden="true">
+            <span class="fr-meter-ai" style={`width: ${repo.aiShare}%`}></span>
+            <span class="fr-meter-human" style={`width: ${repo.humanShare}%`}></span>
+          </div>
+        </div>
+
+        <div class="fr-cards">
+          <div class="fr-card fr-card--ai">
+            <span class="fr-card-kicker">What AI handled</span>
+            <p>{repo.aiDid}</p>
+          </div>
+          <div class="fr-card fr-card--human">
+            <span class="fr-card-kicker">What required human judgment</span>
+            <p>{repo.humanOwned}</p>
+          </div>
+        </div>
+
+        <div class="fr-footer-grid">
+          <div class="fr-verdict">
+            <span class="fr-verdict-label">Lesson carried forward</span>
+            <p>{repo.lesson}</p>
+          </div>
+          <div class="fr-retire">
+            <span class="fr-retire-label">Why it retired</span>
+            <p>{repo.retirement}</p>
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <figcaption>
+    Select any repository or replay the sequence. Each repo was deleted once its lesson moved into prose and its commits moved into a local Git bundle.
+  </figcaption>
+</figure>
+
+<style>
+  .fr-timeline {
+    --fr-antwerp: #006e93;
+    --fr-benzol: #009087;
+    --fr-cobalt: #a0d2a8;
+    --fr-lemon: #fff3b2;
+    --fr-night: #062a36;
+    --fr-ink: #10262e;
+    --fr-ink-soft: #3d5560;
+    --fr-paper: #fbfaf3;
+    --fr-warm: #f6f2e2;
+    --fr-line: rgba(16, 38, 46, 0.14);
+
+    margin: 0;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid var(--fr-line);
+    border-radius: 18px;
+    background: linear-gradient(160deg, var(--fr-paper) 0%, var(--fr-warm) 100%);
+    color: var(--fr-ink);
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .fr-timeline * {
+    box-sizing: border-box;
+  }
+
+  .fr-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .fr-header-copy {
+    max-width: 54ch;
+  }
+
+  .fr-eyebrow {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--fr-antwerp);
+    margin-bottom: 0.45rem;
+  }
+
+  .fr-header h3 {
+    margin: 0;
+    font-size: clamp(1.18rem, 2.2vw, 1.45rem);
+    line-height: 1.25;
+    color: var(--fr-ink);
+  }
+
+  .fr-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .fr-ctrl-btn {
+    appearance: none;
+    border: 1px solid var(--fr-line);
+    background: var(--fr-paper);
+    color: var(--fr-ink);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  .fr-ctrl-btn:hover {
+    border-color: var(--fr-antwerp);
+    color: var(--fr-antwerp);
+  }
+
+  .fr-ctrl-btn--primary {
+    background: var(--fr-antwerp);
+    border-color: var(--fr-antwerp);
+    color: #ffffff;
+  }
+
+  .fr-ctrl-btn--primary:hover {
+    background: var(--fr-benzol);
+    border-color: var(--fr-benzol);
+    color: #ffffff;
+  }
+
+  .fr-ctrl-btn:focus-visible,
+  .fr-step:focus-visible {
+    outline: 3px solid var(--fr-antwerp);
+    outline-offset: 2px;
+  }
+
+  .fr-track {
+    position: relative;
+    margin-bottom: 1.4rem;
+  }
+
+  .fr-track-bar {
+    height: 4px;
+    background: rgba(16, 38, 46, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 0.85rem;
+  }
+
+  .fr-track-fill {
+    display: block;
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, var(--fr-antwerp) 0%, var(--fr-benzol) 100%);
+    border-radius: 999px;
+    transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .fr-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .fr-step {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-align: left;
+    padding: 0.7rem 0.8rem;
+    border-radius: 12px;
+    border: 1px solid var(--fr-line);
+    background: var(--fr-paper);
+    color: var(--fr-ink);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  }
+
+  .fr-step:hover {
+    border-color: var(--fr-benzol);
+    transform: translateY(-1px);
+  }
+
+  .fr-step.is-active {
+    background: var(--fr-night);
+    border-color: var(--fr-night);
+    color: var(--fr-paper);
+  }
+
+  .fr-step-dot {
+    flex: 0 0 auto;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: rgba(0, 110, 147, 0.12);
+    color: var(--fr-antwerp);
+  }
+
+  .fr-step.is-active .fr-step-dot {
+    background: var(--fr-lemon);
+    color: var(--fr-night);
+  }
+
+  .fr-step-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .fr-step-year {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fr-benzol);
+  }
+
+  .fr-step.is-active .fr-step-year {
+    color: var(--fr-cobalt);
+  }
+
+  .fr-step-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fr-stage {
+    background: var(--fr-paper);
+    border: 1px solid var(--fr-line);
+    border-radius: 14px;
+    padding: clamp(1.1rem, 2.2vw, 1.6rem);
+  }
+
+  .fr-panel.is-active {
+    animation: frFadeIn 240ms ease;
+  }
+
+  @keyframes frFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .fr-panel-top {
+    margin-bottom: 1.1rem;
+  }
+
+  .fr-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: var(--fr-night);
+    color: var(--fr-lemon);
+    margin-right: 0.4rem;
+  }
+
+  .fr-meta-pill {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(0, 144, 135, 0.12);
+    color: var(--fr-ink);
+    margin-right: 0.4rem;
+    margin-top: 0.25rem;
+  }
+
+  .fr-panel-top h4 {
+    margin: 0.65rem 0 0;
+    font-size: clamp(1.06rem, 1.8vw, 1.24rem);
+    line-height: 1.3;
+    color: var(--fr-ink);
+  }
+
+  .fr-split-bar {
+    margin-bottom: 1.15rem;
+  }
+
+  .fr-split-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--fr-ink-soft);
+    margin-bottom: 0.35rem;
+  }
+
+  .fr-meter {
+    display: flex;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(16, 38, 46, 0.1);
+  }
+
+  .fr-meter-ai {
+    background: var(--fr-benzol);
+    transition: width 320ms ease;
+  }
+
+  .fr-meter-human {
+    background: var(--fr-antwerp);
+    transition: width 320ms ease;
+  }
+
+  .fr-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .fr-card {
+    padding: 1rem 1.1rem;
+    border-radius: 12px;
+    border: 1px solid var(--fr-line);
+  }
+
+  .fr-card--ai {
+    background: rgba(160, 210, 168, 0.2);
+    border-color: rgba(0, 144, 135, 0.35);
+  }
+
+  .fr-card--human {
+    background: var(--fr-night);
+    border-color: var(--fr-night);
+    color: var(--fr-paper);
+  }
+
+  .fr-card-kicker {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.45rem;
+    color: var(--fr-benzol);
+  }
+
+  .fr-card--human .fr-card-kicker {
+    color: var(--fr-lemon);
+  }
+
+  .fr-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .fr-footer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--fr-line);
+  }
+
+  .fr-verdict-label,
+  .fr-retire-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+  }
+
+  .fr-verdict-label {
+    color: var(--fr-antwerp);
+  }
+
+  .fr-retire-label {
+    color: var(--fr-ink-soft);
+  }
+
+  .fr-verdict p,
+  .fr-retire p {
+    margin: 0;
+    font-size: 0.87rem;
+    line-height: 1.5;
+    color: var(--fr-ink);
+  }
+
+  .fr-timeline figcaption {
+    margin-top: 1.15rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--fr-ink-soft);
+  }
+
+  @media (max-width: 820px) {
+    .fr-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fr-cards,
+    .fr-footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .fr-steps {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fr-ctrl-btn,
+    .fr-track-fill,
+    .fr-step,
+    .fr-meter-ai,
+    .fr-meter-human {
+      transition: none;
+    }
+
+    .fr-panel.is-active {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  function initFourReposTimeline() {
+    document.querySelectorAll<HTMLElement>('[data-four-repos-timeline]').forEach((root) => {
+      if (root.dataset.frBound === 'true') return;
+      root.dataset.frBound = 'true';
+
+      const steps = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-fr-step]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-fr-panel]'));
+      const fill = root.querySelector<HTMLElement>('[data-fr-fill]');
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-fr-prev]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-fr-next]');
+      const replayBtn = root.querySelector<HTMLButtonElement>('[data-fr-replay]');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let current = 0;
+      let timer: number | null = null;
+
+      function stopReplay() {
+        if (timer !== null) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+        if (replayBtn) {
+          replayBtn.setAttribute('aria-pressed', 'false');
+          replayBtn.textContent = 'Replay progression';
+        }
+      }
+
+      function setIndex(index: number) {
+        current = (index + steps.length) % steps.length;
+        steps.forEach((btn, i) => {
+          const active = i === current;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((panel, i) => {
+          const active = i === current;
+          panel.classList.toggle('is-active', active);
+          panel.hidden = !active;
+        });
+        if (fill) {
+          fill.style.width = `${((current + 1) / steps.length) * 100}%`;
+        }
+      }
+
+      steps.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          stopReplay();
+          setIndex(i);
+        });
+      });
+
+      prevBtn?.addEventListener('click', () => {
+        stopReplay();
+        setIndex(current - 1);
+      });
+
+      nextBtn?.addEventListener('click', () => {
+        stopReplay();
+        setIndex(current + 1);
+      });
+
+      replayBtn?.addEventListener('click', () => {
+        if (timer !== null) {
+          stopReplay();
+          return;
+        }
+        setIndex(0);
+        if (reducedMotion) return;
+        replayBtn.setAttribute('aria-pressed', 'true');
+        replayBtn.textContent = 'Stop replay';
+        timer = window.setInterval(() => {
+          if (current >= steps.length - 1) {
+            stopReplay();
+            return;
+          }
+          setIndex(current + 1);
+        }, 1800);
+      });
+    });
+  }
+
+  initFourReposTimeline();
+  document.addEventListener('astro:page-load', initFourReposTimeline);
+</script>

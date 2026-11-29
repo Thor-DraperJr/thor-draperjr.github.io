@@ -6,35 +6,35 @@ tags: [technical, cybersecurity, career]
 excerpt: "Telling people to go ask someone in the field stopped feeling like a real answer. Feedback loops give a better way to choose a cybersecurity path and correct as you go."
 draft: false
 ---
-I’ve had a tough time answering the question - “How do I get into Cybersecurity?”
 
-My initial reaction is to suggest reaching out to anyone in the field with a job title that interests you and ask to hear their story—learning about someone’s experiences and how their day-to-day looks like would give you a much clearer picture of whether or not that is an avenue that you should pursue.
+Telling newcomers to "go talk to someone in cybersecurity" sounds helpful, but most people never act on it because the field is too broad to know who to ask.
 
-I'd feel good about that answer for a moment, but I’d follow up and realize that the people I’d advise hadn’t found the person to reach out to. Cybersecurity is such a broad field that it can be a real challenge to find out what domain you’re interested in. I realized my advice was also just as broad. So I’ve decided to put together an article that would finally answer the question.
+I used to have a tough time answering "How do I get into Cybersecurity?" My default reply was to find someone with an interesting job title and ask about their day-to-day work. I would feel good about that advice for a moment, then follow up later and realize the person still had not found anyone to reach out to. Cybersecurity spans too many domains for broad advice to move someone from zero to action.
 
-## Enter a feedback loop
+## How a 30-day feedback loop narrows the field
 
-Feedback loops are everywhere. In nature, business, the arts, and everything in between. A feedback loop is a system in which output is used as input for future operations. During the first stage, input is created. During the second stage, input is captured and stored. During the third stage, input is analyzed, and during the fourth stage, the insight gained from the analysis is used to make decisions.
+A structured feedback loop turns guesswork into data by feeding what you learn back into your next decision.
 
-To start your search, take a peek at the list of Cybersecurity Domains and choose a random five that seem remotely interesting to you.
+Feedback loops show up everywhere in nature, business, and engineering. A feedback loop is a system where output becomes input for the next cycle. In stage one, you create input. In stage two, you capture and store it. In stage three, you analyze what happened. In stage four, you use that insight to make your next decision.
+
+To apply that to your career search, look at the map of Cybersecurity Domains and pick five that seem even remotely interesting.
 
 ![Cyber Domains v3.1](/assets/images/posts/2021-07-29-feedback-loops/cyberdomainsv31.png)
 
-Once you have your five, dedicate time learning/doing something related to the domain every day for a month. It can be extremely challenging when you don’t know what you’re passionate about. Unfortunately, by waiting for something or someone to come around and motivate, you are choosing inaction over action.
+Once you have your five, commit time every day for a month to studying or building something in one of those domains. Finding direction is hard when you do not yet know what excites you, and waiting for motivation to arrive first is just choosing inaction over action.
 
-> “Inaction breeds doubt and fear. Action breeds confidence and courage. If you want to conquer fear, do not sit home and think about it. Go out and get busy.” -Dale Carnegie
+> "Inaction breeds doubt and fear. Action breeds confidence and courage. If you want to conquer fear, do not sit home and think about it. Go out and get busy." - Dale Carnegie
 
-Even if you choose the wrong path to pursue that month, you are still moving closer to your goal. Remember that indecision is not a vantage point from which you can assess your options. When the worst-case scenario is you learning, I'd say it's absolutely worth the time.
+Even if you pick the wrong domain for that month, you still move closer to your goal. Indecision is not a vantage point from which you can evaluate your options. When the worst-case outcome is that you learned a real skill and crossed one path off your list, the month is worth it.
 
-## The Corridor Principle
+## Why moving down the corridor beats waiting for certainty
 
-Imagine you’re looking down a hallway with a row of doors to your left and right. As you move down the corridor, new doors open up on both sides of you. On the other side of these doors are opportunities. One person proceeds down the hall, and the other stays at the start looking to gather more information to guarantee they choose the right door.
+You cannot see the best opportunities in cybersecurity until you start walking into the field.
 
-The Corridor Principle states that simply starting a venture enables entrepreneurs to see other opportunities they otherwise wouldn't have seen or taken advantage of.
+Picture a hallway lined with doors on both sides. As you walk down the corridor, new doors open to your left and right, each holding a different opportunity. One person starts walking; the other stays at the entrance trying to collect enough information to guarantee they pick the right door first.
 
-By increasing your chance for learning opportunities, you allow yourself more opportunities to find out if your pursuit of a passion is worth the effort and investment it’ll take to succeed in that field.
+In entrepreneurship, this is called the Corridor Principle: simply starting a venture exposes you to opportunities you could never have seen from the starting line. Increasing your reps in real domains gives you the signal you need to decide whether a path is worth the long-term effort.
 
-Final Thoughts
-Just start. I've never heard someone say that they wish they started later, and I figured that this method was slightly better than printing out that image of the domains, closing your eyes, and throwing a dart at it. But that might not be a bad option either!
+## Start with five domains and measure what sticks
 
-Good luck out there!
+Pick a domain and start today. I have never heard someone say they wished they had started later. Running a 30-day feedback loop is slightly more disciplined than printing out the domain map, closing your eyes, and throwing a dart at it, though even a dart beats sitting still.

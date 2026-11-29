@@ -1,0 +1,627 @@
+---
+// Interactive 5-stage momentum flywheel for "Creating your momentum".
+// Dark Wada Sanzo #281 stage with an animated orbital ring, clickable/keyboard-accessible
+// nodes, auto-cycle toggle, and live detail panel grounded in Thor's 5 habits.
+const stages = [
+  {
+    id: 'anchors',
+    num: '01',
+    short: 'Cut List B',
+    title: 'Remove 20 anchors',
+    rule: 'Write 25 goals, circle 5 for List A, and treat the other 20 as an Avoid-At-All-Cost list.',
+    replaces: 'Spreading finite mental energy across "nice to have" side goals.',
+    check: 'If it is not in your top 5, drop it before it steals time from List A.',
+    cx: 210,
+    cy: 62,
+  },
+  {
+    id: 'pitch',
+    num: '02',
+    short: 'Pitch Vision',
+    title: 'Elevator pitch your vision',
+    rule: 'State your objective quickly and directly so people know how to help you.',
+    replaces: 'Vague goals that leave mentors guessing what you actually want.',
+    check: 'Answer two questions cleanly: What is your why? What is your ask?',
+    cx: 348,
+    cy: 162,
+  },
+  {
+    id: 'calendar',
+    num: '03',
+    short: 'Calendar It',
+    title: 'Stop doing things tomorrow',
+    rule: 'Block real time on your calendar for the work you claim matters.',
+    replaces: 'Rolling the same task forward day after day without honesty.',
+    check: 'Audit repeat reschedules; if you keep dodging a task, move it to List B.',
+    cx: 295,
+    cy: 320,
+  },
+  {
+    id: 'prep',
+    num: '04',
+    short: 'Prepare Early',
+    title: 'Thrive under preparation',
+    rule: 'Replace last-minute adrenaline with steady discipline, structure, and early reps.',
+    replaces: 'Bragging about thriving under pressure or hiding behind "if I tried harder."',
+    check: 'Build the preparation half on purpose so timing has something to meet.',
+    cx: 125,
+    cy: 320,
+  },
+  {
+    id: 'fail',
+    num: '05',
+    short: 'Fail Forward',
+    title: 'Fail forward without stalling',
+    rule: 'Stop protecting an imaginary batting average and start taking the reps.',
+    replaces: 'Delaying a new habit just to avoid starting 0 for 1.',
+    check: 'Accept early misses as part of the loop and keep showing up tomorrow.',
+    cx: 72,
+    cy: 162,
+  },
+];
+---
+
+<figure
+  class="mf-fig"
+  data-momentum-flywheel
+  aria-labelledby="mf-heading"
+>
+  <header class="mf-header">
+    <div class="mf-header-copy">
+      <span class="mf-eyebrow">Interactive System / 5-Habit Loop</span>
+      <h3 id="mf-heading" class="mf-title">Momentum compounds when all five habits feed the same loop</h3>
+    </div>
+    <div class="mf-controls" role="toolbar" aria-label="Flywheel playback controls">
+      <button type="button" class="mf-btn" data-mf-toggle aria-pressed="true">
+        Pause cycle
+      </button>
+      <button type="button" class="mf-btn mf-btn--ghost" data-mf-next>
+        Next habit
+      </button>
+    </div>
+  </header>
+
+  <div class="mf-grid">
+    <div class="mf-wheel-wrap">
+      <svg
+        class="mf-svg"
+        viewBox="0 0 420 390"
+        role="img"
+        aria-label="Circular momentum flywheel with five connected habits: 1 Cut List B, 2 Pitch Vision, 3 Calendar It, 4 Prepare Early, and 5 Fail Forward, surrounding the center formula Timing plus Prep equals Luck."
+      >
+        <defs>
+          <linearGradient id="mf-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#009087" />
+            <stop offset="50%" stop-color="#a0d2a8" />
+            <stop offset="100%" stop-color="#fff3b2" />
+          </linearGradient>
+        </defs>
+
+        <!-- Outer track and animated orbital sweep -->
+        <circle cx="210" cy="204" r="142" fill="none" stroke="rgba(160, 210, 168, 0.22)" stroke-width="2" />
+        <circle
+          cx="210"
+          cy="204"
+          r="142"
+          fill="none"
+          stroke="url(#mf-ring-grad)"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-dasharray="145 750"
+          class="mf-orbit"
+        />
+
+        <!-- Inner core -->
+        <circle cx="210" cy="204" r="68" fill="#041b23" stroke="#006e93" stroke-width="2" />
+        <text x="210" y="191" text-anchor="middle" class="mf-core-kicker">THE FORMULA</text>
+        <text x="210" y="212" text-anchor="middle" class="mf-core-main">Timing + Prep</text>
+        <text x="210" y="232" text-anchor="middle" class="mf-core-eq">= Luck</text>
+
+        <!-- Five habit nodes -->
+        {stages.map((s, idx) => (
+          <g
+            class={`mf-node ${idx === 0 ? 'is-active' : ''}`}
+            data-mf-node={idx}
+            tabindex="0"
+            role="button"
+            aria-label={`Stage ${s.num}: ${s.title}`}
+          >
+            <circle cx={s.cx} cy={s.cy} r="44" class="mf-node-ring" />
+            <circle cx={s.cx} cy={s.cy} r="38" class="mf-node-bg" />
+            <text x={s.cx} y={s.cy - 6} text-anchor="middle" class="mf-node-num">{s.num}</text>
+            <text x={s.cx} y={s.cy + 13} text-anchor="middle" class="mf-node-label">{s.short}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+
+    <div class="mf-panel">
+      <div class="mf-tabs" role="tablist" aria-label="Select a momentum habit">
+        {stages.map((s, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class={`mf-tab ${idx === 0 ? 'is-active' : ''}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-mf-tab={idx}
+          >
+            <span class="mf-tab-num">{s.num}</span>
+            <span class="mf-tab-name">{s.short}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="mf-card" aria-live="polite" data-mf-card>
+        {stages.map((s, idx) => (
+          <div class={`mf-detail ${idx === 0 ? 'is-active' : ''}`} data-mf-detail={idx}>
+            <span class="mf-detail-step">Habit {s.num} of 05</span>
+            <h4 class="mf-detail-title">{s.title}</h4>
+            <p class="mf-detail-rule">{s.rule}</p>
+            <dl class="mf-meta">
+              <div class="mf-meta-row">
+                <dt>Replaces</dt>
+                <dd>{s.replaces}</dd>
+              </div>
+              <div class="mf-meta-row mf-meta-row--highlight">
+                <dt>Field check</dt>
+                <dd>{s.check}</dd>
+              </div>
+            </dl>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mf-caption">
+    Select any node to inspect how cutting distractions, clarifying the ask, and taking imperfect reps reinforce each other.
+  </figcaption>
+</figure>
+
+<script>
+  function initMomentumFlywheels() {
+    const roots = document.querySelectorAll('[data-momentum-flywheel]');
+    roots.forEach((root) => {
+      if (root.getAttribute('data-mf-bound') === 'true') return;
+      root.setAttribute('data-mf-bound', 'true');
+
+      const nodes = Array.from(root.querySelectorAll('[data-mf-node]'));
+      const tabs = Array.from(root.querySelectorAll('[data-mf-tab]'));
+      const details = Array.from(root.querySelectorAll('[data-mf-detail]'));
+      const toggleBtn = root.querySelector('[data-mf-toggle]');
+      const nextBtn = root.querySelector('[data-mf-next]');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let active = 0;
+      let playing = !reducedMotion;
+      let timer = null;
+
+      function setActive(index) {
+        active = (index + nodes.length) % nodes.length;
+        nodes.forEach((n, i) => n.classList.toggle('is-active', i === active));
+        tabs.forEach((t, i) => {
+          const on = i === active;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        details.forEach((d, i) => d.classList.toggle('is-active', i === active));
+      }
+
+      function syncToggle() {
+        if (!toggleBtn) return;
+        toggleBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        toggleBtn.textContent = playing ? 'Pause cycle' : 'Auto-cycle';
+        root.classList.toggle('is-paused', !playing);
+      }
+
+      function stopTimer() {
+        if (timer !== null) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (!playing) return;
+        timer = window.setInterval(() => setActive(active + 1), 4200);
+      }
+
+      nodes.forEach((node, idx) => {
+        node.addEventListener('click', () => {
+          setActive(idx);
+          if (playing) startTimer();
+        });
+        node.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            setActive(idx);
+            if (playing) startTimer();
+          }
+        });
+      });
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => {
+          setActive(idx);
+          if (playing) startTimer();
+        });
+      });
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          playing = !playing;
+          syncToggle();
+          if (playing) startTimer();
+          else stopTimer();
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          setActive(active + 1);
+          if (playing) startTimer();
+        });
+      }
+
+      syncToggle();
+      startTimer();
+    });
+  }
+
+  initMomentumFlywheels();
+  document.addEventListener('astro:page-load', initMomentumFlywheels);
+</script>
+
+<style>
+  .mf-fig {
+    container-type: inline-size;
+    margin: 0;
+    box-sizing: border-box;
+    width: 100%;
+    padding: clamp(1.15rem, 0.7rem + 2cqw, 2.2rem);
+    border-radius: 20px;
+    background:
+      radial-gradient(120% 90% at 10% -10%, rgba(0, 144, 135, 0.28), transparent 56%),
+      radial-gradient(110% 90% at 92% 110%, rgba(255, 243, 178, 0.14), transparent 54%),
+      linear-gradient(155deg, #0b3d4c 0%, #062a36 60%, #041b23 100%);
+    color: #eef5ea;
+    border: 1px solid rgba(160, 210, 168, 0.22);
+    box-shadow: 0 22px 54px rgba(4, 27, 35, 0.28);
+  }
+
+  .mf-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.3rem;
+  }
+
+  .mf-header-copy {
+    max-width: 38rem;
+  }
+
+  .mf-eyebrow {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #a0d2a8;
+  }
+
+  .mf-title {
+    margin: 0.3rem 0 0;
+    font-size: clamp(1.1rem, 0.85rem + 1.2cqw, 1.55rem);
+    line-height: 1.18;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .mf-controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .mf-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 243, 178, 0.55);
+    background: rgba(255, 243, 178, 0.14);
+    color: #fff3b2;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+
+  .mf-btn:hover,
+  .mf-btn:focus-visible {
+    background: rgba(255, 243, 178, 0.24);
+    border-color: #fff3b2;
+    outline: none;
+  }
+
+  .mf-btn--ghost {
+    border-color: rgba(160, 210, 168, 0.4);
+    background: rgba(0, 110, 147, 0.22);
+    color: #eef5ea;
+  }
+
+  .mf-btn--ghost:hover,
+  .mf-btn--ghost:focus-visible {
+    background: rgba(0, 144, 135, 0.38);
+    border-color: #a0d2a8;
+  }
+
+  .mf-grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 1fr) minmax(280px, 1.15fr);
+    gap: clamp(1rem, 0.5rem + 1.8cqw, 2rem);
+    align-items: center;
+  }
+
+  .mf-wheel-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .mf-svg {
+    width: 100%;
+    max-width: 390px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .mf-orbit {
+    transform-origin: 210px 204px;
+    animation: mf-spin 18s linear infinite;
+  }
+
+  .mf-fig.is-paused .mf-orbit {
+    animation-play-state: paused;
+  }
+
+  .mf-core-kicker {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    fill: #a0d2a8;
+  }
+
+  .mf-core-main {
+    font-size: 14px;
+    font-weight: 800;
+    fill: #ffffff;
+  }
+
+  .mf-core-eq {
+    font-size: 14px;
+    font-weight: 800;
+    fill: #fff3b2;
+  }
+
+  .mf-node {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .mf-node-ring {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 2;
+    transition: stroke 220ms ease, transform 220ms ease;
+  }
+
+  .mf-node-bg {
+    fill: #08333f;
+    stroke: #009087;
+    stroke-width: 2;
+    transition: fill 220ms ease, stroke 220ms ease;
+  }
+
+  .mf-node-num {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    fill: #a0d2a8;
+    transition: fill 220ms ease;
+  }
+
+  .mf-node-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: #eef5ea;
+    transition: fill 220ms ease;
+  }
+
+  .mf-node:hover .mf-node-bg,
+  .mf-node:focus-visible .mf-node-bg {
+    fill: #006e93;
+    stroke: #fff3b2;
+  }
+
+  .mf-node.is-active .mf-node-ring {
+    stroke: rgba(255, 243, 178, 0.72);
+  }
+
+  .mf-node.is-active .mf-node-bg {
+    fill: #009087;
+    stroke: #fff3b2;
+    stroke-width: 2.5;
+  }
+
+  .mf-node.is-active .mf-node-num {
+    fill: #fff3b2;
+  }
+
+  .mf-node.is-active .mf-node-label {
+    fill: #ffffff;
+  }
+
+  .mf-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .mf-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .mf-tab {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.68rem;
+    border-radius: 10px;
+    border: 1px solid rgba(160, 210, 168, 0.28);
+    background: rgba(4, 27, 35, 0.55);
+    color: #cfe6d2;
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  .mf-tab:hover,
+  .mf-tab:focus-visible {
+    border-color: #a0d2a8;
+    color: #ffffff;
+    outline: none;
+  }
+
+  .mf-tab.is-active {
+    background: #006e93;
+    border-color: #fff3b2;
+    color: #ffffff;
+  }
+
+  .mf-tab-num {
+    color: #fff3b2;
+    font-weight: 800;
+  }
+
+  .mf-card {
+    background: rgba(4, 27, 35, 0.72);
+    border: 1px solid rgba(160, 210, 168, 0.3);
+    border-radius: 14px;
+    padding: 1.15rem 1.2rem;
+  }
+
+  .mf-detail {
+    display: none;
+  }
+
+  .mf-detail.is-active {
+    display: block;
+    animation: mf-fade 220ms ease;
+  }
+
+  .mf-detail-step {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff3b2;
+  }
+
+  .mf-detail-title {
+    margin: 0.3rem 0 0.45rem;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .mf-detail-rule {
+    margin: 0 0 0.9rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #eef5ea;
+  }
+
+  .mf-meta {
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .mf-meta-row {
+    margin: 0;
+    padding: 0.65rem 0.8rem;
+    border-radius: 10px;
+    background: rgba(11, 61, 76, 0.55);
+    border-left: 3px solid #009087;
+  }
+
+  .mf-meta-row--highlight {
+    background: rgba(160, 210, 168, 0.12);
+    border-left-color: #fff3b2;
+  }
+
+  .mf-meta dt {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a0d2a8;
+    margin-bottom: 0.2rem;
+  }
+
+  .mf-meta-row--highlight dt {
+    color: #fff3b2;
+  }
+
+  .mf-meta dd {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.42;
+    color: #eef5ea;
+  }
+
+  .mf-caption {
+    margin: 1.1rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #a0d2a8;
+    font-weight: 600;
+  }
+
+  @keyframes mf-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes mf-fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @container (max-width: 680px) {
+    .mf-grid {
+      grid-template-columns: 1fr;
+    }
+    .mf-svg {
+      max-width: 320px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mf-orbit,
+    .mf-detail.is-active {
+      animation: none;
+    }
+  }
+</style>

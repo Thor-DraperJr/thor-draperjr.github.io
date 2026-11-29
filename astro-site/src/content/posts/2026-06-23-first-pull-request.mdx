@@ -20,16 +20,16 @@ import WorkshopObjectives from '../../components/WorkshopObjectives.astro';
 
 > **You're signed in, your editor is open, and we're all looking at the same practice repo. Before we touch anything, one rule: nothing the agent does is final until you've looked at it. It proposes, you approve. That's the whole reason you can drive real Git operations on your first day and not break a thing. Give me the next hour and you'll have your name merged into a shared project, and you'll be able to say why every step happened.**
 
-Here's how this goes. You're not here to memorize commands. You're going to say what you want in plain language, watch a coding agent carry it out, and read what changed before you approve it. Git is the thing you pick up along the way, almost by accident, because every step is attached to something you can see.
+You're not here to memorize commands. You're going to say what you want in plain language, watch a coding agent carry it out, and read what changed before you approve it. Git is the thing you pick up along the way, almost by accident, because every step is attached to something you can see.
 
 There's a classic version of this exercise where you edit one line in a file and open your first pull request. We're going to do exactly that, except you won't be fighting a terminal to get there. Copilot can handle the mechanics, but you still need a clear picture of the room you're standing in and the loop you're about to run.
 
 I want you to see the whole hour first, because Git gets easier when you know where each move fits.
 
 
-## First, what GitHub actually is
+## How GitHub tracks shared work
 
-Before we ask the agent to touch a file, here are the table stakes. GitHub is where a team keeps shared work and the record of how that work changes. The shared project is called a repository. Inside that repository, `main` is the version the team treats as current.
+GitHub is where a team keeps shared work and the record of how that work changes. The shared project is called a repository. Inside that repository, `main` is the version the team treats as current.
 
 When you want to change something, you do not edit `main` directly. You make a branch, which is a temporary path for your change. The pull request is where that branch becomes visible for review: here is what changed, here is why, and here is the diff. If the team approves it, the merge brings that branch back into `main` and records who changed what, when, and why.
 
@@ -37,23 +37,23 @@ When you want to change something, you do not edit `main` directly. You make a b
 
 That is the picture on the slide: the current version, your proposed change off to the side, and the moment that change gets merged back in. When the agent says it made a branch or opened a pull request, don't treat those as magic words. Listen for the job the step is doing: keeping the experiment separate, making the change visible, or recording the team's yes.
 
-## The path your contribution takes
+## How a one-line change reaches main
 
-Now that the nouns have jobs, look at the path your contribution takes. Your first change only adds one line, but it still follows the same shape professional teams use: get a copy, branch off, edit, save the change, send it back up, ask for review, then merge after approval. Don't try to memorize every stop. Notice why each stop exists.
+Your first change only adds one line, but it follows the same path professional teams use: get a copy, branch off, edit, save the change, send it back up, ask for review, then merge after approval. Don't try to memorize every stop. Notice why each stop exists.
 
 <Figure size="wide"><GitHubFlowModernized /></Figure>
 
 None of those steps are there to test you. Forking and cloning get the project into a place where work can happen. Branching keeps your half-finished idea off everyone else's work until it's ready. Editing is the actual change. Committing saves that change with a message. Pushing sends your branch back to GitHub so other people can see it. The pull request gives someone else a clean place to ask, "Does this do what we meant?" The merge turns agreement into history the project can point back to. Once you know why the stops exist, the workflow stops feeling like trivia.
 
-## Meet your two tools
+## What VS Code and Copilot each own
 
-You have the map. The next question is who does what while we run it. You'll spend the hour in one editor, talking to one assistant, but your judgment stays in the loop the whole time. The editor is where the work becomes visible. The assistant handles the mechanics out loud. Your job is still the important one: describe the change, inspect what came back, and decide whether it matches what you asked for.
+You'll spend the hour in one editor, talking to one assistant, with your judgment in the loop the whole time. The editor is where the work becomes visible. The assistant handles the mechanics out loud. Your job is still the important one: describe the change, inspect what came back, and decide whether it matches what you asked for.
 
 <Figure size="wide"><WorkshopTools /></Figure>
 
 If you've never opened VS Code, don't worry about mastering the whole tool today. Treat it as the room where your request, the file, the diff, and the pull request all sit close enough together that you can keep your bearings. The relationship is simple: you talk to Copilot inside VS Code, and Copilot does the work on GitHub where the project lives. Once that room is open, the checklist is short.
 
-## What's true before we start
+## Three things to verify before starting
 
 Three things have to be set, and nothing past that. You're signed in to GitHub on the account you're meant to use. Copilot is turned on in your editor. And you've got the practice repo open in front of you.
 
@@ -61,7 +61,7 @@ A lot of people lose confidence before the work even starts. They hear command l
 
 With those three things in place, you can make the first request.
 
-## Say what you want. Watch it happen.
+## Run the agent loop and inspect the diff
 
 Start with a change so small that the workflow has nowhere to hide: add your name to a list in a markdown file. The content is intentionally plain. You should be able to tell immediately whether the agent did the right thing, because today you are practicing how a change moves from your idea to a reviewed update in the shared project.
 
@@ -85,9 +85,9 @@ Then do the move that makes branching click. Look at the version of the file on 
 
 Once that clicks, practice the uncomfortable part while the stakes are still low: the agent making a small mistake.
 
-## When the agent gets it wrong
+## How to fix a wrong edit without Git commands
 
-Practice this part on purpose. Copilot can move fast, but fast is not the same thing as correct. If you ask for something vague, it may give you a confident answer that still misses what you meant. That does not break the exercise. It gives you a chance to stay in control while the mistake is still small.
+Copilot moves fast, and fast is not the same thing as correct. Practice correcting it on purpose. If you ask for something vague, it may give you a confident answer that still misses what you meant. That does not break the exercise. It gives you a chance to stay in control while the mistake is still small.
 
 Say it dropped your name at the top of the list instead of in alphabetical order. Do not reach for a command and do not panic. Tell it what you actually wanted: "That's not where my name goes, put it between the name above and the name below." Watch it move the line. Read the diff again. Now you are checking the work, not just hoping the tool is right.
 
@@ -103,7 +103,7 @@ Before we call the exercise finished, replay the loop in order. You got your bea
 
 At this point, you have done more than follow along. You have seen main stay clean while work happens on a branch. You have read a diff before approving it. You have watched a pull request turn a proposed edit into a reviewed change. Those are the pieces people talk around for months, and you just used them in one small loop.
 
-## Did it work?
+## How to tell the workflow stuck
 
 The finish line is whether you can describe the workflow without copying my words. You should be able to explain what GitHub is for, why each step exists, how to state intent clearly, and how to read a diff before approving. That is the scoreboard: what you can now explain, not just what you clicked.
 
@@ -111,9 +111,9 @@ The finish line is whether you can describe the workflow without copying my word
 
 If you walked in today without a GitHub account and you're walking out with a merged pull request that has your name on it, the visible win is your name in the file. The more useful win is being able to explain why the branch existed, what the diff showed you, and why the pull request came before the merge.
 
-## Your turn to say it back
+## Explain the branch back in your own words
 
-Before you go, one ask: in your own words, what's a branch, and why did we make one before editing anything? If you can answer that without reaching for jargon, the hour worked and Git stopped being a wall.
+In your own words, what is a branch, and why did we make one before editing anything? If you can answer that without reaching for jargon, the hour worked and Git stopped being a wall.
 
 That answer matters because the workflow is no longer a set of clicks. It is a mental model you can reuse.
 

@@ -1,0 +1,628 @@
+---
+// Interactive filterable Azure <-> AWS service translation explorer.
+// Styled with Wada Sanzo #281 tokens: Antwerp Blue (#006E93), Benzol Green (#009087),
+// Cobalt Green (#A0D2A8), and Pale Lemon (#FFF3B2).
+
+const mappings = [
+  {
+    id: 'vnet-vpc',
+    category: 'networking',
+    categoryLabel: 'Networking',
+    inLab: true,
+    azure: 'Virtual Network (vNet)',
+    aws: 'Virtual Private Cloud (VPC)',
+    labDetail: '10.0.0.0/16 (Azure) <-> 172.16.0.0/16 (AWS)',
+    role: 'Isolated private IP address space and subnet boundary inside each cloud.',
+  },
+  {
+    id: 'vng-vgw',
+    category: 'vpn',
+    categoryLabel: 'VPN & BGP',
+    inLab: true,
+    azure: 'Virtual Network Gateway (VNG)',
+    aws: 'Virtual Private Gateway (VGW)',
+    labDetail: 'Route-based Gen2 VNG <-> AWS VGW (ASN 64512)',
+    role: 'Cloud-managed IPSec VPN termination point attached to your private network.',
+  },
+  {
+    id: 'lng-cgw',
+    category: 'vpn',
+    categoryLabel: 'VPN & BGP',
+    inLab: true,
+    azure: 'Local Network Gateway (LNG)',
+    aws: 'Customer Gateway (CGW)',
+    labDetail: 'AWS Outside IP + ASN 64512 <-> Azure Public IP + ASN 65000',
+    role: 'Logical object representing the remote peer gateway public IP and BGP ASN.',
+  },
+  {
+    id: 's2s-conn',
+    category: 'vpn',
+    categoryLabel: 'VPN & BGP',
+    inLab: true,
+    azure: 'VPN Connection (Site-to-Site)',
+    aws: 'Site-to-Site VPN Connection',
+    labDetail: 'APIPA /30 tunnel: 169.254.21.2 (Azure) <-> 169.254.21.1 (AWS)',
+    role: 'Encrypted IPSec tunnel and BGP session that dynamically exchanges CIDR routes.',
+  },
+  {
+    id: 'gateway-subnet',
+    category: 'networking',
+    categoryLabel: 'Networking',
+    inLab: true,
+    azure: 'GatewaySubnet',
+    aws: 'Private Subnet + Route Propagation',
+    labDetail: '10.0.1.0/24 dedicated subnet <-> VGW route propagation enabled',
+    role: 'Dedicated routing path that lets VPN gateway traffic reach workload subnets.',
+  },
+  {
+    id: 'nsg-sg',
+    category: 'security',
+    categoryLabel: 'Security & Ops',
+    inLab: true,
+    azure: 'Network Security Group (NSG)',
+    aws: 'Security Group',
+    labDetail: 'Allow inbound/outbound ICMP between 10.0.0.0/16 and 172.16.0.0/16',
+    role: 'Stateful packet filter controlling allowed ports, protocols, and CIDR sources.',
+  },
+  {
+    id: 'public-ip-eip',
+    category: 'networking',
+    categoryLabel: 'Networking',
+    inLab: true,
+    azure: 'Public IP Address',
+    aws: 'Elastic IP / AWS-Assigned Outside IP',
+    labDetail: 'VpnGw-PublicIp <-> Two redundant AWS outside tunnel IPs',
+    role: 'Internet-routable endpoint addresses used to establish the outer IPSec tunnel.',
+  },
+  {
+    id: 'rg-tags',
+    category: 'security',
+    categoryLabel: 'Security & Ops',
+    inLab: true,
+    azure: 'Resource Group',
+    aws: 'Resource Groups / Tags',
+    labDetail: 'rg-1 container <-> Tag-scoped VPC resources',
+    role: 'Lifecycle and governance boundary grouping related cloud infrastructure.',
+  },
+  {
+    id: 'vm-ec2',
+    category: 'compute',
+    categoryLabel: 'Compute',
+    inLab: false,
+    azure: 'Azure Virtual Machine',
+    aws: 'Amazon EC2 Instance',
+    labDetail: 'Test endpoints used to verify cross-cloud ICMP ping',
+    role: 'Virtual server workloads deployed inside private subnets on each side.',
+  },
+] as const;
+
+const categories = [
+  { id: 'all', label: 'All primitives', count: mappings.length },
+  { id: 'vpn', label: 'VPN & BGP', count: mappings.filter((m) => m.category === 'vpn').length },
+  { id: 'networking', label: 'Networking', count: mappings.filter((m) => m.category === 'networking').length },
+  { id: 'security', label: 'Security & Ops', count: mappings.filter((m) => m.category === 'security').length },
+  { id: 'compute', label: 'Compute', count: mappings.filter((m) => m.category === 'compute').length },
+] as const;
+---
+
+<figure
+  class="az-aws-map"
+  data-az-aws-map
+  aria-labelledby="az-aws-map-heading"
+>
+  <header class="map-header">
+    <div class="map-header-top">
+      <span class="map-kicker">Interactive Reference / Cross-Cloud Translation</span>
+      <span class="map-badge">9 Primitives Mapped</span>
+    </div>
+    <h3 id="az-aws-map-heading">Azure to AWS Site-to-Site VPN translation map</h3>
+    <p class="map-takeaway">
+      Both clouds use the same IPSec and BGP mechanics under different names. Filter by layer or search a term to see how each Azure resource pairs with its AWS counterpart in this lab.
+    </p>
+  </header>
+
+  <div class="map-toolbar">
+    <div class="map-filters" role="tablist" aria-label="Filter cloud primitives by category">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          class={`map-pill ${idx === 0 ? 'is-active' : ''}`}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-map-filter={cat.id}
+        >
+          <span>{cat.label}</span>
+          <span class="pill-count">{cat.count}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="map-search-wrap">
+      <label for="az-aws-search" class="sr-only">Filter services by name or CIDR</label>
+      <input
+        id="az-aws-search"
+        type="search"
+        class="map-search"
+        placeholder="Filter (e.g. BGP, VPC, VNG, NSG)..."
+        data-map-search
+        autocomplete="off"
+      />
+    </div>
+  </div>
+
+  <div class="map-columns-head" aria-hidden="true">
+    <span class="col-label col-label--azure">Azure Resource</span>
+    <span class="col-label col-label--bridge">Link</span>
+    <span class="col-label col-label--aws">AWS Equivalent</span>
+  </div>
+
+  <div class="map-grid" data-map-grid aria-live="polite">
+    {mappings.map((item) => (
+      <article
+        class="map-row"
+        data-map-item
+        data-category={item.category}
+        data-search={`${item.azure} ${item.aws} ${item.labDetail} ${item.role} ${item.categoryLabel}`.toLowerCase()}
+      >
+        <div class="row-top">
+          <div class="cloud-cell cloud-cell--azure">
+            <span class="cloud-tag cloud-tag--azure">Azure</span>
+            <strong class="service-name">{item.azure}</strong>
+          </div>
+
+          <div class="bridge-cell" aria-hidden="true">
+            <span class="bridge-line"></span>
+            <span class="bridge-dot"></span>
+            <span class="bridge-line"></span>
+          </div>
+
+          <div class="cloud-cell cloud-cell--aws">
+            <span class="cloud-tag cloud-tag--aws">AWS</span>
+            <strong class="service-name">{item.aws}</strong>
+          </div>
+        </div>
+
+        <div class="row-meta">
+          <span class="meta-chip">{item.categoryLabel}</span>
+          {item.inLab && <span class="meta-chip meta-chip--lab">Configured in lab</span>}
+          <code class="lab-spec">{item.labDetail}</code>
+        </div>
+        <p class="row-role">{item.role}</p>
+      </article>
+    ))}
+  </div>
+
+  <p class="map-empty" data-map-empty hidden>
+    No matching Azure or AWS services found. Clear the filter to view all 9 primitives.
+  </p>
+
+  <figcaption class="map-caption">
+    <span data-map-status>Showing 9 of 9 cross-cloud primitives.</span>
+    Every BGP tunnel requires symmetric peer definitions: Azure Local Network Gateway mirrors AWS Customer Gateway, and Azure VNG mirrors AWS Virtual Private Gateway.
+  </figcaption>
+</figure>
+
+<script>
+  function initAzAwsMaps() {
+    const roots = document.querySelectorAll('[data-az-aws-map]');
+    roots.forEach((root) => {
+      if (root.getAttribute('data-bound') === 'true') return;
+      root.setAttribute('data-bound', 'true');
+
+      const buttons = Array.from(root.querySelectorAll('[data-map-filter]'));
+      const searchInput = root.querySelector('[data-map-search]') as HTMLInputElement | null;
+      const items = Array.from(root.querySelectorAll('[data-map-item]')) as HTMLElement[];
+      const emptyEl = root.querySelector('[data-map-empty]') as HTMLElement | null;
+      const statusEl = root.querySelector('[data-map-status]') as HTMLElement | null;
+
+      let activeCategory = 'all';
+
+      const applyFilter = () => {
+        const query = (searchInput?.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        items.forEach((item) => {
+          const cat = item.getAttribute('data-category') || '';
+          const haystack = item.getAttribute('data-search') || '';
+          const matchesCat = activeCategory === 'all' || cat === activeCategory;
+          const matchesQuery = !query || haystack.includes(query);
+          const show = matchesCat && matchesQuery;
+
+          item.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        if (emptyEl) emptyEl.hidden = visibleCount > 0;
+        if (statusEl) {
+          statusEl.textContent = `Showing ${visibleCount} of ${items.length} cross-cloud primitives.`;
+        }
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-map-filter') || 'all';
+          buttons.forEach((b) => {
+            const isCurrent = b === btn;
+            b.classList.toggle('is-active', isCurrent);
+            b.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+          });
+          applyFilter();
+        });
+      });
+
+      searchInput?.addEventListener('input', applyFilter);
+    });
+  }
+
+  initAzAwsMaps();
+  document.addEventListener('astro:page-load', initAzAwsMaps);
+</script>
+
+<style>
+  .az-aws-map {
+    --m-antwerp: #006e93;
+    --m-benzol: #009087;
+    --m-cobalt: #a0d2a8;
+    --m-lemon: #fff3b2;
+    --m-stage: #062a36;
+    --m-ink: #10262e;
+    --m-muted: #46606b;
+    --m-paper: #fbfaf3;
+    --m-sand: #f2ecda;
+    --m-border: #d4cebc;
+
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    background: var(--m-paper);
+    color: var(--m-ink);
+    border: 1px solid var(--m-border);
+    border-radius: 14px;
+    overflow: hidden;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+
+  .az-aws-map * {
+    box-sizing: border-box;
+  }
+
+  .az-aws-map :is(h3, p) {
+    margin: 0;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .map-header {
+    padding: clamp(20px, 2.8vw, 30px);
+    background: var(--m-stage);
+    color: #fbfaf3;
+  }
+
+  .map-header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .map-kicker {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--m-cobalt);
+  }
+
+  .map-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 243, 178, 0.16);
+    border: 1px solid rgba(255, 243, 178, 0.4);
+    color: var(--m-lemon);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .map-header h3 {
+    font-size: clamp(21px, 2.5vw, 28px);
+    line-height: 1.2;
+    color: #ffffff;
+    margin-bottom: 8px;
+  }
+
+  .map-takeaway {
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 66ch;
+    color: #dbe9ec;
+  }
+
+  .map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px clamp(16px, 2.5vw, 26px);
+    background: var(--m-sand);
+    border-bottom: 1px solid var(--m-border);
+  }
+
+  .map-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .map-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid #b8c4c2;
+    background: #ffffff;
+    color: var(--m-ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  .map-pill:hover {
+    border-color: var(--m-antwerp);
+  }
+
+  .map-pill.is-active {
+    background: var(--m-antwerp);
+    border-color: var(--m-antwerp);
+    color: #ffffff;
+  }
+
+  .pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(16, 38, 46, 0.08);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .map-pill.is-active .pill-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .map-search-wrap {
+    flex: 1 1 200px;
+    max-width: 280px;
+  }
+
+  .map-search {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #b8c4c2;
+    background: #ffffff;
+    color: var(--m-ink);
+    font-size: 13px;
+    font-family: inherit;
+  }
+
+  .map-search:focus {
+    outline: 2px solid var(--m-antwerp);
+    outline-offset: 1px;
+  }
+
+  .map-columns-head {
+    display: grid;
+    grid-template-columns: 1fr 72px 1fr;
+    gap: 12px;
+    padding: 10px clamp(16px, 2.5vw, 26px);
+    background: #eef4ef;
+    border-bottom: 1px solid var(--m-border);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .col-label--azure {
+    color: var(--m-antwerp);
+  }
+
+  .col-label--bridge {
+    text-align: center;
+    color: var(--m-muted);
+  }
+
+  .col-label--aws {
+    color: var(--m-benzol);
+  }
+
+  .map-grid {
+    display: grid;
+    gap: 10px;
+    padding: 16px clamp(16px, 2.5vw, 26px);
+  }
+
+  .map-row {
+    padding: 14px 16px;
+    border: 1px solid var(--m-border);
+    border-radius: 10px;
+    background: #ffffff;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .map-row:hover {
+    border-color: var(--m-antwerp);
+    box-shadow: 0 6px 20px rgba(6, 42, 54, 0.08);
+  }
+
+  .row-top {
+    display: grid;
+    grid-template-columns: 1fr 72px 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .cloud-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .cloud-tag {
+    display: inline-block;
+    width: fit-content;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .cloud-tag--azure {
+    background: rgba(0, 110, 147, 0.12);
+    color: var(--m-antwerp);
+  }
+
+  .cloud-tag--aws {
+    background: rgba(0, 144, 135, 0.14);
+    color: #006b64;
+  }
+
+  .service-name {
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--m-ink);
+  }
+
+  .bridge-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .bridge-line {
+    height: 2px;
+    flex: 1;
+    background: linear-gradient(90deg, var(--m-antwerp), var(--m-benzol));
+    opacity: 0.55;
+  }
+
+  .bridge-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--m-cobalt);
+    border: 2px solid var(--m-stage);
+  }
+
+  .row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .meta-chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--m-sand);
+    color: var(--m-ink);
+  }
+
+  .meta-chip--lab {
+    background: var(--m-lemon);
+    color: var(--m-stage);
+    border: 1px solid #dfd086;
+  }
+
+  .lab-spec {
+    font-size: 12px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #eef4ef;
+    color: var(--m-stage);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .row-role {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--m-muted);
+  }
+
+  .map-empty {
+    padding: 24px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--m-muted);
+  }
+
+  .map-caption {
+    padding: 14px clamp(16px, 2.5vw, 26px);
+    background: var(--m-sand);
+    border-top: 1px solid var(--m-border);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--m-muted);
+  }
+
+  .map-caption span {
+    font-weight: 700;
+    color: var(--m-ink);
+    margin-right: 6px;
+  }
+
+  @media (max-width: 720px) {
+    .map-columns-head {
+      display: none;
+    }
+
+    .row-top {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .bridge-cell {
+      width: 48px;
+      margin: 2px 0;
+    }
+
+    .map-search-wrap {
+      max-width: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-pill,
+    .map-row {
+      transition: none;
+    }
+  }
+</style>

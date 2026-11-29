@@ -7,12 +7,23 @@ excerpt: "People ask what salary a certification should get them. Certifications
 draft: false
 ---
 
-One of the questions I've often heard is, "Once I get my X certification, what should my salary expectations be?"
+Do not price your salary expectations on a certification. Passing an exam can improve your odds of landing an interview, but I have not seen certifications act as a meaningful lever in salary negotiations.
 
-I believe that certifications offer two primary benefits. First, in a world filled with imposter syndrome, obtaining a cert can reassure you that you indeed possess at least some knowledge covered by these specific objectives. Second, during an interview, it's always beneficial to share recent anecdotes that demonstrate a growth mindset.
+## What a certification actually buys you
 
-The follow-up question is usually, "What should my next certification be?" Interestingly, I often respond that to find the answer to this question, you'll need to ensure you have mentors in your network who are in the role you aspire to pursue.
+One question comes up constantly: "Once I get my X certification, what should my salary expectations be?"
 
-While obtaining certifications might improve your chances of landing an interview, I haven't observed them to be a significant factor in salary negotiations.
+In practice, certifications deliver two concrete benefits:
 
-If reading this sparked a question that you wanted answered, feel free to send it my way [here](https://thor-draperjr.github.io/question/). Let's keep the conversation going!
+1. **Proof against imposter syndrome:** Passing an exam confirms you hold working knowledge of a defined set of objectives.
+2. **Fresh interview anecdotes:** Recent lab work and exam prep give you concrete stories that show a growth mindset when interviewers ask how you learn.
+
+Neither of those translates directly into a guaranteed pay band. Compensation tracks role scope, market demand, and the problems you can solve on the job.
+
+## How to pick your next certification
+
+The follow-up question is almost always, "What should my next certification be?"
+
+Skip generic roadmap lists and build relationships with mentors in your network who already hold the role you want. They can tell you which credentials hiring managers actually respect on their team and which ones are noise.
+
+If this sparked a question you want answered, send it my way [here](https://thor-draperjr.github.io/question/).

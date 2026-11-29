@@ -1,0 +1,392 @@
+---
+// Animated SVG state machine of a guarded Copilot PR session:
+// Scope & Verify -> Branch & Edit -> Proof & Review Feedback -> Merge,
+// with a toggle for the real-world stale-issue / settings-check re-scope path.
+---
+
+<figure
+  class="cpr-fig"
+  data-cpr-root
+  aria-labelledby="cpr-heading"
+>
+  <header class="cpr-header">
+    <span class="cpr-kicker">Interactive State Machine / Copilot PR Session</span>
+    <h3 id="cpr-heading">Keep judgment at the gates instead of automating stale issues</h3>
+    <p class="cpr-lead">
+      Compare a clean verified PR flow against the real failure mode where an issue is stale or a GitHub setting disagrees with the API.
+    </p>
+  </header>
+
+  <div class="cpr-toolbar" role="toolbar" aria-label="PR state machine controls">
+    <div class="cpr-tabs" role="tablist" aria-label="Select PR path">
+      <button
+        type="button"
+        class="cpr-tab is-active"
+        role="tab"
+        aria-selected="true"
+        data-cpr-mode="clean"
+      >
+        Verified Issue (Clean Merge)
+      </button>
+      <button
+        type="button"
+        class="cpr-tab"
+        role="tab"
+        aria-selected="false"
+        data-cpr-mode="stale"
+      >
+        Stale Claim / Proof Fail (Re-scope)
+      </button>
+    </div>
+    <button type="button" class="cpr-replay" data-cpr-replay>
+      Replay states
+    </button>
+  </div>
+
+  <div class="cpr-stage" data-mode="clean" data-active-node="0">
+    <svg
+      class="cpr-svg"
+      viewBox="0 0 880 280"
+      role="img"
+      aria-label="Animated state machine for a Copilot PR session: Scope and Verify Issue, Branch and Smallest Edit, Review Feedback and Closest Proof, Owner Decision and Merge, with a re-scope loop when an issue claim is stale or proof fails."
+    >
+      <defs>
+        <marker id="cpr-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#006e93" />
+        </marker>
+        <marker id="cpr-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#009087" />
+        </marker>
+        <marker id="cpr-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#b3261e" />
+        </marker>
+      </defs>
+
+      <!-- Main forward transitions -->
+      <path class="cpr-edge cpr-edge--clean" d="M 202 88 L 244 88" marker-end="url(#cpr-arrow-blue)" />
+      <path class="cpr-edge cpr-edge--clean" d="M 426 88 L 468 88" marker-end="url(#cpr-arrow-blue)" />
+      <path class="cpr-edge cpr-edge--clean" d="M 650 88 L 692 88" marker-end="url(#cpr-arrow-teal)" />
+
+      <!-- Re-scope / feedback loop for stale issue or failed proof -->
+      <path
+        class="cpr-edge cpr-edge--stale"
+        d="M 558 148 L 558 212 L 112 212 L 112 152"
+        marker-end="url(#cpr-arrow-warn)"
+      />
+      <rect x="234" y="198" width="210" height="26" rx="13" class="cpr-loop-pill" />
+      <text x="339" y="215" text-anchor="middle" class="cpr-loop-text">
+        RE-SCOPE: CHECK REALITY FIRST
+      </text>
+
+      <!-- State 1: Scope -->
+      <g class="cpr-node" data-cpr-node="0">
+        <rect x="20" y="30" width="180" height="118" rx="12" class="cpr-box" />
+        <text x="36" y="54" class="cpr-k">STATE 01</text>
+        <text x="36" y="78" class="cpr-t">Scope &amp; Verify</text>
+        <text x="36" y="100" class="cpr-s">Read issue as claim</text>
+        <text x="36" y="118" class="cpr-s">Check current code</text>
+      </g>
+
+      <!-- State 2: Branch -->
+      <g class="cpr-node" data-cpr-node="1">
+        <rect x="246" y="30" width="178" height="118" rx="12" class="cpr-box" />
+        <text x="262" y="54" class="cpr-k">STATE 02</text>
+        <text x="262" y="78" class="cpr-t">Branch &amp; Edit</text>
+        <text x="262" y="100" class="cpr-s">Smallest useful diff</text>
+        <text x="262" y="118" class="cpr-s">Prune temp clutter</text>
+      </g>
+
+      <!-- State 3: Review & Proof -->
+      <g class="cpr-node" data-cpr-node="2">
+        <rect x="470" y="30" width="178" height="118" rx="12" class="cpr-box" />
+        <text x="486" y="54" class="cpr-k">STATE 03</text>
+        <text x="486" y="78" class="cpr-t">Review &amp; Proof</text>
+        <text x="486" y="100" class="cpr-s">Build, UI &amp; API check</text>
+        <text x="486" y="118" class="cpr-s">Comment evidence</text>
+      </g>
+
+      <!-- State 4: Merge -->
+      <g class="cpr-node cpr-node--merge" data-cpr-node="3">
+        <rect x="694" y="30" width="166" height="118" rx="12" class="cpr-box cpr-box--merge" />
+        <text x="710" y="54" class="cpr-k cpr-k--teal">STATE 04</text>
+        <text x="710" y="78" class="cpr-t">Owner Merge</text>
+        <text x="710" y="100" class="cpr-s">Human owns the call</text>
+        <text x="710" y="118" class="cpr-s">GitHub keeps record</text>
+      </g>
+    </svg>
+
+    <div class="cpr-readout" aria-live="polite">
+      <p class="cpr-note cpr-note--clean">
+        <strong>Verified path:</strong> The issue matches current repo state, the branch stays bounded to one change, the closest real proof passes (build, screenshot, or authenticated API), evidence is written back to GitHub, and the owner merges.
+      </p>
+      <p class="cpr-note cpr-note--stale">
+        <strong>Re-scope path:</strong> When an issue makes a stale claim (such as an outdated LinkedIn/email report) or a settings check fails (`build_type: legacy` still active), the session halts before merge, verifies reality in the UI/API, and loops back to Scope.
+      </p>
+    </div>
+  </div>
+
+  <figcaption class="cpr-caption">
+    GitHub holds the durable record; Copilot speeds up the mechanics; the state machine forces proof before closing or merging.
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll('[data-cpr-root]').forEach((root) => {
+    const stage = root.querySelector('.cpr-stage');
+    const tabs = root.querySelectorAll('[data-cpr-mode]');
+    const replayBtn = root.querySelector('[data-cpr-replay]');
+    let timer = null;
+
+    function stopReplay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function runSequence() {
+      stopReplay();
+      if (!stage) return;
+      const mode = stage.getAttribute('data-mode') || 'clean';
+      const seq = mode === 'stale' ? [0, 1, 2, 0] : [0, 1, 2, 3];
+      let step = 0;
+      stage.setAttribute('data-active-node', String(seq[0]));
+      timer = setInterval(() => {
+        step += 1;
+        if (step >= seq.length) {
+          stopReplay();
+          return;
+        }
+        stage.setAttribute('data-active-node', String(seq[step]));
+      }, 950);
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.getAttribute('data-cpr-mode') || 'clean';
+        if (stage) stage.setAttribute('data-mode', mode);
+        tabs.forEach((btn) => {
+          const active = btn === tab;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        runSequence();
+      });
+    });
+
+    if (replayBtn) {
+      replayBtn.addEventListener('click', runSequence);
+    }
+  });
+</script>
+
+<style>
+  .cpr-fig {
+    margin: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fbfaf3;
+    border: 1px solid #d7d0be;
+    color: #10262e;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .cpr-fig * {
+    box-sizing: border-box;
+  }
+  .cpr-header {
+    padding: clamp(18px, 2.5vw, 28px);
+    background: #062a36;
+    color: #fbfaf3;
+  }
+  .cpr-kicker {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #a0d2a8;
+  }
+  .cpr-header h3 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: clamp(20px, 2.4vw, 27px);
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  .cpr-lead {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e2eee5;
+    max-width: 72ch;
+  }
+  .cpr-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px clamp(14px, 2.4vw, 24px);
+    background: #f6f2e2;
+    border-bottom: 1px solid #dfd7c3;
+  }
+  .cpr-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cpr-tab,
+  .cpr-replay {
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid #b8c4c2;
+    background: #ffffff;
+    color: #10262e;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .cpr-tab:hover,
+  .cpr-replay:hover {
+    border-color: #006e93;
+    background: #edf5f7;
+  }
+  .cpr-tab.is-active[data-cpr-mode='clean'] {
+    background: #009087;
+    border-color: #009087;
+    color: #ffffff;
+  }
+  .cpr-tab.is-active[data-cpr-mode='stale'] {
+    background: #b3261e;
+    border-color: #b3261e;
+    color: #ffffff;
+  }
+  .cpr-stage {
+    padding: clamp(14px, 2.2vw, 24px);
+    overflow-x: auto;
+  }
+  .cpr-svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+  }
+  .cpr-box {
+    fill: #ffffff;
+    stroke: #b9c8cc;
+    stroke-width: 2;
+    transition: fill 200ms ease, stroke 200ms ease, stroke-width 200ms ease, opacity 200ms ease;
+  }
+  .cpr-box--merge {
+    fill: #e8f5ec;
+    stroke: #009087;
+  }
+  .cpr-k {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    fill: #006e93;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  }
+  .cpr-k--teal {
+    fill: #006e63;
+  }
+  .cpr-t {
+    font-size: 15px;
+    font-weight: 800;
+    fill: #10262e;
+  }
+  .cpr-s {
+    font-size: 11.5px;
+    fill: #3d5560;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  }
+  .cpr-edge {
+    fill: none;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-dasharray: 6 5;
+    animation: cpr-dash 1.6s linear infinite;
+    transition: opacity 200ms ease, stroke-width 200ms ease;
+  }
+  .cpr-edge--clean {
+    stroke: #006e93;
+  }
+  .cpr-edge--stale {
+    stroke: #b3261e;
+  }
+  .cpr-loop-pill {
+    fill: #fff3b2;
+    stroke: #b3261e;
+    stroke-width: 1.4;
+    transition: opacity 200ms ease;
+  }
+  .cpr-loop-text {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    fill: #7f1c16;
+    transition: opacity 200ms ease;
+  }
+
+  .cpr-stage[data-mode='clean'] .cpr-edge--stale,
+  .cpr-stage[data-mode='clean'] .cpr-loop-pill,
+  .cpr-stage[data-mode='clean'] .cpr-loop-text {
+    opacity: 0.22;
+  }
+  .cpr-stage[data-mode='stale'] .cpr-node--merge {
+    opacity: 0.3;
+  }
+  .cpr-stage[data-mode='stale'] .cpr-edge--stale {
+    stroke-width: 3.4;
+  }
+
+  .cpr-stage[data-active-node='0'] [data-cpr-node='0'] .cpr-box,
+  .cpr-stage[data-active-node='1'] [data-cpr-node='1'] .cpr-box,
+  .cpr-stage[data-active-node='2'] [data-cpr-node='2'] .cpr-box,
+  .cpr-stage[data-active-node='3'] [data-cpr-node='3'] .cpr-box {
+    fill: #fff3b2;
+    stroke: #006e93;
+    stroke-width: 3;
+  }
+
+  @keyframes cpr-dash {
+    to {
+      stroke-dashoffset: -22;
+    }
+  }
+
+  .cpr-readout {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #f6f2e2;
+    border: 1px solid #dfd7c3;
+  }
+  .cpr-note {
+    display: none;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #10262e;
+  }
+  .cpr-stage[data-mode='clean'] .cpr-note--clean,
+  .cpr-stage[data-mode='stale'] .cpr-note--stale {
+    display: block;
+  }
+  .cpr-caption {
+    padding: 12px clamp(16px, 2.5vw, 26px);
+    border-top: 1px solid #dfd7c3;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #3d5560;
+    background: #f6f2e2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cpr-edge {
+      animation: none;
+    }
+  }
+</style>

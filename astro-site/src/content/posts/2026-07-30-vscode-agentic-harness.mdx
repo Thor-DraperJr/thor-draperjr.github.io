@@ -21,11 +21,11 @@ Modernizing the coding workbench means building that model around the chat surfa
 
 The layers answer different workbench questions. Instructions establish defaults. Skills make a good workflow reusable. Agents and subagents separate roles and context. Hooks can make a check deterministic. Sessions and worktrees isolate changes. Approvals preserve a visible owner for consequential actions.
 
-## Four Changes That Modernized My Workbench
+## Four changes that modernized my workbench
 
 ### 1. I made operating defaults portable
 
-The useful distinction is between profile instructions and workspace instructions. My user-level file travels with me: read the repository rules first, state uncertain assumptions, preserve unrelated changes, make a scoped edit, run the narrowest meaningful validation, and report remaining uncertainty. Workspace instructions describe the codebase in front of the agent: architecture, framework conventions, commands, domain boundaries, and specialist roles.
+Separate profile instructions from workspace instructions so your operating defaults travel across repositories. My user-level file travels with me: read the repository rules first, state uncertain assumptions, preserve unrelated changes, make a scoped edit, run the narrowest meaningful validation, and report remaining uncertainty. Workspace instructions describe the codebase in front of the agent: architecture, framework conventions, commands, domain boundaries, and specialist roles.
 
 The two layers reinforce each other. Every new repository starts with a baseline for evidence and scope. The repository can then be specific without trying to restate how I work in every `.github` folder. That gives the agent both continuity across projects and the local context required to make a correct change.
 
@@ -47,7 +47,7 @@ Prompt caching rewards stable instructions, model choices, tools, and MCP server
 
 I also turned off blanket tool auto-approval. Worktree isolation separates changes; it does not make an action safe. On native Windows, where agent and MCP sandboxing are unavailable, approvals are part of the operating design. I want the agent to move quickly through understood work and pause at publishing, deployment, deletion, cloud changes, and paid actions.
 
-## What To Look For In Your Own Workbench
+## Five checks for your own coding workbench
 
 If your agent feels capable but inconsistent, check the layer around the model before changing models again:
 

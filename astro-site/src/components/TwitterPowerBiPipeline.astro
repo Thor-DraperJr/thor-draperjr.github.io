@@ -1,0 +1,579 @@
+---
+// Animated SVG data pipeline flow: Twitter API -> Azure Logic Apps -> Azure SQL -> Power BI.
+// Styled with Wada Sanzo #281 palette (#006E93, #009087, #A0D2A8, #FFF3B2).
+
+const stages = [
+  {
+    id: 'twitter',
+    step: '01',
+    label: 'Twitter Feed',
+    short: 'Structured Tweet',
+    x: 24,
+    summary: 'Author posts a structured tweet with three ordered hashtags so parsing stays deterministic.',
+    payloadLabel: 'Source Tweet',
+    payload: 'Finished Azure VPN lab #TimeWellSpent #Learning #Azure',
+  },
+  {
+    id: 'logicapp',
+    step: '02',
+    label: 'Azure Logic App',
+    short: 'Hourly Trigger',
+    x: 224,
+    summary: 'Consumption-plan trigger polls from:@Thor_DraperJr once per hour for #TimeSpent or #TimeWellSpent.',
+    payloadLabel: 'Trigger Match',
+    payload: 'query: "from:@Thor_DraperJr, #TimeSpent OR #TimeWellSpent" | interval: 1h',
+  },
+  {
+    id: 'sql',
+    step: '03',
+    label: 'Azure SQL DB',
+    short: 'TweetData Table',
+    x: 424,
+    summary: 'Insert Row (V2) writes CreatedAt and raw TweetText into dbo.TweetData on Basic tier storage.',
+    payloadLabel: 'SQL Row Inserted',
+    payload: 'CreatedAt: 2021-08-19T14:00:00Z | TweetText: "Finished Azure VPN lab #TimeWellSpent #Learning #Azure"',
+  },
+  {
+    id: 'transform',
+    step: '04',
+    label: 'Power BI Import',
+    short: 'Delimiter Split',
+    x: 624,
+    summary: 'Import mode splits TweetText on # and Space delimiters into Verdict, Category, and Activity columns.',
+    payloadLabel: 'Transformed Columns',
+    payload: 'TweetText.2 = TimeWellSpent | TweetText.3 = Learning | TweetText.4 = Azure',
+  },
+  {
+    id: 'dashboard',
+    step: '05',
+    label: 'Scheduled Visuals',
+    short: 'Auto-Refresh',
+    x: 824,
+    summary: 'Pie, Funnel, and Donut charts update automatically on the Power BI web portal refresh schedule.',
+    payloadLabel: 'Dashboard Output',
+    payload: 'Pie (Verdict) + Funnel (Category) + Donut (Activity) -> Scheduled Refresh',
+  },
+] as const;
+---
+
+<figure
+  class="tw-pbi-pipe"
+  data-tw-pbi-pipe
+  aria-labelledby="tw-pbi-pipe-heading"
+>
+  <header class="pipe-header">
+    <span class="pipe-kicker">Interactive Data Flow / Tweet to Dashboard</span>
+    <h3 id="tw-pbi-pipe-heading">How one structured tweet moves through the pipeline</h3>
+    <p class="pipe-takeaway">
+      Putting structure in the tweet upfront keeps the cloud plumbing cheap: Logic Apps moves raw text into Azure SQL, and Power BI splits the hashtags on import.
+    </p>
+  </header>
+
+  <div class="pipe-controls" role="toolbar" aria-label="Pipeline playback controls">
+    <div class="pipe-step-buttons" role="tablist" aria-label="Inspect pipeline stage">
+      {stages.map((s, idx) => (
+        <button
+          type="button"
+          class={`step-btn ${idx === 0 ? 'is-active' : ''}`}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-pipe-step={idx}
+        >
+          <span class="step-num">{s.step}</span>
+          <span>{s.label}</span>
+        </button>
+      ))}
+    </div>
+
+    <button type="button" class="replay-btn" data-pipe-replay>
+      Replay flow
+    </button>
+  </div>
+
+  <div class="pipe-canvas-wrap">
+    <svg
+      class="pipe-svg"
+      viewBox="0 0 1000 200"
+      role="img"
+      aria-label="Five-stage pipeline diagram from Twitter Feed to Azure Logic App, Azure SQL DB, Power BI Import, and Scheduled Visuals."
+    >
+      <defs>
+        <marker id="tw-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#006e93" />
+        </marker>
+      </defs>
+
+      <!-- Connecting rails -->
+      <line x1="176" y1="96" x2="220" y2="96" class="pipe-edge" data-edge="0" marker-end="url(#tw-arrow)" />
+      <line x1="376" y1="96" x2="420" y2="96" class="pipe-edge" data-edge="1" marker-end="url(#tw-arrow)" />
+      <line x1="576" y1="96" x2="620" y2="96" class="pipe-edge" data-edge="2" marker-end="url(#tw-arrow)" />
+      <line x1="776" y1="96" x2="820" y2="96" class="pipe-edge" data-edge="3" marker-end="url(#tw-arrow)" />
+
+      <!-- Stage Nodes -->
+      {stages.map((s, idx) => (
+        <g
+          class={`pipe-node ${idx === 0 ? 'is-active' : ''}`}
+          data-node-idx={idx}
+          tabindex="0"
+          role="button"
+          aria-label={`Inspect stage ${s.step}: ${s.label}`}
+        >
+          <rect
+            x={s.x}
+            y="42"
+            width="152"
+            height="108"
+            rx="10"
+            class="node-box"
+          />
+          <rect
+            x={s.x + 12}
+            y="54"
+            width="34"
+            height="20"
+            rx="10"
+            class="node-pill"
+          />
+          <text x={s.x + 29} y="68" text-anchor="middle" class="node-step-txt">{s.step}</text>
+          <text x={s.x + 14} y="98" class="node-title-txt">{s.label}</text>
+          <text x={s.x + 14} y="120" class="node-sub-txt">{s.short}</text>
+          <rect
+            x={s.x + 14}
+            y="134"
+            width="124"
+            height="4"
+            rx="2"
+            class="node-bar"
+          />
+        </g>
+      ))}
+
+      <!-- Animated packet dot -->
+      <circle class="pipe-packet" data-pipe-packet cx="100" cy="30" r="7" />
+    </svg>
+  </div>
+
+  <div class="pipe-inspector" aria-live="polite">
+    <div class="inspector-meta">
+      <span class="inspector-badge" data-inspector-step>Stage 01 / Twitter Feed</span>
+      <p class="inspector-summary" data-inspector-summary>{stages[0].summary}</p>
+    </div>
+    <div class="inspector-payload">
+      <span class="payload-label" data-inspector-label>{stages[0].payloadLabel}</span>
+      <code class="payload-code" data-inspector-code>{stages[0].payload}</code>
+    </div>
+  </div>
+
+  <figcaption class="pipe-caption">
+    Click any stage or select <strong>Replay flow</strong> to trace how the raw tweet string becomes structured dashboard dimensions.
+  </figcaption>
+</figure>
+
+<script define:vars={{ stages }}>
+  function initTwPbiPipes() {
+    const roots = document.querySelectorAll('[data-tw-pbi-pipe]');
+    roots.forEach((root) => {
+      if (root.getAttribute('data-bound') === 'true') return;
+      root.setAttribute('data-bound', 'true');
+
+      const stepBtns = Array.from(root.querySelectorAll('[data-pipe-step]'));
+      const svgNodes = Array.from(root.querySelectorAll('[data-node-idx]'));
+      const edges = Array.from(root.querySelectorAll('[data-edge]'));
+      const replayBtn = root.querySelector('[data-pipe-replay]');
+      const packet = root.querySelector('[data-pipe-packet]');
+
+      const stepEl = root.querySelector('[data-inspector-step]');
+      const summaryEl = root.querySelector('[data-inspector-summary]');
+      const labelEl = root.querySelector('[data-inspector-label]');
+      const codeEl = root.querySelector('[data-inspector-code]');
+
+      let timer = null;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const setStage = (index) => {
+        const s = stages[index];
+        if (!s) return;
+
+        stepBtns.forEach((btn, i) => {
+          const active = i === index;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        svgNodes.forEach((node, i) => {
+          node.classList.toggle('is-active', i === index);
+          node.classList.toggle('is-complete', i < index);
+        });
+
+        edges.forEach((edge, i) => {
+          edge.classList.toggle('is-lit', i < index);
+        });
+
+        if (packet) {
+          packet.setAttribute('cx', String(s.x + 76));
+        }
+
+        if (stepEl) stepEl.textContent = `Stage ${s.step} / ${s.label}`;
+        if (summaryEl) summaryEl.textContent = s.summary;
+        if (labelEl) labelEl.textContent = s.payloadLabel;
+        if (codeEl) codeEl.textContent = s.payload;
+      };
+
+      const stopReplay = () => {
+        if (timer) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+      };
+
+      const startReplay = () => {
+        stopReplay();
+        let current = 0;
+        setStage(0);
+        if (reducedMotion) return;
+        timer = window.setInterval(() => {
+          current += 1;
+          if (current >= stages.length) {
+            stopReplay();
+            return;
+          }
+          setStage(current);
+        }, 1200);
+      };
+
+      stepBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          stopReplay();
+          setStage(idx);
+        });
+      });
+
+      svgNodes.forEach((node, idx) => {
+        node.addEventListener('click', () => {
+          stopReplay();
+          setStage(idx);
+        });
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            stopReplay();
+            setStage(idx);
+          }
+        });
+      });
+
+      replayBtn?.addEventListener('click', startReplay);
+      setStage(0);
+    });
+  }
+
+  initTwPbiPipes();
+  document.addEventListener('astro:page-load', initTwPbiPipes);
+</script>
+
+<style>
+  .tw-pbi-pipe {
+    --p-antwerp: #006e93;
+    --p-benzol: #009087;
+    --p-cobalt: #a0d2a8;
+    --p-lemon: #fff3b2;
+    --p-stage: #062a36;
+    --p-ink: #10262e;
+    --p-muted: #46606b;
+    --p-paper: #fbfaf3;
+    --p-sand: #f2ecda;
+    --p-border: #d4cebc;
+
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    background: var(--p-paper);
+    color: var(--p-ink);
+    border: 1px solid var(--p-border);
+    border-radius: 14px;
+    overflow: hidden;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+
+  .tw-pbi-pipe * {
+    box-sizing: border-box;
+  }
+
+  .tw-pbi-pipe :is(h3, p) {
+    margin: 0;
+  }
+
+  .pipe-header {
+    padding: clamp(20px, 2.8vw, 30px);
+    background: var(--p-stage);
+    color: #fbfaf3;
+  }
+
+  .pipe-kicker {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--p-cobalt);
+    margin-bottom: 8px;
+  }
+
+  .pipe-header h3 {
+    font-size: clamp(21px, 2.5vw, 28px);
+    line-height: 1.2;
+    color: #ffffff;
+    margin-bottom: 8px;
+  }
+
+  .pipe-takeaway {
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 66ch;
+    color: #dbe9ec;
+  }
+
+  .pipe-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px clamp(16px, 2.5vw, 24px);
+    background: var(--p-sand);
+    border-bottom: 1px solid var(--p-border);
+  }
+
+  .pipe-step-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .step-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid #b8c4c2;
+    background: #ffffff;
+    color: var(--p-ink);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  .step-btn:hover {
+    border-color: var(--p-antwerp);
+  }
+
+  .step-btn.is-active {
+    background: var(--p-antwerp);
+    border-color: var(--p-antwerp);
+    color: #ffffff;
+  }
+
+  .step-num {
+    font-size: 11px;
+    font-weight: 800;
+    opacity: 0.78;
+  }
+
+  .replay-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--p-benzol);
+    background: var(--p-benzol);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 180ms ease;
+  }
+
+  .replay-btn:hover {
+    background: #00736c;
+  }
+
+  .pipe-canvas-wrap {
+    padding: 14px clamp(12px, 2vw, 22px) 6px;
+    overflow-x: auto;
+  }
+
+  .pipe-svg {
+    display: block;
+    width: 100%;
+    min-width: 680px;
+    height: auto;
+  }
+
+  .pipe-edge {
+    stroke: #b5c5c7;
+    stroke-width: 3;
+    stroke-dasharray: 6 4;
+    transition: stroke 260ms ease;
+  }
+
+  .pipe-edge.is-lit {
+    stroke: var(--p-benzol);
+    stroke-dasharray: none;
+  }
+
+  .pipe-node {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .node-box {
+    fill: #ffffff;
+    stroke: #b5c5c7;
+    stroke-width: 2;
+    transition: fill 220ms ease, stroke 220ms ease;
+  }
+
+  .pipe-node.is-complete .node-box {
+    fill: #eef6f1;
+    stroke: var(--p-benzol);
+  }
+
+  .pipe-node.is-active .node-box {
+    fill: var(--p-stage);
+    stroke: var(--p-antwerp);
+    stroke-width: 2.5;
+  }
+
+  .node-pill {
+    fill: var(--p-sand);
+  }
+
+  .pipe-node.is-active .node-pill {
+    fill: var(--p-lemon);
+  }
+
+  .node-step-txt {
+    font-size: 11px;
+    font-weight: 800;
+    fill: var(--p-ink);
+  }
+
+  .node-title-txt {
+    font-size: 14px;
+    font-weight: 800;
+    fill: var(--p-ink);
+  }
+
+  .pipe-node.is-active .node-title-txt {
+    fill: #ffffff;
+  }
+
+  .node-sub-txt {
+    font-size: 12px;
+    fill: var(--p-muted);
+  }
+
+  .pipe-node.is-active .node-sub-txt {
+    fill: var(--p-cobalt);
+  }
+
+  .node-bar {
+    fill: #e3e8e5;
+  }
+
+  .pipe-node.is-complete .node-bar {
+    fill: var(--p-benzol);
+  }
+
+  .pipe-node.is-active .node-bar {
+    fill: var(--p-lemon);
+  }
+
+  .pipe-packet {
+    fill: var(--p-antwerp);
+    stroke: var(--p-lemon);
+    stroke-width: 3;
+    transition: cx 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .pipe-inspector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 8px clamp(16px, 2.5vw, 24px) 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid var(--p-border);
+  }
+
+  .inspector-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--p-lemon);
+    color: var(--p-stage);
+    margin-bottom: 6px;
+  }
+
+  .inspector-summary {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--p-ink);
+  }
+
+  .inspector-payload {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--p-stage);
+    color: #fbfaf3;
+  }
+
+  .payload-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--p-cobalt);
+  }
+
+  .payload-code {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--p-lemon);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    word-break: break-word;
+  }
+
+  .pipe-caption {
+    padding: 12px clamp(16px, 2.5vw, 24px);
+    background: var(--p-sand);
+    border-top: 1px solid var(--p-border);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--p-muted);
+  }
+
+  @media (max-width: 760px) {
+    .pipe-inspector {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step-btn,
+    .replay-btn,
+    .pipe-edge,
+    .node-box,
+    .pipe-packet {
+      transition: none;
+    }
+  }
+</style>
