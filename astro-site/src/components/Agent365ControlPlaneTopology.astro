@@ -1,0 +1,418 @@
+---
+const zones = [
+  {
+    id: 'ws',
+    kicker: 'Zone 01 / Containerized Runtime',
+    title: 'WSL2 and Linux Docker Agents',
+    tone: 'caller',
+    nodes: [
+      {
+        name: 'Hermes Agent (Open-Source SDK)',
+        meta: '7 role profiles · OTLP export · Scoped virtual key',
+        detail: 'Holds zero Entra tenant credentials. Sends HTTPS MCP calls with a revocable virtual key and emits gen_ai.* OTel spans.',
+      },
+      {
+        name: 'Isolated Headless Browser Sidecar',
+        meta: 'Loopback CDP · Layer 1 iptables egress lock',
+        detail: 'Restricts container outbound egress at the kernel level so browser automation cannot bypass the gateway.',
+      },
+    ],
+  },
+  {
+    id: 'win',
+    kicker: 'Zone 02 / Managed Endpoint',
+    title: 'Windows 11 Endpoint (thornet-win11-01)',
+    tone: 'endpoint',
+    nodes: [
+      {
+        name: 'Native Windows Endpoint',
+        meta: 'Entra Joined (TPM 2.0) · MDE Plan 2 · GSA Client',
+        detail: 'Provides hardware-backed device identity, native MDE local AI agent discovery, and non-interactive GSA tunnel acquisition.',
+      },
+    ],
+  },
+  {
+    id: 'cp',
+    kicker: 'Zone 03 / Self-Hosted AI Control Plane',
+    title: 'Control Plane (poplar-srv-ops-01)',
+    tone: 'gateway',
+    nodes: [
+      {
+        name: 'LiteLLM MCP Gateway',
+        meta: 'Layer 2 Guardrails + Agent 365 pre_mcp_call',
+        detail: 'Enforces per-key tool scoping, deterministic PII and injection inspection, and fail-open Defender pre_mcp_call evaluation.',
+      },
+      {
+        name: 'OpenTelemetry Collector (OTLP/HTTP)',
+        meta: 'Single instrumentation point · Dual fan-out',
+        detail: 'Receives gen_ai.* spans from Hermes and LiteLLM, then fans out simultaneously to local storage and Microsoft Agent 365.',
+      },
+      {
+        name: 'Pipeline A: Arize Phoenix',
+        meta: 'Permanent local system of record',
+        detail: 'Retains full trace history locally so tenant rotations or cloud outages never create telemetry blind spots.',
+      },
+      {
+        name: 'Pipeline B: X.509 FMI S2S Forwarder',
+        meta: '2-Leg Entra Agent ID token exchange',
+        detail: 'Uses an OpenBao-managed X.509 blueprint assertion to mint identity-scoped OTLP write tokens out of band.',
+      },
+    ],
+  },
+  {
+    id: 'ms',
+    kicker: 'Zone 04 / Microsoft Security Plane',
+    title: 'Agent 365, Entra, Defender, and Purview',
+    tone: 'microsoft',
+    nodes: [
+      {
+        name: 'Entra Agent ID + Conditional Access',
+        meta: 'Blueprints · Agent Identities · CA for Agent IDs',
+        detail: 'Issues workload identities and enforces Conditional Access via includeAgentIdServicePrincipals.',
+      },
+      {
+        name: 'Global Secure Access MCP Firewall',
+        meta: 'TLS inspection · Default block · Per-tool wire block',
+        detail: 'Inspects decrypted Streamable HTTP/SSE JSON-RPC traffic on managed endpoints and forwards approved traffic to the gateway.',
+      },
+      {
+        name: 'Defender & Agent 365 Observability',
+        meta: 'flashpoint · sentinel · esp · pre_mcp_call',
+        detail: 'Correlates runtime OTel spans across Defender, Sentinel, and Purview, and returns inline pre-tool threat verdicts.',
+      },
+      {
+        name: 'M365 Admin Center & Purview',
+        meta: 'Registry · Tools · Gateways · DSPM for AI · DLP',
+        detail: 'Centralizes agent and MCP server inventory, Communication Compliance, sensitivity labels, and DLP auditing.',
+      },
+    ],
+  },
+] as const;
+
+const flows = [
+  {
+    label: 'Container MCP Path',
+    route: 'Hermes Agent -> LiteLLM MCP Gateway',
+    detail: 'Caller presents its scoped virtual key over HTTPS; Layer 1 iptables blocks direct egress around the gateway.',
+  },
+  {
+    label: 'Endpoint MCP Path',
+    route: 'Windows 11 -> GSA MCP Firewall -> LiteLLM MCP Gateway',
+    detail: 'GSA tunnels and TLS-inspects covered traffic, enforces wire-level tool blocks, and forwards approved requests to the gateway.',
+  },
+  {
+    label: 'Dual-Pipeline Telemetry',
+    route: 'Hermes + LiteLLM -> OTel Collector -> Phoenix + FMI Forwarder -> Agent 365',
+    detail: 'One gen_ai.* instrumentation feeds permanent local traces and identity-attributed Microsoft Defender, Sentinel, and Purview sinks.',
+  },
+  {
+    label: 'Inline Threat Check & Inventory',
+    route: 'LiteLLM <-> Defender pre_mcp_call (fail_open) & M365 Admin Center Gateway Connector',
+    detail: 'Delegated OBO evaluation checks pending tool arguments before execution; least-privilege proxy_admin syncs server inventory.',
+  },
+] as const;
+
+const mermaidSource = `flowchart LR
+  subgraph WS["Containerized Agent Runtime (WSL2 / Linux Docker)"]
+    H["Hermes Agent (Open-Source SDK)\\n7 Role Profiles · OTLP Export · Virtual Key Auth"]
+    B["Isolated Headless Browser Sidecar\\nLoopback CDP · Layer 1 iptables Egress Lock"]
+  end
+
+  subgraph WIN["Managed Windows 11 Endpoint (thornet-win11-01)"]
+    W["Native Windows Endpoint\\nEntra Joined · MDE Plan 2 · GSA Client"]
+  end
+
+  subgraph CP["Self-Hosted AI Control Plane (poplar-srv-ops-01)"]
+    GW["LiteLLM MCP Gateway\\nLayer 2 Guardrails + Microsoft Agent 365 pre_mcp_call"]
+    OT["OpenTelemetry Collector (OTLP/HTTP)"]
+    PH["Pipeline A: Arize Phoenix\\nPermanent Local System of Record"]
+    FW["Pipeline B: X.509 FMI S2S Forwarder\\n2-Leg Entra Agent ID Token Exchange"]
+  end
+
+  subgraph MS["Microsoft Security & Agent 365 Plane (ThorNet Tenant)"]
+    EA["Entra Agent ID + Conditional Access\\nBlueprints · Agent Identities · CA for Agent IDs"]
+    GSA["Global Secure Access MCP Firewall\\nTLS Inspection + Per-Tool Allow/Block"]
+    DEF["Defender & Agent 365 Observability\\nflashpoint · sentinel · esp · pre_mcp_call"]
+    MAC["M365 Admin Center\\nAgents > Registry · Tools · Gateways"]
+    PRV["Microsoft Purview\\nDSPM for AI · DLP · Communication Compliance"]
+  end
+
+  H -->|HTTPS MCP + Scoped Key| GW
+  W -->|GSA Tunnel + TLS Inspect| GSA
+  GSA -->|Forwards approved MCP traffic| GW
+  H -->|gen_ai.* OTLP| OT
+  GW -->|gen_ai.* OTLP| OT
+  OT --> PH
+  OT --> FW -->|2-Leg FMI Token| DEF
+  GW -.->|OBO pre_mcp_call fail_open| DEF
+  GW <-->|Gateway Connector| MAC
+  EA --- DEF
+  DEF --- PRV`;
+---
+
+<figure class="a365-topology" data-a365-topology aria-labelledby="a365-topology-heading">
+  <header class="topo-header">
+    <span class="kicker">Production Reference Architecture / Verified 2026-11-29</span>
+    <h3 id="a365-topology-heading">End-to-end control plane for code-first agents</h3>
+    <p class="takeaway">
+      Open-source agents keep zero tenant credentials inside the container. Identity exchange, MCP guardrails, and dual-pipeline telemetry run at the protocol boundary.
+    </p>
+  </header>
+
+  <div class="topo-body">
+    <div class="zone-grid" role="list" aria-label="Architecture zones">
+      {zones.map((zone) => (
+        <section class={`zone-card zone-card--${zone.tone}`} role="listitem" aria-labelledby={`zone-${zone.id}`}>
+          <div class="zone-head">
+            <span class="zone-kicker">{zone.kicker}</span>
+            <h4 id={`zone-${zone.id}`}>{zone.title}</h4>
+          </div>
+          <ul class="node-list">
+            {zone.nodes.map((node) => (
+              <li class="node-item">
+                <strong>{node.name}</strong>
+                <span class="node-meta">{node.meta}</span>
+                <p>{node.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <div class="flow-strip" aria-label="Key protocol and control flows">
+      <h4>Primary request and telemetry paths</h4>
+      <dl class="flow-grid">
+        {flows.map((flow) => (
+          <div class="flow-card">
+            <dt>
+              <span class="flow-label">{flow.label}</span>
+              <code>{flow.route}</code>
+            </dt>
+            <dd>{flow.detail}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <details class="mermaid-source">
+      <summary>Mermaid flowchart source</summary>
+      <pre><code>{mermaidSource}</code></pre>
+    </details>
+  </div>
+
+  <figcaption>
+    <p>
+      Verified live across Linux/WSL2 containers, a managed Entra-joined Windows 11 endpoint, a self-hosted LiteLLM and OTel control plane, and the ThorNet Microsoft 365 tenant.
+    </p>
+  </figcaption>
+</figure>
+
+<style>
+  .a365-topology {
+    --ink: #132235;
+    --paper: #fbfaf6;
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid #c9c4b8;
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .a365-topology * {
+    box-sizing: border-box;
+  }
+  .a365-topology :is(p, h3, h4, ul, li, dl, dt, dd, pre) {
+    margin: 0;
+    color: inherit;
+  }
+  .topo-header {
+    padding: clamp(20px, 2.8vw, 34px);
+    background: #132235;
+    color: #fbfaf6;
+  }
+  .kicker {
+    display: block;
+    color: #8bd7fb;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .topo-header h3 {
+    font-size: clamp(22px, 2.6vw, 31px);
+    line-height: 1.2;
+    margin: 0.45rem 0 0.7rem;
+  }
+  .takeaway {
+    font-size: 17px;
+    line-height: 1.5;
+    max-width: 70ch;
+    color: #e6ecf5;
+  }
+  .topo-body {
+    padding: clamp(18px, 2.5vw, 30px);
+    display: grid;
+    gap: 22px;
+  }
+  .zone-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .zone-card {
+    border: 1px solid #c9c4b8;
+    border-radius: 8px;
+    background: #fff;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .zone-card--caller {
+    border-top: 4px solid #5872a1;
+    background: #f6f9fe;
+  }
+  .zone-card--endpoint {
+    border-top: 4px solid #009087;
+    background: #f4faf9;
+  }
+  .zone-card--gateway {
+    border-top: 4px solid #132235;
+    background: #f4f1ea;
+  }
+  .zone-card--microsoft {
+    border-top: 4px solid #006e93;
+    background: #f2f8fb;
+  }
+  .zone-kicker {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #3d5266;
+    margin-bottom: 4px;
+  }
+  .zone-head h4 {
+    font-size: 18px;
+    line-height: 1.25;
+    color: #132235;
+  }
+  .node-list {
+    list-style: none;
+    padding: 0 !important;
+    display: grid;
+    gap: 10px;
+  }
+  .node-item {
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid #d9d4c9;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .node-item strong {
+    font-size: 15px;
+    line-height: 1.3;
+    color: #132235;
+  }
+  .node-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: #006e93;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  }
+  .node-item p {
+    font-size: 14px;
+    line-height: 1.45;
+    color: #2b3f54;
+  }
+  .flow-strip {
+    background: #f4f1ea;
+    border: 1px solid #d5d0c5;
+    border-radius: 8px;
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+  }
+  .flow-strip h4 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #132235;
+  }
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .flow-card {
+    background: #ffffff;
+    border-left: 4px solid #006e93;
+    border-radius: 4px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 6px;
+  }
+  .flow-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #132235;
+    margin-bottom: 4px;
+  }
+  .flow-card code {
+    display: block;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12px;
+    color: #006e93;
+    background: #eef5f9;
+    padding: 4px 6px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  .flow-card dd {
+    font-size: 14px;
+    line-height: 1.45;
+    color: #2b3f54;
+  }
+  .mermaid-source {
+    font-size: 14px;
+    color: #334e68;
+  }
+  .mermaid-source summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .mermaid-source pre {
+    margin-top: 8px;
+    padding: 12px 14px;
+    background: #132235;
+    color: #fbfaf6;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  figcaption {
+    padding: 14px clamp(18px, 2.5vw, 30px);
+    border-top: 1px solid #ccc6b8;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #334e68;
+  }
+  @media (max-width: 820px) {
+    .zone-grid,
+    .flow-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

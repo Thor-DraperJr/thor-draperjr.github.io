@@ -1,0 +1,198 @@
+---
+const rows = [
+  {
+    risk: 'Credential theft from container escape or prompt injection',
+    identity: 'Entra Agent ID Blueprint + 2-Leg X.509 FMI exchange in out-of-band forwarder',
+    network: 'Layer 1 iptables egress lock on Linux container and sidecar',
+    gateway: 'Container holds only a scoped, revocable LiteLLM virtual key',
+    telemetry: 'FMI forwarder mints per-agent OTLP tokens; zero tenant secrets in runtime',
+  },
+  {
+    risk: 'Cross-domain tool misuse (confused deputy within valid access)',
+    identity: 'Conditional Access for Agent IDs (includeAgentIdServicePrincipals)',
+    network: 'GSA MCP Firewall inspects decrypted Streamable HTTP/SSE JSON-RPC',
+    gateway: 'LiteLLM object_permission isolates virtual keys across realms + Defender pre_mcp_call',
+    telemetry: 'Blocked calls emit security.guardrail.verdict=Blocked to Phoenix and Agent 365',
+  },
+  {
+    risk: 'PII exfiltration from internal CRM to external connector',
+    identity: 'Split agent profiles: internal CRM read key separate from external publishing key',
+    network: 'GSA MCP Firewall blocks export_all_client_contacts on the wire',
+    gateway: 'layer2_guardrail.py blocks SSNs, payment cards, bulk emails, and email+phone pairs',
+    telemetry: 'Redacted security spans flow to Defender, Sentinel, and Purview DSPM for AI',
+  },
+  {
+    risk: 'Unauthorized MCP server or shadow tool invocation',
+    identity: '7 BYO MCP servers approved in M365 Admin Center with Tools.ListInvoke.All',
+    network: 'AI Endpoint Security Profile (priority 300): web allowlist + TLS inspect + default block',
+    gateway: 'LiteLLM registered via least-privilege proxy_admin key; /ui and /key/generate return 403',
+    telemetry: 'M365 Admin Center auto-discovers gateway servers; GSA logs traffic centrally',
+  },
+  {
+    risk: 'Non-compliant customer-facing copy (Fair Housing, disclosures)',
+    identity: 'Native organizational UPNs separate from vendor publishing accounts',
+    network: 'Outbound publishing endpoints constrained by approved connector routes',
+    gateway: 'Pre-publish compliance checks + hard human approval gate separating draft from send',
+    telemetry: 'Purview Communication Compliance, sensitivity labels, DLP, and correlated gen_ai.* trace IDs',
+  },
+] as const;
+---
+
+<figure class="a365-matrix" data-a365-matrix aria-labelledby="a365-matrix-heading">
+  <header class="mx-header">
+    <span class="kicker">Defense-in-Depth Control Matrix</span>
+    <h3 id="a365-matrix-heading">Where each governance layer stops a real failure mode</h3>
+    <p class="takeaway">
+      No single control covers identity, wire transport, tool arguments, and customer-facing output. Stacking these four planes closes the gaps between them.
+    </p>
+  </header>
+
+  <p class="scroll-hint" id="a365-matrix-scroll-hint">
+    Scroll horizontally to compare all four control planes. Keyboard: focus the table region and use the arrow keys.
+  </p>
+
+  <div
+    class="table-region"
+    tabindex="0"
+    role="region"
+    aria-label="Agent 365 defense-in-depth control matrix, horizontally scrollable"
+    aria-describedby="a365-matrix-scroll-hint"
+  >
+    <table>
+      <caption>Control placement by threat class across identity, network, gateway, and telemetry planes</caption>
+      <thead>
+        <tr>
+          <th scope="col">Failure mode</th>
+          <th scope="col">Identity &amp; Registry</th>
+          <th scope="col">Layer 1: Network / Wire</th>
+          <th scope="col">Layer 2: Gateway / Guardrail</th>
+          <th scope="col">Telemetry &amp; Oversight</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row">{row.risk}</th>
+            <td>{row.identity}</td>
+            <td>{row.network}</td>
+            <td>{row.gateway}</td>
+            <td>{row.telemetry}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <figcaption>
+    <p>
+      Mapped directly from verified production controls in the ThorNet tenant. Every row pairs at least one preventative gate with an independent audit trail.
+    </p>
+  </figcaption>
+</figure>
+
+<style>
+  .a365-matrix {
+    --ink: #132235;
+    --paper: #fbfaf6;
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid #c9c4b8;
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .a365-matrix * {
+    box-sizing: border-box;
+  }
+  .a365-matrix :is(p, h3) {
+    margin: 0;
+    color: inherit;
+  }
+  .mx-header {
+    padding: clamp(20px, 2.8vw, 34px);
+    background: #132235;
+    color: #fbfaf6;
+  }
+  .kicker {
+    display: block;
+    color: #8bd7fb;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .mx-header h3 {
+    font-size: clamp(22px, 2.6vw, 30px);
+    line-height: 1.2;
+    margin: 0.45rem 0 0.7rem;
+  }
+  .takeaway {
+    font-size: 16.5px;
+    line-height: 1.5;
+    max-width: 70ch;
+    color: #e6ecf5;
+  }
+  .scroll-hint {
+    padding: 12px clamp(18px, 2.5vw, 30px);
+    font-size: 14px;
+    color: #3d5266;
+    background: #f4f1ea;
+    border-bottom: 1px solid #d5d0c5;
+  }
+  .table-region {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-color: #50687c #e9e2d4;
+  }
+  .table-region:focus-visible {
+    outline: 3px solid #008fd3;
+    outline-offset: -3px;
+  }
+  .a365-matrix table {
+    border-collapse: collapse;
+    min-width: 940px;
+    width: 100%;
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.48;
+  }
+  .a365-matrix caption {
+    text-align: left;
+    padding: 12px 20px;
+    background: #ece7db;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #2b3f54;
+  }
+  .a365-matrix th,
+  .a365-matrix td {
+    padding: 14px 14px;
+    border: 1px solid #d5d0c5;
+    vertical-align: top;
+    text-align: left;
+    color: #132235;
+  }
+  .a365-matrix thead th {
+    background: #e8effa;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .a365-matrix tbody th {
+    background: #f4f1ea;
+    font-weight: 700;
+    width: 210px;
+  }
+  .a365-matrix tbody td {
+    background: #ffffff;
+  }
+  figcaption {
+    padding: 14px clamp(18px, 2.5vw, 30px);
+    border-top: 1px solid #ccc6b8;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #334e68;
+  }
+</style>

@@ -1,0 +1,577 @@
+---
+// Animated SVG block diagram showing how a live MCP tool call moves through
+// the control plane, splits between ALLOW and BLOCK paths, and fans out
+// dual OpenTelemetry spans to Arize Phoenix and Microsoft Agent 365.
+---
+
+<figure
+  class="a365-flow"
+  data-a365-flow
+  aria-labelledby="a365-flow-heading"
+>
+  <header class="fl-header">
+    <span class="kicker">Interactive Walkthrough / Live Request Path</span>
+    <h3 id="a365-flow-heading">Watch a single tool call cross the control plane</h3>
+    <p class="takeaway">
+      Every tool call enters the same gateway. Benign requests pass inline checks and reach the connector; risky arguments stop before dispatch while both telemetry sinks record the verdict.
+    </p>
+  </header>
+
+  <div class="fl-controls" role="toolbar" aria-label="Control plane path scenarios">
+    <div class="fl-tabs" role="tablist" aria-label="Select path scenario">
+      <button
+        type="button"
+        class="fl-tab is-active"
+        role="tab"
+        aria-selected="true"
+        data-flow-scenario="allow"
+      >
+        Benign call (ALLOW)
+      </button>
+      <button
+        type="button"
+        class="fl-tab"
+        role="tab"
+        aria-selected="false"
+        data-flow-scenario="block"
+      >
+        PII or injection (BLOCK)
+      </button>
+    </div>
+    <button type="button" class="fl-replay" data-flow-replay>
+      Replay flow
+    </button>
+  </div>
+
+  <div class="fl-stage" data-scenario="allow">
+    <svg
+      class="fl-svg"
+      viewBox="0 0 880 395"
+      role="img"
+      aria-label="Animated control plane flow from Code-First Agent through Layer 1 Network Gate and Layer 2 MCP Gateway, branching to ALLOW External Connector or BLOCK Pre-Execution, and firing dual OpenTelemetry spans to Arize Phoenix and Microsoft Agent 365."
+    >
+      <defs>
+        <marker id="a365-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#006e93" />
+        </marker>
+        <marker id="a365-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#009087" />
+        </marker>
+        <marker id="a365-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#b42323" />
+        </marker>
+        <marker id="a365-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#9aa8b8" />
+        </marker>
+      </defs>
+
+      <!-- Subtle zone backdrop -->
+      <rect x="215" y="16" width="380" height="225" rx="12" fill="#f3efe6" stroke="#d5cfc2" stroke-dasharray="5 4" />
+      <text x="231" y="36" class="svg-zone-label">SELF-HOSTED CONTROL PLANE</text>
+
+      <!-- Connection paths -->
+      <path
+        id="fl-path-ingress"
+        class="fl-edge fl-edge--primary"
+        d="M 185 112 L 245 112"
+        marker-end="url(#a365-arrow-blue)"
+      />
+      <path
+        id="fl-path-defender"
+        class="fl-edge fl-edge--secondary"
+        d="M 335 162 L 335 204 L 460 204 L 460 162"
+        marker-end="url(#a365-arrow-blue)"
+      />
+      <path
+        id="fl-path-allow"
+        class="fl-edge fl-edge--allow"
+        d="M 555 96 L 620 96 L 620 74 L 665 74"
+        marker-end="url(#a365-arrow-green)"
+      />
+      <path
+        id="fl-path-block"
+        class="fl-edge fl-edge--block"
+        d="M 555 130 L 620 130 L 620 174 L 665 174"
+        marker-end="url(#a365-arrow-red)"
+      />
+      <path
+        id="fl-path-otel"
+        class="fl-edge fl-edge--otel"
+        d="M 400 162 L 400 258"
+        marker-end="url(#a365-arrow-blue)"
+      />
+      <path
+        id="fl-path-phoenix"
+        class="fl-edge fl-edge--otel"
+        d="M 325 300 L 210 300 L 210 330"
+        marker-end="url(#a365-arrow-green)"
+      />
+      <path
+        id="fl-path-a365"
+        class="fl-edge fl-edge--otel"
+        d="M 475 300 L 670 300 L 670 330"
+        marker-end="url(#a365-arrow-blue)"
+      />
+
+      <!-- Agent Node -->
+      <g class="fl-node" data-node="agent">
+        <rect x="20" y="64" width="165" height="96" rx="10" fill="#ffffff" stroke="#5872a1" stroke-width="2" />
+        <text x="34" y="88" class="svg-kicker">CODE-FIRST RUNTIME</text>
+        <text x="34" y="109" class="svg-title">Hermes Agent</text>
+        <text x="34" y="128" class="svg-sub">Scoped virtual key only</text>
+        <text x="34" y="144" class="svg-sub">Zero Entra secrets</text>
+      </g>
+
+      <!-- Control Plane Gateway Node -->
+      <g class="fl-node" data-node="gateway">
+        <rect x="248" y="54" width="305" height="108" rx="10" fill="#132235" stroke="#006e93" stroke-width="2" />
+        <text x="266" y="78" class="svg-kicker svg-kicker--light">LAYER 1 + LAYER 2 BOUNDARY</text>
+        <text x="266" y="100" class="svg-title svg-title--light">MCP Gateway &amp; Guardrails</text>
+        <text x="266" y="121" class="svg-sub svg-sub--light">1. Key tool scope &amp; GSA wire check</text>
+        <text x="266" y="139" class="svg-sub svg-sub--light">2. Defender pre_mcp_call + PII rules</text>
+      </g>
+
+      <!-- Inline check pill -->
+      <g class="fl-pill">
+        <rect x="304" y="189" width="188" height="28" rx="14" fill="#eef5f9" stroke="#006e93" stroke-width="1.2" />
+        <text x="398" y="207" text-anchor="middle" class="svg-pill-text">OBO pre_mcp_call (fail_open)</text>
+      </g>
+
+      <!-- ALLOW Outcome Node -->
+      <g class="fl-node fl-node--allow" data-node="allow">
+        <rect x="668" y="34" width="192" height="84" rx="10" fill="#e9f7f4" stroke="#009087" stroke-width="2" />
+        <text x="684" y="56" class="svg-kicker svg-kicker--green">VERDICT: ALLOW</text>
+        <text x="684" y="77" class="svg-title">External Connector</text>
+        <text x="684" y="96" class="svg-sub">HTTP 200 · Dispatched</text>
+        <text x="684" y="110" class="svg-sub">Fair Housing checked</text>
+      </g>
+
+      <!-- BLOCK Outcome Node -->
+      <g class="fl-node fl-node--block" data-node="block">
+        <rect x="668" y="134" width="192" height="84" rx="10" fill="#fdf0f0" stroke="#b42323" stroke-width="2" />
+        <text x="684" y="156" class="svg-kicker svg-kicker--red">VERDICT: BLOCK</text>
+        <text x="684" y="177" class="svg-title">Stopped Pre-Execution</text>
+        <text x="684" y="196" class="svg-sub">HTTP 403 · Never sent</text>
+        <text x="684" y="210" class="svg-sub">Raw PII redacted in span</text>
+      </g>
+
+      <!-- OTel Collector Node -->
+      <g class="fl-node" data-node="otel">
+        <rect x="326" y="261" width="148" height="58" rx="8" fill="#ffffff" stroke="#132235" stroke-width="1.8" />
+        <text x="400" y="284" text-anchor="middle" class="svg-title-sm">OTel Collector</text>
+        <text x="400" y="303" text-anchor="middle" class="svg-sub">gen_ai.* dual fan-out</text>
+      </g>
+
+      <!-- Pipeline A: Arize Phoenix -->
+      <g class="fl-node" data-node="phoenix">
+        <rect x="68" y="333" width="284" height="50" rx="8" fill="#e9f7f4" stroke="#009087" stroke-width="1.8" />
+        <text x="210" y="354" text-anchor="middle" class="svg-title-sm">Pipeline A: Arize Phoenix</text>
+        <text x="210" y="372" text-anchor="middle" class="svg-sub">Permanent local trace record</text>
+      </g>
+
+      <!-- Pipeline B: Microsoft Agent 365 -->
+      <g class="fl-node" data-node="a365">
+        <rect x="518" y="333" width="304" height="50" rx="8" fill="#eef5f9" stroke="#006e93" stroke-width="1.8" />
+        <text x="670" y="354" text-anchor="middle" class="svg-title-sm">Pipeline B: Agent 365 (2-Leg FMI)</text>
+        <text x="670" y="372" text-anchor="middle" class="svg-sub">Defender · Sentinel · Purview sinks</text>
+      </g>
+
+      <!-- Animated signal dots -->
+      <circle class="fl-dot fl-dot--main" cx="-20" cy="-20" r="6" />
+      <circle class="fl-dot fl-dot--phoenix" cx="-20" cy="-20" r="5" />
+      <circle class="fl-dot fl-dot--a365" cx="-20" cy="-20" r="5" />
+    </svg>
+  </div>
+
+  <div class="fl-status" role="status" aria-live="polite" data-flow-status>
+    <strong>Benign call path:</strong> Agent sends a scoped MCP tool call -> Gateway checks permissions, Defender pre_mcp_call, and Layer 2 rules -> Verdict ALLOW dispatches the connector and fans out correlated gen_ai.* spans to Phoenix and Agent 365.
+  </div>
+
+  <figcaption>
+    <p>
+      Switch between Benign call and PII or injection to see where enforcement stops execution without losing telemetry in either sink.
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  (() => {
+    const roots = document.querySelectorAll('[data-a365-flow]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const statusCopy = {
+      allow:
+        '<strong>Benign call path:</strong> Agent sends a scoped MCP tool call -> Gateway checks permissions, Defender pre_mcp_call, and Layer 2 rules -> Verdict ALLOW dispatches the connector and fans out correlated gen_ai.* spans to Phoenix and Agent 365.',
+      block:
+        '<strong>Blocked call path:</strong> Agent submits PII or prompt-injection payload -> Layer 2 guardrail rejects before dispatch (HTTP 403, external connector never reached) -> Redacted security.guardrail.verdict=Blocked span fans out to Phoenix and Agent 365.',
+    };
+
+    roots.forEach((root) => {
+      const stage = root.querySelector('.fl-stage');
+      const tabs = root.querySelectorAll('[data-flow-scenario]');
+      const replayBtn = root.querySelector('[data-flow-replay]');
+      const statusEl = root.querySelector('[data-flow-status]');
+
+      const pIngress = root.querySelector('#fl-path-ingress');
+      const pAllow = root.querySelector('#fl-path-allow');
+      const pBlock = root.querySelector('#fl-path-block');
+      const pOtel = root.querySelector('#fl-path-otel');
+      const pPhoenix = root.querySelector('#fl-path-phoenix');
+      const pA365 = root.querySelector('#fl-path-a365');
+
+      const dotMain = root.querySelector('.fl-dot--main');
+      const dotPhoenix = root.querySelector('.fl-dot--phoenix');
+      const dotA365 = root.querySelector('.fl-dot--a365');
+
+      let currentScenario = 'allow';
+      let rafId = 0;
+
+      function hideDots() {
+        [dotMain, dotPhoenix, dotA365].forEach((d) => {
+          if (d) {
+            d.setAttribute('cx', '-20');
+            d.setAttribute('cy', '-20');
+          }
+        });
+      }
+
+      function placeOnPath(dot, pathEl, t) {
+        if (!dot || !pathEl) return;
+        const len = pathEl.getTotalLength();
+        const pt = pathEl.getPointAtLength(Math.max(0, Math.min(1, t)) * len);
+        dot.setAttribute('cx', pt.x.toFixed(1));
+        dot.setAttribute('cy', pt.y.toFixed(1));
+      }
+
+      function runAnimation(scenario) {
+        cancelAnimationFrame(rafId);
+        hideDots();
+        if (reducedMotion) return;
+
+        const isAllow = scenario === 'allow';
+        const outcomePath = isAllow ? pAllow : pBlock;
+        if (dotMain) {
+          dotMain.setAttribute('fill', isAllow ? '#009087' : '#b42323');
+        }
+
+        const start = performance.now();
+        const dIngress = 550;
+        const dInspect = 450;
+        const dBranch = 700;
+        const dOtel = 550;
+        const dFanout = 750;
+        const total = dIngress + dInspect + dBranch + dOtel + dFanout;
+
+        function tick(now) {
+          const elapsed = now - start;
+
+          if (elapsed <= dIngress) {
+            placeOnPath(dotMain, pIngress, elapsed / dIngress);
+          } else if (elapsed <= dIngress + dInspect) {
+            placeOnPath(dotMain, pIngress, 1);
+          } else if (elapsed <= dIngress + dInspect + dBranch) {
+            const t = (elapsed - dIngress - dInspect) / dBranch;
+            placeOnPath(dotMain, outcomePath, t);
+          } else {
+            dotMain?.setAttribute('cx', '-20');
+            dotMain?.setAttribute('cy', '-20');
+          }
+
+          const otelStart = dIngress + dInspect;
+          if (elapsed >= otelStart && elapsed <= otelStart + dOtel) {
+            const t = (elapsed - otelStart) / dOtel;
+            placeOnPath(dotPhoenix, pOtel, t);
+            placeOnPath(dotA365, pOtel, t);
+          } else if (elapsed > otelStart + dOtel && elapsed <= total) {
+            const t = (elapsed - otelStart - dOtel) / dFanout;
+            placeOnPath(dotPhoenix, pPhoenix, t);
+            placeOnPath(dotA365, pA365, t);
+          } else if (elapsed > total) {
+            hideDots();
+            return;
+          }
+
+          rafId = requestAnimationFrame(tick);
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function setScenario(scenario) {
+        currentScenario = scenario;
+        if (stage) stage.setAttribute('data-scenario', scenario);
+        tabs.forEach((btn) => {
+          const active = btn.getAttribute('data-flow-scenario') === scenario;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (statusEl) {
+          statusEl.innerHTML = statusCopy[scenario] || statusCopy.allow;
+        }
+        runAnimation(scenario);
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sc = btn.getAttribute('data-flow-scenario');
+          if (sc) setScenario(sc);
+        });
+      });
+
+      replayBtn?.addEventListener('click', () => {
+        runAnimation(currentScenario);
+      });
+
+      if (!reducedMotion && 'IntersectionObserver' in window) {
+        let played = false;
+        const obs = new IntersectionObserver(
+          (entries) => {
+            if (!played && entries.some((e) => e.isIntersecting)) {
+              played = true;
+              runAnimation(currentScenario);
+              obs.disconnect();
+            }
+          },
+          { threshold: 0.35 }
+        );
+        obs.observe(root);
+      }
+    });
+  })();
+</script>
+
+<style>
+  .a365-flow {
+    --ink: #132235;
+    --paper: #fbfaf6;
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid #c9c4b8;
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .a365-flow * {
+    box-sizing: border-box;
+  }
+  .a365-flow :is(p, h3) {
+    margin: 0;
+    color: inherit;
+  }
+  .fl-header {
+    padding: clamp(20px, 2.8vw, 32px);
+    background: #132235;
+    color: #fbfaf6;
+  }
+  .kicker {
+    display: block;
+    color: #8bd7fb;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .fl-header h3 {
+    font-size: clamp(21px, 2.5vw, 29px);
+    line-height: 1.2;
+    margin: 0.4rem 0 0.6rem;
+  }
+  .takeaway {
+    font-size: 16px;
+    line-height: 1.5;
+    max-width: 72ch;
+    color: #e6ecf5;
+  }
+  .fl-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px clamp(16px, 2.5vw, 28px);
+    background: #f4f1ea;
+    border-bottom: 1px solid #d5d0c5;
+  }
+  .fl-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fl-tab,
+  .fl-replay {
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1px solid #b9c3cf;
+    background: #ffffff;
+    color: #132235;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .fl-tab:hover,
+  .fl-replay:hover {
+    border-color: #006e93;
+    background: #eef5f9;
+  }
+  .fl-tab.is-active[data-flow-scenario='allow'] {
+    background: #009087;
+    border-color: #009087;
+    color: #ffffff;
+  }
+  .fl-tab.is-active[data-flow-scenario='block'] {
+    background: #b42323;
+    border-color: #b42323;
+    color: #ffffff;
+  }
+  .fl-tab:focus-visible,
+  .fl-replay:focus-visible {
+    outline: 3px solid #008fd3;
+    outline-offset: 2px;
+  }
+  .fl-stage {
+    padding: clamp(14px, 2.2vw, 24px);
+    overflow-x: auto;
+  }
+  .fl-svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+  }
+  .svg-zone-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    fill: #4c6278;
+  }
+  .svg-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    fill: #3d5266;
+  }
+  .svg-kicker--light {
+    fill: #8bd7fb;
+  }
+  .svg-kicker--green {
+    fill: #00635d;
+  }
+  .svg-kicker--red {
+    fill: #8b1e1e;
+  }
+  .svg-title {
+    font-size: 15px;
+    font-weight: 800;
+    fill: #132235;
+  }
+  .svg-title--light {
+    fill: #fbfaf6;
+  }
+  .svg-title-sm {
+    font-size: 13.5px;
+    font-weight: 800;
+    fill: #132235;
+  }
+  .svg-sub {
+    font-size: 11.5px;
+    fill: #334e68;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  }
+  .svg-sub--light {
+    fill: #dbe6f2;
+  }
+  .svg-pill-text {
+    font-size: 11px;
+    font-weight: 700;
+    fill: #005875;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  }
+  .fl-edge {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 200ms ease, stroke-width 200ms ease;
+  }
+  .fl-edge--primary {
+    stroke: #006e93;
+  }
+  .fl-edge--secondary {
+    stroke: #006e93;
+    stroke-dasharray: 4 4;
+    opacity: 0.75;
+  }
+  .fl-edge--allow {
+    stroke: #009087;
+  }
+  .fl-edge--block {
+    stroke: #b42323;
+  }
+  .fl-edge--otel {
+    stroke: #006e93;
+    stroke-dasharray: 6 5;
+    animation: fl-dash 1.8s linear infinite;
+  }
+  .fl-stage[data-scenario='allow'] .fl-edge--block,
+  .fl-stage[data-scenario='allow'] .fl-node--block {
+    opacity: 0.28;
+  }
+  .fl-stage[data-scenario='block'] .fl-edge--allow,
+  .fl-stage[data-scenario='block'] .fl-node--allow {
+    opacity: 0.28;
+  }
+  .fl-stage[data-scenario='allow'] .fl-edge--allow {
+    stroke-width: 3.4;
+    stroke-dasharray: 7 4;
+    animation: fl-dash 1.2s linear infinite;
+  }
+  .fl-stage[data-scenario='block'] .fl-edge--block {
+    stroke-width: 3.4;
+    stroke-dasharray: 7 4;
+    animation: fl-dash 1.2s linear infinite;
+  }
+  .fl-dot--main {
+    fill: #009087;
+  }
+  .fl-dot--phoenix {
+    fill: #009087;
+  }
+  .fl-dot--a365 {
+    fill: #006e93;
+  }
+  @keyframes fl-dash {
+    to {
+      stroke-dashoffset: -22;
+    }
+  }
+  .fl-status {
+    padding: 12px clamp(16px, 2.5vw, 28px);
+    background: #f4f1ea;
+    border-top: 1px solid #d5d0c5;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #132235;
+  }
+  figcaption {
+    padding: 13px clamp(16px, 2.5vw, 28px);
+    border-top: 1px solid #ccc6b8;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #334e68;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fl-edge--otel,
+    .fl-stage[data-scenario='allow'] .fl-edge--allow,
+    .fl-stage[data-scenario='block'] .fl-edge--block {
+      animation: none;
+    }
+    .fl-dot {
+      display: none;
+    }
+  }
+</style>

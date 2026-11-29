@@ -1,0 +1,132 @@
+---
+// Architecture callout contrasting native MDE Plan 2 endpoint discovery
+// on Windows/macOS against gateway + egress-lock governance on headless Linux/WSL2.
+---
+
+<aside class="a365-note" aria-labelledby="a365-os-boundary-title">
+  <div class="note-header">
+    <span class="note-badge">OS Boundary</span>
+    <h4 id="a365-os-boundary-title">Endpoint Coverage Note: MDE Plan 2 vs. Headless Containers</h4>
+  </div>
+
+  <div class="note-grid">
+    <div class="note-col note-col--native">
+      <div class="note-col-top">
+        <span class="note-os">Windows &amp; macOS</span>
+        <span class="note-tag note-tag--green">Native Discovery</span>
+      </div>
+      <p>
+        Microsoft Defender for Endpoint (MDE) Plan 2 discovers local AI agents natively on managed endpoints and reports them into Defender.
+      </p>
+    </div>
+
+    <div class="note-col note-col--container">
+      <div class="note-col-top">
+        <span class="note-os">Headless Linux &amp; WSL2</span>
+        <span class="note-tag note-tag--blue">Gateway + Egress Lock</span>
+      </div>
+      <p>
+        Containers are invisible to MDE endpoint discovery. Enforce visibility and control at the MCP gateway and Layer 1 <code>iptables</code> egress lock.
+      </p>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .a365-note {
+    --ink: #132235;
+    margin: 0;
+    padding: clamp(16px, 2.2vw, 22px);
+    background: #f4f1ea;
+    border: 1px solid #d5d0c5;
+    border-left: 4px solid #006e93;
+    border-radius: 10px;
+    color: var(--ink);
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .a365-note * {
+    box-sizing: border-box;
+  }
+  .a365-note :is(h4, p) {
+    margin: 0;
+  }
+  .note-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .note-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #132235;
+    color: #8bd7fb;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .note-header h4 {
+    font-size: 15.5px;
+    line-height: 1.3;
+    font-weight: 800;
+    color: #132235;
+  }
+  .note-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .note-col {
+    padding: 13px 14px;
+    background: #ffffff;
+    border: 1px solid #d5d0c5;
+    border-radius: 8px;
+  }
+  .note-col-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .note-os {
+    font-size: 14px;
+    font-weight: 800;
+    color: #132235;
+  }
+  .note-tag {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .note-tag--green {
+    background: #e9f7f4;
+    color: #006b64;
+    border: 1px solid #a9ddd6;
+  }
+  .note-tag--blue {
+    background: #eef5f9;
+    color: #005875;
+    border: 1px solid #b6d6e4;
+  }
+  .note-col p {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #24384d;
+  }
+  .note-col code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12px;
+    background: #f4f1ea;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #132235;
+  }
+</style>
