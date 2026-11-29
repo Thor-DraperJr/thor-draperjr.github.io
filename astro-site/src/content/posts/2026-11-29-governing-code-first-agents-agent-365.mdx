@@ -20,9 +20,9 @@ The practical question about Microsoft Agent 365 is whether it only governs agen
 
 The short answer is yes, as long as you attach controls to the protocol boundaries instead of trying to rewrite every agent runtime around a vendor SDK. In production, I run the open-source Python **Hermes Agent** across Linux and WSL2 containers alongside a managed Windows 11 endpoint. Every agent identity, tool call, telemetry trace, and customer-facing draft passes through **Microsoft Entra Agent ID**, **Microsoft Agent 365**, **Global Secure Access (GSA)**, **Microsoft Defender**, and **Microsoft Purview**.
 
-## Give every code-first agent a real enterprise identity
+## Onboarding code-first agents built outside Microsoft SDKs
 
-Before a security team can govern an agent, the platform has to recognize that agent as a first-class workload instead of a mystery script running under a developer's personal login. Microsoft Agent 365 does not require Copilot Studio or a Microsoft agent SDK to do that. Any Python, Node, or Go agent becomes a governed enterprise entity once you wire three Entra and Microsoft Graph primitives together:
+Microsoft Agent 365 does not require Copilot Studio or a Microsoft agent SDK: you onboard any Python, Node, or Go agent as a first-class enterprise workload by wiring three Entra and Microsoft Graph primitives together.
 
 <Figure size="wide"><Agent365GraphPrimitives /></Figure>
 
@@ -32,9 +32,9 @@ The map below shows how the containerized runtimes, managed Windows endpoint, se
 
 <Figure size="wide"><Agent365ControlPlaneTopology /></Figure>
 
-## Keep tenant secrets completely out of agent containers
+## Containerized agent identity: managed identity vs. brokered sidecars
 
-If you run agents in on-premises Linux Docker containers or WSL2, you do not have Azure Instance Metadata Service (IMDS) for Managed Identity. Dropping a long-lived Entra client secret into a container environment variable is an unacceptable shortcut: a single prompt injection or shell escape hands an attacker tenant-wide credentials.
+Use Managed Identity or Entra Join where the host supports it, and use an out-of-band brokered sidecar for on-premises Linux Docker and WSL2 containers where Azure Instance Metadata Service (IMDS) does not exist. Dropping a long-lived Entra client secret into a container environment variable is an unacceptable shortcut because a single prompt injection or shell escape hands an attacker tenant-wide credentials.
 
 The cleaner design splits runtime tool access from Entra token exchange:
 
@@ -55,11 +55,13 @@ OTLP_TARGET = (
 
 Keeping the X.509 private key outside the container cuts blast radius immediately. Even a fully compromised agent container cannot extract a blueprint key or mint tokens for another agent identity.
 
-## Watch one tool call cross the control plane
+## What telemetry and control Agent 365 has after registration
 
-Agent frameworks turn over fast. Today a team ships Hermes Agent; next quarter another team brings LangGraph, CrewAI, or Claude Code. Governance tied to SDK plugins resets to zero every time a framework changes.
+Once registered, Agent 365 gives your security team end-to-end OpenTelemetry traces across every agent invocation and tool call, paired with three active enforcement planes: Entra Conditional Access for Agent IDs, wire-level GSA MCP filtering, and inline Defender pre-call inspection.
 
-Standardizing two open protocol boundaries solves that problem permanently: **Model Context Protocol (MCP)** for every tool call and **OpenTelemetry (`gen_ai.*`)** for every trace (`invoke_agent`, `chat`, `execute_tool`, `gen_ai.agent.id`, `gen_ai.tool.name`, and `security.guardrail.verdict`). Switch between the two scenarios below to watch how a single tool call travels through the control plane, branches between `ALLOW` and `BLOCK`, and fires dual telemetry spans to both Arize Phoenix and Microsoft Agent 365.
+### SDK- and framework-agnostic governance via MCP and OpenTelemetry
+
+You get that telemetry and control without tying governance to a vendor SDK or rewriting agents when teams switch from Hermes Agent to LangGraph, CrewAI, or Claude Code. Standardizing two open protocol boundaries solves framework churn permanently: **Model Context Protocol (MCP)** for every tool call and **OpenTelemetry (`gen_ai.*`)** for every trace (`invoke_agent`, `chat`, `execute_tool`, `gen_ai.agent.id`, `gen_ai.tool.name`, and `security.guardrail.verdict`). Switch between the two scenarios below to watch how a single tool call travels through the control plane, branches between `ALLOW` and `BLOCK`, and fires dual telemetry spans to both Arize Phoenix and Microsoft Agent 365.
 
 <Figure size="wide"><Agent365ControlPlaneFlow /></Figure>
 
@@ -91,11 +93,9 @@ guardrails:
       client_secret: os.environ/AGENT365_CLIENT_SECRET
 ```
 
-## Stop a confused deputy from leaking PII across valid tools
+## Stopping bad decisions and PII exfiltration inside legitimate permissions
 
-Access control alone cannot stop a confused deputy: an agent holds a valid token, reads a legitimate CRM record or a poisoned email with indirect prompt injection, and tries to pass client PII into an external social-drafting tool or trigger a bulk contact export.
-
-Prompt instructions will not hold that line. We stack four execution-time barriers instead:
+Valid identity permissions alone cannot stop an agent from making a bad decision inside its allowed scope, such as running a bulk contact export or copying CRM PII into an external social-drafting connector after reading a poisoned email. Because prompt instructions will not hold that line, we stop both failure modes at execution time with four deterministic barriers:
 
 1. **Least-privilege key splitting**: High-trust internal CRM read keys stay isolated from external publishing keys through `object_permission`. Calling a tool outside a key's realm returns `Error: User not allowed to call this tool` in both directions.
 2. **Hard bulk-export block on two layers**: High-risk tools such as `export_all_client_contacts` are blocked both on the wire in the GSA MCP Firewall and inside the Layer 2 gateway before execution begins.
@@ -129,20 +129,16 @@ Those controls are backed by live telemetry verified on November 29, 2026: `15,8
 
 <Figure size="wide"><Agent365TelemetryScorecard /></Figure>
 
-## Close the last two gaps: shadow MCP servers and public outputs
+## Registering, controlling, and monitoring MCP servers and tools
 
-Once identity, wire filtering, and PII blocks are running, two operational surfaces remain.
-
-### Bring every MCP server into the registry
-
-Shadow MCP servers break governance the same way shadow SaaS broke it ten years ago. Microsoft 365 Admin Center closes the loop through two registration paths:
+Every MCP server and tool must be explicitly registered, scoped to least-privilege permissions, and bound behind a default-deny network profile so shadow MCP servers cannot bypass governance. Microsoft 365 Admin Center closes that loop through two registration paths:
 
 1. **Direct external MCP servers (`Agents > Tools`)**: Register approved vendor MCP servers directly, grant `Tools.ListInvoke.All` on the blueprint's `inheritablePermissions`, and approve them in M365 Admin Center so zero unapproved servers sit in pending state.
 2. **Connected MCP gateway (`Agents > Settings > Gateways`)**: Register the self-hosted gateway using a least-privilege `proxy_admin` key instead of a master key. At the public HTTPS reverse proxy, expose only `/v1/models`, `/v1/mcp/*`, `/mcp-rest/*`, and `/mcp`, returning `403` on `/ui`, `/openapi.json`, `/key/generate`, `/user`, and raw LLM chat routes. Bind that inventory to managed endpoints through a default-deny GSA security profile enforced by Conditional Access.
 
-### Separate autonomous drafting from external publishing
+## AI communications oversight and protected customer-facing outputs
 
-Even when zero sensitive records leave your tenant, customer-facing agents still create legal and reputational exposure. In regulated work such as real estate, Fair Housing compliance, brokerage disclosures, and public copy need oversight before anything hits the wire:
+To govern customer-facing outputs in regulated work such as real estate, separate autonomous drafting from external publishing and enforce Purview oversight, Fair Housing screening, and a human approval gate before anything leaves the tenant:
 
 1. **Purview Communication Compliance and DSPM for AI**: Audit prompts and responses flowing through Microsoft 365 and the `esp` telemetry sink for regulatory issues, missing disclosures, and sensitive matches.
 2. **Protected outputs and pre-publish screening**: Pair Purview sensitivity labels and DLP rules with deterministic pre-publish checks such as Fair Housing vocabulary screening (`compliance: "fair_housing_checked"`).
@@ -153,6 +149,6 @@ The matrix below maps each failure mode to the exact identity, wire, gateway, an
 
 <Figure size="wide"><Agent365DefenseMatrix /></Figure>
 
-## The operator takeaway
+## What this architecture proves
 
-Governing code-first AI agents does not mean abandoning open-source runtimes or waiting for every framework to ship native vendor plugins. Register the workload cleanly in Entra Agent ID, keep tenant secrets out of containers through an out-of-band FMI forwarder, enforce policy on the MCP wire and gateway boundary, and dual-write OpenTelemetry to both local storage and Microsoft Agent 365. When every tool call, blocked argument, and customer-facing draft hits those boundaries, your security posture holds across whatever agent framework your teams adopt next.
+Governing code-first AI agents does not require abandoning open-source runtimes or waiting for every framework to ship native vendor plugins. Register the workload cleanly in Entra Agent ID, keep tenant secrets out of containers through an out-of-band FMI forwarder, enforce policy on the MCP wire and gateway boundary, and dual-write OpenTelemetry to both local storage and Microsoft Agent 365. When every tool call, blocked argument, and customer-facing draft hits those boundaries, your security posture holds across whatever agent framework your teams adopt next.
