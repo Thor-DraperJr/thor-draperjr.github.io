@@ -52,10 +52,10 @@
     >
       <defs>
         <marker id="a365-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#006e93" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#006284" />
         </marker>
         <marker id="a365-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#009087" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2B5F75" />
         </marker>
         <marker id="a365-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#b42323" />
@@ -124,7 +124,7 @@
 
       <!-- Control Plane Gateway Node -->
       <g class="fl-node" data-node="gateway">
-        <rect x="248" y="54" width="305" height="108" rx="10" fill="#132235" stroke="#006e93" stroke-width="2" />
+        <rect x="248" y="54" width="305" height="108" rx="10" fill="#132235" stroke="#006284" stroke-width="2" />
         <text x="266" y="78" class="svg-kicker svg-kicker--light">LAYER 1 + LAYER 2 BOUNDARY</text>
         <text x="266" y="100" class="svg-title svg-title--light">MCP Gateway &amp; Guardrails</text>
         <text x="266" y="121" class="svg-sub svg-sub--light">1. Key tool scope &amp; GSA wire check</text>
@@ -133,13 +133,13 @@
 
       <!-- Inline check pill -->
       <g class="fl-pill">
-        <rect x="304" y="189" width="188" height="28" rx="14" fill="#eef5f9" stroke="#006e93" stroke-width="1.2" />
+        <rect x="304" y="189" width="188" height="28" rx="14" fill="#eef5f9" stroke="#006284" stroke-width="1.2" />
         <text x="398" y="207" text-anchor="middle" class="svg-pill-text">OBO pre_mcp_call (fail_open)</text>
       </g>
 
       <!-- ALLOW Outcome Node -->
       <g class="fl-node fl-node--allow" data-node="allow">
-        <rect x="668" y="34" width="192" height="84" rx="10" fill="#e9f7f4" stroke="#009087" stroke-width="2" />
+        <rect x="668" y="34" width="192" height="84" rx="10" fill="#e9f7f4" stroke="#2B5F75" stroke-width="2" />
         <text x="684" y="56" class="svg-kicker svg-kicker--green">VERDICT: ALLOW</text>
         <text x="684" y="77" class="svg-title">External Connector</text>
         <text x="684" y="96" class="svg-sub">HTTP 200 · Dispatched</text>
@@ -164,14 +164,14 @@
 
       <!-- Pipeline A: Arize Phoenix -->
       <g class="fl-node" data-node="phoenix">
-        <rect x="68" y="333" width="284" height="50" rx="8" fill="#e9f7f4" stroke="#009087" stroke-width="1.8" />
+        <rect x="68" y="333" width="284" height="50" rx="8" fill="#e9f7f4" stroke="#2B5F75" stroke-width="1.8" />
         <text x="210" y="354" text-anchor="middle" class="svg-title-sm">Pipeline A: Arize Phoenix</text>
         <text x="210" y="372" text-anchor="middle" class="svg-sub">Permanent local trace record</text>
       </g>
 
       <!-- Pipeline B: Microsoft Agent 365 -->
       <g class="fl-node" data-node="a365">
-        <rect x="518" y="333" width="304" height="50" rx="8" fill="#eef5f9" stroke="#006e93" stroke-width="1.8" />
+        <rect x="518" y="333" width="304" height="50" rx="8" fill="#eef5f9" stroke="#006284" stroke-width="1.8" />
         <text x="670" y="354" text-anchor="middle" class="svg-title-sm">Pipeline B: Agent 365 (2-Leg FMI)</text>
         <text x="670" y="372" text-anchor="middle" class="svg-sub">Defender · Sentinel · Purview sinks</text>
       </g>
@@ -251,7 +251,7 @@
         const isAllow = scenario === 'allow';
         const outcomePath = isAllow ? pAllow : pBlock;
         if (dotMain) {
-          dotMain.setAttribute('fill', isAllow ? '#009087' : '#b42323');
+          dotMain.setAttribute('fill', isAllow ? '#2B5F75' : '#b42323');
         }
 
         const start = performance.now();
@@ -415,12 +415,12 @@
   }
   .fl-tab:hover,
   .fl-replay:hover {
-    border-color: #006e93;
+    border-color: #006284;
     background: #eef5f9;
   }
   .fl-tab.is-active[data-flow-scenario='allow'] {
-    background: #009087;
-    border-color: #009087;
+    background: #2B5F75;
+    border-color: #2B5F75;
     color: #ffffff;
   }
   .fl-tab.is-active[data-flow-scenario='block'] {
@@ -430,7 +430,7 @@
   }
   .fl-tab:focus-visible,
   .fl-replay:focus-visible {
-    outline: 3px solid #008fd3;
+    outline: 3px solid #006284;
     outline-offset: 2px;
   }
   .fl-stage {
@@ -499,21 +499,21 @@
     transition: opacity 200ms ease, stroke-width 200ms ease;
   }
   .fl-edge--primary {
-    stroke: #006e93;
+    stroke: #006284;
   }
   .fl-edge--secondary {
-    stroke: #006e93;
+    stroke: #006284;
     stroke-dasharray: 4 4;
     opacity: 0.75;
   }
   .fl-edge--allow {
-    stroke: #009087;
+    stroke: #2B5F75;
   }
   .fl-edge--block {
     stroke: #b42323;
   }
   .fl-edge--otel {
-    stroke: #006e93;
+    stroke: #006284;
     stroke-dasharray: 6 5;
     animation: fl-dash 1.8s linear infinite;
   }
@@ -536,13 +536,13 @@
     animation: fl-dash 1.2s linear infinite;
   }
   .fl-dot--main {
-    fill: #009087;
+    fill: #2B5F75;
   }
   .fl-dot--phoenix {
-    fill: #009087;
+    fill: #2B5F75;
   }
   .fl-dot--a365 {
-    fill: #006e93;
+    fill: #006284;
   }
   @keyframes fl-dash {
     to {

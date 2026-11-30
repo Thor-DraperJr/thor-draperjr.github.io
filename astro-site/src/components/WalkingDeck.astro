@@ -265,18 +265,14 @@ const voices = [
 <style>
   /* Palette: change these and the whole deck follows. */
   .wd {
-    /* Palette from the Japanese traditional colors used in the M365 E3/E5/E7 visual. */
-    --ink: #1C1C1C;          /* 墨 sumi */
-    --muted: #434343;
-    --paper: #FCFAF2;        /* 白練 shironeri */
-    --night: #0F2540;        /* 紺 kon */
-    --night-2: #2B5F75;      /* 藍 ai */
+    /* Inherits the canonical Japanese Traditional palette from global.css. */
+    --muted: var(--jp-sumi-soft);
+    --night: var(--jp-kon);
+    --night-2: var(--jp-ai);
     --on-dark: var(--paper-bright);
     --on-dark-muted: color-mix(in srgb, var(--paper-bright) 72%, transparent);
-    --accent: #006284;       /* 縹 hanada */
-    --warm: #A5DEE4;         /* 水 mizu: labels and lines on dark */
-    --hi: #CC543A;           /* 朱 shu: results and the active chapter only */
-    --cool: #91989F;         /* 銀鼠 ginnezumi */
+    --warm: var(--jp-mizu);
+    --cool: var(--jp-ginnezumi);
     --line: color-mix(in srgb, currentColor 14%, transparent);
     --radius: 1rem;
     --gap: clamp(0.75rem, 2cqi, 1.5rem);

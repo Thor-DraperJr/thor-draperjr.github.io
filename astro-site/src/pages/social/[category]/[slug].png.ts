@@ -40,10 +40,10 @@ export const GET: APIRoute<Card> = async ({ props }) => {
     month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><style>
-    .title{font:700 ${fontSize}px Georgia,serif;fill:#14212f}
-    .meta{font:700 22px Arial;letter-spacing:4px;fill:#007f86}
-    .byline{font:600 20px Arial;fill:#526171}
-  </style><rect width="1200" height="630" fill="#f4efe4"/><path d="M0 92H1200M72 0V630" stroke="#14212f" stroke-opacity=".13"/><circle cx="1105" cy="90" r="42" fill="#ffb000"/><text x="88" y="120" class="meta">${escapeXml(props.category.toUpperCase())} / FIELD NOTE</text>${title}<text x="88" y="548" class="byline">Thor Draper Jr · ${escapeXml(date)}</text><path d="M88 574H1112" stroke="#007f86" stroke-width="6"/></svg>`;
+    .title{font:700 ${fontSize}px Georgia,serif;fill:#1C1C1C}
+    .meta{font:700 22px Arial;letter-spacing:4px;fill:#006284}
+    .byline{font:600 20px Arial;fill:#434343}
+  </style><rect width="1200" height="630" fill="#FCFAF2"/><path d="M0 92H1200M72 0V630" stroke="#0F2540" stroke-opacity=".14"/><circle cx="1105" cy="90" r="42" fill="#CC543A"/><text x="88" y="120" class="meta">${escapeXml(props.category.toUpperCase())} / FIELD NOTE</text>${title}<text x="88" y="548" class="byline">Thor Draper Jr · ${escapeXml(date)}</text><path d="M88 574H1112" stroke="#006284" stroke-width="6"/></svg>`;
   const png = await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
   return new Response(new Uint8Array(png), {
     headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' },

@@ -15,3 +15,15 @@ test('palette declarations do not invalidate inherited tokens through self-refer
   });
   assert.deepEqual(cycles, [], 'inherit a global token or use a distinct local alias');
 });
+
+test('retired Wada Sanzo, Mako Refined, and legacy Tailwind blue hexes stay out of site styles and components', () => {
+  const retired = /#(?:009087|006e93|041b23|062a36|fff3b2|a0d2a8|008fd3|0a2130|f4c430|2563eb)\b/gi;
+  const hits = walk(source.pathname)
+    .filter((file) => /\.(astro|css|ts)$/.test(file) || file.endsWith('/resume.md'))
+    .flatMap((file) => {
+      const text = fs.readFileSync(file, 'utf8');
+      const matches = [...text.matchAll(retired)].map(([hex]) => hex.toLowerCase());
+      return matches.length ? [{ file: path.relative(source.pathname, file), matches: [...new Set(matches)] }] : [];
+    });
+  assert.deepEqual(hits, [], 'use canonical Japanese Traditional tokens from global.css');
+});

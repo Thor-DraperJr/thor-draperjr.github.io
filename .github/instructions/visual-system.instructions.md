@@ -1,34 +1,38 @@
 ---
-description: "Use when designing, revising, or reviewing the blog's visual system, Astro components, CSS, article graphics, presentation surfaces, favicon, palette, typography, or layout. Anchors future visual agents on the Walking Deck section 05 aesthetic."
+description: "Use when designing, revising, or reviewing the blog's visual system, Astro components, CSS, article graphics, presentation surfaces, favicon, palette, typography, or layout. Enforces the Paper-First Japanese Traditional palette and subtle scorecard motion standards."
 applyTo: "astro-site/src/**/*.astro,astro-site/src/**/*.css,astro-site/src/**/*.ts,astro-site/src/content/**/*.md,astro-site/public/**/*.svg"
 ---
 
 # Visual System
 
-Use the Walking Deck, especially `/career/walking-deck/present` section 05 (`signal-impact`), as the visual north star: deep ink structure, bright process-blue signal, warm paper surfaces, and selective gold/periwinkle/mint accents. The current selected site palette is the "Mako Refined" direction: deep blue-black anchors, warm cream reading surfaces, process-blue signal, and restrained gold energy.
+Use the **Paper-First Japanese Traditional** palette as the single canonical visual system across `thordraperjr.com`: light **Shironeri** paper reading surfaces for articles, archive, resume, and home, paired with **Kon** deep-navy dark stages for the Walking Deck, `/present/` routes, code blocks, and dark diagrams.
 
 ## Palette
 
-- `#132235` Ink: primary text, structural dark panels, and high-contrast outlines.
-- `#0a2130` Blue black: immersive dark backgrounds and presentation-depth surfaces.
-- `#06171f` Ink depth: darkest stage color for cinematic page anchors.
-- `#143247` Stage mid: lower-gradient dark blue used inside large immersive bands.
-- `#fbfaf6` Paper: warm light surfaces and favicon/background relief.
-- `#f4f1ea` Warm paper: main page field and calm editorial surface.
-- `#e9e2d4` Deep paper: footer/background depth and long-page tonal grounding.
-- `#008fd3` Process blue: primary accent for section kickers, links, active states, and visual signal. Prefer this over the previous dark green `#0e6a61` when readability matters.
-- `#34baff` Bright blue: emphasis on dark backgrounds, glows, tiny icon details, and high-energy signal marks.
-- `#f4c430` Signal gold: sparing highlight for achievement, value, and key moments.
-- `#a5b8ee` Periwinkle: atmospheric technical depth and soft secondary fills.
-- `#e2f9d9` Mint: quiet relief, success tint, and light supporting contrast.
+### Light Reading Surfaces (Default)
+- `#F7F3E6` Shironeri warm (`--jp-shironeri-warm` / `--bg`): default page ground.
+- `#FCFAF2` Shironeri (`--jp-shironeri` / `--paper`): primary paper surface for cards and reading containers.
+- `#FFFDF4` Shironeri bright (`--paper-bright`): elevated surfaces and text on dark stages.
+- `#EAE3D2` Shironeri sand (`--jp-shironeri-sand` / `--paper-deep`): soft dividers and subtle tonal grounding.
+- `#1C1C1C` Sumi (`--jp-sumi` / `--ink`): primary body text and high-contrast headings.
+- `#434343` Sumi soft (`--jp-sumi-soft` / `--ink-soft`): secondary prose and metadata.
+- `#5A626A` Ginnezumi ink (`--jp-ginnezumi-ink` / `--ink-muted`): WCAG AA muted captions on paper.
+- `#006284` Hanada (`--jp-hanada` / `--accent`): primary interactive accent on paper (links, buttons, active tabs, kickers). Hover/strong: `#004B66` (`--jp-hanada-strong`).
+- `#CC543A` Shu (`--jp-shu` / `--hi`): sparing vermilion highlight for key metrics, active indicators, and callout borders.
+
+### Dark Stage Surfaces (Decks, Presentations, Code, Dark Diagrams)
+- `#0F2540` Kon (`--jp-kon` / `--stage-night`): primary dark stage ground. Deep Kon: `#0B1B30` (`--jp-kon-deep`).
+- `#2B5F75` Ai (`--jp-ai` / `--stage-mid`): upper-left radial stage lift and secondary dark-stage blue. Deep Ai: `#1D4557` (`--jp-ai-deep`).
+- `#A5DEE4` Mizu (`--jp-mizu` / `--accent-bright`): high-contrast aqua for kickers, active controls, and signal lines on dark stages (and low-opacity washes on paper).
+- `#91989F` Ginnezumi (`--jp-ginnezumi` / `--viz-slate`): terminal output text, secondary rails, and muted dark-stage metadata.
 
 ## Usage Rules
 
+- Consume shared CSS custom properties from `astro-site/src/styles/global.css`. Do not reintroduce retired Wada Sanzo (`#009087`, `#006E93`, `#041B23`, `#062A36`, `#FFF3B2`, `#A0D2A8`), Mako Refined (`#0A2130`, `#008FD3`, `#F4C430`), or generic Tailwind blue (`#2563eb`) hexes; `astro-site/tests/palette.test.mjs` enforces this.
 - Prioritize readability before mood. If a color looks rich but text does not read cleanly, choose the clearer option.
-- Avoid one-note green/teal palettes. The previous dark green accent can appear too muted and should not be the default signal color.
-- Let process blue carry interactive and navigational meaning; do not wash every panel in blue.
-- Use gold, periwinkle, and mint as supporting notes, not equal-weight brand colors.
-- Keep the blog editorial and personal, not like a generic SaaS dashboard: warm paper, calm panels, generous prose rhythm, and intentional dark immersive moments.
+- Let Hanada (`#006284`) carry interactive and navigational meaning on paper, and Mizu (`#A5DEE4`) on dark stages; do not wash every panel in accent color.
+- Reserve Shu (`#CC543A`) for genuine signal moments (proof metrics, active indicators, callouts) so it keeps visual weight.
+- Keep the blog editorial and personal, not like a generic SaaS dashboard: warm Shironeri paper, calm panels, generous prose rhythm, and intentional Kon dark immersive moments.
 - When a page opens with a cinematic hero, the body needs its own authored rhythm: a strong editorial lead module, supporting cards or rails, and at least one later dark anchor when the page is long enough. Do not let the page fall from a designed hero into generic stacked panels.
 - When extending an existing visual pattern across sibling routes, match the pattern's behavior as well as its palette and spacing. If the baseline page uses animated energy fields, rails, reveal timing, or threshold movement, the related pages need equivalent dynamism or an explicit design reason for staying still.
 - For visual-heavy components, validate in the browser and inspect screenshots at the real laptop viewport (`laptop-chrome`, about 1214x770) before declaring the work done.
@@ -45,11 +49,10 @@ Use the Walking Deck, especially `/career/walking-deck/present` section 05 (`sig
 
 ## Color Roles
 
-- Structure: use ink and blue-black for page stages, dark panels, high-contrast headings, and cinematic depth.
-- Reading surface: use warm paper and cream tones for prose-heavy regions so the site still feels like an operator notebook.
-- Signal: reserve process blue and bright blue for navigation, kickers, active states, links, CTAs, thin rails, and small luminous details.
-- Depth and pacing: use signal gold, periwinkle, and mint as atmospheric glows, gradients, and section handoff accents. They should shape rhythm without becoming the dominant brand color.
-- Avoid greenish page washes unless there is a specific content reason. If a gradient starts reading teal/green by accident, rebalance toward blue-black, paper, gold, or periwinkle.
+- Structure: use Sumi (`#1C1C1C`) on paper and Kon (`#0F2540`) / Ai (`#2B5F75`) for dark stages, code blocks, and high-contrast headings.
+- Reading surface: use Shironeri (`#FCFAF2` / `#F7F3E6`) for prose-heavy regions so the site feels like an operator notebook.
+- Signal: reserve Hanada (`#006284`) on paper and Mizu (`#A5DEE4`) on dark stages for navigation, kickers, active states, links, CTAs, and thin rails.
+- Emphasis: use Shu (`#CC543A`) sparingly for key proof metrics, active markers, and callout borders.
 
 ## Concept Quality Gate
 
@@ -61,8 +64,7 @@ Use the Walking Deck, especially `/career/walking-deck/present` section 05 (`sig
 
 ## Motion Language
 
-- Use Walking Deck section 05 as the motion north star: cinematic stage energy, luminous rails, depth shifts, and reveal timing that feels authored.
-- The motion inspiration can nod to Final Fantasy VII Remake: tactical UI pacing, energy lines, staged reveals, and charged signal moments. Do not copy game UI chrome, logos, or ornamental fantasy styling.
+- Motion and eval/scorecard visuals may draw subtle inspiration from RPG tactical scorecards (clean pacing, luminous signal lines, staged reveals, progressive stat fills) without literal video-game UI labels (such as "Ability Unlocked"), game chrome, or ornamental fantasy styling. Copy always defaults to Thor's natural operator voice.
 - Prefer transform and opacity. Avoid animation that depends on heavy blur, layout shifts, or paint-expensive effects.
 - Prefer contained pseudo-element energy fields, pulse rails, and scan highlights over many independently animated DOM children. If a motion layer causes screenshot/rendering artifacts, simplify the layer before shipping.
 - Motion should teach hierarchy: first the stage, then the message, then the supporting card or action. Random card wiggles and decorative motion are not part of the system.

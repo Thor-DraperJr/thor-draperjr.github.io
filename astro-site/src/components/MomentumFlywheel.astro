@@ -1,6 +1,6 @@
 ---
 // Interactive 5-stage momentum flywheel for "Creating your momentum".
-// Dark Wada Sanzo #281 stage with an animated orbital ring, clickable/keyboard-accessible
+// Dark Japanese Traditional palette stage with an animated orbital ring, clickable/keyboard-accessible
 // nodes, auto-cycle toggle, and live detail panel grounded in Thor's 5 habits.
 const stages = [
   {
@@ -91,9 +91,9 @@ const stages = [
       >
         <defs>
           <linearGradient id="mf-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#009087" />
-            <stop offset="50%" stop-color="#a0d2a8" />
-            <stop offset="100%" stop-color="#fff3b2" />
+            <stop offset="0%" stop-color="#2B5F75" />
+            <stop offset="50%" stop-color="#A5DEE4" />
+            <stop offset="100%" stop-color="#F7F3E6" />
           </linearGradient>
         </defs>
 
@@ -112,7 +112,7 @@ const stages = [
         />
 
         <!-- Inner core -->
-        <circle cx="210" cy="204" r="68" fill="#041b23" stroke="#006e93" stroke-width="2" />
+        <circle cx="210" cy="204" r="68" fill="#0F2540" stroke="#006284" stroke-width="2" />
         <text x="210" y="191" text-anchor="middle" class="mf-core-kicker">THE FORMULA</text>
         <text x="210" y="212" text-anchor="middle" class="mf-core-main">Timing + Prep</text>
         <text x="210" y="232" text-anchor="middle" class="mf-core-eq">= Luck</text>
@@ -284,7 +284,7 @@ const stages = [
     background:
       radial-gradient(120% 90% at 10% -10%, rgba(0, 144, 135, 0.28), transparent 56%),
       radial-gradient(110% 90% at 92% 110%, rgba(255, 243, 178, 0.14), transparent 54%),
-      linear-gradient(155deg, #0b3d4c 0%, #062a36 60%, #041b23 100%);
+      linear-gradient(155deg, #2B5F75 0%, #0F2540 60%, #0F2540 100%);
     color: #eef5ea;
     border: 1px solid rgba(160, 210, 168, 0.22);
     box-shadow: 0 22px 54px rgba(4, 27, 35, 0.28);
@@ -309,7 +309,7 @@ const stages = [
     font-weight: 800;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: #a0d2a8;
+    color: #A5DEE4;
   }
 
   .mf-title {
@@ -330,7 +330,7 @@ const stages = [
     appearance: none;
     border: 1px solid rgba(255, 243, 178, 0.55);
     background: rgba(255, 243, 178, 0.14);
-    color: #fff3b2;
+    color: #F7F3E6;
     font: inherit;
     font-size: 0.78rem;
     font-weight: 700;
@@ -343,7 +343,7 @@ const stages = [
   .mf-btn:hover,
   .mf-btn:focus-visible {
     background: rgba(255, 243, 178, 0.24);
-    border-color: #fff3b2;
+    border-color: #F7F3E6;
     outline: none;
   }
 
@@ -356,7 +356,7 @@ const stages = [
   .mf-btn--ghost:hover,
   .mf-btn--ghost:focus-visible {
     background: rgba(0, 144, 135, 0.38);
-    border-color: #a0d2a8;
+    border-color: #A5DEE4;
   }
 
   .mf-grid {
@@ -392,7 +392,7 @@ const stages = [
     font-size: 9px;
     font-weight: 800;
     letter-spacing: 0.14em;
-    fill: #a0d2a8;
+    fill: #A5DEE4;
   }
 
   .mf-core-main {
@@ -404,7 +404,7 @@ const stages = [
   .mf-core-eq {
     font-size: 14px;
     font-weight: 800;
-    fill: #fff3b2;
+    fill: #F7F3E6;
   }
 
   .mf-node {
@@ -420,8 +420,8 @@ const stages = [
   }
 
   .mf-node-bg {
-    fill: #08333f;
-    stroke: #009087;
+    fill: #1D4557;
+    stroke: #2B5F75;
     stroke-width: 2;
     transition: fill 220ms ease, stroke 220ms ease;
   }
@@ -430,7 +430,7 @@ const stages = [
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.08em;
-    fill: #a0d2a8;
+    fill: #A5DEE4;
     transition: fill 220ms ease;
   }
 
@@ -443,8 +443,8 @@ const stages = [
 
   .mf-node:hover .mf-node-bg,
   .mf-node:focus-visible .mf-node-bg {
-    fill: #006e93;
-    stroke: #fff3b2;
+    fill: #006284;
+    stroke: #F7F3E6;
   }
 
   .mf-node.is-active .mf-node-ring {
@@ -452,13 +452,13 @@ const stages = [
   }
 
   .mf-node.is-active .mf-node-bg {
-    fill: #009087;
-    stroke: #fff3b2;
+    fill: #2B5F75;
+    stroke: #F7F3E6;
     stroke-width: 2.5;
   }
 
   .mf-node.is-active .mf-node-num {
-    fill: #fff3b2;
+    fill: #F7F3E6;
   }
 
   .mf-node.is-active .mf-node-label {
@@ -496,19 +496,19 @@ const stages = [
 
   .mf-tab:hover,
   .mf-tab:focus-visible {
-    border-color: #a0d2a8;
+    border-color: #A5DEE4;
     color: #ffffff;
     outline: none;
   }
 
   .mf-tab.is-active {
-    background: #006e93;
-    border-color: #fff3b2;
+    background: #006284;
+    border-color: #F7F3E6;
     color: #ffffff;
   }
 
   .mf-tab-num {
-    color: #fff3b2;
+    color: #F7F3E6;
     font-weight: 800;
   }
 
@@ -534,7 +534,7 @@ const stages = [
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #fff3b2;
+    color: #F7F3E6;
   }
 
   .mf-detail-title {
@@ -563,12 +563,12 @@ const stages = [
     padding: 0.65rem 0.8rem;
     border-radius: 10px;
     background: rgba(11, 61, 76, 0.55);
-    border-left: 3px solid #009087;
+    border-left: 3px solid #2B5F75;
   }
 
   .mf-meta-row--highlight {
     background: rgba(160, 210, 168, 0.12);
-    border-left-color: #fff3b2;
+    border-left-color: #F7F3E6;
   }
 
   .mf-meta dt {
@@ -576,12 +576,12 @@ const stages = [
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #a0d2a8;
+    color: #A5DEE4;
     margin-bottom: 0.2rem;
   }
 
   .mf-meta-row--highlight dt {
-    color: #fff3b2;
+    color: #F7F3E6;
   }
 
   .mf-meta dd {
@@ -595,7 +595,7 @@ const stages = [
     margin: 1.1rem 0 0;
     font-size: 0.82rem;
     line-height: 1.45;
-    color: #a0d2a8;
+    color: #A5DEE4;
     font-weight: 600;
   }
 

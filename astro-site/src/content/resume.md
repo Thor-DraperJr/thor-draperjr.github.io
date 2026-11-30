@@ -228,12 +228,12 @@ I deployed DShield sensors and web application honeypots to monitor internet-fac
   text-align: center;
   margin-bottom: 2rem;
   padding-bottom: 1rem;
-  border-bottom: 2px solid #2563eb;
+  border-bottom: 2px solid var(--accent);
 }
 
 .resume-name {
   margin-bottom: 0.5rem;
-  color: #2563eb;
+  color: var(--accent);
 }
 
 .resume-contact {
@@ -252,7 +252,7 @@ I deployed DShield sensors and web application honeypots to monitor internet-fac
 }
 
 .contact-item:hover {
-  color: #2563eb;
+  color: var(--accent);
 }
 
 .certifications-grid {
@@ -263,25 +263,18 @@ I deployed DShield sensors and web application honeypots to monitor internet-fac
 }
 
 .cert-category {
-  background: rgba(37, 99, 235, 0.05);
-  border: 1px solid rgba(37, 99, 235, 0.15);
+  background: color-mix(in srgb, var(--accent) 5%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
   padding: 1.5rem;
   border-radius: 8px;
-  border-left: 4px solid #2563eb;
+  border-left: 4px solid var(--accent);
   backdrop-filter: blur(10px);
-}
-
-@media (prefers-color-scheme: dark) {
-  .cert-category {
-    background: rgba(37, 99, 235, 0.1);
-    border: 1px solid rgba(37, 99, 235, 0.3);
-  }
 }
 
 .cert-category h4 {
   margin-top: 0;
   margin-bottom: 1rem;
-  color: #2563eb;
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -295,8 +288,8 @@ I deployed DShield sensors and web application honeypots to monitor internet-fac
 }
 
 .field-assessment {
-  background: linear-gradient(180deg, rgba(19, 34, 53, 0.98) 0%, rgba(22, 54, 78, 0.98) 100%);
-  color: white;
+  background: radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--jp-ai) 55%, var(--jp-kon)), var(--jp-kon) 65%);
+  color: var(--paper-bright);
   border-radius: 20px;
   padding: 2.25rem 2.5rem;
   margin: 1.5rem 0;
@@ -306,7 +299,7 @@ I deployed DShield sensors and web application honeypots to monitor internet-fac
 
 .field-eyebrow {
   display: block;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--jp-mizu);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -315,7 +308,7 @@ I deployed DShield sensors and web application honeypots to monitor internet-fac
 
 .field-category {
   padding-top: 1.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--paper-bright) 14%, transparent);
 }
 
 .field-label {
@@ -324,7 +317,7 @@ I deployed DShield sensors and web application honeypots to monitor internet-fac
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.3;
-  color: white;
+  color: var(--paper-bright);
 }
 
 .field-skills {
@@ -338,9 +331,9 @@ I deployed DShield sensors and web application honeypots to monitor internet-fac
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--paper-bright) 10%, transparent);
+  color: color-mix(in srgb, var(--paper-bright) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--paper-bright) 14%, transparent);
 }
 
 @media (max-width: 720px) {
@@ -353,7 +346,7 @@ I deployed DShield sensors and web application honeypots to monitor internet-fac
   text-align: center;
   margin-top: 3rem;
   padding-top: 2rem;
-  border-top: 1px solid rgba(37, 99, 235, 0.2);
+  border-top: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .download-note {
@@ -362,7 +355,7 @@ I deployed DShield sensors and web application honeypots to monitor internet-fac
 }
 
 .download-note a {
-  color: #2563eb;
+  color: var(--accent);
   text-decoration: none;
 }
 

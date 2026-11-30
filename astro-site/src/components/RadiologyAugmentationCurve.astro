@@ -100,7 +100,7 @@
 
       <!-- 2016 annotation -->
       <line x1="162" y1="36" x2="162" y2="264" class="rac-marker-line" />
-      <rect x="170" y="42" width="168" height="24" rx="5" fill="#fff3b2" stroke="#d7c988" />
+      <rect x="170" y="42" width="168" height="24" rx="5" fill="#F7F3E6" stroke="#d7c988" />
       <text x="178" y="58" class="rac-marker-text">2016: "Stop training"</text>
     </svg>
 
@@ -181,7 +181,7 @@
     overflow: hidden;
     background: #fbfaf3;
     border: 1px solid #d7d0be;
-    color: #10262e;
+    color: #1C1C1C;
     font-family: var(--font-sans, 'Manrope', sans-serif);
   }
   .rac-fig * {
@@ -189,7 +189,7 @@
   }
   .rac-header {
     padding: clamp(18px, 2.5vw, 28px);
-    background: #062a36;
+    background: #0F2540;
     color: #fbfaf3;
   }
   .rac-kicker {
@@ -198,7 +198,7 @@
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #a0d2a8;
+    color: #A5DEE4;
   }
   .rac-header h3 {
     margin: 0.35rem 0 0.5rem;
@@ -220,7 +220,7 @@
     justify-content: space-between;
     gap: 10px;
     padding: 12px clamp(14px, 2.4vw, 24px);
-    background: #f6f2e2;
+    background: #FCFAF2;
     border-bottom: 1px solid #dfd7c3;
   }
   .rac-tabs {
@@ -234,7 +234,7 @@
     border-radius: 7px;
     border: 1px solid #b8c4c2;
     background: #ffffff;
-    color: #10262e;
+    color: #1C1C1C;
     font-family: inherit;
     font-size: 13px;
     font-weight: 700;
@@ -243,17 +243,17 @@
   }
   .rac-tab:hover,
   .rac-replay:hover {
-    border-color: #006e93;
+    border-color: #006284;
     background: #edf5f7;
   }
   .rac-tab.is-active[data-rac-scenario='actual'] {
-    background: #009087;
-    border-color: #009087;
+    background: #2B5F75;
+    border-color: #2B5F75;
     color: #ffffff;
   }
   .rac-tab.is-active[data-rac-scenario='naive'] {
-    background: #006e93;
-    border-color: #006e93;
+    background: #006284;
+    border-color: #006284;
     color: #ffffff;
   }
   .rac-stage {
@@ -275,7 +275,7 @@
   }
   .rac-axis-label {
     font-size: 11px;
-    fill: #4f6670;
+    fill: #5A626A;
     font-family: var(--font-mono, 'JetBrains Mono', monospace);
   }
   .rac-marker-line {
@@ -286,7 +286,7 @@
   .rac-marker-text {
     font-size: 11px;
     font-weight: 800;
-    fill: #10262e;
+    fill: #1C1C1C;
   }
   .rac-line {
     fill: none;
@@ -295,12 +295,12 @@
     transition: opacity 220ms ease, stroke-width 220ms ease;
   }
   .rac-line--ai {
-    stroke: #006e93;
+    stroke: #006284;
     stroke-width: 2.5;
     stroke-dasharray: 6 5;
   }
   .rac-line--actual {
-    stroke: #009087;
+    stroke: #2B5F75;
     stroke-width: 4;
   }
   .rac-line--naive {
@@ -309,7 +309,7 @@
     stroke-dasharray: 8 5;
   }
   .rac-dot--actual {
-    fill: #009087;
+    fill: #2B5F75;
   }
   .rac-dot--naive {
     fill: #b3261e;
@@ -320,10 +320,10 @@
     transition: opacity 220ms ease;
   }
   .rac-label--ai {
-    fill: #006e93;
+    fill: #006284;
   }
   .rac-label--actual {
-    fill: #006e63;
+    fill: #1D4557;
   }
   .rac-label--naive {
     fill: #9b221b;
@@ -367,32 +367,32 @@
   .rac-stat {
     padding: 14px 16px;
     border-radius: 10px;
-    background: #f6f2e2;
+    background: #FCFAF2;
     border: 1px solid #dfd7c3;
   }
   .rac-stat-val {
     display: block;
     font-size: 22px;
     font-weight: 800;
-    color: #006e93;
+    color: #006284;
     margin-bottom: 4px;
   }
   .rac-stage[data-scenario='actual'] .rac-stat-val {
-    color: #009087;
+    color: #2B5F75;
   }
   .rac-stat-label {
     display: block;
     font-size: 13px;
     line-height: 1.45;
-    color: #3d5560;
+    color: #434343;
   }
   .rac-caption {
     padding: 12px clamp(16px, 2.5vw, 26px);
     border-top: 1px solid #dfd7c3;
     font-size: 13px;
     line-height: 1.5;
-    color: #3d5560;
-    background: #f6f2e2;
+    color: #434343;
+    background: #FCFAF2;
   }
 
   @media (max-width: 720px) {

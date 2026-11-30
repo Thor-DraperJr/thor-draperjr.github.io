@@ -52,10 +52,10 @@
     >
       <defs>
         <marker id="cpr-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#006e93" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#006284" />
         </marker>
         <marker id="cpr-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#009087" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2B5F75" />
         </marker>
         <marker id="cpr-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#b3261e" />
@@ -187,7 +187,7 @@
     overflow: hidden;
     background: #fbfaf3;
     border: 1px solid #d7d0be;
-    color: #10262e;
+    color: #1C1C1C;
     font-family: var(--font-sans, 'Manrope', sans-serif);
   }
   .cpr-fig * {
@@ -195,7 +195,7 @@
   }
   .cpr-header {
     padding: clamp(18px, 2.5vw, 28px);
-    background: #062a36;
+    background: #0F2540;
     color: #fbfaf3;
   }
   .cpr-kicker {
@@ -204,7 +204,7 @@
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #a0d2a8;
+    color: #A5DEE4;
   }
   .cpr-header h3 {
     margin: 0.35rem 0 0.5rem;
@@ -226,7 +226,7 @@
     justify-content: space-between;
     gap: 10px;
     padding: 12px clamp(14px, 2.4vw, 24px);
-    background: #f6f2e2;
+    background: #FCFAF2;
     border-bottom: 1px solid #dfd7c3;
   }
   .cpr-tabs {
@@ -240,7 +240,7 @@
     border-radius: 7px;
     border: 1px solid #b8c4c2;
     background: #ffffff;
-    color: #10262e;
+    color: #1C1C1C;
     font-family: inherit;
     font-size: 13px;
     font-weight: 700;
@@ -249,12 +249,12 @@
   }
   .cpr-tab:hover,
   .cpr-replay:hover {
-    border-color: #006e93;
+    border-color: #006284;
     background: #edf5f7;
   }
   .cpr-tab.is-active[data-cpr-mode='clean'] {
-    background: #009087;
-    border-color: #009087;
+    background: #2B5F75;
+    border-color: #2B5F75;
     color: #ffffff;
   }
   .cpr-tab.is-active[data-cpr-mode='stale'] {
@@ -280,26 +280,26 @@
   }
   .cpr-box--merge {
     fill: #e8f5ec;
-    stroke: #009087;
+    stroke: #2B5F75;
   }
   .cpr-k {
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.1em;
-    fill: #006e93;
+    fill: #006284;
     font-family: var(--font-mono, 'JetBrains Mono', monospace);
   }
   .cpr-k--teal {
-    fill: #006e63;
+    fill: #1D4557;
   }
   .cpr-t {
     font-size: 15px;
     font-weight: 800;
-    fill: #10262e;
+    fill: #1C1C1C;
   }
   .cpr-s {
     font-size: 11.5px;
-    fill: #3d5560;
+    fill: #434343;
     font-family: var(--font-mono, 'JetBrains Mono', monospace);
   }
   .cpr-edge {
@@ -311,13 +311,13 @@
     transition: opacity 200ms ease, stroke-width 200ms ease;
   }
   .cpr-edge--clean {
-    stroke: #006e93;
+    stroke: #006284;
   }
   .cpr-edge--stale {
     stroke: #b3261e;
   }
   .cpr-loop-pill {
-    fill: #fff3b2;
+    fill: #F7F3E6;
     stroke: #b3261e;
     stroke-width: 1.4;
     transition: opacity 200ms ease;
@@ -346,8 +346,8 @@
   .cpr-stage[data-active-node='1'] [data-cpr-node='1'] .cpr-box,
   .cpr-stage[data-active-node='2'] [data-cpr-node='2'] .cpr-box,
   .cpr-stage[data-active-node='3'] [data-cpr-node='3'] .cpr-box {
-    fill: #fff3b2;
-    stroke: #006e93;
+    fill: #F7F3E6;
+    stroke: #006284;
     stroke-width: 3;
   }
 
@@ -361,7 +361,7 @@
     margin-top: 12px;
     padding: 12px 16px;
     border-radius: 10px;
-    background: #f6f2e2;
+    background: #FCFAF2;
     border: 1px solid #dfd7c3;
   }
   .cpr-note {
@@ -369,7 +369,7 @@
     margin: 0;
     font-size: 14px;
     line-height: 1.55;
-    color: #10262e;
+    color: #1C1C1C;
   }
   .cpr-stage[data-mode='clean'] .cpr-note--clean,
   .cpr-stage[data-mode='stale'] .cpr-note--stale {
@@ -380,8 +380,8 @@
     border-top: 1px solid #dfd7c3;
     font-size: 13.5px;
     line-height: 1.5;
-    color: #3d5560;
-    background: #f6f2e2;
+    color: #434343;
+    background: #FCFAF2;
   }
 
   @media (prefers-reduced-motion: reduce) {
