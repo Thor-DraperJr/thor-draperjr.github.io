@@ -1,31 +1,31 @@
 ---
 const agents = [
-  { number: '0', name: 'First-party agents', builder: 'Microsoft', color: '#fb8b47',
+  { number: '0', name: 'First-party agents', builder: 'Microsoft', color: '#CC543A',
     focus: 'Microsoft-managed lifecycle & experiences',
     examples: ['Researcher', 'Analyst', 'Sales', 'Cowork', 'PowerPoint', 'Excel'],
     controls: ['Microsoft-managed experience', 'Microsoft-managed lifecycle', 'Built-in security & compliance', 'Limited extensibility'],
     audience: 'End user', purpose: 'Personal productivity', identity: 'Typically no separate Agent ID' },
-  { number: '1', name: 'Agent Builder', builder: 'User / team', color: '#a6d97b',
+  { number: '1', name: 'Agent Builder', builder: 'User / team', color: '#A5DEE4',
     focus: 'Knowledge & retrieval agents (primarily knowledge retrieval)',
     examples: ['On-behalf user agents', 'Team / shared agents', 'Workflow agents'],
     controls: ['Agent sharing controls', 'Creator-managed lifecycle', 'Connector controls', 'Agent ownership', 'User-delegated permissions'],
     audience: 'User / team', purpose: 'Personal productivity', identity: 'No separate Agent ID currently required' },
-  { number: '2', name: 'Copilot Studio', builder: 'Maker / IT', color: '#d5a5ed',
+  { number: '2', name: 'Copilot Studio', builder: 'Maker / IT', color: '#EAE3D2',
     focus: 'Enterprise agents & process automation',
     examples: ['Enterprise agents', 'Team agents', 'Workflow agents', 'Business process', 'Connected systems'],
     controls: ['Power Platform governance', 'Managed Environments', 'Connector policies', 'Agent publishing controls', 'ALM: development / test / production'],
     audience: 'Enterprise organization', purpose: 'Personal / business', identity: 'Agent ID / legacy app registration' },
-  { number: '3', name: 'Autopilots', builder: 'Individual user', color: '#ff9e91',
+  { number: '3', name: 'Autopilots', builder: 'Individual user', color: '#EAE3D2',
     focus: 'Personal AI assistant that learns preferences and acts proactively on your behalf',
     examples: ['Local agents', 'Proactive assistance & automation', 'Contextual understanding'],
     controls: ['User consent & approvals', 'Device compliance', 'Conditional Access', 'Local capability controls', 'Enterprise policy controls'],
     audience: 'Individual user', purpose: 'Personal / business', identity: 'Own agent identity where supported' },
-  { number: '4', name: 'Foundry agents', builder: 'Developer', color: '#f4ce57',
+  { number: '4', name: 'Foundry agents', builder: 'Developer', color: '#CC543A',
     focus: 'Custom AI solutions & multi-agent systems',
     examples: ['Multi-agent systems', 'Industry solutions', 'Custom AI applications'],
     controls: ['Azure RBAC', 'Azure policies', 'Network isolation', 'Agent orchestration controls', 'Content safety controls'],
     audience: 'Enterprise organization', purpose: 'Extensibility', identity: 'Agent identity depends on runtime' },
-  { number: '5', name: 'External agents', builder: 'Partner / ISV', color: '#72cef5',
+  { number: '5', name: 'External agents', builder: 'Partner / ISV', color: '#A5DEE4',
     focus: 'Third-party, partner & SaaS agents; ecosystem integration',
     examples: ['Partner ecosystem agents', 'SaaS / third-party agents', 'Custom external agents'],
     controls: ['Agent 365 SDK onboarding', 'Registry sync & discovery', 'Agent inventory & visibility', 'Entra Agent ID when onboarded', 'Policy evaluation & audit'],
@@ -112,30 +112,30 @@ const foundations = [
 </figure>
 
 <style>
-  .agent-ecosystem { --canvas:#0F2540; --text:#fbfaf6; --muted:#c0ced9; position:relative; isolation:isolate; max-width:108rem; margin:1.5rem auto 2.5rem; font-family:var(--font-sans,'Manrope Variable',sans-serif); color:var(--text); background:var(--canvas); border:1px solid #415c70; border-radius:1rem; overflow:hidden; }
+  .agent-ecosystem { --canvas:#0F2540; --text:#FFFDF4; --muted:#A5DEE4; position:relative; isolation:isolate; max-width:108rem; margin:1.5rem auto 2.5rem; font-family:var(--font-sans,'Manrope Variable',sans-serif); color:var(--text); background:var(--canvas); border:1px solid #2B5F75; border-radius:1rem; overflow:hidden; }
   .ecosystem-heading { padding:2rem 2rem 1.2rem; }
-  .agent-ecosystem .kicker { margin:0 0 .6rem; color:#72cef5; font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; font-weight:800; }
+  .agent-ecosystem .kicker { margin:0 0 .6rem; color:#A5DEE4; font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; font-weight:800; }
   .agent-ecosystem h2 { margin:0; color:var(--text); font-size:clamp(1.8rem,3vw,2.9rem); letter-spacing:-.025em; line-height:1.1; }
   .agent-ecosystem .ecosystem-heading > p:last-child { margin:.8rem 0 0; color:var(--muted); font-size:1rem; }
   .agent-ecosystem .scroll-hint { display:none; }
-  @media (min-width:701px) and (max-width:1535px) { .agent-ecosystem .scroll-hint { display:block; color:#8bd7fb; margin:0 2rem .8rem; font-size:.875rem; } }
-  .map-scroll { overflow-x:auto; padding:0 2rem; scrollbar-color:#72cef5 #132f42; scrollbar-width:thin; }
+  @media (min-width:701px) and (max-width:1535px) { .agent-ecosystem .scroll-hint { display:block; color:#A5DEE4; margin:0 2rem .8rem; font-size:.875rem; } }
+  .map-scroll { overflow-x:auto; padding:0 2rem; scrollbar-color:#A5DEE4 #0F2540; scrollbar-width:thin; }
   .ecosystem-canvas { min-width:88rem; padding-bottom:1.4rem; }
-  .oversight { border-top:1px solid #415c70; border-bottom:1px solid #415c70; padding:1rem 0; text-align:center; }
+  .oversight { border-top:1px solid #2B5F75; border-bottom:1px solid #2B5F75; padding:1rem 0; text-align:center; }
   .oversight ol { display:flex; justify-content:space-around; gap:1rem; list-style:none; margin:0; padding:0; }
   .agent-ecosystem .oversight li { margin:0; font-size:1.05rem; color:var(--text); font-weight:700; }
   .agent-ecosystem .oversight p { margin:.8rem 0 0; color:var(--muted); font-size:.9rem; }
-  .authoring-axis { display:grid; grid-template-columns:repeat(3,1fr); position:relative; border-bottom:2px solid #f4ce57; padding:.9rem 0 .5rem; margin:0 0 1.25rem; color:#f4ce57; font-size:.85rem; font-weight:750; text-transform:uppercase; letter-spacing:.12em; }
+  .authoring-axis { display:grid; grid-template-columns:repeat(3,1fr); position:relative; border-bottom:2px solid #CC543A; padding:.9rem 0 .5rem; margin:0 0 1.25rem; color:#CC543A; font-size:.85rem; font-weight:750; text-transform:uppercase; letter-spacing:.12em; }
   .authoring-axis span { text-align:center; }
-  .authoring-axis::after { content:''; width:.5rem; height:.5rem; border-top:2px solid #f4ce57; border-right:2px solid #f4ce57; transform:rotate(45deg); position:absolute; right:0; bottom:-.32rem; }
+  .authoring-axis::after { content:''; width:.5rem; height:.5rem; border-top:2px solid #CC543A; border-right:2px solid #CC543A; transform:rotate(45deg); position:absolute; right:0; bottom:-.32rem; }
   .agent-columns { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.8rem; }
-  .agent-column { display:flex; flex-direction:column; min-width:0; border:1px solid color-mix(in srgb,var(--column-color) 65%,transparent); border-top:3px solid var(--column-color); border-radius:.4rem; padding:1rem .85rem; background:#102b3c; }
+  .agent-column { display:flex; flex-direction:column; min-width:0; border:1px solid color-mix(in srgb,var(--column-color) 65%,transparent); border-top:3px solid var(--column-color); border-radius:.4rem; padding:1rem .85rem; background:#0F2540; }
   .column-heading { display:grid; grid-template-columns:1.7rem minmax(0,1fr); gap:.5rem; align-items:start; min-height:4.6rem; }
   .category-number { display:grid; place-items:center; width:1.7rem; height:1.7rem; border-radius:50%; background:var(--column-color); color:#0F2540; font-size:1rem; font-weight:850; }
   .agent-ecosystem h3 { margin:0; color:var(--column-color,var(--text)); font-size:1.05rem; line-height:1.2; letter-spacing:-.02em; }
   .agent-ecosystem .builder { grid-column:2; margin:.2rem 0 0; color:var(--text); font-size:.85rem; line-height:1.5; }
   .builder span { display:block; color:var(--muted); text-transform:uppercase; font-size:.65rem; letter-spacing:.1em; }
-  .focus { min-height:7.7rem; padding:.9rem 0; border-bottom:1px solid #415c70; margin-top:.8rem; }
+  .focus { min-height:7.7rem; padding:.9rem 0; border-bottom:1px solid #2B5F75; margin-top:.8rem; }
   .focus > span, .audience > span { text-transform:uppercase; font-size:.65rem; letter-spacing:.1em; color:var(--column-color); font-weight:800; }
   .agent-ecosystem .focus p { margin:.3rem 0 0; color:var(--text); font-size:.92rem; line-height:1.45; }
   .agent-ecosystem ul { list-style:none; padding:0; margin:0; }
@@ -152,27 +152,27 @@ const foundations = [
   .audience strong { display:block; color:#0F2540; background:var(--column-color); border-radius:.2rem; padding:.4rem .25rem; font-size:.8rem; }
   .mobile-boundaries { display:none; }
   .purpose-bands { display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; margin:1rem 0 .7rem; }
-  .purpose-bands span { border-top:1px solid #86c6b4; padding-top:.5rem; text-align:center; color:#a7ddcb; font-size:.875rem; font-weight:700; }
+  .purpose-bands span { border-top:1px solid #A5DEE4; padding-top:.5rem; text-align:center; color:#A5DEE4; font-size:.875rem; font-weight:700; }
   .identity-bands { display:grid; grid-template-columns:2fr 4fr; gap:1rem; margin-bottom:1rem; }
   .identity-bands span { text-align:center; font-size:.8rem; color:var(--muted); }
-  .risk-arrow { height:.65rem; background:linear-gradient(90deg,#fb8b47,#f29b5f); clip-path:polygon(0 15%,98.5% 15%,98.5% 0,100% 50%,98.5% 100%,98.5% 85%,0 85%); }
+  .risk-arrow { height:.65rem; background:linear-gradient(90deg,#CC543A,#CC543A); clip-path:polygon(0 15%,98.5% 15%,98.5% 0,100% 50%,98.5% 100%,98.5% 85%,0 85%); }
   .agent-ecosystem .risk-progression p { display:flex; justify-content:space-between; gap:1rem; align-items:baseline; margin:.5rem 0 1.4rem; color:var(--text); font-size:.85rem; }
   .risk-progression p > span { color:var(--muted); font-size:.8rem; }
-  .foundation { border:1px solid #607b8f; border-radius:.4rem; padding:1.1rem 1.25rem; }
+  .foundation { border:1px solid #2B5F75; border-radius:.4rem; padding:1.1rem 1.25rem; }
   .agent-ecosystem .foundation h3 { color:var(--text); font-size:1rem; margin-bottom:1rem; }
   .foundation h3 > span { color:var(--muted); font-weight:400; font-size:.85rem; margin-left:.5rem; }
   .foundation-columns { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; }
-  .foundation-columns > div + div { border-left:1px solid #415c70; padding-left:1.5rem; }
-  .agent-ecosystem .foundation h4 { color:#72cef5; margin-bottom:.5rem; font-size:.85rem; }
+  .foundation-columns > div + div { border-left:1px solid #2B5F75; padding-left:1.5rem; }
+  .agent-ecosystem .foundation h4 { color:#A5DEE4; margin-bottom:.5rem; font-size:.85rem; }
   .agent-ecosystem .foundation li { font-size:.85rem; margin:0 0 .25rem; line-height:1.45; }
   .agent-ecosystem .support-note { color:var(--muted); margin:.8rem 0 0; font-size:.75rem; line-height:1.5; }
-  .agent-ecosystem figcaption { padding:1rem 2rem; color:var(--muted); font-size:.875rem; line-height:1.6; border-top:1px solid #415c70; }
-  .agent-ecosystem a { color:#8bd7fb; text-decoration:underline; text-underline-offset:.2em; }
-  .implementation-notes { border-top:1px solid #415c70; padding:0 2rem; }
+  .agent-ecosystem figcaption { padding:1rem 2rem; color:var(--muted); font-size:.875rem; line-height:1.6; border-top:1px solid #2B5F75; }
+  .agent-ecosystem a { color:#A5DEE4; text-decoration:underline; text-underline-offset:.2em; }
+  .implementation-notes { border-top:1px solid #2B5F75; padding:0 2rem; }
   .implementation-notes summary { padding:1rem 0; min-height:48px; cursor:pointer; color:var(--text); font-size:1rem; font-weight:700; }
   .agent-ecosystem .implementation-notes ul { padding:0 0 1rem 1rem; list-style:disc; }
   .agent-ecosystem .implementation-notes li { margin:0 0 .8rem; font-size:1rem; line-height:1.6; color:var(--muted); }
-  .agent-ecosystem :is(a,summary):focus-visible, .map-scroll:focus-visible { outline:3px solid #72cef5; outline-offset:-3px; }
+  .agent-ecosystem :is(a,summary):focus-visible, .map-scroll:focus-visible { outline:3px solid #A5DEE4; outline-offset:-3px; }
   @media (max-width:700px) {
     .ecosystem-heading { padding:1.5rem 1.25rem 1rem; }
     .map-scroll { padding:0 1.25rem; }
@@ -202,7 +202,7 @@ const foundations = [
     .foundation { padding:1rem; }
     .foundation h3 > span { display:block; margin:.4rem 0 0; }
     .foundation-columns { grid-template-columns:minmax(0,1fr); gap:1.2rem; }
-    .foundation-columns > div + div { border-left:0; border-top:1px solid #415c70; padding:1rem 0 0; }
+    .foundation-columns > div + div { border-left:0; border-top:1px solid #2B5F75; padding:1rem 0 0; }
     .agent-ecosystem .foundation li { font-size:1rem; }
     .agent-ecosystem figcaption { padding:1rem 1.25rem; }
     .implementation-notes { padding:0 1.25rem; }

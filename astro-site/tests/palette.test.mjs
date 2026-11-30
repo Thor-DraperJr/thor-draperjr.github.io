@@ -16,14 +16,24 @@ test('palette declarations do not invalidate inherited tokens through self-refer
   assert.deepEqual(cycles, [], 'inherit a global token or use a distinct local alias');
 });
 
-test('retired Wada Sanzo, Mako Refined, and legacy Tailwind blue hexes stay out of site styles and components', () => {
-  const retired = /#(?:009087|006e93|041b23|062a36|fff3b2|a0d2a8|008fd3|0a2130|f4c430|2563eb)\b/gi;
-  const hits = walk(source.pathname)
-    .filter((file) => /\.(astro|css|ts)$/.test(file) || file.endsWith('/resume.md'))
-    .flatMap((file) => {
-      const text = fs.readFileSync(file, 'utf8');
-      const matches = [...text.matchAll(retired)].map(([hex]) => hex.toLowerCase());
-      return matches.length ? [{ file: path.relative(source.pathname, file), matches: [...new Set(matches)] }] : [];
-    });
-  assert.deepEqual(hits, [], 'use canonical Japanese Traditional tokens from global.css');
+test('all site styles, components, resume, and favicon use only canonical Japanese Traditional palette hexes', () => {
+  const canonical = new Set([
+    '#0f2540', '#0b1b30', '#173554', '#2b5f75', '#1d4557',
+    '#fcfaf2', '#f7f3e6', '#eae3d2', '#fffdf4', '#faf7ee', '#f4efe0', '#f1f6f7', '#eef6f7', '#d9eff2',
+    '#1c1c1c', '#434343', '#006284', '#004b66', '#a5dee4', '#cc543a', '#91989f', '#5a626a',
+    '#ffffff', '#000000', '#5b4b8a',
+  ]);
+  const favicon = new URL('../public/favicon.svg', import.meta.url).pathname;
+  const targets = [
+    ...walk(source.pathname).filter((file) => /\.(astro|css|ts)$/.test(file) || file.endsWith('/resume.md')),
+    favicon,
+  ];
+  const hits = targets.flatMap((file) => {
+    const text = fs.readFileSync(file, 'utf8');
+    const stray = [...text.matchAll(/#[0-9a-fA-F]{6}\b/g)]
+      .map(([hex]) => hex.toLowerCase())
+      .filter((hex) => !canonical.has(hex));
+    return stray.length ? [{ file: path.relative(new URL('..', import.meta.url).pathname, file), stray: [...new Set(stray)] }] : [];
+  });
+  assert.deepEqual(hits, [], 'every 6-digit hex in src/ and public/favicon.svg must belong to the canonical Japanese Traditional palette');
 });

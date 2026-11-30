@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TD shared lightning bolt favicon">
-  <rect width="64" height="64" rx="14" fill="#fbfaf6"/>
-  <path d="M35 16C50 17 58 26 57 37C56 50 43 56 27 54L29.4 47.6C43.5 49.2 50.8 45.2 51.8 37.2C52.7 29.5 47.2 24.2 35 23.8Z" fill="#132235"/>
-  <rect x="15" y="8" width="41" height="8" rx="4" fill="#132235"/>
-  <path d="M31 12 23 36h7l-4 18 14-24h-7l7-18Z" fill="#008fd3" stroke="#132235" stroke-width="1" stroke-linejoin="round"/>
+  <rect width="64" height="64" rx="14" fill="#FCFAF2"/>
+  <path d="M35 16C50 17 58 26 57 37C56 50 43 56 27 54L29.4 47.6C43.5 49.2 50.8 45.2 51.8 37.2C52.7 29.5 47.2 24.2 35 23.8Z" fill="#0F2540"/>
+  <rect x="15" y="8" width="41" height="8" rx="4" fill="#0F2540"/>
+  <path d="M31 12 23 36h7l-4 18 14-24h-7l7-18Z" fill="#006284" stroke="#0F2540" stroke-width="1" stroke-linejoin="round"/>
 </svg>

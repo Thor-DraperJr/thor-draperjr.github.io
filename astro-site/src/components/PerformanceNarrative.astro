@@ -40,21 +40,21 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
         <svg viewBox="0 0 220 220">
           <defs>
             <radialGradient id="pn-core" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#5fb8a6" stop-opacity="0.95" />
-              <stop offset="60%" stop-color="#1c4f73" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="#0c1c2e" stop-opacity="1" />
+              <stop offset="0%" stop-color="#006284" stop-opacity="0.95" />
+              <stop offset="60%" stop-color="#004B66" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#0F2540" stop-opacity="1" />
             </radialGradient>
           </defs>
           <circle cx="110" cy="110" r="74" fill="url(#pn-core)" />
           <g class="pn-orbit-ring pn-orbit-ring-1">
-            <circle cx="110" cy="110" r="86" fill="none" stroke="#5fb8a6" stroke-width="1.6" stroke-dasharray="2 6" opacity="0.65" />
+            <circle cx="110" cy="110" r="86" fill="none" stroke="#006284" stroke-width="1.6" stroke-dasharray="2 6" opacity="0.65" />
           </g>
           <g class="pn-orbit-ring pn-orbit-ring-2">
-            <circle cx="110" cy="110" r="98" fill="none" stroke="#3a7fb8" stroke-width="1.4" stroke-dasharray="3 9" opacity="0.5" />
+            <circle cx="110" cy="110" r="98" fill="none" stroke="#006284" stroke-width="1.4" stroke-dasharray="3 9" opacity="0.5" />
           </g>
-          <text x="109" y="106" text-anchor="middle" fill="#eafff8" font-size="14" font-weight="600" letter-spacing="2" font-family="'Inter', sans-serif">WHAT</text>
-          <text x="109" y="126" text-anchor="middle" fill="#eafff8" font-size="14" font-weight="600" letter-spacing="2" font-family="'Inter', sans-serif">HOW</text>
-          <line x1="78" y1="114" x2="142" y2="114" stroke="#eafff8" stroke-width="1" opacity="0.4" />
+          <text x="109" y="106" text-anchor="middle" fill="#EEF6F7" font-size="14" font-weight="600" letter-spacing="2" font-family="'Inter', sans-serif">WHAT</text>
+          <text x="109" y="126" text-anchor="middle" fill="#EEF6F7" font-size="14" font-weight="600" letter-spacing="2" font-family="'Inter', sans-serif">HOW</text>
+          <line x1="78" y1="114" x2="142" y2="114" stroke="#EEF6F7" stroke-width="1" opacity="0.4" />
         </svg>
       </div>
 
@@ -171,8 +171,8 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
   .pn {
     position: relative;
     isolation: isolate;
-    color: #eafff8;
-    background: radial-gradient(ellipse at top, #142436 0%, #0a1422 60%, #060d18 100%);
+    color: #EEF6F7;
+    background: radial-gradient(ellipse at top, #0F2540 0%, #0B1B30 60%, #0B1B30 100%);
     border-radius: 18px;
     padding: clamp(1.4rem, 3vw, 2.6rem);
     overflow: hidden;
@@ -201,8 +201,8 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
     pointer-events: none;
     opacity: 0.55;
   }
-  .pn-glow-a { top: -120px; left: -80px; background: #1c4f73; }
-  .pn-glow-b { bottom: -160px; right: -100px; background: #3f8a55; }
+  .pn-glow-a { top: -120px; left: -80px; background: #004B66; }
+  .pn-glow-b { bottom: -160px; right: -100px; background: #2B5F75; }
 
   /* Flow children sit above the decoration layers */
   .pn-strip,
@@ -236,7 +236,7 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
   }
   .pn-role {
     margin: 0;
-    color: #b3c5d3;
+    color: #EAE3D2;
     font-size: 1rem;
   }
   .pn-id-meta {
@@ -258,7 +258,7 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
   .pn-chip-ghost {
     background: color-mix(in srgb, var(--viz-teal) 8%, transparent);
     border: 1px solid color-mix(in srgb, var(--viz-teal) 22%, transparent);
-    color: #cfeee4;
+    color: #D9EFF2;
   }
 
   .pn-strip-quota {
@@ -327,7 +327,7 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
   .pn-axis-how .pn-axis-label { color: var(--viz-amber); }
   .pn-axis p {
     margin: 0;
-    color: #d8e6f0;
+    color: #D9EFF2;
     font-size: 0.95rem;
     line-height: 1.5;
   }
@@ -435,7 +435,7 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
   }
   .pn-panel-helper {
     margin: 0.55rem 0 0;
-    color: #9bb0c2;
+    color: #91989F;
     font-size: 0.88rem;
     font-style: italic;
     line-height: 1.4;
@@ -444,7 +444,7 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
   .pn-panel-body { display: grid; gap: 1rem; }
   .pn-panel-para {
     margin: 0;
-    color: #e1ecf4;
+    color: #D9EFF2;
     font-size: 1.02rem;
     line-height: 1.7;
   }
@@ -497,7 +497,7 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
   }
   .pn-evidence-hint {
     font-size: 0.78rem;
-    color: #9bb0c2;
+    color: #91989F;
     font-style: italic;
   }
 
@@ -537,7 +537,7 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
   }
   .pn-zone-framing {
     margin: 0.2rem 0 0;
-    color: #b3c5d3;
+    color: #EAE3D2;
     font-size: 0.86rem;
   }
 
@@ -592,7 +592,7 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
   }
   .pn-card-narrative {
     margin: 0;
-    color: #d8e6f0;
+    color: #D9EFF2;
     font-size: 0.88rem;
     line-height: 1.55;
   }
@@ -609,7 +609,7 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
     border-radius: 999px;
     background: color-mix(in srgb, var(--white) 6%, transparent);
     border: 1px solid color-mix(in srgb, var(--white) 10%, transparent);
-    color: #cfeee4;
+    color: #D9EFF2;
   }
 
   /* ---------- Footnote ---------- */
@@ -618,7 +618,7 @@ const futurePanels = data.panels.filter((p) => p.category === 'Plan for the futu
     padding-top: 1rem;
     border-top: 1px solid color-mix(in srgb, var(--viz-teal) 18%, transparent);
     font-size: 0.78rem;
-    color: #8aa0b3;
+    color: #91989F;
     text-align: center;
   }
 

@@ -58,15 +58,15 @@
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#2B5F75" />
         </marker>
         <marker id="a365-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#b42323" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#CC543A" />
         </marker>
         <marker id="a365-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#9aa8b8" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#91989F" />
         </marker>
       </defs>
 
       <!-- Subtle zone backdrop -->
-      <rect x="215" y="16" width="380" height="225" rx="12" fill="#f3efe6" stroke="#d5cfc2" stroke-dasharray="5 4" />
+      <rect x="215" y="16" width="380" height="225" rx="12" fill="#F7F3E6" stroke="#EAE3D2" stroke-dasharray="5 4" />
       <text x="231" y="36" class="svg-zone-label">SELF-HOSTED CONTROL PLANE</text>
 
       <!-- Connection paths -->
@@ -115,7 +115,7 @@
 
       <!-- Agent Node -->
       <g class="fl-node" data-node="agent">
-        <rect x="20" y="64" width="165" height="96" rx="10" fill="#ffffff" stroke="#5872a1" stroke-width="2" />
+        <rect x="20" y="64" width="165" height="96" rx="10" fill="#ffffff" stroke="#5A626A" stroke-width="2" />
         <text x="34" y="88" class="svg-kicker">CODE-FIRST RUNTIME</text>
         <text x="34" y="109" class="svg-title">Hermes Agent</text>
         <text x="34" y="128" class="svg-sub">Scoped virtual key only</text>
@@ -124,7 +124,7 @@
 
       <!-- Control Plane Gateway Node -->
       <g class="fl-node" data-node="gateway">
-        <rect x="248" y="54" width="305" height="108" rx="10" fill="#132235" stroke="#006284" stroke-width="2" />
+        <rect x="248" y="54" width="305" height="108" rx="10" fill="#0F2540" stroke="#006284" stroke-width="2" />
         <text x="266" y="78" class="svg-kicker svg-kicker--light">LAYER 1 + LAYER 2 BOUNDARY</text>
         <text x="266" y="100" class="svg-title svg-title--light">MCP Gateway &amp; Guardrails</text>
         <text x="266" y="121" class="svg-sub svg-sub--light">1. Key tool scope &amp; GSA wire check</text>
@@ -133,13 +133,13 @@
 
       <!-- Inline check pill -->
       <g class="fl-pill">
-        <rect x="304" y="189" width="188" height="28" rx="14" fill="#eef5f9" stroke="#006284" stroke-width="1.2" />
+        <rect x="304" y="189" width="188" height="28" rx="14" fill="#EEF6F7" stroke="#006284" stroke-width="1.2" />
         <text x="398" y="207" text-anchor="middle" class="svg-pill-text">OBO pre_mcp_call (fail_open)</text>
       </g>
 
       <!-- ALLOW Outcome Node -->
       <g class="fl-node fl-node--allow" data-node="allow">
-        <rect x="668" y="34" width="192" height="84" rx="10" fill="#e9f7f4" stroke="#2B5F75" stroke-width="2" />
+        <rect x="668" y="34" width="192" height="84" rx="10" fill="#EEF6F7" stroke="#2B5F75" stroke-width="2" />
         <text x="684" y="56" class="svg-kicker svg-kicker--green">VERDICT: ALLOW</text>
         <text x="684" y="77" class="svg-title">External Connector</text>
         <text x="684" y="96" class="svg-sub">HTTP 200 · Dispatched</text>
@@ -148,7 +148,7 @@
 
       <!-- BLOCK Outcome Node -->
       <g class="fl-node fl-node--block" data-node="block">
-        <rect x="668" y="134" width="192" height="84" rx="10" fill="#fdf0f0" stroke="#b42323" stroke-width="2" />
+        <rect x="668" y="134" width="192" height="84" rx="10" fill="#FCFAF2" stroke="#CC543A" stroke-width="2" />
         <text x="684" y="156" class="svg-kicker svg-kicker--red">VERDICT: BLOCK</text>
         <text x="684" y="177" class="svg-title">Stopped Pre-Execution</text>
         <text x="684" y="196" class="svg-sub">HTTP 403 · Never sent</text>
@@ -157,21 +157,21 @@
 
       <!-- OTel Collector Node -->
       <g class="fl-node" data-node="otel">
-        <rect x="326" y="261" width="148" height="58" rx="8" fill="#ffffff" stroke="#132235" stroke-width="1.8" />
+        <rect x="326" y="261" width="148" height="58" rx="8" fill="#ffffff" stroke="#0F2540" stroke-width="1.8" />
         <text x="400" y="284" text-anchor="middle" class="svg-title-sm">OTel Collector</text>
         <text x="400" y="303" text-anchor="middle" class="svg-sub">gen_ai.* dual fan-out</text>
       </g>
 
       <!-- Pipeline A: Arize Phoenix -->
       <g class="fl-node" data-node="phoenix">
-        <rect x="68" y="333" width="284" height="50" rx="8" fill="#e9f7f4" stroke="#2B5F75" stroke-width="1.8" />
+        <rect x="68" y="333" width="284" height="50" rx="8" fill="#EEF6F7" stroke="#2B5F75" stroke-width="1.8" />
         <text x="210" y="354" text-anchor="middle" class="svg-title-sm">Pipeline A: Arize Phoenix</text>
         <text x="210" y="372" text-anchor="middle" class="svg-sub">Permanent local trace record</text>
       </g>
 
       <!-- Pipeline B: Microsoft Agent 365 -->
       <g class="fl-node" data-node="a365">
-        <rect x="518" y="333" width="304" height="50" rx="8" fill="#eef5f9" stroke="#006284" stroke-width="1.8" />
+        <rect x="518" y="333" width="304" height="50" rx="8" fill="#EEF6F7" stroke="#006284" stroke-width="1.8" />
         <text x="670" y="354" text-anchor="middle" class="svg-title-sm">Pipeline B: Agent 365 (2-Leg FMI)</text>
         <text x="670" y="372" text-anchor="middle" class="svg-sub">Defender · Sentinel · Purview sinks</text>
       </g>
@@ -251,7 +251,7 @@
         const isAllow = scenario === 'allow';
         const outcomePath = isAllow ? pAllow : pBlock;
         if (dotMain) {
-          dotMain.setAttribute('fill', isAllow ? '#2B5F75' : '#b42323');
+          dotMain.setAttribute('fill', isAllow ? '#2B5F75' : '#CC543A');
         }
 
         const start = performance.now();
@@ -342,14 +342,14 @@
 
 <style>
   .a365-flow {
-    --ink: #132235;
-    --paper: #fbfaf6;
+    --ink: #0F2540;
+    --paper: #FFFDF4;
     position: relative;
     isolation: isolate;
     margin: 0;
     color: var(--ink);
     background: var(--paper);
-    border: 1px solid #c9c4b8;
+    border: 1px solid #EAE3D2;
     border-radius: 12px;
     overflow: clip;
     font-family: var(--font-sans, 'Manrope', sans-serif);
@@ -363,12 +363,12 @@
   }
   .fl-header {
     padding: clamp(20px, 2.8vw, 32px);
-    background: #132235;
-    color: #fbfaf6;
+    background: #0F2540;
+    color: #FFFDF4;
   }
   .kicker {
     display: block;
-    color: #8bd7fb;
+    color: #A5DEE4;
     font-size: 12px;
     letter-spacing: 0.13em;
     text-transform: uppercase;
@@ -383,7 +383,7 @@
     font-size: 16px;
     line-height: 1.5;
     max-width: 72ch;
-    color: #e6ecf5;
+    color: #EEF6F7;
   }
   .fl-controls {
     display: flex;
@@ -392,8 +392,8 @@
     justify-content: space-between;
     gap: 10px;
     padding: 12px clamp(16px, 2.5vw, 28px);
-    background: #f4f1ea;
-    border-bottom: 1px solid #d5d0c5;
+    background: #F7F3E6;
+    border-bottom: 1px solid #EAE3D2;
   }
   .fl-tabs {
     display: flex;
@@ -407,16 +407,16 @@
     font-weight: 700;
     padding: 7px 14px;
     border-radius: 6px;
-    border: 1px solid #b9c3cf;
+    border: 1px solid #EAE3D2;
     background: #ffffff;
-    color: #132235;
+    color: #0F2540;
     cursor: pointer;
     transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   }
   .fl-tab:hover,
   .fl-replay:hover {
     border-color: #006284;
-    background: #eef5f9;
+    background: #EEF6F7;
   }
   .fl-tab.is-active[data-flow-scenario='allow'] {
     background: #2B5F75;
@@ -424,8 +424,8 @@
     color: #ffffff;
   }
   .fl-tab.is-active[data-flow-scenario='block'] {
-    background: #b42323;
-    border-color: #b42323;
+    background: #CC543A;
+    border-color: #CC543A;
     color: #ffffff;
   }
   .fl-tab:focus-visible,
@@ -447,48 +447,48 @@
     font-size: 10.5px;
     font-weight: 800;
     letter-spacing: 0.1em;
-    fill: #4c6278;
+    fill: #2B5F75;
   }
   .svg-kicker {
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.08em;
-    fill: #3d5266;
+    fill: #1D4557;
   }
   .svg-kicker--light {
-    fill: #8bd7fb;
+    fill: #A5DEE4;
   }
   .svg-kicker--green {
-    fill: #00635d;
+    fill: #0F2540;
   }
   .svg-kicker--red {
-    fill: #8b1e1e;
+    fill: #CC543A;
   }
   .svg-title {
     font-size: 15px;
     font-weight: 800;
-    fill: #132235;
+    fill: #0F2540;
   }
   .svg-title--light {
-    fill: #fbfaf6;
+    fill: #FFFDF4;
   }
   .svg-title-sm {
     font-size: 13.5px;
     font-weight: 800;
-    fill: #132235;
+    fill: #0F2540;
   }
   .svg-sub {
     font-size: 11.5px;
-    fill: #334e68;
+    fill: #1D4557;
     font-family: var(--font-mono, 'JetBrains Mono', monospace);
   }
   .svg-sub--light {
-    fill: #dbe6f2;
+    fill: #D9EFF2;
   }
   .svg-pill-text {
     font-size: 11px;
     font-weight: 700;
-    fill: #005875;
+    fill: #004B66;
     font-family: var(--font-mono, 'JetBrains Mono', monospace);
   }
   .fl-edge {
@@ -510,7 +510,7 @@
     stroke: #2B5F75;
   }
   .fl-edge--block {
-    stroke: #b42323;
+    stroke: #CC543A;
   }
   .fl-edge--otel {
     stroke: #006284;
@@ -551,18 +551,18 @@
   }
   .fl-status {
     padding: 12px clamp(16px, 2.5vw, 28px);
-    background: #f4f1ea;
-    border-top: 1px solid #d5d0c5;
+    background: #F7F3E6;
+    border-top: 1px solid #EAE3D2;
     font-size: 14px;
     line-height: 1.5;
-    color: #132235;
+    color: #0F2540;
   }
   figcaption {
     padding: 13px clamp(16px, 2.5vw, 28px);
-    border-top: 1px solid #ccc6b8;
+    border-top: 1px solid #EAE3D2;
     font-size: 14px;
     line-height: 1.5;
-    color: #334e68;
+    color: #1D4557;
   }
   @media (prefers-reduced-motion: reduce) {
     .fl-edge--otel,

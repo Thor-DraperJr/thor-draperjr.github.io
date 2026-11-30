@@ -56,9 +56,9 @@ const impactZones: ImpactZone[] = [
         eyebrow: 'I',
         title: 'Key accomplishments',
         framing: 'Wins that contribute to the team, business, and customer impact.',
-        hue: '#3a7fb8',
+        hue: '#006284',
         hueSoft: 'rgba(58, 127, 184, 0.14)',
-        hueDeep: '#1c4f73',
+        hueDeep: '#004B66',
         cards: [
             {
                 metric: 'Eight-figure TCV',
@@ -91,9 +91,9 @@ const impactZones: ImpactZone[] = [
         eyebrow: 'II',
         title: 'Lift for others',
         framing: 'Contributions to the success of teams and field around me.',
-        hue: '#3f8a55',
+        hue: '#2B5F75',
         hueSoft: 'rgba(63, 138, 85, 0.14)',
-        hueDeep: '#225a36',
+        hueDeep: '#1D4557',
         cards: [
             {
                 metric: 'Multi-part series',
@@ -126,9 +126,9 @@ const impactZones: ImpactZone[] = [
         eyebrow: 'III',
         title: 'Built on the work of others',
         framing: 'Results that compound the ideas, motions, or assets of others.',
-        hue: '#23344c',
+        hue: '#173554',
         hueSoft: 'rgba(35, 52, 76, 0.14)',
-        hueDeep: '#0f1f33',
+        hueDeep: '#0F2540',
         cards: [
             {
                 metric: 'Doubled commitment',

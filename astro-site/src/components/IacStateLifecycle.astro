@@ -107,7 +107,7 @@ const modes = {
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#2B5F75" />
           </marker>
           <marker id="iac-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#b3261e" />
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#CC543A" />
           </marker>
         </defs>
 
@@ -290,11 +290,11 @@ const modes = {
     --i-lemon: #F7F3E6;
     --i-stage: #0F2540;
     --i-ink: #1C1C1C;
-    --i-muted: #46606b;
-    --i-paper: #fbfaf3;
-    --i-sand: #f2ecda;
-    --i-border: #d4cebc;
-    --i-warn: #b3261e;
+    --i-muted: #2B5F75;
+    --i-paper: #FCFAF2;
+    --i-sand: #F7F3E6;
+    --i-border: #EAE3D2;
+    --i-warn: #CC543A;
 
     position: relative;
     isolation: isolate;
@@ -318,7 +318,7 @@ const modes = {
   .iac-header {
     padding: clamp(20px, 2.8vw, 30px);
     background: var(--i-stage);
-    color: #fbfaf3;
+    color: #FCFAF2;
   }
 
   .iac-kicker {
@@ -342,7 +342,7 @@ const modes = {
     font-size: 15px;
     line-height: 1.55;
     max-width: 66ch;
-    color: #dbe9ec;
+    color: #D9EFF2;
   }
 
   .iac-controls {
@@ -365,7 +365,7 @@ const modes = {
   .iac-tab {
     padding: 7px 13px;
     border-radius: 999px;
-    border: 1px solid #b8c4c2;
+    border: 1px solid #EAE3D2;
     background: #ffffff;
     color: var(--i-ink);
     font-size: 13px;
@@ -396,7 +396,7 @@ const modes = {
   }
 
   .iac-cycle:hover {
-    background: #00736c;
+    background: #004B66;
   }
 
   .iac-body {
@@ -418,7 +418,7 @@ const modes = {
 
   .edge {
     fill: none;
-    stroke: #b5c5c7;
+    stroke: #EAE3D2;
     stroke-width: 2.5;
     stroke-dasharray: 5 4;
     transition: stroke 240ms ease, opacity 240ms ease;
@@ -453,7 +453,7 @@ const modes = {
 
   .iac-node rect {
     fill: #ffffff;
-    stroke: #b5c5c7;
+    stroke: #EAE3D2;
     stroke-width: 2;
     transition: fill 220ms ease, stroke 220ms ease;
   }
@@ -465,18 +465,18 @@ const modes = {
 
   .iac-life[data-mode='plan'] .iac-node--git rect {
     stroke: var(--i-antwerp);
-    fill: #eef6f9;
+    fill: #EEF6F7;
   }
 
   .iac-life[data-mode='apply'] .iac-node--gha rect,
   .iac-life[data-mode='apply'] .iac-node--rg rect {
     stroke: var(--i-benzol);
-    fill: #eef7f4;
+    fill: #EEF6F7;
   }
 
   .iac-life[data-mode='drift'] .iac-node--rg rect {
     stroke: var(--i-warn);
-    fill: #fdf1f0;
+    fill: #FCFAF2;
   }
 
   .svg-kicker {
@@ -506,7 +506,7 @@ const modes = {
   }
 
   .svg-sub--light {
-    fill: #d8e6ea;
+    fill: #D9EFF2;
   }
 
   .iac-detail-grid {
@@ -560,7 +560,7 @@ const modes = {
 
   .status-pill--green {
     background: rgba(0, 144, 135, 0.16);
-    color: #006b64;
+    color: #004B66;
   }
 
   .status-pill--warn {
@@ -584,7 +584,7 @@ const modes = {
     border-radius: 10px;
     overflow: hidden;
     background: var(--i-stage);
-    border: 1px solid #0e4354;
+    border: 1px solid #0F2540;
     display: flex;
     flex-direction: column;
   }
@@ -595,7 +595,7 @@ const modes = {
     gap: 6px;
     padding: 8px 12px;
     background: #0F2540;
-    border-bottom: 1px solid #13404f;
+    border-bottom: 1px solid #0F2540;
   }
 
   .term-dot {
@@ -610,7 +610,7 @@ const modes = {
     margin-left: 6px;
     font-size: 11px;
     font-weight: 700;
-    color: #b7cfd4;
+    color: #EAE3D2;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
@@ -629,7 +629,7 @@ const modes = {
   }
 
   .term-line--info {
-    color: #b7cfd4;
+    color: #EAE3D2;
   }
 
   .term-line--add,
