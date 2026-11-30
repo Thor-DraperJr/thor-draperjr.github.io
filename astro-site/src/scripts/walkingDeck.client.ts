@@ -5,58 +5,8 @@ export function initWalkingDeck(root: ParentNode = document) {
     root.querySelectorAll<HTMLElement>('[data-walking-signal]').forEach((deck) => {
         if (initialized.has(deck)) return;
         initialized.add(deck);
-        initJourney(deck);
         initPitch(deck);
     });
-}
-
-/** Career map: tabs that reveal one chapter panel and light the path up to it. */
-function initJourney(deck: HTMLElement) {
-    const journey = deck.querySelector<HTMLElement>('[data-sphere]');
-    if (!journey) return;
-    const buttons = Array.from(journey.querySelectorAll<HTMLButtonElement>('[data-node-button]'));
-    const panels = Array.from(journey.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
-    const links = Array.from(journey.querySelectorAll<SVGPathElement>('[data-link]'));
-    const branches = Array.from(journey.querySelectorAll<Element>('[data-branch-parent]'));
-    let timer = 0;
-
-    const activate = (idx: number) => {
-        buttons.forEach((button, i) => {
-            button.classList.toggle('is-lit', i <= idx);
-            button.classList.toggle('is-active', i === idx);
-            button.setAttribute('aria-selected', String(i === idx));
-            button.tabIndex = i === idx ? 0 : -1;
-        });
-        panels.forEach((panel, i) => { panel.hidden = i !== idx; });
-        links.forEach((link, i) => link.classList.toggle('is-lit', i < idx));
-        branches.forEach((el) => el.classList.toggle('is-lit', Number((el as HTMLElement).dataset.branchParent) === idx));
-    };
-
-    buttons.forEach((button, i) => {
-        button.addEventListener('click', () => { window.clearTimeout(timer); activate(i); });
-        button.addEventListener('keydown', (event) => {
-            const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-            if (!step) return;
-            event.preventDefault();
-            event.stopPropagation();
-            const next = (i + step + buttons.length) % buttons.length;
-            activate(next);
-            buttons[next].focus();
-        });
-    });
-
-    // Walk the chapters once when the slide first comes into view.
-    const walk = () => {
-        if (reducedMotion()) return activate(buttons.length - 1);
-        let i = 0;
-        const tick = () => { activate(i); if (++i < buttons.length) timer = window.setTimeout(tick, 1800); };
-        tick();
-    };
-    activate(0);
-    const observer = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) { observer.disconnect(); walk(); }
-    }, { threshold: 0.3 });
-    observer.observe(journey);
 }
 
 /** Executive / Backend pitch toggle with a typed terminal. */

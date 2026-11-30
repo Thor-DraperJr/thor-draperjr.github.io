@@ -1,11 +1,10 @@
 ---
-import { branchLinks, chapters, imageSlots, linkPaths, slotExists } from '../lib/walkingDeck';
+import { imageSlots, nextSeat, slotExists } from '../lib/walkingDeck';
 
 const sections = [
   { id: 'signal-human', label: 'Intro' },
   { id: 'signal-cover', label: 'Signal' },
   { id: 'signal-strengths', label: 'Range' },
-  { id: 'signal-impact', label: 'Journey' },
   { id: 'signal-voices', label: 'Voices' },
   { id: 'signal-ask', label: 'Next' },
 ];
@@ -34,7 +33,7 @@ const pitchTerminalLines = [
   { prompt: '$', text: 'grep FY26 results.log' },
   { out: '4 of 4 revenue buckets exceeded. 100% attainment, US HLS.' },
   { prompt: '$', text: 'echo $NEXT' },
-  { out: 'GBB Security Solution Sales Advisor. Then sales leadership.' },
+  { out: nextSeat.terminalNext },
   { prompt: '$', text: '_' },
 ];
 
@@ -42,7 +41,7 @@ const pitchStory = [
   {
     label: 'Where I started',
     title: 'Sales, service, and entrepreneurship.',
-    detail: 'A decade of selling, leading, military service, and running my own hometown gym.',
+    detail: 'A decade of selling, leading a 40-plus Enterprise branch, serving as an Army National Guard infantryman, and running my own hometown gym.',
   },
   {
     label: 'The reinvention',
@@ -103,29 +102,29 @@ const recognitionBadges = [
 
 const voices = [
   {
-    "hue": "38",
-    "init": "ES",
-    "role": "Microsoft leader",
-    "quote": "Thor consistently operates at the next level, demonstrating strong judgment and independence in complex, ambiguous environments. He translates emerging requirements into scalable, repeatable mechanisms that drive measurable impact across teams. His cross-functional influence and ability to create clarity where none exists elevate both execution and strategy.",
-    "name": "Erfan Setork",
-    "title": "Sr Solution Engineer Mgmt"
+    accent: 'var(--warm)',
+    init: 'ES',
+    role: 'Microsoft leader',
+    quote: 'Thor consistently operates at the next level, demonstrating strong judgment and independence in complex, ambiguous environments. He translates emerging requirements into scalable, repeatable mechanisms that drive measurable impact across teams. His cross-functional influence and ability to create clarity where none exists elevate both execution and strategy.',
+    name: 'Erfan Setork',
+    title: 'Sr Solution Engineer Mgmt',
   },
   {
-    "hue": "168",
-    "init": "CK",
-    "role": "Sales security peer",
-    "quote": "It is a privilege to work with Thor Draper as my Sr. Solution Engineer. Thor has excelled in his role as a Senior Solution Engineer specializing in security. Thor consistently demonstrates a deep understanding of complex security challenges and offers innovative solutions that deliver measurable results. His technical expertise is complemented by exceptional communication skills, allowing him to effectively translate technical concepts to stakeholders at all levels.",
-    "name": "Chad Krantz",
-    "title": "Sr. Security Specialist"
+    accent: 'var(--hi)',
+    init: 'CK',
+    role: 'Sales security peer',
+    quote: 'It is a privilege to work with Thor Draper as my Sr. Solution Engineer. Thor has excelled in his role as a Senior Solution Engineer specializing in security. Thor consistently demonstrates a deep understanding of complex security challenges and offers innovative solutions that deliver measurable results. His technical expertise is complemented by exceptional communication skills, allowing him to effectively translate technical concepts to stakeholders at all levels.',
+    name: 'Chad Krantz',
+    title: 'Sr. Security Specialist',
   },
   {
-    "hue": "200",
-    "init": "KU",
-    "role": "Cross-org technical teammate",
-    "quote": "Your technical knowledge, easy-going personality and dependability, I know that if I reach out to for help with a customer of mine, you'll make yourself available to engage as needed. And likewise, I know that you have no hesitation in reaching out to me when you're seeking my input or opinion on a customer matter.",
-    "name": "Kevin Uy",
-    "title": "Principal Cloud Solution Architect"
-  }
+    accent: 'var(--cool)',
+    init: 'KU',
+    role: 'Cross-org technical teammate',
+    quote: "Your technical knowledge, easy-going personality and dependability, I know that if I reach out to for help with a customer of mine, you'll make yourself available to engage as needed. And likewise, I know that you have no hesitation in reaching out to me when you're seeking my input or opinion on a customer matter.",
+    name: 'Kevin Uy',
+    title: 'Principal Cloud Solution Architect',
+  },
 ];
 ---
 
@@ -179,13 +178,13 @@ const voices = [
         </div>
         <div class="wd-card" data-pitch-executive>
           <h3>I loved sales enough to rebuild the technical depth around it.</h3>
-          <p>A decade of selling and leading, then six years of hands-on cloud and security work. Now I want to carry the security number.</p>
+          <p>A decade of selling and leading, then six years of hands-on cloud and security work. Both halves are sharp and ready for the next high-bar challenge.</p>
           <ol class="wd-story">
             {pitchStory.map((item, i) => (
               <li><span>{pad(i + 1)} &middot; {item.label}</span><strong>{item.title}</strong><p>{item.detail}</p></li>
             ))}
           </ol>
-          <p class="wd-thesis"><span>Thesis</span>Sales judgment, now backed by security depth. <strong>I can connect a customer's security risk to a business case and a deal.</strong></p>
+          <p class="wd-thesis"><span>Thesis</span>Sales taught trust. Ownership taught risk. Teaching taught clarity. Microsoft is where they compound. <strong>I connect security risk to a business case and a deal.</strong></p>
         </div>
         <div class="wd-terminal" data-pitch hidden>
           <header><span>~/career/elevator-pitch.sh</span><button type="button" data-pitch-skip>skip</button></header>
@@ -205,7 +204,7 @@ const voices = [
   <section class="wd-slide is-dark" id="signal-strengths" data-signal-section data-presentation-title="Range" aria-labelledby="signal-strengths-title">
     <header class="wd-head">
       <span class="wd-kicker">{kicker('signal-strengths', 'What I Bring')}</span>
-      <h2 id="signal-strengths-title">I sell security the way a GBB should.</h2>
+      <h2 id="signal-strengths-title">I work where technical depth meets the deal.</h2>
     </header>
     <ul class="wd-grid wd-strengths">
       <li><strong>I make the market with the account team.</strong><span>Pre-sales across U.S. healthcare payors, providers, and life sciences. I shape security opportunities with the seller and build trust with the people who own the budget and the risk.</span></li>
@@ -222,55 +221,6 @@ const voices = [
     </ul>
   </section>
 
-  <section class="wd-slide is-dark" id="signal-impact" data-signal-section data-presentation-title="Journey" aria-labelledby="signal-impact-title">
-    <header class="wd-head">
-      <span class="wd-kicker">{kicker('signal-impact', 'How I Built the Range')}</span>
-      <h2 id="signal-impact-title">Each chapter added something I carry into the next seat.</h2>
-    </header>
-    <div class="wd-journey" data-sphere>
-      <div class="wd-map" role="tablist" aria-label="Career chapters">
-        <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
-          {branchLinks.map((bl) => <path class={`wd-branch is-${bl.kind}`} data-branch-parent={bl.parent} d={bl.d} />)}
-          {linkPaths.map((d, i) => <path class="wd-link" data-link={i} d={d} />)}
-        </svg>
-        {chapters.map((ch, i) => ch.branches.map((b) => (
-          <span class={`wd-leaf is-${b.kind}`} data-branch-parent={i} style={`--x:${b.cx / 10}%;--y:${b.cy / 4.2}%`} aria-hidden="true"><i></i>{b.label}</span>
-        )))}
-        {chapters.map((ch, i) => (
-          <button
-            type="button"
-            role="tab"
-            class:list={['wd-node', i === 0 && 'is-active is-lit']}
-            style={`--x:${ch.cx / 10}%;--y:${ch.cy / 4.2}%`}
-            id={`wd-tab-${ch.id}`}
-            aria-controls={`wd-panel-${ch.id}`}
-            aria-selected={i === 0 ? 'true' : 'false'}
-            data-node-button={i}
-          >
-            <span class="wd-glyph">{ch.glyph}</span>
-            <span class="wd-node-label"><strong>{ch.tag}</strong><em>{ch.era}</em></span>
-          </button>
-        ))}
-      </div>
-      {chapters.map((ch, i) => (
-        <article class="wd-chapter" id={`wd-panel-${ch.id}`} role="tabpanel" aria-labelledby={`wd-tab-${ch.id}`} hidden={i !== 0}>
-          {ch.image && <img class="wd-chapter-img" src={ch.image} alt="" loading="lazy" style={`object-position:${ch.imageFocus || 'center top'}`} />}
-          <div class="wd-chapter-main">
-            <span class="wd-era">{pad(i + 1)} / {pad(chapters.length)} &middot; {ch.era}</span>
-            <h3>{ch.headline}</h3>
-            <p class="wd-carry"><span>Carried forward</span><strong>{ch.ability}</strong> {ch.abilityDetail.replace(/^\+\s*/, '')}</p>
-            <p>{ch.thesis}</p>
-          </div>
-          <div class="wd-chapter-side">
-            <ul class="wd-highlights">{ch.highlights.map((h) => <li>{h}</li>)}</ul>
-            <ul class="wd-chips">{ch.branches.map((b) => <li class={`is-${b.kind}`}><em>{b.kind}</em><strong>{b.label}</strong><span>{b.detail}</span></li>)}</ul>
-          </div>
-        </article>
-      ))}
-      <p class="wd-pattern">Sales taught trust. Ownership taught risk. Teaching taught clarity. Microsoft is where they compound.</p>
-    </div>
-  </section>
-
   <section class="wd-slide is-dark" id="signal-voices" data-signal-section data-presentation-title="Voices" aria-labelledby="signal-voices-title">
     <header class="wd-head">
       <span class="wd-kicker">{kicker('signal-voices', 'Voices Around the Work')}</span>
@@ -279,7 +229,7 @@ const voices = [
     </header>
     <ul class="wd-grid wd-voices">
       {voices.map((v) => (
-        <li style={`--hue:${v.hue}`}>
+        <li style={`--voice-accent:${v.accent}`}>
           <span class="wd-orb" aria-hidden="true">{v.init}</span>
           <span class="wd-voice-role">{v.role}</span>
           <blockquote set:html={v.quote} />
@@ -291,15 +241,14 @@ const voices = [
 
   <section class="wd-slide is-dark wd-ask" id="signal-ask" data-signal-section data-presentation-title="Next" aria-labelledby="signal-ask-title">
     <header class="wd-head">
-      <span class="wd-kicker">{kicker('signal-ask', 'The Next Seat')}</span>
-      <h2 id="signal-ask-title">GBB Security, then sales leadership.</h2>
-      <p>The seat I want is Solution Sales Advisor on the Security GBB. Be the security expert for a region, coach account teams on pipeline and deal shaping, own the C-level relationships, and orchestrate the v-team and partners from discovery through pilot. I've done the technical half of that job for two years. The decade before it was the sales half.</p>
+      <span class="wd-kicker">{kicker('signal-ask', nextSeat.kicker)}</span>
+      <h2 id="signal-ask-title">{nextSeat.headline}</h2>
+      <p>{nextSeat.summary}</p>
     </header>
     <ol class="wd-grid wd-arc" aria-label="Career direction">
-      <li><strong>Now</strong><span>Senior Security SE</span></li>
-      <li><strong>Target seat</strong><span>Solution Sales Advisor, GBB Security</span></li>
-      <li><strong>Proof</strong><span>4 / 4 FY26 buckets &middot; 22 certs &middot; SANS B.P.S.</span></li>
-      <li><strong>Then</strong><span>Sales leadership</span></li>
+      {nextSeat.arc.map((item) => (
+        <li><strong>{item.label}</strong><span>{item.value}</span></li>
+      ))}
     </ol>
     <a class="wd-link-out" href="/career/career-development-plan/">Open the career development plan</a>
   </section>
@@ -429,7 +378,7 @@ const voices = [
   .wd-card, .wd-terminal { display: grid; gap: 0.9rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--white) 5%, transparent); }
   .wd-card[hidden], .wd-terminal[hidden] { display: none; }
   .wd-story { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
-  .wd-story span, .wd-thesis span, .wd-era, .wd-carry span { display: block; color: var(--warm); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+  .wd-story span, .wd-thesis span { display: block; color: var(--warm); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
   .wd-story p { font-size: 0.86rem; line-height: 1.45; }
   .wd-thesis { padding: 0.7rem 0.9rem; border-left: 3px solid var(--warm); background: color-mix(in srgb, var(--white) 4%, transparent); }
   .wd-thesis strong { color: var(--on-dark); }
@@ -456,67 +405,10 @@ const voices = [
   .wd-recognized strong { font-size: 0.92rem; line-height: 1.25; }
   .wd-recognized span { font-size: 0.78rem; color: var(--on-dark-muted); }
 
-  /* Journey: reserve the viewport for the chapter, not the navigation map. */
-  #signal-impact { --gap: clamp(0.75rem, 1.4cqi, 1rem); padding-inline: clamp(1.25rem, 3cqi, 2rem); padding-top: clamp(1.25rem, 3cqi, 2rem); }
-  #signal-impact .wd-head { max-width: none; gap: 0.5rem; }
-  #signal-impact h2 { font-size: clamp(1.75rem, 3.5cqi, 2.5rem); }
-  #signal-impact .wd-map { max-height: 9rem; }
-  #signal-impact .wd-glyph { width: clamp(2.4rem, 5cqi, 3rem); }
-  #signal-impact .wd-chapter { padding: 1rem; font-size: 0.9375rem; }
-  #signal-impact .wd-chapter h3 { font-size: clamp(1.2rem, 2cqi, 1.4rem); }
-  #signal-impact .wd-chapter p { line-height: 1.45; }
-  #signal-impact .wd-chapter-main, #signal-impact .wd-chapter-side { gap: 0.6rem; }
-  @container wd (min-width: 60rem) {
-    #signal-impact .wd-chapter { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr) minmax(0, 1.15fr); }
-    #signal-impact .wd-chapter:not(:has(.wd-chapter-img)) { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.15fr); }
-    #signal-impact .wd-chapter-img { max-height: 13rem; }
-  }
-  .wd-journey { display: grid; gap: var(--gap); }
-  .wd-map { position: relative; aspect-ratio: 1000 / 420; max-height: 18rem; width: 100%; border-radius: var(--radius); background: color-mix(in srgb, var(--white) 3%, transparent); }
-  .wd-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .wd-link, .wd-branch { fill: none; stroke: color-mix(in srgb, var(--white) 18%, transparent); stroke-width: 2; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke; transition: stroke 0.4s; }
-  .wd-link.is-lit { stroke: var(--warm); }
-  .wd-branch.is-lit { stroke: var(--cool); }
-  .wd-node, .wd-leaf { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; }
-  .wd-node { display: grid; justify-items: center; gap: 0.3rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-  .wd-glyph {
-    display: grid; place-items: center; width: clamp(2.4rem, 7cqi, 4rem); aspect-ratio: 1; border-radius: 50%;
-    border: 2px solid color-mix(in srgb, var(--white) 30%, transparent); background: var(--night); font: 700 clamp(0.9rem, 2cqi, 1.2rem) 'Lora', serif; transition: 0.3s;
-  }
-  .wd-node.is-lit .wd-glyph { border-color: var(--warm); color: var(--warm); }
-  .wd-node.is-active .wd-glyph { background: var(--hi); border-color: var(--hi); color: var(--on-dark); box-shadow: 0 0 0 0.4rem color-mix(in srgb, var(--hi) 30%, transparent); }
-  .wd-node-label { display: grid; font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-  .wd-node-label em { font-style: normal; color: var(--warm); }
-  .wd-leaf { display: grid; justify-items: center; gap: 0.2rem; max-width: 7rem; font-size: 0.6rem; letter-spacing: 0.08em; text-align: center; text-transform: uppercase; opacity: 0.35; transition: opacity 0.4s; }
-  .wd-leaf i { width: 0.6rem; aspect-ratio: 1; border-radius: 50%; background: var(--cool); }
-  .wd-leaf.is-career i { background: var(--warm); }
-  .wd-leaf.is-lit { opacity: 1; }
-  .wd-chapter {
-    display: grid; gap: var(--gap); align-items: start; padding: clamp(1rem, 2.5cqi, 1.5rem);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--white) 4%, transparent);
-    animation: wd-rise 0.45s ease both;
-  }
-  .wd-chapter[hidden] { display: none; }
-  .wd-chapter-img { width: 100%; max-height: 18rem; aspect-ratio: 3 / 4; object-fit: cover; border-radius: calc(var(--radius) * 0.6); }
-  .wd-chapter-main, .wd-chapter-side { display: grid; gap: 0.8rem; align-content: start; }
-  .wd-chapter h3 { font-family: 'Lora', serif; }
-  .wd-carry { padding: 0.6rem 0.8rem; border-left: 3px solid var(--hi); background: color-mix(in srgb, var(--white) 4%, transparent); }
-  .wd-carry strong { color: var(--on-dark); }
-  .wd-highlights { display: grid; gap: 0.5rem; }
-  .wd-highlights li { padding-left: 1rem; border-left: 2px solid var(--warm); line-height: 1.45; }
-  .wd-chips { display: grid; gap: 0.5rem; }
-  .wd-chips li { display: grid; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-left: 3px solid var(--cool); border-radius: 0.4rem; font-size: 0.85rem; }
-  .wd-chips li.is-career { border-left-color: var(--warm); }
-  .wd-chips em { font-style: normal; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cool); }
-  .wd-chips span { opacity: 0.7; }
-  .wd-pattern { font-style: italic; text-align: center; }
-  @keyframes wd-rise { from { opacity: 0; translate: 0 0.6rem; } }
-
   /* Voices, ask */
   .wd-voices { --min: 17rem; }
-  .wd-voices li { border-top: 3px solid hsl(var(--hue) 70% 60%); background: color-mix(in srgb, var(--white) 4%, transparent); }
-  .wd-orb { display: grid; place-items: center; width: 2.6rem; aspect-ratio: 1; border-radius: 50%; background: hsl(var(--hue) 60% 55% / 0.2); color: hsl(var(--hue) 80% 72%); font-weight: 800; }
+  .wd-voices li { border-top: 3px solid var(--voice-accent); background: color-mix(in srgb, var(--white) 4%, transparent); }
+  .wd-orb { display: grid; place-items: center; width: 2.6rem; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--voice-accent) 20%, transparent); color: var(--voice-accent); font-weight: 800; }
   .wd-voice-role { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
   .wd-voices blockquote { line-height: 1.55; font-size: 0.95rem; }
   .wd-voices cite { display: grid; font-style: normal; font-size: 0.85rem; opacity: 0.75; }
@@ -526,11 +418,10 @@ const voices = [
   .wd-arc strong { color: var(--warm); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
   .wd-arc span { font-size: 1.05rem; font-weight: 700; opacity: 1 !important; }
   .wd-link-out { justify-self: start; color: var(--warm); font-weight: 800; }
+  @keyframes wd-rise { from { opacity: 0; translate: 0 0.6rem; } }
 
-  /* Narrow slides: show only the active chapter label so the map stays legible. */
+  /* Narrow slides */
   @container (max-width: 40rem) {
-    .wd-leaf, .wd-node-label { display: none; }
-    .wd-node.is-active .wd-node-label { display: grid; position: absolute; top: 100%; margin-top: 0.3rem; width: max-content; max-width: 7rem; white-space: normal; text-align: center; text-wrap: balance; }
     .wd-collage { grid-template-columns: repeat(2, 1fr); }
   }
 
