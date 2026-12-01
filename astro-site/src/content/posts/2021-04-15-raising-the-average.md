@@ -1,5 +1,6 @@
 ---
 title:  "Raising the Average"
+date: 2021-04-15
 layout: post
 categories: [business]
 tags: [career, leadership]

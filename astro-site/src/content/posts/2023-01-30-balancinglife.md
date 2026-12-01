@@ -1,5 +1,6 @@
 ---
 title:  "Balancing Work, Education, and Personal Life: A Time Blocking Schedule"
+date: 2023-01-30
 layout: post
 categories: [life]
 tags: [personal, productivity, career]

@@ -10,6 +10,7 @@
     "build": "astro build",
     "test": "node --import tsx --test tests/*.test.mjs",
     "check": "npm run build && npm test",
+    "smoke": "node scripts/smoke-check.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "audit:deck": "node scripts/deck-audit.mjs",
@@ -27,7 +28,7 @@
     "gray-matter": "^4.0.3",
     "leaflet": "^1.9.4",
     "marked": "^17.0.4",
-    "sharp": "^0.35.4"
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.21",

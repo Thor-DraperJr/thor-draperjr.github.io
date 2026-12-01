@@ -1,5 +1,6 @@
 ---
 title: "Should Cybersecurity Certificates Shape Your Salary Expectations?"
+date: 2024-06-23
 layout: post
 categories: [tech]
 tags: [technical, cybersecurity, career]

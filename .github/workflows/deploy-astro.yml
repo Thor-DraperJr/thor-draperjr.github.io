@@ -37,6 +37,14 @@ jobs:
         working-directory: astro-site
         run: npm run check
 
+      - name: Install Playwright Chromium for smoke check
+        working-directory: astro-site
+        run: npx playwright install --with-deps chromium
+
+      - name: Run full-site Playwright smoke check
+        working-directory: astro-site
+        run: npm run smoke
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

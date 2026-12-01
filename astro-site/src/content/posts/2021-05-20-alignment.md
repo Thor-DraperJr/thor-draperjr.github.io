@@ -1,5 +1,6 @@
 ---
 title:  "Alignment"
+date: 2021-05-20
 layout: post
 categories: [business]
 tags: [career, productivity]

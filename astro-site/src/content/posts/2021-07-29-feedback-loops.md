@@ -1,5 +1,6 @@
 ---
 title:  "How to choose your cybersecurity career with Feedback Loops"
+date: 2021-07-29
 layout: post
 categories: [tech]
 tags: [technical, cybersecurity, career]

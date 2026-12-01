@@ -1,5 +1,6 @@
 ---
 title:  "Twitter to Power BI"
+date: 2021-08-19
 categories: [tech]
 tags: [technical, cloud, productivity]
 excerpt: "A build log for pulling my tweets through Azure Logic Apps into Power BI, so I could see whether I was spending my time well or just spending it."
@@ -45,7 +46,7 @@ In the Azure Portal, search for **SQL databases** and select **Create**.
 
 The creation wizard spans six tabs: Basics, Networking, Security, Additional settings, Tags, and Review + create.
 
-```azure cli
+```bash
 _Basics_
 **Project details**
 Subscription: Azure subscription 1
@@ -107,7 +108,7 @@ Search for **Logic Apps** in the Azure Portal and select **Create**.
 
 Choosing the **Consumption** plan reduces the creation form from five tabs down to three: Basics, Tags, and Review + create.
 
-```azure cli
+```bash
 _Basics_
 **Project details**
 Subscription: Azure subscription 1
@@ -134,14 +135,14 @@ Select the [When a new tweet is posted](https://docs.microsoft.com/en-us/connect
 
 Configure the trigger to poll once per hour for your handle and hashtags:
 
-```azure
+```bash
 Search text: from:@Thor_DraperJr, #TimeSpent OR #TimeWellSpent
 How often do you want to check for items? 1 | Hour
 ```
 
 Next, add the SQL Server [Insert row (V2)](https://docs.microsoft.com/en-us/connectors/sql/#insert-row-(v2)) action and map the dynamic tweet fields to your two columns:
 
-```azure
+```bash
 Insert row (V2)
 Server name: Use connection settings (thordraperjr-sql-server-01.database.windows.net)
 Database name: Use connection settings (sql-01)

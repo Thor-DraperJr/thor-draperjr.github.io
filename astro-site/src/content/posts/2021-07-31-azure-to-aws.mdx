@@ -1,5 +1,6 @@
 ---
 title:  "Azure-to-AWS"
+date: 2021-07-31
 categories: [tech]
 tags: [technical, cloud]
 excerpt: "A full walkthrough for connecting an Azure vNet to an AWS VPC from scratch, jumping between both consoles, with every resource and doc link at the bottom."
@@ -32,7 +33,7 @@ Search for and select `Virtual network gateway`, then select **Create**.
 
 ![Blank Virtual network gateway configuration form](/assets/images/posts/2021-07-31-azure-to-aws/2-blank-vng.png)
 
-```azure cli
+```bash
 Subscription: [YOUR-SUBSCRIPTION]
 
 Resource Group: [YOUR-RESOURCEGROUP]
@@ -83,7 +84,7 @@ Search for and select `VPC`, then press **Launch VPC Wizard**.
 
 Walk through the four wizard steps to launch a VPC with a private subnet and hardware VPN access, supplying the Azure VNG Public IP in Step 3:
 
-```aws cli
+```bash
 Step 1: Select a VPC Configuration
 - Select the fourth option: VPC with a Private Subnet Only and Hardware VPN Access
 
@@ -124,7 +125,7 @@ Once the wizard finishes, stay on the VPC page and open **VIRTUAL PRIVATE NETWOR
 
 Right-click the new VPN Connection and select **Modify VPN Tunnel Options**:
 
-```aws cli
+```bash
 - Select Tunnel 1
   * Inside IPv4 CIDR: 169.254.21.0/30
 
@@ -137,7 +138,7 @@ Azure requires custom APIPA BGP addresses in `169.254.21.*` or `169.254.22.*`, w
 
 Back on the Site-to-Site VPN Connection page, select **Download Configuration** with these options:
 
-```aws cli
+```bash
 + Vendor: Generic
 
 + Platform: Generic
@@ -147,7 +148,7 @@ Back on the Site-to-Site VPN Connection page, select **Download Configuration** 
 
 Record these values from the downloaded `.txt` file before returning to Azure:
 
-```aws cli
+```bash
 For IPSec Tunnel #1
 
 +(Line 36) Pre-Shared Key : GENERATED-BY-AMAZON
@@ -189,7 +190,7 @@ Return to the [Azure Portal](https://portal.azure.com), search for `Local networ
 
 Populate the Local Network Gateway using Interface #1 from your AWS config file:
 
-```aws cli
+```bash
 * Name: Aws-Tunnel-1
 * Endpoint: IP address
 * IP address: OUTSIDE-VPG-IP<---found in the config file [Interface #1]
@@ -205,7 +206,7 @@ Next, open `Virtual network gateways`, go to **Settings > Configuration**, and e
 
 ![Configure BGP settings on Azure Virtual Network Gateway](/assets/images/posts/2021-07-31-azure-to-aws/8-vng-bgp.png)
 
-```aws cli
+```bash
 Add the Autonomous system number (ASN): 65000 <--- found in the config file [Customer Gateway ASN]
 
 * Custom Azure APIPA BGP IP address: 169.254.21.2 <--- the next available IP in the /30 in Azure

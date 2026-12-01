@@ -1,0 +1,521 @@
+/* ── Article grid ─────────────────────────────────
+   One grid, named columns. Text sits on the reading measure; figures opt
+   into feature / wide / full. The side "aside" column holds the field index. */
+.article-grid {
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --measure: 42rem;
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr)
+    [wide-start] minmax(0, 8rem)
+    [feature-start] minmax(0, 4rem)
+    [text-start] min(var(--measure), 100% - var(--gutter) * 2) [text-end]
+    minmax(0, 4rem) [feature-end aside-start]
+    minmax(0, 8rem) [aside-end wide-end]
+    minmax(var(--gutter), 1fr) [full-end];
+  padding-bottom: 2rem;
+}
+
+.article-grid > *,
+.article-body > * {
+  grid-column: text;
+}
+
+.article-body {
+  grid-column: full;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.article-body > .article-figure { margin-block: 2.5rem; min-width: 0; }
+.article-body > .article-figure[data-size='text'] { grid-column: text; }
+.article-body > .article-figure[data-size='feature'] { grid-column: feature; }
+.article-body > .article-figure[data-size='wide'] { grid-column: wide; }
+.article-body > .article-figure[data-size='full'] { grid-column: full; padding-inline: var(--gutter); }
+
+/* Legacy self-centering breakouts inside figures: the grid owns width now. */
+.article-figure :is(.m365-breakout, .zta-breakout) {
+  position: static;
+  left: auto;
+  width: auto;
+  transform: none;
+  margin: 0;
+}
+
+.article-body > pre,
+.article-body > table {
+  grid-column: feature;
+}
+
+@media (max-width: 1180px) {
+  .article-body > .reading-map { display: none; }
+}
+
+.post-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.post-hero-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.72rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.24s var(--motion-ease), border-color 0.24s var(--motion-ease), background 0.24s var(--motion-ease);
+}
+
+.post-hero-action:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  background: color-mix(in srgb, var(--accent) 17%, transparent);
+}
+
+.post-heading {
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+}
+
+.prose {
+  font-size: 1.02rem;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  margin: 2rem 0 0.75rem;
+  font-family: 'Lora', serif;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.prose h2 {
+  font-size: 2.1rem;
+}
+
+.prose h2 .decepticon-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.prose h2 img[src$="/decepticon-emblem.svg"] {
+  display: block;
+  width: 2.25rem;
+  height: auto;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--violet) 28%, transparent));
+}
+
+.prose h3 {
+  font-size: 1.55rem;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre,
+.prose table {
+  margin: 0 0 1.2rem;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25rem;
+}
+
+.prose li+li {
+  margin-top: 0.5rem;
+}
+
+.prose a {
+  color: var(--accent);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2rem 0;
+}
+
+.prose code {
+  padding: 0.18rem 0.45rem;
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--ink-code) 8%, transparent);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.92em;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+}
+
+.prose pre code {
+  padding: 0;
+  background: transparent;
+  color: var(--code-ink);
+}
+
+.prose blockquote {
+  padding-left: 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--ink-soft);
+}
+
+.post-pagination {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.post-pagination a {
+  display: block;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--white) 72%, transparent);
+  text-decoration: none;
+}
+
+.post-pagination span {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.empty-state {
+  padding: 2rem;
+  text-align: center;
+}
+
+.certifications-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.certifications-grid details {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+  padding: 0;
+  overflow: hidden;
+}
+
+.certifications-grid summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.certifications-grid summary::-webkit-details-marker {
+  display: none;
+}
+
+.certifications-grid summary::after {
+  content: '+';
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+  transition: transform 0.2s ease;
+}
+
+.certifications-grid details[open] summary::after {
+  content: '-';
+}
+
+.certifications-grid summary h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cert-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.certifications-grid ul {
+  margin: 0;
+  padding: 0 1rem 0.85rem;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.certifications-grid li {
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+@media (max-width: 860px) {
+  .site-header-inner,
+  .site-nav {
+    flex-wrap: wrap;
+  }
+
+  .js .nav-toggle {
+    display: flex;
+  }
+
+  .js .site-nav {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .js .site-nav.is-open {
+    display: flex;
+  }
+}
+
+@media (max-width: 960px) {
+
+  .home-grid,
+  .home-post-grid,
+  .archive-index-shell,
+  .section-header,
+  .note-grid,
+  .post-pagination {
+    grid-template-columns: 1fr;
+  }
+
+  .home-headline {
+    max-width: none;
+  }
+
+  .home-stage {
+    padding-top: 2rem;
+  }
+
+  .home-signal-grid {
+    min-height: 0;
+  }
+
+  .home-signal-grid::before {
+    right: 0;
+  }
+
+  .home-writing-section::before {
+    display: none;
+  }
+
+  .archive-index-rail {
+    position: static;
+  }
+
+  .archive-year-nav {
+    grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .archive-year-link {
+    padding: 0.75rem 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--white) 68%, transparent);
+  }
+}
+
+@media (max-width: 720px) {
+
+  .home-stage {
+    padding: 1.25rem 0 1.35rem;
+  }
+
+  .home-signal-grid {
+    gap: 0.8rem;
+  }
+
+  .home-stage .home-headline {
+    font-size: clamp(2.6rem, 11vw, 3.05rem);
+    line-height: 0.95;
+  }
+
+  .home-stage .home-copy {
+    font-size: 0.9rem;
+    line-height: 1.58;
+  }
+
+  .home-stage .button-row {
+    gap: 0.55rem;
+  }
+
+  .home-stage .button,
+  .home-stage .button-ghost {
+    min-height: 2.55rem;
+    padding: 0.64rem 1rem;
+  }
+
+  .home-latest-card {
+    padding: 0.95rem;
+    border-radius: 18px;
+  }
+
+  .home-latest-card .eyebrow {
+    margin-bottom: 0.45rem;
+    font-size: 0.66rem;
+  }
+
+  .home-latest-card .feature-panel-title {
+    margin-bottom: 0.55rem;
+    font-size: clamp(1.18rem, 5.6vw, 1.38rem);
+    line-height: 1.02;
+  }
+
+  .home-latest-card .card-copy {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-bottom: 0.7rem;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .home-latest-card .meta-row {
+    gap: 0.65rem;
+    font-size: 0.7rem;
+  }
+
+  .page-stage-shell-immersive {
+    margin-top: calc(-1 * var(--page-stage-offset, 2rem));
+    padding-top: clamp(1.35rem, 8vw, 2rem);
+    padding-bottom: 0.85rem;
+  }
+
+  .page-stage-shell-immersive::before {
+    height: clamp(29rem, 118vw, 35rem);
+  }
+
+  .page-stage-shell-immersive::after {
+    top: clamp(30rem, 122vw, 35rem);
+    height: clamp(2rem, 8vw, 3rem);
+  }
+
+  .page-stage-shell-immersive .hero-dark {
+    padding-bottom: clamp(3.8rem, 14vw, 4.8rem);
+  }
+
+  .page-stage-shell-immersive .hero-dark-name {
+    font-size: clamp(2.7rem, 13vw, 3.25rem);
+  }
+
+  .page-stage-shell-immersive .hero-dark-role,
+  .page-stage-shell-immersive .ab-hero-note,
+  .page-stage-shell-immersive .ab-hero-scope {
+    font-size: 0.9rem;
+    line-height: 1.48;
+  }
+
+  .brand-tagline {
+    display: none;
+  }
+
+  .js .nav-toggle {
+    display: flex;
+  }
+
+  .js .site-nav {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .js .site-nav.is-open {
+    display: flex;
+  }
+
+  .site-header-inner {
+    flex-wrap: wrap;
+  }
+
+  .site-header-inner {
+    flex-direction: row;
+    align-items: center;
+    padding: 1rem 0;
+  }
+
+  .site-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .footer-links {
+    justify-content: flex-start;
+  }
+
+  .site-nav,
+  .button-row {
+    width: 100%;
+  }
+
+  .button,
+  .button-ghost {
+    width: 100%;
+  }
+
+  .feature-panel,
+  .panel {
+    padding: 1.15rem;
+    border-radius: 20px;
+  }
+
+  .archive-year-header,
+  .archive-record {
+    grid-template-columns: 1fr;
+  }
+
+  .archive-year-header {
+    gap: 0.35rem;
+  }
+
+  .archive-record-link {
+    align-self: start;
+  }
+}
+

@@ -33,7 +33,7 @@ Security and AI from an operator's point of view. Not what a model can do on a b
 
 I also write in public about my own career on purpose. The performance narrative, the development plan, the resume rewrite, the things that did not work. Publishing the process is how I keep myself honest about it, and it seems to be useful to people making similar moves.
 
-The site is where I keep my [resume](/resume/) current and where my [Walking Deck](/career/walking-deck/present/) lives.
+The site is where I keep my [resume](/resume/) current and where my [Walking Deck](/career/walking-deck/) lives.
 
 ---
 

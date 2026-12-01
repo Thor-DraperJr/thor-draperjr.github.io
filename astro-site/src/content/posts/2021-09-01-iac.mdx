@@ -1,5 +1,6 @@
 ---
 title:  "Infrastructure as Code"
+date: 2021-09-01
 categories: [tech]
 tags: [technical, cloud]
 excerpt: "Infrastructure as Code is going to matter more over time, so I used some downtime to learn it properly. This is the walkthrough from definition to a working deployment."
@@ -180,7 +181,7 @@ Connecting GitHub Actions to Azure via a scoped service principal lets every com
 
 Open Azure Cloud Shell in the portal and create a service principal with **Contributor** permissions scoped strictly to your `pipeline` resource group:
 
-```azure cli
+```bash
 projectName="GitHubActionPipeline"
 location="eastus"
 resourceGroupName="pipeline"

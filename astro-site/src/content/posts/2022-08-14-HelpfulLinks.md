@@ -1,5 +1,6 @@
 ---
 title:  "Helpful Links"
+date: 2022-08-14
 layout: post
 categories: [tech]
 tags: [technical, cybersecurity, productivity]

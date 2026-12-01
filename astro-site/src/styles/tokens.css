@@ -1,0 +1,210 @@
+:root {
+  /* Canonical Palette — Traditional Japanese Colors (Paper-First):
+     Kon #0F2540 · Ai #2B5F75 · Shironeri #FCFAF2 · Sumi #1C1C1C · Hanada #006284 ·
+     Mizu #A5DEE4 · Shu #CC543A · Ginnezumi #91989F.
+     Paper surfaces use Shironeri + Sumi + Hanada + Shu; dark stages use Kon + Ai + Mizu + Shu.
+     Every raw palette color on the site lives here. */
+  --jp-kon: #0f2540;
+  --jp-kon-deep: #0b1b30;
+  --jp-ai: #2b5f75;
+  --jp-ai-deep: #1d4557;
+  --jp-shironeri: #fcfaf2;
+  --jp-shironeri-warm: #f7f3e6;
+  --jp-shironeri-sand: #eae3d2;
+  --jp-sumi: #1c1c1c;
+  --jp-sumi-soft: #434343;
+  --jp-hanada: #006284;
+  --jp-hanada-strong: #004b66;
+  --jp-mizu: #a5dee4;
+  --jp-shu: #cc543a;
+  --jp-ginnezumi: #91989f;
+  --jp-ginnezumi-ink: #5a626a;
+  --white: #ffffff;
+  --black: #000000;
+  --shadow-ink: var(--jp-kon);
+  --shadow-deep: var(--jp-kon-deep);
+  --accent-glow: var(--jp-mizu);
+  --stage-deep: var(--jp-kon-deep);
+  --ink-code: var(--jp-sumi);
+  --paper-haze: #f4efe0;
+  --signal-yellow: var(--jp-shironeri-warm);
+  --paper-sand: var(--jp-shironeri-sand);
+  --stage-night: var(--jp-kon);
+  --paper-soft: #faf7ee;
+  --violet: #5b4b8a;
+  --code-bg: var(--jp-kon);
+  --code-ink: var(--jp-shironeri);
+  --paper-cool: #f1f6f7;
+  --viz-blue: var(--jp-hanada);
+  --viz-amber: var(--jp-shu);
+  --viz-teal: var(--jp-ai);
+  --viz-night: var(--jp-kon);
+  --viz-teal-deep: var(--jp-ai-deep);
+  --viz-night-2: var(--jp-kon-deep);
+  --viz-night-3: #173554;
+  --viz-navy: var(--jp-ai);
+  --viz-navy-2: var(--jp-ai-deep);
+  --viz-mist: #eef6f7;
+  --viz-sky: var(--jp-mizu);
+  --paper-bright: #fffdf4;
+  --viz-red: var(--jp-shu);
+  --viz-slate: var(--jp-ginnezumi);
+  --paper: var(--jp-shironeri);
+  --paper-warm: var(--jp-shironeri-warm);
+  --paper-deep: var(--jp-shironeri-sand);
+  --bg: var(--paper-warm);
+  --bg-soft: color-mix(in srgb, var(--paper) 88%, transparent);
+  --bg-strong: var(--white);
+  --ink: var(--jp-sumi);
+  --ink-depth: var(--jp-kon);
+  --ink-soft: var(--jp-sumi-soft);
+  --ink-muted: var(--jp-ginnezumi-ink);
+  --line: color-mix(in srgb, var(--jp-kon) 12%, transparent);
+  --accent: var(--jp-hanada);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-strong: var(--jp-hanada-strong);
+  --accent-bright: var(--jp-mizu);
+  --hi: var(--jp-shu);
+  --signal: var(--accent);
+  --signal-soft: var(--accent-soft);
+  --signal-glow: color-mix(in srgb, var(--accent-bright) 34%, transparent);
+  --signal-gold: var(--jp-shu);
+  --signal-periwinkle: var(--jp-mizu);
+  --signal-mint: #d9eff2;
+  --depth-gold-soft: color-mix(in srgb, var(--jp-shu) 10%, transparent);
+  --depth-periwinkle-soft: color-mix(in srgb, var(--jp-mizu) 16%, transparent);
+  --depth-mint-soft: color-mix(in srgb, var(--jp-mizu) 22%, transparent);
+  --depth-cyan-soft: color-mix(in srgb, var(--jp-mizu) 18%, transparent);
+  --blue-black: var(--jp-kon);
+  --stage-mid: var(--jp-ai);
+  --shadow: 0 24px 70px color-mix(in srgb, var(--shadow-ink) 6%, transparent);
+  --shadow-lift: 0 28px 72px color-mix(in srgb, var(--shadow-deep) 10%, transparent);
+  --shadow-depth: 0 36px 90px color-mix(in srgb, var(--shadow-deep) 18%, transparent);
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+  --max-content: 76rem;
+  --max-prose: 48rem;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-emphasis: cubic-bezier(0.19, 1, 0.22, 1);
+  --motion-fast: 180ms;
+  --motion-base: 520ms;
+  --motion-duration: 680ms;
+  --motion-slow: 920ms;
+  --motion-stagger: 86ms;
+  --motion-depth-y: 28px;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+.site-footer {
+  view-transition-name: site-footer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  font-family: 'Manrope', sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 18% -8%, color-mix(in srgb, var(--signal-gold) 8%, transparent), transparent 34%),
+    radial-gradient(circle at 88% 6%, var(--depth-cyan-soft), transparent 28%),
+    radial-gradient(circle at 48% 44%, color-mix(in srgb, var(--ink) 3.5%, transparent), transparent 42%),
+    linear-gradient(180deg, var(--paper) 0%, var(--paper-warm) 44%, var(--paper-deep) 100%);
+}
+
+@supports not (overflow: clip) {
+
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 34%, transparent) 0%, color-mix(in srgb, var(--paper) 0%, transparent) 24%, color-mix(in srgb, var(--signal-gold) 4.5%, transparent) 72%, color-mix(in srgb, var(--blue-black) 3.5%, transparent) 100%);
+  opacity: 0.86;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 10010;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  background: var(--ink-depth);
+  color: white;
+  font-weight: 800;
+  text-decoration: none;
+  transform: translateY(-180%);
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.button:focus-visible,
+.button-ghost:focus-visible {
+  outline-offset: 4px;
+}
+
+
+img {
+  max-width: 100%;
+}
+
+.site-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-container {
+  width: min(100% - 2rem, var(--max-prose));
+  margin: 0 auto;
+}
+
+.shell-container-wide {
+  width: min(100% - 2rem, var(--max-content));
+}
+
