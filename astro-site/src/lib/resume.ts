@@ -4,6 +4,7 @@ export interface ResumeEra {
     title: string;
     org: string;
     bullets: string[];
+    recognition?: string[];
     skills: string[];
 }
 
@@ -32,9 +33,10 @@ export interface SpeakingEngagement {
 
 export const summary = {
     name: "Thor G. Draper Jr",
-    positioning: "Sales and Security Leader | Enterprise Solution Selling | Cloud, AI, and Cybersecurity",
-    headline: "Senior Security Solution Engineer at Microsoft combining sales, business operations, and people leadership with hands-on cloud and cybersecurity experience.",
-    sub: "Led a 40-plus-person branch with P&L responsibility, owned and sold a business, and sold payroll and technology solutions. Built technical depth deliberately to connect commercial judgment with credible security architecture. Now guides healthcare and life sciences organizations through security decisions in a pre-sales role.",
+    positioning: "Enterprise Sales & Security Leader | Healthcare & Life Sciences (HCLS) | Cloud, AI Governance & Cybersecurity",
+    location: "Charlotte, NC",
+    headline: "Senior Security Solution Engineer at Microsoft pairing a decade of direct sales, P&L branch leadership (40+ staff), and business ownership with six years of hands-on cloud, cybersecurity, and AI governance execution.",
+    sub: "Guides U.S. healthcare and life sciences (HCLS) executives through complex security, regulatory, and AI adoption decisions, combining technical credibility with commercial discovery and business-case rigor.",
     contact: {
         email: "thordraper2@outlook.com",
         linkedin: "https://www.linkedin.com/in/thor-draperjr/",
@@ -61,11 +63,17 @@ export const timeline: ResumeEra[] = [
         title: "Sr. Security Solution Engineer",
         org: "Microsoft Corporation",
         bullets: [
-            "Provide pre-sales technical guidance for identity, threat protection, data security, and cloud security across U.S. healthcare payors, providers, and life sciences organizations.",
-            "Lead discovery and architecture discussions that connect business priorities, security requirements, and technical constraints to practical solution paths.",
-            "Coordinate customers, partners, sales teams, and technical specialists around security evaluations, deployment readiness, and customer adoption.",
+            "Own the technical win across named U.S. health systems and MedTech accounts in an enterprise U.S. HLS security pod, exceeding all four FY26 revenue buckets (100% attainment).",
+            "Led technical work behind recent M365 E5/E7 wins (including an 8-figure-TCV M365 E5 step-up, 7-figure identity governance motion, and mid-6-figure Defender Experts expansion) and serve as technical lead across active E7, Purview, and competitive takeout pipeline.",
+            "Run CISO and architecture deep dives that prove out AI governance and Zero Trust directly in customer tenants, displacing incumbent point solutions and turning compliance blockers into production deployments.",
+            "Orchestrate account teams, partners, specialists, and engineering through complex multi-stakeholder evaluations to accelerate enterprise HCLS deals from executive discovery to close.",
         ],
-        skills: ["Consultative Discovery", "Pre-Sales Solution Architecture", "Healthcare & Life Sciences", "Security Strategy", "Cross-Functional Orchestration"],
+        recognition: [
+            "Living Our Culture (FY26 Q3)",
+            "Sales Excellence Momentum Program, Enterprise Sales Ready (FY26 H2)",
+            "Microsoft Hackathon 2025 Challenge Winner",
+        ],
+        skills: ["Enterprise HCLS", "CISO & Architecture Deep Dives", "AI Governance & Zero Trust", "M365 E5/E7 & Purview", "Multi-Stakeholder Orchestration"],
     },
     {
         id: "azure",
@@ -73,9 +81,9 @@ export const timeline: ResumeEra[] = [
         title: "Azure Network Support Engineer, Azure Rapid Response",
         org: "Microsoft Corporation",
         bullets: [
-            "Supported critical incidents and service-request backlogs across 18 Azure IaaS technologies, helping customers restore service and understand complex infrastructure failures.",
-            "Served as team lead for proactive Azure architecture and security posture reviews, coordinating technical work across teams and guiding customer decisions on findings and next steps.",
-            "Applied Microsoft Sentinel and Log Analytics to infrastructure investigation, security review, and operational decision support.",
+            "Resolved critical enterprise incidents and escalations across 18 Azure IaaS technologies, restoring mission-critical workloads and translating complex root causes for executive and technical stakeholders.",
+            "Served as team lead for proactive Azure architecture and security posture reviews, coordinating cross-functional engineers and guiding enterprise customers through remediation roadmaps.",
+            "Applied Microsoft Sentinel and Log Analytics to infrastructure investigations, security reviews, and operational decision support.",
         ],
         skills: ["Azure IaaS", "Critical Incident Response", "Architecture Reviews", "Security Posture Reviews", "Technical Team Leadership"],
     },
@@ -85,8 +93,7 @@ export const timeline: ResumeEra[] = [
         title: "Cybersecurity Instructor, Adjunct",
         org: "Trilogy Education",
         bullets: [
-            "Taught Windows and Linux administration, ethical hacking, and SIEM operations through hands-on labs and practical scenarios for career-changing professionals.",
-            "Earned the highest Net Promoter Score in the 2020 cohort while turning complex technical subjects into clear, usable instruction.",
+            "Taught Windows/Linux administration, ethical hacking, and SIEM operations through hands-on labs; earned the highest Net Promoter Score in the 2020 cohort by making complex technical topics actionable.",
         ],
         skills: ["Technical Instruction", "Technical-to-Business Translation", "Curriculum Design", "SIEM", "Mentorship"],
     },
@@ -96,9 +103,7 @@ export const timeline: ResumeEra[] = [
         title: "Information Systems Engineer",
         org: "Biz Technology Solutions",
         bullets: [
-            "Led client discovery for network and cloud migration work across healthcare, real estate, and other industries.",
-            "Conducted network audits that identified technology gaps, established priorities, and secured follow-up customer conversations.",
-            "Supported cloud migrations, technical escalations, and PowerShell-based diagnosis of synchronization and profile issues.",
+            "Led client discovery and network audits across healthcare, real estate, and commercial accounts, identifying infrastructure gaps that generated follow-on cloud migration engagements.",
         ],
         skills: ["Client Discovery", "Network Assessment", "Cloud Migration", "Opportunity Development", "PowerShell"],
     },
@@ -108,10 +113,19 @@ export const timeline: ResumeEra[] = [
         title: "Network Administrator",
         org: "Nucentric Solutions",
         bullets: [
-            "Built and supported ESXi and Hyper-V environments and automated repetitive administration with PowerShell.",
-            "Combined customer support, infrastructure operations, and independent lab work to build practical cloud and virtualization depth.",
+            "Built and supported ESXi and Hyper-V environments and automated routine systems administration using PowerShell.",
         ],
         skills: ["Infrastructure Operations", "Virtualization", "PowerShell Automation", "Customer Support", "Technical Troubleshooting"],
+    },
+    {
+        id: "g-net",
+        years: "Jul 2019 - Jan 2020",
+        title: "Technical Account Manager",
+        org: "G-Net Solutions",
+        bullets: [
+            "Prospected and developed enterprise technology opportunities across North Carolina, South Carolina, and Virginia as a value-added reseller.",
+        ],
+        skills: ["Full-Cycle Solution Selling", "Prospecting", "Territory Development", "Technical Consulting", "Deployment Guidance"],
     },
     {
         id: "stay-fit",
@@ -119,8 +133,7 @@ export const timeline: ResumeEra[] = [
         title: "Owner and Operator",
         org: "Stay Fit CLT",
         bullets: [
-            "Founded and operated a Charlotte fitness business, with responsibility for customer acquisition, daily operations, service delivery, and business performance.",
-            "Managed the business through its sale, gaining direct experience in ownership, risk, customer retention, and operational decision-making.",
+            "Founded and operated a Charlotte fitness business, owning customer acquisition, daily operations, and retention through a successful exit.",
         ],
         skills: ["Business Ownership", "Sales", "Operations", "Customer Retention", "Business Sale"],
     },
@@ -130,20 +143,9 @@ export const timeline: ResumeEra[] = [
         title: "Mid-Market Consultant",
         org: "Paychex",
         bullets: [
-            "Sold payroll and human resources solutions to mid-market organizations through customer discovery and needs-based consultation.",
+            "Sold payroll and HR technology solutions to mid-market organizations through consultative discovery and needs-based business cases.",
         ],
         skills: ["B2B Solution Selling", "Mid-Market Customers", "Consultative Discovery", "Payroll & HR Solutions"],
-    },
-    {
-        id: "g-net",
-        years: "Jul 2019 - Jan 2020",
-        title: "Technical Account Manager",
-        org: "G-Net Solutions",
-        bullets: [
-            "Prospected for and developed technology opportunities across North Carolina, South Carolina, and Virginia as a value-added reseller.",
-            "Managed the sales path from initial outreach and solution discussion through technical deployment and integration guidance.",
-        ],
-        skills: ["Full-Cycle Solution Selling", "Prospecting", "Territory Development", "Technical Consulting", "Deployment Guidance"],
     },
     {
         id: "enterprise",
@@ -151,8 +153,7 @@ export const timeline: ResumeEra[] = [
         title: "Branch Manager",
         org: "Enterprise Rent-A-Car",
         bullets: [
-            "Led more than 40 employees at a high-volume branch, with responsibility for team development, customer experience, daily operations, and P&L performance.",
-            "Balanced customer service, employee growth, operating discipline, and profitability in a high-volume business.",
+            "Led 40+ employees at the company's largest non-airport location, owning full branch P&L, sales growth, customer experience, and management development.",
         ],
         skills: ["P&L Management", "People Leadership", "Customer Experience", "Business Operations", "Performance Management"],
     },
@@ -162,7 +163,7 @@ export const timeline: ResumeEra[] = [
         title: "Infantryman, E-4",
         org: "Army National Guard",
         bullets: [
-            "Served six years as an infantryman, developing discipline, team coordination, accountability, and calm decision-making under pressure.",
+            "Served six years as an infantryman, developing operational discipline, team coordination, accountability, and calm decision-making under pressure.",
         ],
         skills: ["Team Leadership", "Operational Discipline", "Accountability", "Coordination", "Service"],
     },
@@ -173,7 +174,7 @@ export const specialRoles = [
         title: "Apprentice Handler",
         org: "SANS Internet Storm Center",
         year: "2023",
-        description: "Deployed DShield sensors and web application honeypots to monitor internet-facing threats. Processed, interpreted, and analyzed the data, then wrote it up as short blog-style \"diaries\" for the global information security community.",
+        description: "Deployed DShield sensors and web application honeypots to analyze internet-facing threats and publish security diaries for the global infosec community.",
         link: { label: "View ISC Diary Archive", url: "https://isc.sans.edu/diaryarchive.html" },
     },
 ];
@@ -197,27 +198,15 @@ export const speakingEngagements: SpeakingEngagement[] = [
 
 export const competencies: Competency[] = [
     {
-        label: "Solution Selling & Customer Outcomes",
-        skills: ["Consultative Discovery", "Full-Cycle Solution Selling", "Pre-Sales Solution Architecture", "Opportunity Development", "Customer Outcome Alignment"],
+        label: "Enterprise Commercial & GTM",
+        skills: ["Strategic Account Execution", "C-Suite & CISO Discovery", "Multi-Stakeholder Orchestration", "Business-Case Framing", "Competitive Displacements", "P&L & Team Leadership"],
     },
     {
-        label: "Leadership & Business Operations",
-        skills: ["People Leadership", "P&L Management", "Business Ownership", "Operational Decision-Making", "Team Development"],
-    },
-    {
-        label: "Stakeholder Orchestration",
-        skills: ["Cross-Functional Coordination", "Customer & Partner Engagement", "Technical-to-Business Translation", "Deployment Readiness", "Workshop Facilitation"],
-    },
-    {
-        label: "Security, Cloud & AI Transformation",
-        skills: ["Microsoft Security Portfolio", "Zero Trust & Identity Security", "Cloud Security Posture", "Threat Detection", "AI Security"],
-    },
-    {
-        label: "Industry & Communication",
-        skills: ["Healthcare & Life Sciences", "Technical Instruction", "Public Speaking", "Mentorship", "Technical Content"],
+        label: "AI, Cloud & HCLS Transformation",
+        skills: ["AI Security & Governance", "Agentic AI Workflows", "Zero Trust & Identity Security", "Cloud Security Posture", "HIPAA / Regulatory Risk Translation", "Microsoft Security Portfolio"],
     },
     {
         label: "Technical Depth",
-        skills: ["Azure IaaS & Networking", "Microsoft Sentinel & KQL", "PowerShell", "Virtualization", "Windows & Linux Security"],
+        skills: ["Azure IaaS & Networking", "Microsoft Purview & Defender", "Microsoft Sentinel & KQL", "PowerShell", "Linux & Windows Security", "Virtualization"],
     },
 ];

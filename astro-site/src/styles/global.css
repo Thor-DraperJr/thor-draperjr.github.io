@@ -2288,8 +2288,14 @@ img {
   justify-content: center;
 }
 
-.hero-dark .rt-contact a {
+.hero-dark .rt-contact a,
+.hero-dark .rt-contact .rt-location {
   color: color-mix(in srgb, var(--white) 70%, transparent);
+}
+
+.hero-dark .rt-contact .rt-location {
+  font-weight: 700;
+  font-size: 0.92rem;
 }
 
 .hero-dark .rt-contact a:hover {
@@ -2581,6 +2587,19 @@ img {
 
 .rt-era-bullets li+li {
   margin-top: 0.45rem;
+}
+
+.rt-era-recognition {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  margin: 0 0 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.rt-era-recognition strong {
+  color: var(--ink);
 }
 
 .rt-era-skills {
