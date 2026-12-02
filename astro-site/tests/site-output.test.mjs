@@ -78,12 +78,18 @@ test('article emits article-specific social metadata', async () => {
 test('resume leads with hybrid positioning and distinct commercial experience', async () => {
     const html = await readFile(path.join(distPath, 'resume/index.html'), 'utf8');
 
-    assert.ok(html.includes('Sales and Security Leader | Enterprise Solution Selling | Cloud, AI, and Cybersecurity'));
-    assert.ok(html.includes('40-plus-person branch with P&amp;L responsibility'));
+    assert.ok(html.includes('Enterprise Sales &amp; Security Leader | Healthcare &amp; Life Sciences (HCLS) | Cloud, AI Governance &amp; Cybersecurity'));
+    assert.ok(html.includes('P&amp;L branch leadership (40+ staff)'));
+    assert.ok(html.includes('Charlotte, NC'));
     assert.match(html, /<span class="rt-era-org">Enterprise Rent-A-Car<\/span>/);
     assert.match(html, /<span class="rt-era-org">G-Net Solutions<\/span>/);
     assert.match(html, /<span class="rt-era-org">Paychex<\/span>/);
     assert.match(html, /<span class="rt-era-org">Stay Fit CLT<\/span>/);
+    const gnetIndex = html.indexOf('<span class="rt-era-org">G-Net Solutions</span>');
+    const stayFitIndex = html.indexOf('<span class="rt-era-org">Stay Fit CLT</span>');
+    const paychexIndex = html.indexOf('<span class="rt-era-org">Paychex</span>');
+    assert.ok(gnetIndex > 0 && gnetIndex < stayFitIndex && stayFitIndex < paychexIndex);
+    assert.doesNotMatch(html, /\$311\.5M|\$184M|\$127M|\$7\.8M|\$133M|704-560-3428|Proofpoint/);
 });
 
 test('resume article renders a complete public-safe before-and-after review', async () => {
@@ -101,7 +107,7 @@ test('resume article renders a complete public-safe before-and-after review', as
     assert.ok(review.includes('All 20') || review.includes('all 20'));
     assert.ok(review.includes('Other Experience'));
     assert.ok(review.includes('None of this is “other.”'));
-    assert.ok(review.includes('Sales and Security Leader'));
+    assert.ok(review.includes('Enterprise Sales &amp; Security Leader'));
     assert.ok(review.includes('SC-900'));
     assert.ok(review.includes('AI-900'));
     assert.ok(review.includes('Enterprise Rent-A-Car'));

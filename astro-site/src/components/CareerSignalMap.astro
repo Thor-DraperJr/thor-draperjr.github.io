@@ -206,7 +206,7 @@ const newPageTwoRoles = timeline.slice(3);
       <span class="page-number">Revised resume · 2 / 2</span>
       <section class="resume-section"><h5>Professional Experience, continued</h5>{newPageTwoRoles.map((role) => <div class="new-role" data-new-role={role.id}><h6><span>{role.title} | {role.org}</span><span>{role.years}</span></h6><ul>{role.bullets.map((bullet) => <li>{bullet}</li>)}</ul><p class="skills">{role.skills.join(' · ')}</p></div>)}</section>
       <section class="resume-section"><h5>Education &amp; Technical Certifications</h5>{education.map((item) => <p><strong>{item.degree}</strong> · {item.school}, {item.year}</p>)}{certifications.map((group) => <p><strong>{group.vendor}:</strong> {group.certs.join(', ')}</p>)}</section>
-      <section class="resume-section"><h5>Additional Leadership &amp; Public Work</h5>{specialRoles.map((role) => <div class="new-role"><h6><span>{role.title} | {role.org}</span><span>{role.year}</span></h6><p>{role.description}</p><p><a href={role.link.url}>{role.link.label}</a></p></div>)}<ul>{speakingEngagements.map((item) => <li>{item.url ? <a href={item.url}>{item.title} · {item.venue}</a> : `${item.title} · ${item.venue}`}</li>)}</ul></section>
+      <section class="resume-section"><h5>Additional Leadership &amp; Public Work</h5><ul>{speakingEngagements.map((item) => <li>{item.url ? <a href={item.url}>{item.title} · {item.venue}</a> : `${item.title} · ${item.venue}`}</li>)}</ul>{specialRoles.map((role) => <div class="new-role"><h6><span>{role.title} | {role.org}</span><span>{role.year}</span></h6><p>{role.description}</p><p><a href={role.link.url}>{role.link.label}</a></p></div>)}</section>
     </article>
   </section>
 

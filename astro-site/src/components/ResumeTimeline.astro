@@ -11,6 +11,7 @@ const totalCerts = certifications.reduce((s, g) => s + g.count, 0);
     <h1 class="hero-dark-name">{summary.name}</h1>
     <p class="hero-dark-role" style="margin-bottom: 1.5rem">{summary.positioning}</p>
     <div class="rt-contact">
+      <span class="rt-location">{summary.location}</span>
       <a href={`mailto:${summary.contact.email}`}>{summary.contact.email}</a>
       <a href={summary.contact.linkedin} target="_blank" rel="noopener">LinkedIn</a>
     </div>
@@ -69,6 +70,11 @@ const totalCerts = certifications.reduce((s, g) => s + g.count, 0);
             <ul class="rt-era-desc rt-era-bullets">
               {era.bullets.map(bullet => <li>{bullet}</li>)}
             </ul>
+            {era.recognition && era.recognition.length > 0 && (
+              <p class="rt-era-recognition">
+                <strong>Recognition:</strong> {era.recognition.join(' · ')}
+              </p>
+            )}
             <div class="rt-era-skills">
               {era.skills.map(s => <span class="rt-skill-pill">{s}</span>)}
             </div>
@@ -108,6 +114,20 @@ const totalCerts = certifications.reduce((s, g) => s + g.count, 0);
     </div>
   </section>
 
+  <!-- Speaking Engagements & Publications -->
+  {speakingEngagements.length > 0 && (
+    <section class="rt-special" data-reveal>
+      <h2 class="rt-section-title">Speaking Engagements & Publications</h2>
+      {speakingEngagements.map(e => (
+        <div class="rt-special-item panel">
+          <h3 class="rt-era-title">{e.title}</h3>
+          <span class="rt-era-org">{e.venue}</span>
+          {e.url && <a href={e.url} target="_blank" rel="noopener" class="read-link">View</a>}
+        </div>
+      ))}
+    </section>
+  )}
+
   <!-- Special Roles -->
   {specialRoles.length > 0 && (
     <section class="rt-special" data-reveal>
@@ -119,20 +139,6 @@ const totalCerts = certifications.reduce((s, g) => s + g.count, 0);
           <span class="rt-era-org">{r.org}</span>
           <p class="rt-era-desc">{r.description}</p>
           {r.link && <a href={r.link.url} target="_blank" rel="noopener" class="read-link">{r.link.label}</a>}
-        </div>
-      ))}
-    </section>
-  )}
-
-  <!-- Speaking Engagements & Publications -->
-  {speakingEngagements.length > 0 && (
-    <section class="rt-special" data-reveal>
-      <h2 class="rt-section-title">Speaking Engagements & Publications</h2>
-      {speakingEngagements.map(e => (
-        <div class="rt-special-item panel">
-          <h3 class="rt-era-title">{e.title}</h3>
-          <span class="rt-era-org">{e.venue}</span>
-          {e.url && <a href={e.url} target="_blank" rel="noopener" class="read-link">View</a>}
         </div>
       ))}
     </section>
