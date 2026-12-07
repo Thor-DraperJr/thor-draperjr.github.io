@@ -1,418 +1,824 @@
 ---
-const zones = [
-  {
-    id: 'ws',
-    kicker: 'Zone 01 / Containerized Runtime',
-    title: 'WSL2 and Linux Docker Agents',
-    tone: 'caller',
-    nodes: [
-      {
-        name: 'Hermes Agent (Open-Source SDK)',
-        meta: '7 role profiles · OTLP export · Scoped virtual key',
-        detail: 'Holds zero Entra tenant credentials. Sends HTTPS MCP calls with a revocable virtual key and emits gen_ai.* OTel spans.',
-      },
-      {
-        name: 'Isolated Headless Browser Sidecar',
-        meta: 'Loopback CDP · Layer 1 iptables egress lock',
-        detail: 'Restricts container outbound egress at the kernel level so browser automation cannot bypass the gateway.',
-      },
-    ],
+const stacks = {
+  cloud: {
+    label: 'Enterprise Cloud (AKS · Key Vault · APIM)',
+    gwTitle: 'APIM / AI Gateway',
+    gwSub: 'Azure-native MCP proxy',
+    gwHint1: 'Entra / key tool scoping',
+    gwHint2: 'Defender pre_mcp_call',
+    pipeATitle: 'Pipeline A: Azure Monitor',
+    pipeASub: 'or Datadog / Grafana Tempo',
+    brokerEyebrow: 'OUT-OF-BAND IDENTITY SIDECAR',
+    brokerTitle: 'Workload ID / Key Vault Broker',
+    brokerSub: 'Zero static secrets · 2-leg FMI OTLP token',
+    swapText: 'Swap OpenBao for Azure Key Vault or AKS Workload Identity Federation, LiteLLM for Azure API Management AI Gateway, and Arize Phoenix for Azure Monitor or Datadog without changing a line of agent code.',
   },
-  {
-    id: 'win',
-    kicker: 'Zone 02 / Managed Endpoint',
-    title: 'Windows 11 Endpoint (thornet-win11-01)',
-    tone: 'endpoint',
-    nodes: [
-      {
-        name: 'Native Windows Endpoint',
-        meta: 'Entra Joined (TPM 2.0) · MDE Plan 2 · GSA Client',
-        detail: 'Provides hardware-backed device identity, native MDE local AI agent discovery, and non-interactive GSA tunnel acquisition.',
-      },
-    ],
+  hybrid: {
+    label: 'Hybrid On-Prem (Docker · Vault · LiteLLM)',
+    gwTitle: 'LiteLLM / Envoy GW',
+    gwSub: 'Self-hosted MCP proxy',
+    gwHint1: 'Per-key tool scoping',
+    gwHint2: 'PII guard + fail_open A365',
+    pipeATitle: 'Pipeline A: Local OTel Sink',
+    pipeASub: 'Grafana Tempo / Datadog / Phoenix',
+    brokerEyebrow: 'OUT-OF-BAND FMI SIDECAR',
+    brokerTitle: 'HashiCorp Vault FMI Broker',
+    brokerSub: 'X.509 cert outside container -> 2-leg FMI',
+    swapText: 'Standard enterprise Linux stacks plug HashiCorp Vault (or CyberArk Conjur) into the out-of-band FMI forwarder, keeping X.509 blueprint keys completely outside Docker and Kubernetes agent pods.',
   },
-  {
-    id: 'cp',
-    kicker: 'Zone 03 / Self-Hosted AI Control Plane',
-    title: 'Control Plane (poplar-srv-ops-01)',
-    tone: 'gateway',
-    nodes: [
-      {
-        name: 'LiteLLM MCP Gateway',
-        meta: 'Layer 2 Guardrails + Agent 365 pre_mcp_call',
-        detail: 'Enforces per-key tool scoping, deterministic PII and injection inspection, and fail-open Defender pre_mcp_call evaluation.',
-      },
-      {
-        name: 'OpenTelemetry Collector (OTLP/HTTP)',
-        meta: 'Single instrumentation point · Dual fan-out',
-        detail: 'Receives gen_ai.* spans from Hermes and LiteLLM, then fans out simultaneously to local storage and Microsoft Agent 365.',
-      },
-      {
-        name: 'Pipeline A: Arize Phoenix',
-        meta: 'Permanent local system of record',
-        detail: 'Retains full trace history locally so tenant rotations or cloud outages never create telemetry blind spots.',
-      },
-      {
-        name: 'Pipeline B: X.509 FMI S2S Forwarder',
-        meta: '2-Leg Entra Agent ID token exchange',
-        detail: 'Uses an OpenBao-managed X.509 blueprint assertion to mint identity-scoped OTLP write tokens out of band.',
-      },
-    ],
+  lab: {
+    label: 'Reference Lab (WSL2 · OpenBao · Phoenix)',
+    gwTitle: 'LiteLLM MCP Gateway',
+    gwSub: 'Verified production host',
+    gwHint1: 'object_permission + PII guard',
+    gwHint2: 'Defender pre_mcp_call (fail_open)',
+    pipeATitle: 'Pipeline A: Arize Phoenix',
+    pipeASub: '15,813 spans · permanent local record',
+    brokerEyebrow: 'OUT-OF-BAND FMI SIDECAR',
+    brokerTitle: 'OpenBao X.509 FMI Forwarder',
+    brokerSub: '13,434 spans · 0 rejected -> Agent 365',
+    swapText: 'Our live reference deployment runs Hermes Agent in WSL2 containers, OpenBao for X.509 blueprint keys, LiteLLM for Layer 2 guardrails, and Arize Phoenix alongside Agent 365 for dual-pipeline verification.',
   },
-  {
-    id: 'ms',
-    kicker: 'Zone 04 / Microsoft Security Plane',
-    title: 'Agent 365, Entra, Defender, and Purview',
-    tone: 'microsoft',
-    nodes: [
-      {
-        name: 'Entra Agent ID + Conditional Access',
-        meta: 'Blueprints · Agent Identities · CA for Agent IDs',
-        detail: 'Issues workload identities and enforces Conditional Access via includeAgentIdServicePrincipals.',
-      },
-      {
-        name: 'Global Secure Access MCP Firewall',
-        meta: 'TLS inspection · Default block · Per-tool wire block',
-        detail: 'Inspects decrypted Streamable HTTP/SSE JSON-RPC traffic on managed endpoints and forwards approved traffic to the gateway.',
-      },
-      {
-        name: 'Defender & Agent 365 Observability',
-        meta: 'flashpoint · sentinel · esp · pre_mcp_call',
-        detail: 'Correlates runtime OTel spans across Defender, Sentinel, and Purview, and returns inline pre-tool threat verdicts.',
-      },
-      {
-        name: 'M365 Admin Center & Purview',
-        meta: 'Registry · Tools · Gateways · DSPM for AI · DLP',
-        detail: 'Centralizes agent and MCP server inventory, Communication Compliance, sensitivity labels, and DLP auditing.',
-      },
-    ],
-  },
-] as const;
+} as const;
 
-const flows = [
-  {
-    label: 'Container MCP Path',
-    route: 'Hermes Agent -> LiteLLM MCP Gateway',
-    detail: 'Caller presents its scoped virtual key over HTTPS; Layer 1 iptables blocks direct egress around the gateway.',
+const paths = {
+  container: {
+    tab: '1. Container + Browser Sidecar',
+    badge: {
+      cloud: 'CLOUD CONTAINER · WORKLOAD ID + SIDECAR',
+      hybrid: 'ON-PREM CONTAINER · ZERO TENANT SECRETS',
+      lab: 'VERIFIED LAB · WSL2 + BROWSER SIDECAR',
+    },
+    badgeTone: 'teal',
+    l1Pill: 'Blueprint + Agent ID + CA',
+    rtMode: 'container',
+    l1Eyebrow: 'LAYER 1 · EGRESS LOCK',
+    l1Title: 'iptables / NetPol',
+    l1Sub: 'Kernel egress boundary',
+    l1Hint1: 'Blocks direct MCP bypass',
+    l1Hint2: 'Forces gateway-only path',
+    summary: {
+      cloud: 'Containerized code-first agents run beside an isolated headless browser sidecar under Kubernetes NetworkPolicy egress locks. Out-of-band Workload Identity or Key Vault brokering keeps tenant credentials outside the agent container.',
+      hybrid: 'On-premises Docker containers have no Azure IMDS. The agent holds only a revocable gateway key while a separate HashiCorp Vault FMI sidecar mints Entra Agent ID telemetry tokens and iptables blocks browser bypass.',
+      lab: 'Verified live on WSL2: Hermes Agent holds zero Entra credentials, its companion headless browser runs over loopback CDP behind an iptables egress lock, and the out-of-band OpenBao FMI forwarder attributes every span.',
+    },
+    c1Title: 'Identity & secret boundary',
+    c1Body: {
+      cloud: 'Agent pods hold only a scoped, revocable gateway credential. Entra Agent ID OTLP write tokens are minted out of band via AKS Workload Identity or Azure Key Vault X.509 assertions so container escape cannot leak tenant keys.',
+      hybrid: 'Never inject a long-lived Entra client secret into container env vars. Keep the X.509 blueprint key inside HashiCorp Vault on the control plane and let the FMI forwarder mint short-lived, per-agent tokens out of band.',
+      lab: 'Each Hermes container receives only a scoped LiteLLM virtual key. The out-of-band forwarder reads the blueprint X.509 cert from OpenBao and runs a 2-leg fmi_path exchange against Agent 365 Observability.',
+    },
+    c2Title: 'Sidecar & anti-bypass control',
+    c2Body: {
+      cloud: 'Headless browser automation runs as an isolated sidecar over loopback CDP. Kubernetes NetworkPolicy or egress firewall rules block direct outbound access to internal MCP bridges so the agent cannot walk around the gateway.',
+      hybrid: 'The companion headless browser runs over loopback CDP (127.0.0.1) behind a Layer 1 iptables egress lock. Even if prompt injection drives the browser or curl, direct calls to upstream MCP endpoints are dropped at the kernel.',
+      lab: 'The isolated browser sidecar binds to loopback CDP (127.0.0.1:9333) while Layer 1 iptables drops direct egress to upstream MCP ports, forcing every tool invocation through LiteLLM guardrails.',
+    },
   },
-  {
-    label: 'Endpoint MCP Path',
-    route: 'Windows 11 -> GSA MCP Firewall -> LiteLLM MCP Gateway',
-    detail: 'GSA tunnels and TLS-inspects covered traffic, enforces wire-level tool blocks, and forwards approved requests to the gateway.',
+  endpoint: {
+    tab: '2. Managed Endpoint (GSA Wire)',
+    badge: {
+      cloud: 'MANAGED ENDPOINT · TPM 2.0 + GSA WIRE',
+      hybrid: 'HYBRID ENDPOINT · GSA + PRIVATE GATEWAY',
+      lab: 'VERIFIED LAB · WIN11 + GSA MCP FIREWALL',
+    },
+    badgeTone: 'purple',
+    l1Pill: 'Entra Join + GSA Profile + CA',
+    rtMode: 'endpoint',
+    l1Eyebrow: 'LAYER 1 · WIRE FIREWALL',
+    l1Title: 'GSA MCP Firewall',
+    l1Sub: 'TLS inspect + default block',
+    l1Hint1: 'Inspects JSON-RPC tools/call',
+    l1Hint2: 'Wire-blocks risky tools',
+    summary: {
+      cloud: 'On managed Windows 11 endpoints, Entra Join (TPM 2.0) and MDE Plan 2 provide hardware-backed identity and local agent discovery, while Global Secure Access (GSA) inspects and filters MCP traffic on the wire before it reaches the gateway.',
+      hybrid: 'Managed laptops route through the GSA MCP Firewall for wire-level allowlisting and tool blocking, then forward approved traffic into your self-hosted gateway and private on-premises MCP connectors.',
+      lab: 'Verified live on Entra-joined Windows 11: TPM 2.0 acquires non-interactive GSA tunnel tokens, GSA TLS-inspects covered MCP FQDNs and wire-blocks export_all_client_contacts, and approved calls land on LiteLLM.',
+    },
+    c1Title: 'Identity & secret boundary',
+    c1Body: {
+      cloud: 'Hardware-backed Entra Join (AzureAdPrt: YES) and TPM 2.0 eliminate static keys on the workstation. Conditional Access binds the GSA security profile directly to native organizational users and Agent IDs.',
+      hybrid: 'Entra Join handles non-interactive GSA tunnel acquisition on the laptop while your self-hosted gateway mediates upstream SaaS credentials and forwards correlated gen_ai.* telemetry through the FMI broker.',
+      lab: 'Entra Join (TPM 2.0) gives the managed Windows 11 endpoint native MDE Plan 2 local agent discovery and non-interactive GSA token acquisition with zero static secrets on disk.',
+    },
+    c2Title: 'Wire control vs. Linux container split',
+    c2Body: {
+      cloud: 'GSA MCP Firewall governs managed Windows and macOS endpoints on the wire. Headless Linux containers do not run the GSA client or MDE local agent discovery, so they rely on NetworkPolicy egress locks plus the MCP gateway.',
+      hybrid: 'Keep the OS boundary explicit in architecture reviews: GSA inspects decrypted Streamable HTTP and SSE JSON-RPC traffic on managed endpoints, while Linux Docker containers enforce Layer 1 via iptables and the gateway.',
+      lab: 'GSA Security Profile (priority 300) runs default-block with TLS inspection on managed endpoints, while headless WSL2 containers enforce equivalent Layer 1 isolation via iptables egress rules.',
+    },
   },
-  {
-    label: 'Dual-Pipeline Telemetry',
-    route: 'Hermes + LiteLLM -> OTel Collector -> Phoenix + FMI Forwarder -> Agent 365',
-    detail: 'One gen_ai.* instrumentation feeds permanent local traces and identity-attributed Microsoft Defender, Sentinel, and Purview sinks.',
-  },
-  {
-    label: 'Inline Threat Check & Inventory',
-    route: 'LiteLLM <-> Defender pre_mcp_call (fail_open) & M365 Admin Center Gateway Connector',
-    detail: 'Delegated OBO evaluation checks pending tool arguments before execution; least-privilege proxy_admin syncs server inventory.',
-  },
-] as const;
+} as const;
 
-const mermaidSource = `flowchart LR
-  subgraph WS["Containerized Agent Runtime (WSL2 / Linux Docker)"]
-    H["Hermes Agent (Open-Source SDK)\\n7 Role Profiles · OTLP Export · Virtual Key Auth"]
-    B["Isolated Headless Browser Sidecar\\nLoopback CDP · Layer 1 iptables Egress Lock"]
-  end
-
-  subgraph WIN["Managed Windows 11 Endpoint (thornet-win11-01)"]
-    W["Native Windows Endpoint\\nEntra Joined · MDE Plan 2 · GSA Client"]
-  end
-
-  subgraph CP["Self-Hosted AI Control Plane (poplar-srv-ops-01)"]
-    GW["LiteLLM MCP Gateway\\nLayer 2 Guardrails + Microsoft Agent 365 pre_mcp_call"]
-    OT["OpenTelemetry Collector (OTLP/HTTP)"]
-    PH["Pipeline A: Arize Phoenix\\nPermanent Local System of Record"]
-    FW["Pipeline B: X.509 FMI S2S Forwarder\\n2-Leg Entra Agent ID Token Exchange"]
-  end
-
-  subgraph MS["Microsoft Security & Agent 365 Plane (ThorNet Tenant)"]
-    EA["Entra Agent ID + Conditional Access\\nBlueprints · Agent Identities · CA for Agent IDs"]
-    GSA["Global Secure Access MCP Firewall\\nTLS Inspection + Per-Tool Allow/Block"]
-    DEF["Defender & Agent 365 Observability\\nflashpoint · sentinel · esp · pre_mcp_call"]
-    MAC["M365 Admin Center\\nAgents > Registry · Tools · Gateways"]
-    PRV["Microsoft Purview\\nDSPM for AI · DLP · Communication Compliance"]
-  end
-
-  H -->|HTTPS MCP + Scoped Key| GW
-  W -->|GSA Tunnel + TLS Inspect| GSA
-  GSA -->|Forwards approved MCP traffic| GW
-  H -->|gen_ai.* OTLP| OT
-  GW -->|gen_ai.* OTLP| OT
-  OT --> PH
-  OT --> FW -->|2-Leg FMI Token| DEF
-  GW -.->|OBO pre_mcp_call fail_open| DEF
-  GW <-->|Gateway Connector| MAC
-  EA --- DEF
-  DEF --- PRV`;
+const initialStack = stacks.cloud;
+const initialPath = paths.container;
 ---
 
-<figure class="a365-topology" data-a365-topology aria-labelledby="a365-topology-heading">
-  <header class="topo-header">
-    <span class="kicker">Production Reference Architecture / Verified 2026-11-29</span>
-    <h3 id="a365-topology-heading">End-to-end control plane for code-first agents</h3>
+<figure
+  class="a365-arch"
+  data-a365-arch
+  data-active-path="container"
+  data-active-stack="cloud"
+  aria-labelledby="a365-arch-heading"
+>
+  <header class="arch-header">
+    <span class="kicker">Enterprise Architecture / Flexible Stack &amp; Sidecar Boundaries</span>
+    <h3 id="a365-arch-heading">How the code-first governance stack adapts across enterprise environments</h3>
     <p class="takeaway">
-      Open-source agents keep zero tenant credentials inside the container. Identity exchange, MCP guardrails, and dual-pipeline telemetry run at the protocol boundary.
+      The protocol boundaries stay fixed (Entra Agent ID, MCP, and OpenTelemetry <code>gen_ai.*</code>) while the secret store, gateway, and local OTel sink swap cleanly to match your environment. Toggle the runtime path and enterprise stack below to compare the container sidecars against the managed endpoint GSA path.
     </p>
   </header>
 
-  <div class="topo-body">
-    <div class="zone-grid" role="list" aria-label="Architecture zones">
-      {zones.map((zone) => (
-        <section class={`zone-card zone-card--${zone.tone}`} role="listitem" aria-labelledby={`zone-${zone.id}`}>
-          <div class="zone-head">
-            <span class="zone-kicker">{zone.kicker}</span>
-            <h4 id={`zone-${zone.id}`}>{zone.title}</h4>
-          </div>
-          <ul class="node-list">
-            {zone.nodes.map((node) => (
-              <li class="node-item">
-                <strong>{node.name}</strong>
-                <span class="node-meta">{node.meta}</span>
-                <p>{node.detail}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+  <div class="arch-body">
+    <div class="arch-controls">
+      <div class="arch-control-group">
+        <span class="arch-ctrl-lbl">Runtime Path</span>
+        <div class="arch-tabs" role="tablist" aria-label="Code-first runtime paths">
+          <button
+            type="button"
+            role="tab"
+            class="arch-tab is-active"
+            data-arch-path="container"
+            aria-selected="true"
+          >
+            1. Container + Browser Sidecar
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="arch-tab"
+            data-arch-path="endpoint"
+            aria-selected="false"
+          >
+            2. Managed Endpoint (GSA Wire)
+          </button>
+        </div>
+      </div>
+
+      <div class="arch-control-group arch-control-group--stack">
+        <span class="arch-ctrl-lbl">Enterprise Stack</span>
+        <div class="arch-stack-toggle" role="group" aria-label="Enterprise implementation stack">
+          <button type="button" class="arch-stack-btn is-active" data-arch-stack="cloud" aria-pressed="true">
+            Enterprise Cloud
+          </button>
+          <button type="button" class="arch-stack-btn" data-arch-stack="hybrid" aria-pressed="false">
+            Hybrid On-Prem
+          </button>
+          <button type="button" class="arch-stack-btn" data-arch-stack="lab" aria-pressed="false">
+            Reference Lab
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div class="flow-strip" aria-label="Key protocol and control flows">
-      <h4>Primary request and telemetry paths</h4>
-      <dl class="flow-grid">
-        {flows.map((flow) => (
-          <div class="flow-card">
-            <dt>
-              <span class="flow-label">{flow.label}</span>
-              <code>{flow.route}</code>
-            </dt>
-            <dd>{flow.detail}</dd>
-          </div>
-        ))}
-      </dl>
+    <div class="arch-stage">
+      <svg
+        class="arch-svg"
+        viewBox="0 0 1000 468"
+        role="img"
+        aria-label="Interactive enterprise architecture diagram showing Code-First Agent and Headless Browser Sidecar or Managed Windows 11 Endpoint, Layer 1 Egress Lock or GSA MCP Firewall, Layer 2 MCP Gateway, Approved MCP Tools, Out-of-Band FMI Broker Sidecar, Dual OpenTelemetry Pipelines, and Microsoft Agent 365, Entra, Defender, and Purview."
+      >
+        <defs>
+          <marker id="arch-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#006284" />
+          </marker>
+          <marker id="arch-arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1D4557" />
+          </marker>
+          <marker id="arch-arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#5B4B8A" />
+          </marker>
+          <marker id="arch-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#CC543A" />
+          </marker>
+        </defs>
+
+        <!-- Top Microsoft Governance Plane -->
+        <g class="arch-gov-band">
+          <rect x="20" y="8" width="960" height="68" rx="10" fill="#EEF6F7" stroke="#006284" stroke-width="1.5" />
+          <rect x="20" y="8" width="6" height="68" rx="3" fill="#006284" />
+          <text class="svg-eyebrow" x="40" y="28">MICROSOFT GOVERNANCE &amp; IDENTITY PLANE</text>
+          <text class="svg-band-title" x="40" y="49">Entra Agent ID + Agent 365 Registry + Conditional Access</text>
+          <text class="svg-band-sub" x="40" y="66">Blueprint X.509 root · Per-boundary Agent Identity · M365 Admin Center inventory</text>
+          <rect x="742" y="28" width="222" height="28" rx="14" fill="#FFFFFF" stroke="#006284" stroke-width="1.2" />
+          <text class="svg-pill-txt" data-arch-l1-pill x="853" y="46" text-anchor="middle">{initialPath.l1Pill}</text>
+        </g>
+
+        <!-- Dashed governance sync line down to Gateway -->
+        <line x1="540" y1="76" x2="540" y2="112" stroke="#006284" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arch-arrow-teal)" />
+
+        <!-- Left Runtime Zone: Container + Browser Sidecar (visible when path=container) -->
+        <g class="arch-runtime-container" data-arch-rt-container>
+          <rect x="20" y="102" width="206" height="248" rx="11" fill="#FAF7EE" stroke="#5A626A" stroke-width="1.6" stroke-dasharray="5 3" />
+          <text class="svg-eyebrow" x="34" y="122">RUNTIME POD (NO ENTRA SECRETS)</text>
+
+          <!-- Agent Container Card -->
+          <rect x="32" y="132" width="182" height="98" rx="8" fill="#FFFFFF" stroke="#006284" stroke-width="1.6" />
+          <text class="svg-node-title" x="44" y="155">Code-First Agent</text>
+          <text class="svg-node-sub" x="44" y="173">Hermes / LangGraph / Python</text>
+          <text class="svg-hint" x="44" y="194">Scoped virtual key only</text>
+          <text class="svg-hint" x="44" y="210">Emits gen_ai.* OTLP spans</text>
+
+          <!-- Loopback CDP connector -->
+          <line x1="123" y1="230" x2="123" y2="250" stroke="#CC543A" stroke-width="1.6" stroke-dasharray="3 2" />
+          <text class="svg-cdp-lbl" x="132" y="244">Loopback CDP</text>
+
+          <!-- Headless Browser Sidecar Card -->
+          <rect x="32" y="252" width="182" height="86" rx="8" fill="#FCFAF2" stroke="#CC543A" stroke-width="1.6" />
+          <text class="svg-eyebrow svg-eyebrow--warn" x="44" y="271">ISOLATED SIDECAR</text>
+          <text class="svg-node-title" x="44" y="290">Browser Sidecar</text>
+          <text class="svg-hint" x="44" y="309">127.0.0.1 CDP only</text>
+          <text class="svg-hint" x="44" y="325">No direct upstream egress</text>
+        </g>
+
+        <!-- Left Runtime Zone: Managed Windows 11 Endpoint (visible when path=endpoint) -->
+        <g class="arch-runtime-endpoint" data-arch-rt-endpoint hidden>
+          <rect x="20" y="102" width="206" height="248" rx="11" fill="#EEF6F7" stroke="#5B4B8A" stroke-width="1.8" />
+          <text class="svg-eyebrow svg-eyebrow--purple" x="34" y="124">MANAGED WORKSTATION</text>
+          <text class="svg-node-title" x="34" y="152">Windows 11 Endpoint</text>
+          <text class="svg-node-sub" x="34" y="171">Entra Joined · TPM 2.0</text>
+          <line x1="34" y1="186" x2="212" y2="186" stroke="#A5DEE4" stroke-width="1.2" />
+          <text class="svg-hint" x="34" y="208">Hardware device identity</text>
+          <text class="svg-hint" x="34" y="226">MDE Plan 2 local discovery</text>
+          <text class="svg-hint" x="34" y="244">Non-interactive GSA tunnel</text>
+          <text class="svg-hint" x="34" y="262">Zero static keys on disk</text>
+          <rect x="34" y="286" width="178" height="44" rx="7" fill="#FFFFFF" stroke="#5B4B8A" stroke-width="1.2" />
+          <text class="svg-mini-badge svg-mini-badge--purple" x="123" y="305" text-anchor="middle">AzureAdPrt: YES</text>
+          <text class="svg-hint" x="123" y="322" text-anchor="middle">Conditional Access bound</text>
+        </g>
+
+        <!-- Path: Runtime -> Layer 1 -->
+        <line x1="226" y1="184" x2="256" y2="184" stroke="#006284" stroke-width="2.4" marker-end="url(#arch-arrow-teal)" data-arch-in-edge />
+
+        <!-- Layer 1 Boundary Node (Dynamic: iptables/NetPol vs GSA MCP Firewall) -->
+        <g class="arch-l1-node" data-arch-l1-box data-mode="container">
+          <rect class="l1-rect" x="260" y="124" width="154" height="120" rx="9" />
+          <text class="svg-eyebrow" data-arch-l1-eyebrow x="272" y="146">{initialPath.l1Eyebrow}</text>
+          <text class="svg-node-title" data-arch-l1-title x="272" y="170">{initialPath.l1Title}</text>
+          <text class="svg-node-sub" data-arch-l1-sub x="272" y="188">{initialPath.l1Sub}</text>
+          <text class="svg-hint" data-arch-l1-h1 x="272" y="210">{initialPath.l1Hint1}</text>
+          <text class="svg-hint" data-arch-l1-h2 x="272" y="226">{initialPath.l1Hint2}</text>
+        </g>
+
+        <!-- Path: Layer 1 -> Layer 2 Gateway -->
+        <line x1="414" y1="184" x2="442" y2="184" stroke="#006284" stroke-width="2.4" marker-end="url(#arch-arrow-teal)" />
+
+        <!-- Layer 2 MCP Gateway Node (Hero dark Kon card, dynamic by stack) -->
+        <g class="arch-gw-node">
+          <rect x="446" y="114" width="192" height="140" rx="10" fill="#0F2540" stroke="#006284" stroke-width="2" />
+          <text class="svg-eyebrow svg-eyebrow--light" x="460" y="136">LAYER 2 · MCP GATEWAY</text>
+          <text class="svg-node-title svg-node-title--light" data-arch-gw-title x="460" y="162">{initialStack.gwTitle}</text>
+          <text class="svg-node-sub svg-node-sub--light" data-arch-gw-sub x="460" y="181">{initialStack.gwSub}</text>
+          <line x1="460" y1="194" x2="624" y2="194" stroke="#2B5F75" stroke-width="1" />
+          <text class="svg-hint svg-hint--light" data-arch-gw-h1 x="460" y="214">{initialStack.gwHint1}</text>
+          <text class="svg-hint svg-hint--light" data-arch-gw-h2 x="460" y="232">{initialStack.gwHint2}</text>
+        </g>
+
+        <!-- Path: Gateway -> MCP Tools -->
+        <line x1="638" y1="184" x2="666" y2="184" stroke="#006284" stroke-width="2.4" marker-end="url(#arch-arrow-teal)" />
+
+        <!-- Approved MCP Tools Node -->
+        <g class="arch-mcp-node">
+          <rect x="670" y="124" width="154" height="120" rx="9" fill="#FFFFFF" stroke="#5A626A" stroke-width="1.6" />
+          <text class="svg-eyebrow" x="682" y="146">TOOL BOUNDARY</text>
+          <text class="svg-node-title" x="682" y="170">Approved MCP</text>
+          <text class="svg-node-sub" x="682" y="188">Registered servers</text>
+          <text class="svg-hint" x="682" y="210">Tools.ListInvoke.All</text>
+          <text class="svg-hint" x="682" y="226">Zero pending shadows</text>
+        </g>
+
+        <!-- Path: MCP Tools -> Target System -->
+        <line x1="824" y1="184" x2="848" y2="184" stroke="#1D4557" stroke-width="2.2" marker-end="url(#arch-arrow-ink)" />
+
+        <!-- Target Systems Node -->
+        <g class="arch-tgt-node">
+          <rect x="852" y="124" width="128" height="120" rx="9" fill="#F7F3E6" stroke="#5A626A" stroke-width="1.6" />
+          <text class="svg-eyebrow" x="864" y="146">OUTPUT GATE</text>
+          <text class="svg-node-title" x="864" y="170">Target SaaS</text>
+          <text class="svg-node-sub" x="864" y="188">CRM / Comms</text>
+          <text class="svg-hint" x="864" y="210">DLP &amp; Fair Housing</text>
+          <text class="svg-hint" x="864" y="226">Human send gate</text>
+        </g>
+
+        <!-- Telemetry / Out-of-Band Sidecar Flow Lines -->
+        <path d="M 540 254 L 540 270 L 336 270 L 336 284" fill="none" stroke="#1D4557" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arch-arrow-ink)" />
+        <path d="M 226 316 L 256 316" fill="none" stroke="#1D4557" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arch-arrow-ink)" />
+
+        <!-- OTel Collector -->
+        <g class="arch-otel-node">
+          <rect x="260" y="286" width="154" height="64" rx="8" fill="#FFFFFF" stroke="#0F2540" stroke-width="1.6" />
+          <text class="svg-eyebrow" x="272" y="305">DUAL FAN-OUT</text>
+          <text class="svg-node-title-sm" x="272" y="324">OTel Collector</text>
+          <text class="svg-hint" x="272" y="341">gen_ai.* OTLP/HTTP</text>
+        </g>
+
+        <!-- Collector -> Pipeline A -->
+        <line x1="414" y1="318" x2="442" y2="318" stroke="#2B5F75" stroke-width="2" marker-end="url(#arch-arrow-teal)" />
+
+        <!-- Pipeline A: Enterprise / Local OTel Sink (Dynamic by stack) -->
+        <g class="arch-pipe-a">
+          <rect x="446" y="286" width="214" height="64" rx="8" fill="#EEF6F7" stroke="#2B5F75" stroke-width="1.6" />
+          <text class="svg-eyebrow" x="458" y="305">LOCAL / ENTERPRISE SINK</text>
+          <text class="svg-node-title-sm" data-arch-pipe-a-title x="458" y="324">{initialStack.pipeATitle}</text>
+          <text class="svg-hint" data-arch-pipe-a-sub x="458" y="341">{initialStack.pipeASub}</text>
+        </g>
+
+        <!-- Collector -> Pipeline B (routed cleanly under Pipeline A) -->
+        <path d="M 336 350 L 336 364 L 688 364 L 688 352" fill="none" stroke="#006284" stroke-width="2" marker-end="url(#arch-arrow-teal)" />
+
+        <!-- Pipeline B: Out-of-Band Identity & FMI Broker Sidecar (Dynamic by stack) -->
+        <g class="arch-pipe-b">
+          <rect x="678" y="286" width="302" height="64" rx="8" fill="#FFFDF4" stroke="#006284" stroke-width="2" />
+          <text class="svg-eyebrow svg-eyebrow--teal" data-arch-broker-eyebrow x="692" y="305">{initialStack.brokerEyebrow}</text>
+          <text class="svg-node-title-sm" data-arch-broker-title x="692" y="324">{initialStack.brokerTitle}</text>
+          <text class="svg-hint" data-arch-broker-sub x="692" y="341">{initialStack.brokerSub}</text>
+        </g>
+
+        <!-- Broker -> Bottom Microsoft Sinks -->
+        <line x1="829" y1="350" x2="829" y2="378" stroke="#006284" stroke-width="2" marker-end="url(#arch-arrow-teal)" />
+
+        <!-- Bottom Microsoft Security & Oversight Band -->
+        <g class="arch-sec-band">
+          <rect x="20" y="382" width="306" height="68" rx="9" fill="#FAF7EE" stroke="#EAE3D2" stroke-width="1.5" />
+          <text class="svg-eyebrow" x="34" y="403">IDENTITY &amp; ACCESS</text>
+          <text class="svg-band-sm" x="34" y="424">Entra Agent ID + CA</text>
+          <text class="svg-hint" x="34" y="440">includeAgentIdServicePrincipals</text>
+
+          <rect x="346" y="382" width="306" height="68" rx="9" fill="#FAF7EE" stroke="#EAE3D2" stroke-width="1.5" />
+          <text class="svg-eyebrow" x="360" y="403">THREAT &amp; TELEMETRY</text>
+          <text class="svg-band-sm" x="360" y="424">Defender &amp; Sentinel</text>
+          <text class="svg-hint" x="360" y="440">flashpoint · sentinel · pre_mcp_call</text>
+
+          <rect x="672" y="382" width="308" height="68" rx="9" fill="#FAF7EE" stroke="#EAE3D2" stroke-width="1.5" />
+          <text class="svg-eyebrow" x="686" y="403">DATA &amp; COMMUNICATIONS</text>
+          <text class="svg-band-sm" x="686" y="424">Microsoft Purview</text>
+          <text class="svg-hint" x="686" y="440">esp sink · DSPM for AI · DLP · Comms</text>
+        </g>
+      </svg>
     </div>
 
-    <details class="mermaid-source">
-      <summary>Mermaid flowchart source</summary>
-      <pre><code>{mermaidSource}</code></pre>
-    </details>
+    <div class="arch-detail" aria-live="polite">
+      <div class="arch-detail-top">
+        <span class="arch-badge arch-badge--teal" data-arch-badge>{initialPath.badge.cloud}</span>
+        <p class="arch-summary" data-arch-summary>{initialPath.summary.cloud}</p>
+      </div>
+      <div class="arch-detail-grid">
+        <div class="arch-cell">
+          <span class="arch-cell-label" data-arch-c1-title>{initialPath.c1Title}</span>
+          <p data-arch-c1-body>{initialPath.c1Body.cloud}</p>
+        </div>
+        <div class="arch-cell">
+          <span class="arch-cell-label" data-arch-c2-title>{initialPath.c2Title}</span>
+          <p data-arch-c2-body>{initialPath.c2Body.cloud}</p>
+        </div>
+        <div class="arch-cell">
+          <span class="arch-cell-label">Enterprise swap points</span>
+          <p data-arch-c3-body>{initialStack.swapText}</p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <figcaption>
     <p>
-      Verified live across Linux/WSL2 containers, a managed Entra-joined Windows 11 endpoint, a self-hosted LiteLLM and OTel control plane, and the ThorNet Microsoft 365 tenant.
+      One protocol contract (Entra Agent ID, MCP, and OpenTelemetry <code>gen_ai.*</code>) spans cloud-native Azure stacks, hybrid on-premises Docker/Vault deployments, and the verified reference lab without embedding tenant secrets inside agent containers.
     </p>
   </figcaption>
 </figure>
 
+<script define:vars={{ stacks, paths }}>
+  (() => {
+    const roots = document.querySelectorAll('[data-a365-arch]');
+    if (!roots.length) return;
+
+    roots.forEach((root) => {
+      const pathBtns = Array.from(root.querySelectorAll('[data-arch-path]'));
+      const stackBtns = Array.from(root.querySelectorAll('[data-arch-stack]'));
+      let activePath = root.getAttribute('data-active-path') || 'container';
+      let activeStack = root.getAttribute('data-active-stack') || 'cloud';
+
+      const setTxt = (sel, val) => {
+        const el = root.querySelector(sel);
+        if (el) el.textContent = val;
+      };
+
+      const render = () => {
+        const p = paths[activePath];
+        const s = stacks[activeStack];
+        if (!p || !s) return;
+
+        root.setAttribute('data-active-path', activePath);
+        root.setAttribute('data-active-stack', activeStack);
+
+        pathBtns.forEach((b) => {
+          const active = b.getAttribute('data-arch-path') === activePath;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        stackBtns.forEach((b) => {
+          const active = b.getAttribute('data-arch-stack') === activeStack;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        const rtContainer = root.querySelector('[data-arch-rt-container]');
+        const rtEndpoint = root.querySelector('[data-arch-rt-endpoint]');
+        if (rtContainer && rtEndpoint) {
+          if (activePath === 'container') {
+            rtContainer.removeAttribute('hidden');
+            rtEndpoint.setAttribute('hidden', '');
+          } else {
+            rtContainer.setAttribute('hidden', '');
+            rtEndpoint.removeAttribute('hidden');
+          }
+        }
+
+        const l1Box = root.querySelector('[data-arch-l1-box]');
+        l1Box?.setAttribute('data-mode', activePath);
+
+        const inEdge = root.querySelector('[data-arch-in-edge]');
+        if (inEdge) {
+          inEdge.setAttribute('stroke', activePath === 'endpoint' ? '#5B4B8A' : '#006284');
+          inEdge.setAttribute(
+            'marker-end',
+            activePath === 'endpoint' ? 'url(#arch-arrow-purple)' : 'url(#arch-arrow-teal)'
+          );
+        }
+
+        setTxt('[data-arch-l1-pill]', p.l1Pill);
+        setTxt('[data-arch-l1-eyebrow]', p.l1Eyebrow);
+        setTxt('[data-arch-l1-title]', p.l1Title);
+        setTxt('[data-arch-l1-sub]', p.l1Sub);
+        setTxt('[data-arch-l1-h1]', p.l1Hint1);
+        setTxt('[data-arch-l1-h2]', p.l1Hint2);
+
+        setTxt('[data-arch-gw-title]', s.gwTitle);
+        setTxt('[data-arch-gw-sub]', s.gwSub);
+        setTxt('[data-arch-gw-h1]', s.gwHint1);
+        setTxt('[data-arch-gw-h2]', s.gwHint2);
+
+        setTxt('[data-arch-pipe-a-title]', s.pipeATitle);
+        setTxt('[data-arch-pipe-a-sub]', s.pipeASub);
+        setTxt('[data-arch-broker-eyebrow]', s.brokerEyebrow);
+        setTxt('[data-arch-broker-title]', s.brokerTitle);
+        setTxt('[data-arch-broker-sub]', s.brokerSub);
+
+        const badge = root.querySelector('[data-arch-badge]');
+        if (badge) {
+          badge.textContent = p.badge[activeStack];
+          badge.className = `arch-badge arch-badge--${p.badgeTone}`;
+        }
+
+        setTxt('[data-arch-summary]', p.summary[activeStack]);
+        setTxt('[data-arch-c1-title]', p.c1Title);
+        setTxt('[data-arch-c1-body]', p.c1Body[activeStack]);
+        setTxt('[data-arch-c2-title]', p.c2Title);
+        setTxt('[data-arch-c2-body]', p.c2Body[activeStack]);
+        setTxt('[data-arch-c3-body]', s.swapText);
+      };
+
+      pathBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = b.getAttribute('data-arch-path');
+          if (id) {
+            activePath = id;
+            render();
+          }
+        });
+      });
+
+      stackBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = b.getAttribute('data-arch-stack');
+          if (id) {
+            activeStack = id;
+            render();
+          }
+        });
+      });
+
+      render();
+    });
+  })();
+</script>
+
 <style>
-  .a365-topology {
+  .a365-arch {
     --ink: #0F2540;
+    --ink-soft: #1D4557;
     --paper: #FFFDF4;
+    --teal: #006284;
+    --teal-soft: #EEF6F7;
+    --cyan: #A5DEE4;
+    --cream: #F7F3E6;
+    --warm: #FAF7EE;
+    --border: #EAE3D2;
+    --muted: #5A626A;
+    --warn: #CC543A;
+    --purple: #5B4B8A;
     position: relative;
     isolation: isolate;
     margin: 0;
     color: var(--ink);
     background: var(--paper);
-    border: 1px solid #EAE3D2;
+    border: 1px solid var(--border);
     border-radius: 12px;
     overflow: clip;
     font-family: var(--font-sans, 'Manrope', sans-serif);
   }
-  .a365-topology * {
+  .a365-arch * {
     box-sizing: border-box;
   }
-  .a365-topology :is(p, h3, h4, ul, li, dl, dt, dd, pre) {
+  .a365-arch :is(p, h3) {
     margin: 0;
     color: inherit;
   }
-  .topo-header {
-    padding: clamp(20px, 2.8vw, 34px);
-    background: #0F2540;
-    color: #FFFDF4;
+  .arch-header {
+    padding: clamp(18px, 2.4vw, 28px) clamp(20px, 2.8vw, 32px);
+    background: var(--ink);
+    color: var(--paper);
   }
   .kicker {
-    display: block;
-    color: #A5DEE4;
+    color: var(--cyan);
     font-size: 12px;
     letter-spacing: 0.13em;
     text-transform: uppercase;
     font-weight: 800;
   }
-  .topo-header h3 {
-    font-size: clamp(22px, 2.6vw, 31px);
+  .a365-arch h3 {
+    color: inherit;
+    font-size: clamp(22px, 2.4vw, 28px);
     line-height: 1.2;
-    margin: 0.45rem 0 0.7rem;
+    margin: 0.4rem 0 0.55rem;
   }
   .takeaway {
-    font-size: 17px;
+    font-size: 15.5px;
     line-height: 1.5;
-    max-width: 70ch;
-    color: #EEF6F7;
+    max-width: 84ch;
+    color: var(--teal-soft);
   }
-  .topo-body {
-    padding: clamp(18px, 2.5vw, 30px);
+  .takeaway code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.9em;
+    background: rgba(165, 222, 228, 0.16);
+    color: var(--cyan);
+    padding: 0.08rem 0.32rem;
+    border-radius: 4px;
+  }
+  .arch-body {
+    padding: clamp(16px, 2.2vw, 24px);
     display: grid;
-    gap: 22px;
+    gap: 14px;
   }
-  .zone-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-  }
-  .zone-card {
-    border: 1px solid #EAE3D2;
-    border-radius: 8px;
-    background: #fff;
-    padding: 16px;
+  .arch-controls {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 18px;
   }
-  .zone-card--caller {
-    border-top: 4px solid #5A626A;
-    background: #FFFDF4;
+  .arch-control-group {
+    display: grid;
+    gap: 6px;
   }
-  .zone-card--endpoint {
-    border-top: 4px solid #2B5F75;
-    background: #EEF6F7;
-  }
-  .zone-card--gateway {
-    border-top: 4px solid #0F2540;
-    background: #F7F3E6;
-  }
-  .zone-card--microsoft {
-    border-top: 4px solid #006284;
-    background: #EEF6F7;
-  }
-  .zone-kicker {
-    display: block;
+  .arch-ctrl-lbl {
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.09em;
     text-transform: uppercase;
-    color: #1D4557;
-    margin-bottom: 4px;
+    color: var(--ink-soft);
   }
-  .zone-head h4 {
-    font-size: 18px;
-    line-height: 1.25;
-    color: #0F2540;
-  }
-  .node-list {
-    list-style: none;
-    padding: 0 !important;
-    display: grid;
-    gap: 10px;
-  }
-  .node-item {
-    padding: 12px;
-    background: #ffffff;
-    border: 1px solid #EAE3D2;
-    border-radius: 6px;
+  .arch-tabs,
+  .arch-stack-toggle {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .node-item strong {
-    font-size: 15px;
-    line-height: 1.3;
-    color: #0F2540;
-  }
-  .node-meta {
-    font-size: 12px;
-    font-weight: 700;
-    color: #006284;
-    font-family: var(--font-mono, 'JetBrains Mono', monospace);
-  }
-  .node-item p {
-    font-size: 14px;
-    line-height: 1.45;
-    color: #173554;
-  }
-  .flow-strip {
-    background: #F7F3E6;
-    border: 1px solid #EAE3D2;
-    border-radius: 8px;
-    padding: 16px;
-    display: grid;
-    gap: 12px;
-  }
-  .flow-strip h4 {
-    font-size: 15px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #0F2540;
-  }
-  .flow-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .flow-card {
-    background: #ffffff;
-    border-left: 4px solid #006284;
-    border-radius: 4px;
-    padding: 12px 14px;
-    display: grid;
+    flex-wrap: wrap;
     gap: 6px;
   }
-  .flow-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: #0F2540;
-    margin-bottom: 4px;
-  }
-  .flow-card code {
-    display: block;
-    font-family: var(--font-mono, 'JetBrains Mono', monospace);
-    font-size: 12px;
-    color: #006284;
-    background: #EEF6F7;
-    padding: 4px 6px;
-    border-radius: 4px;
-    overflow-wrap: anywhere;
-  }
-  .flow-card dd {
-    font-size: 14px;
-    line-height: 1.45;
-    color: #173554;
-  }
-  .mermaid-source {
-    font-size: 14px;
-    color: #1D4557;
-  }
-  .mermaid-source summary {
-    cursor: pointer;
+  .arch-tab,
+  .arch-stack-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--cream);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   }
-  .mermaid-source pre {
-    margin-top: 8px;
-    padding: 12px 14px;
-    background: #0F2540;
-    color: #FFFDF4;
-    border-radius: 6px;
+  .arch-tab:hover,
+  .arch-stack-btn:hover {
+    border-color: var(--teal);
+  }
+  .arch-tab.is-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .arch-stack-btn.is-active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--paper);
+  }
+  .arch-tab:focus-visible,
+  .arch-stack-btn:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .arch-stage {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
     overflow-x: auto;
-    font-size: 12.5px;
-    line-height: 1.45;
   }
-  figcaption {
-    padding: 14px clamp(18px, 2.5vw, 30px);
-    border-top: 1px solid #EAE3D2;
+  .arch-svg {
+    display: block;
+    width: 100%;
+    min-width: 720px;
+    height: auto;
+  }
+  .arch-l1-node .l1-rect {
+    fill: #F7F3E6;
+    stroke: #2B5F75;
+    stroke-width: 1.6;
+    stroke-dasharray: 5 3;
+    transition: fill 180ms ease, stroke 180ms ease;
+  }
+  .arch-l1-node[data-mode='endpoint'] .l1-rect {
+    fill: #EEF6F7;
+    stroke: #5B4B8A;
+    stroke-dasharray: none;
+  }
+  .svg-eyebrow {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    fill: #5A626A;
+  }
+  .svg-eyebrow--light {
+    fill: #A5DEE4;
+  }
+  .svg-eyebrow--teal {
+    fill: #006284;
+  }
+  .svg-eyebrow--warn {
+    fill: #CC543A;
+  }
+  .svg-eyebrow--purple {
+    fill: #5B4B8A;
+  }
+  .svg-band-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    fill: #0F2540;
+  }
+  .svg-band-sub {
+    font-size: 11.5px;
+    fill: #1D4557;
+  }
+  .svg-band-sm {
+    font-size: 14px;
+    font-weight: 800;
+    fill: #0F2540;
+  }
+  .svg-node-title {
     font-size: 14.5px;
+    font-weight: 800;
+    fill: #0F2540;
+  }
+  .svg-node-title-sm {
+    font-size: 13.5px;
+    font-weight: 800;
+    fill: #0F2540;
+  }
+  .svg-node-title--light {
+    fill: #FFFDF4;
+  }
+  .svg-node-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    fill: #1D4557;
+  }
+  .svg-node-sub--light {
+    fill: #A5DEE4;
+  }
+  .svg-hint {
+    font-size: 10.8px;
+    fill: #434343;
+  }
+  .svg-hint--light {
+    fill: #EEF6F7;
+  }
+  .svg-cdp-lbl {
+    font-size: 9.5px;
+    font-weight: 700;
+    fill: #CC543A;
+  }
+  .svg-pill-txt {
+    font-size: 11px;
+    font-weight: 800;
+    fill: #006284;
+  }
+  .svg-mini-badge {
+    font-size: 11px;
+    font-weight: 800;
+    fill: #006284;
+  }
+  .svg-mini-badge--purple {
+    fill: #5B4B8A;
+  }
+  .arch-detail {
+    background: var(--warm);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 12px;
+  }
+  .arch-detail-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .arch-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+  }
+  .arch-badge--teal {
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid var(--cyan);
+  }
+  .arch-badge--purple {
+    background: #F1F6F7;
+    color: var(--purple);
+    border: 1px solid var(--purple);
+  }
+  .arch-summary {
+    font-size: 14px;
     line-height: 1.5;
-    color: #1D4557;
+    color: var(--ink);
+    flex: 1 1 360px;
+  }
+  .arch-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .arch-cell {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    display: grid;
+    gap: 5px;
+    align-content: start;
+  }
+  .arch-cell-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+  .arch-cell p {
+    font-size: 13px;
+    line-height: 1.48;
+    color: #434343;
+  }
+  .a365-arch figcaption {
+    padding: 12px clamp(16px, 2.2vw, 24px) 16px;
+    border-top: 1px solid var(--border);
+    background: var(--cream);
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--ink-soft);
+  }
+  .a365-arch figcaption code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.92em;
   }
   @media (max-width: 820px) {
-    .zone-grid,
-    .flow-grid {
+    .arch-detail-grid {
       grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arch-tab,
+    .arch-stack-btn,
+    .arch-l1-node .l1-rect {
+      transition: none;
     }
   }
 </style>

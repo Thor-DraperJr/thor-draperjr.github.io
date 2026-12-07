@@ -38,7 +38,8 @@ Interactive SVG request/data/state flows with scenario tabs, step replay, and li
 
 | Component | Pattern | Reduced Motion | Posts Using It |
 | --- | --- | --- | --- |
-| `Agent365ControlPlaneFlow.astro` | Interactive + animated SVG (ALLOW/BLOCK tabs, Replay) | Yes | `2026-11-29-governing-code-first-agents-agent-365.mdx` |
+| `Agent365ControlPlaneFlow.astro` | Interactive + animated SVG (ALLOW/BLOCK/Browser-Bypass tabs, sidecars, Replay) | Yes | `2026-11-29-governing-code-first-agents-agent-365.mdx` |
+| `Agent365ControlPlaneTopology.astro` | Interactive enterprise architecture SVG (Container+Sidecar vs. Managed Endpoint + Cloud/Hybrid/Lab stack toggle) | Yes | `2026-11-29-governing-code-first-agents-agent-365.mdx` |
 | `CopilotDevOpsLoop.astro` | Interactive + animated SVG (4-stage DevOps loop, Replay) | Yes | `2025-06-04-github-copilot-devops-lab.mdx` |
 | `CopilotPrStateMachine.astro` | Interactive + animated SVG (Verified vs. Re-scope loop, Replay) | Yes | `2026-06-18-copilot-pr-sessions.mdx` |
 | `DecisionFrameworkFlow.astro` | Interactive + animated SVG (Framework-first vs. One-off toggle) | Yes | `2021-05-06-framework.mdx` |
@@ -119,7 +120,6 @@ High-clarity static diagrams, Graph primitive stacks, scorecards, and platform b
 
 | Component | Pattern | Posts Using It |
 | --- | --- | --- |
-| `Agent365ControlPlaneTopology.astro` | Static multi-zone architecture SVG | `2026-11-29-governing-code-first-agents-agent-365.mdx` |
 | `Agent365DefenseMatrix.astro` | Static threat/control matrix | `2026-11-29-governing-code-first-agents-agent-365.mdx` |
 | `Agent365GraphPrimitives.astro` | Static Graph type pill card stack | `2026-11-29-governing-code-first-agents-agent-365.mdx` |
 | `Agent365OsBoundaryNote.astro` | Static accent-bordered caveat callout | `2026-11-29-governing-code-first-agents-agent-365.mdx` |
