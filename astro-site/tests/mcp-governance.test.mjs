@@ -37,12 +37,20 @@ test('MCP Jira supplement preserves approved gateway/direct/network/combined pat
  assert.ok(!jiraPaths.find(p=>p.id==='bypass').nodes.includes('APIM'));
  assert.match(jiraPaths.find(p=>p.id==='gateway').credentials,/separately configured Atlassian OAuth/);
 });
-test('MCP article is published with all three diagrams and comparisons',()=>{
+test('MCP article is published with focused SVG visuals and all five direct questions',()=>{
  const raw=readFileSync(new URL('../src/content/posts/2026-10-30-managing-mcp-connections.mdx',import.meta.url),'utf8');const post=matter(raw);assert.equal(post.data.draft,false);
- for(const s of scenarios) assert.ok(post.content.includes(`scenario="${s.id}"`));
- for(const kind of ['coverage','licensing','telemetry']) assert.ok(post.content.includes(`kind="${kind}"`));
  assert.ok(post.content.includes('<McpApimConnectionFlow />'));
- assert.ok(post.content.includes('<JiraMcpPaths />'));
+ assert.ok(post.content.includes('<McpScenarioArchitectures />'));
+ assert.ok(!post.content.includes('kind="coverage"'));
+ for (const heading of [
+   '## How do we approve, restrict, and revoke access?',
+   '## Where are policies enforced, and how do we prevent users from bypassing them?',
+   '## How do we track model token usage, costs, limits, and MCP tool calls by user, team, or application?',
+   '## What usage analytics, audit logs, and security monitoring are available?',
+   '## What is managed centrally, and what remains with the teams or vendors?',
+ ]) {
+   assert.ok(post.content.includes(heading), `Missing heading: ${heading}`);
+ }
  assert.ok(!post.content.includes('not intended for production use'));
  assert.ok(!post.content.includes('two meanings of “token”'));
  assert.ok(post.content.includes('If GSA closes the direct path, is GSA alone enough?'));
