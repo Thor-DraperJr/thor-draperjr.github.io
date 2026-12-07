@@ -1,0 +1,118 @@
+---
+title: "Managing MCP Connections Starts With the Request Path"
+date: 2026-12-07
+categories: [tech]
+tags: [technical, ai, security, governance, mcp, microsoft-365]
+draft: false
+excerpt: "Why Microsoft's three-layer control model for MCP tools works, how it maps to on-premises and vendor MCP scenarios, and direct answers on approval, anti-bypass, spend, telemetry, and ownership."
+---
+
+import Figure from '../../components/Figure.astro';
+import McpApimConnectionFlow from '../../components/McpApimConnectionFlow.astro';
+import McpScenarioArchitectures from '../../components/McpScenarioArchitectures.astro';
+import McpSourcesList from '../../components/McpSourcesList.astro';
+
+Governing enterprise AI requires controlling the MCP servers and tool actions behind employee harnesses, beyond the client apps on their laptops. Microsoft's approach is smart because it splits that job across three distinct control layers instead of betting everything on one choke point: a tenant-level tool registry and governance plane (**Agent 365 Tools Gateway**), an identity-aware network firewall (**Global Secure Access**), and a request-level gateway policy and mediation plane (**Azure API Management**, **Azure AI Gateway**, or a connected third-party gateway like **LiteLLM**).
+
+## Why Microsoft splits MCP tool control across three distinct layers
+
+Separating estate registration, network-path enforcement, and request-level gateway mediation lets each layer close a failure mode the other two cannot handle alone.
+
+- **Layer 1: Tenant tool registry and governance plane (Agent 365 Tools Gateway + API Center).** Registers external MCP servers, tracks owners, and pushes central allow or block intent to connected gateways (APIM v2, Azure AI Gateway, and LiteLLM). It does not reroute arbitrary clients on its own. (Sources: [4], [14], [27])
+- **Layer 2: Identity-aware network enforcement (Global Secure Access MCP firewall).** Evaluates user, device, risk, and supported remote HTTP/SSE MCP traffic on covered egress, closing direct and shadow bypass without forcing teams to re-architect every client first. Local stdio servers and non-GSA cloud runtimes require separate controls. (Sources: [2], [5])
+- **Layer 3: Application and AI gateway mediation (APIM, Azure AI Gateway, or LiteLLM).** Validates inbound Entra tokens, brokers outbound vendor credentials, enforces per-consumer rate limits and model-token budgets, attributes spend, and runs pre-tool Defender threat evaluation. Connecting LiteLLM into Agent 365 lets AI platform teams keep multi-provider routing and virtual keys while security keeps central estate governance. (Sources: [1], [3], [7], [9], [12], [27], [37])
+
+<Figure size="wide"><McpApimConnectionFlow /></Figure>
+
+Keeping those layers distinct lets security govern ownership and estate-wide revocation in Agent 365 while platform teams choose APIM, Azure AI Gateway, or LiteLLM at Layer 3. It also allows incremental rollout: turn on GSA visibility and blocking on managed endpoints immediately, register tools in Agent 365 as teams adopt them, and route high-value or credential-brokered tools through a gateway. (Sources: [1], [2], [4], [9], [27])
+
+## Three real-world MCP scenarios
+
+Concrete architectures clarify where corporate identity stops, where a gateway must mediate credentials, and where Microsoft services sit. Using **Codex CLI on a managed workstation** as the named AI client makes one structural rule visible across all three cases: the local agent runtime opens **two separate outbound branches**, one to the LLM model service and one to the MCP server. Governing the MCP endpoint does not automatically govern the model call. (Sources: [12], [15], [35], [36])
+
+<Figure size="wide"><McpScenarioArchitectures /></Figure>
+
+### 1. On-premises MCP server accessing an internal system or database
+
+When your team owns the internal backend, place the MCP server behind an approved gateway (APIM managed over private connectivity or self-hosted APIM) and firewall the on-premises MCP server so it accepts traffic **only** from that gateway.
+
+- **Authentication:** Caller presents an Entra ID token to the gateway; the on-premises MCP server must enforce least-privilege access to the internal database rather than running through a broadly privileged shared service account.
+- **Operational caveat:** Self-hosted APIM uses classic Developer/Premium tiers (outside Agent 365's native APIM v2 integration) and retains its last-known configuration if disconnected, so test emergency revocation offline. (Sources: [1], [10], [16])
+
+### 2. Vendor MCP and SaaS app with corporate authentication integration
+
+Corporate SAML SSO governs employee sign-in to a SaaS app like Jira, but it does **not** mean the vendor's MCP endpoint natively accepts Entra API tokens. In a Codex-to-Jira path (`Codex CLI -> APIM -> Atlassian MCP -> Jira`), APIM validates the inbound Entra token while outbound calls use separately configured Atlassian OAuth 2.1 or scoped API authorization.
+
+- **Separate read vs. write scope:** Atlassian documents `getJiraIssue` for reads and `transitionJiraIssue` for status changes. Review read and write scopes separately even though the employee uses the same Codex prompt.
+- **Origin controls:** Pair GSA on managed endpoints with vendor-side restrictions. Atlassian supports app permissions, OAuth client/domain controls, and IP allowlists (IP allowlists cover both OAuth and API-token calls, while domain restrictions do not cover API-token access). (Sources: [1], [2], [8], [9], [32], [33], [34], [35])
+
+### 3. Vendor MCP and SaaS app without corporate authentication integration
+
+When a vendor controls authentication and cannot integrate with Entra ID, terminate the employee's Entra credential at APIM, Azure AI Gateway, or LiteLLM and broker the outbound vendor credential explicitly.
+
+- **Prefer per-user mapping:** Where individual permissions matter, broker per-user vendor connections. If a shared vendor account is unavoidable, approve its scope explicitly and log the corporate-user-to-shared-account mapping at the gateway.
+- **Document residual bypass risk:** If the vendor exposes a public endpoint with independently valid credentials and no IP or origin restrictions, the gateway can only block traffic that reaches it. Use GSA for covered workstations and record the remaining risk decision explicitly rather than treating a catalog entry as a control. (Sources: [4], [9], [17], [27])
+
+## Do you always need APIM or a Layer 3 gateway? (Posture trade-offs)
+
+No. You do **not** have to deploy APIM, Azure AI Gateway, or LiteLLM for every remote MCP server. For **publicly accessible vendor/SaaS MCP servers (Scenarios 2 and 3)**, Microsoft's **Bring Your Own (BYO) MCP server** flow lets developers register a remote server directly with the **Agent 365 Tooling Gateway** (`NoAuth`, `APIKey`, `ExternalOAuth`, or `EntraOAuth`), route approved clients through Microsoft's hosted gateway, and collect `ExecuteToolByGateway` telemetry in Microsoft Defender advanced hunting with zero Azure gateway infrastructure. (Source: [38])
+
+The choice is a **posture and defense-in-depth trade-off**, not an all-or-nothing rule:
+
+- **Agent 365 BYO only (fastest, weakest anti-bypass):** Best for low-risk pilots on supported preview clients (`Copilot Studio`, `VS Code`, `Claude Code`, `GitHub Copilot CLI`). You get central M365 registry approval, Entra consent, tool schema evaluation, and Defender hunting without operating APIM or LiteLLM. You give up bypass protection (deleting a BYO registration does not stop direct calls to the vendor's URL or revoke vendor keys), per-team quotas, and private networking. (Source: [38])
+- **Lightweight: Agent 365 BYO + GSA MCP Firewall (good SaaS default):** Pairs Microsoft-hosted BYO governance with network-level anti-bypass on managed endpoints. You still skip Layer 3 gateway cost and operations, while accepting no per-team token/call FinOps quotas, no vault-backed OBO credential brokering, no custom request mediation, and BYO preview client limits. (Sources: [2], [38])
+- **Full 3-Layer: Agent 365 + GSA + APIM / AI Gateway or LiteLLM (defense in depth):** **Required** for Scenario 1 (on-premises and private VNet MCP servers, because Agent 365 BYO requires a publicly accessible HTTPS endpoint) and for regulated workloads, Codex CLI / Foundry / custom clients, vault-backed credential brokering, per-team rate and spend limits, inline Defender and Purview tool threat protection, and Azure Monitor / Sentinel gateway pipelines. (Sources: [1], [3], [4], [6], [12], [27], [38])
+
+## How do we approve, restrict, and revoke access?
+
+Approve tools centrally in Layer 1, restrict scopes and egress across Layers 2 and 3, and test revocation across **every** token boundary because no single off-switch kills every active session.
+
+- **Approve:** Register the external MCP server, owner, and allowed tool set in **Agent 365 Tools Gateway** and **Azure API Center**, then publish the route on APIM, Azure AI Gateway, or LiteLLM with explicit inbound Entra authentication and outbound credential mapping. (Sources: [4], [14], [27])
+- **Restrict:** Enforce Conditional Access and server/tool rules in **GSA MCP firewall** on covered egress; enforce per-consumer rate limits, token budgets, static tool allowlists, and pre-tool **Defender** threat evaluation (`ThreatProtection.Evaluate.All`, requiring delegated user/OBO context in LiteLLM's A365 guardrail) at the gateway. Pair gateway rules with backend RBAC (for example, separating Jira read vs. write scopes). (Sources: [2], [3], [6], [12], [33], [37])
+- **Revoke:** Revoking a server in Agent 365 pushes an out-of-band deny to connected Layer 3 gateways, and revoking Entra access stops new corporate tokens. However, Entra cannot directly terminate an already-issued vendor OAuth grant, vendor session, or static API key. Validate revocation at three places: Entra session, gateway route/credential, and the vendor admin console. (Sources: [4], [18], [27])
+
+## Where are policies enforced, and how do we prevent users from bypassing them?
+
+Enforce request policy at the **gateway** (APIM, AI Gateway, or LiteLLM), enforce anti-bypass on managed endpoints at the **network path** (GSA MCP firewall), and close direct access at the **origin** (private networking, IP allowlists, or OAuth client restrictions).
+
+If GSA closes the direct path, is GSA alone enough? Choose GSA without APIM when callers stay on GSA-covered devices or forwarded agent traffic, the target MCP server handles its own user authentication, and you only need network-path allow or block rules for servers and tools. Add APIM, Azure AI Gateway, or LiteLLM when you need a service-level policy point: mediating an Entra token to a separately managed backend credential, enforcing per-consumer rate limits or model-token budgets, or governing cloud runtimes whose traffic never traverses the workstation GSA client. (Sources: [1], [2], [5], [9], [12], [37])
+
+Keep three enforcement boundaries explicit:
+
+- **GSA scope:** Documented device inspection requires traffic forwarding and TLS inspection and covers remote HTTP/SSE MCP traffic; local stdio servers and JSON-RPC batches fall outside that inspection path. Copilot Studio forwarding to GSA uses the tenant baseline profile without Conditional Access-linked security profiles. (Sources: [2], [5])
+- **Gateway scope:** A gateway only enforces policy on traffic sent to it. Without backend firewalling (on-prem), vendor IP allowlists (SaaS), or GSA egress blocking, a user can still call a public vendor endpoint directly. (Sources: [8], [9], [17])
+- **Pre-tool vs. post-tool evaluation:** Pre-tool checks (LiteLLM's A365 guardrail or AI Gateway pre-execution policy) stop a bad write before it runs; a post-execution denial can withhold the response, but cannot undo a write already committed to Jira or a database. (Sources: [3], [6])
+
+## How do we track model token usage, costs, limits, and MCP tool calls by user, team, or application?
+
+Track model inference and MCP tool calls in **separate ledgers** bound to validated identity, enforce budgets per scope, and reconcile gateway estimates against actual provider invoices.
+
+- **Split the ledger into three records:** (1) **Model usage** (provider, model, input/output/cache tokens, estimated spend), (2) **Tool usage** (MCP server, tool name, caller, allow/block decision, latency, any per-call tool pricing), and (3) **Actual charges** from Azure, OpenAI, Anthropic, and SaaS vendor invoices. (Sources: [12], [15], [19], [22])
+- **Bind attribution to validated identity, not headers:** Derive **User** from the validated Entra token or gateway key, **Team** from a centrally owned membership mapping (never trust a caller-supplied `team_id` header), and **Application** from a validated app identity or dedicated virtual key. Carry a shared trace/run ID across both the model branch and the MCP branch. (Sources: [12], [22])
+- **Design around real gateway limit mechanics:** APIM token counters are independent per gateway/region, streaming calls use estimates with temporary concurrency overshoot, and APIM custom token metrics have cardinality limits that can silently drop series, so use request logs as the detailed ledger. LiteLLM budgets require a connected database (a DB-less global-budget config fails open), and team-associated keys apply team/team-member budgets rather than the owner's personal budget. (Sources: [12], [13], [28])
+
+## What usage analytics, audit logs, and security monitoring are available?
+
+No single console captures the full chain automatically; proving what an employee asked an agent to change in a target system requires correlating four planes while protecting sensitive payloads.
+
+- **Identity and network:** **Entra ID** sign-in and Agent ID audit logs establish who authenticated; **GSA** Generative AI Insights and **Microsoft Sentinel** connectors expose covered network MCP activity and shadow endpoints. (Sources: [20], [21], [26])
+- **Gateway and runtime:** **APIM**, **Azure AI Gateway**, and **LiteLLM** request logs exported to **Azure Monitor** and **Application Insights** record tool calls, policy outcomes, latency, and token consumption. Custom agents can also export runtime telemetry via **Agent 365 Microsoft OpenTelemetry** (supporting delegated or service-to-service export, separate from the guardrail's delegated-user requirement). (Sources: [15], [25])
+- **Threat and data protection:** **Microsoft Defender** provides pre-tool threat evaluation and supported AI agent detection; **Microsoft Purview** provides supported Agent 365 audit and data policies within onboarded scopes. (Sources: [3], [23], [24])
+- **Target system and payload hygiene:** Join gateway correlation IDs with target-system audit logs (for example, Jira's audit log) to prove what actually changed. APIM does not log tool arguments or results by default; define redaction, access control, and retention before enabling payload logging so secrets and regulated data do not leak into log workspaces. (Sources: [15], [26])
+
+## What is managed centrally, and what remains with the teams or vendors?
+
+Split ownership explicitly across three groups before approving production connections, and separate M365 license rights from Azure and vendor consumption bills.
+
+- **Central IT and Security:** Entra ID and Conditional Access, GSA network baselines and MCP firewall rules, Agent 365 Tools Gateway and API Center registry, shared APIM/AI Gateway infrastructure, secrets vaults, and Defender/Purview/Sentinel policy.
+- **Product and AI Platform Teams:** Client and agent runtime configuration (e.g., Codex CLI), requested tool lists, human approval workflows, LiteLLM or gateway route mapping, and per-team/app cost attribution.
+- **Backend and Vendor Owners:** Target system RBAC (internal DB permissions or SaaS app roles), vendor OAuth and API-token lifecycle, vendor IP/origin allowlists, target audit logs, and vendor billing.
+- **Licensing vs. consumption reality:** **Microsoft 365 E7** bundles E5, Microsoft 365 Copilot, Entra Suite, and Agent 365, but **Azure APIM**, **Dedicated AI Gateway preview** (pricing not yet published), **LLM model consumption**, **Log Analytics/Sentinel ingestion** (beyond the bounded M365 ingestion benefit), **LiteLLM Enterprise**, and third-party SaaS fees remain separate operating meters. (API Center Standard can be included when linked to an eligible APIM instance.) (Sources: [11], [29], [30], [31])
+
+Before approving any connection (such as Codex to Jira), run one end-to-end validation: execute an allowed read, attempt a denied write, test the direct bypass route, revoke access and retry with the previously issued credential, and trace that single run across the model ledger, gateway log, and target audit log. (Sources: [1], [2], [8], [9], [12], [18], [32], [33], [34], [35], [37])
+
+In my [last post](/tech/agent-risk-governance/), I started with the authority an agent receives. Here, every connection carrying that authority needs a named owner, an enforcement point, and correlated evidence.
+
+## Sources
+
+<Figure size="wide"><McpSourcesList /></Figure>

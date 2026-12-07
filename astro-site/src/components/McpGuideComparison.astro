@@ -4,12 +4,12 @@ import McpSourceRefs from './McpSourceRefs.astro';
 interface Props { kind: 'coverage' | 'licensing' | 'telemetry' }
 const {kind} = Astro.props;
 const marks = {primary: {symbol:'●',label:'Primary fit'},conditional:{symbol:'◐',label:'Conditional'},none:{symbol:'○',label:'Outside role'}};
-const heading = kind === 'coverage' ? 'Match the control to the path' : kind === 'licensing' ? 'E7 rights and the bill behind the path' : 'Collect evidence from each plane';
+const heading = kind === 'coverage' ? 'Match each control layer to the path' : kind === 'licensing' ? 'E7 rights and the bill behind the path' : 'Collect evidence from each plane';
 ---
 <figure class="mcp-comparison" data-mcp-comparison={kind} aria-labelledby={`${kind}-heading`}>
  <header><span class="kicker">{kind === 'coverage' ? 'Capability / relationship map' : kind === 'licensing' ? 'Entitlement / consumption map' : 'Operational evidence map'}</span><h3 id={`${kind}-heading`}>{heading}</h3></header>
  {kind === 'coverage' ? <>
-  <p class="intro">Roles overlap. Coverage depends on the configured product, tier, transport and request path. These symbols describe technical fit, not license inclusion or guaranteed coverage.</p>
+  <p class="intro">Each layer closes a failure mode the others cannot. Coverage depends on the configured product, tier, transport and request path. These symbols describe technical fit, not license inclusion or guaranteed coverage.</p>
   <ul class="legend" aria-label="Capability symbols">{Object.values(marks).map(m => <li><span aria-hidden="true">{m.symbol}</span> {m.label}</li>)}</ul>
   <p class="scroll-hint" id="coverage-scroll-hint">Scroll horizontally to compare columns. Keyboard: focus the table region and use the arrow keys.</p>
   <div class="table-region" tabindex="0" role="region" aria-label="MCP capability comparison, horizontally scrollable" aria-describedby="coverage-scroll-hint">
