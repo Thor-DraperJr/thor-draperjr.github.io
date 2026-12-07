@@ -1,0 +1,80 @@
+---
+import { mcpSources } from '../lib/mcpGovernance';
+
+const entries = Object.entries(mcpSources)
+  .map(([id, source]) => ({ id: Number(id), ...source }))
+  .sort((a, b) => a.id - b.id);
+---
+
+<section class="mcp-sources" aria-label="Cited sources">
+  <ol class="mcp-sources-list">
+    {entries.map((entry) => (
+      <li id={`source-${entry.id}`} class="mcp-source-item">
+        <span class="mcp-source-num">[{entry.id}]</span>
+        <a href={entry.url} target="_blank" rel="noopener noreferrer">{entry.title}</a>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .mcp-sources {
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+  }
+
+  .mcp-sources-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    column-count: 1;
+    column-gap: 1.75rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .mcp-source-item {
+    display: grid;
+    grid-template-columns: 2.1rem minmax(0, 1fr);
+    gap: 0.35rem;
+    align-items: baseline;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 0 0 0.42rem;
+    padding: 0;
+  }
+
+  .mcp-source-num {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mcp-source-item a {
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.16em;
+    overflow-wrap: anywhere;
+  }
+
+  .mcp-source-item a:hover,
+  .mcp-source-item a:focus-visible {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  @media (min-width: 44rem) {
+    .mcp-sources-list {
+      column-count: 2;
+    }
+  }
+
+  @media (min-width: 66rem) {
+    .mcp-sources-list {
+      column-count: 3;
+    }
+  }
+</style>

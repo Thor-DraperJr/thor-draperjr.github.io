@@ -38,7 +38,7 @@ test('MCP Jira supplement preserves approved gateway/direct/network/combined pat
  assert.match(jiraPaths.find(p=>p.id==='gateway').credentials,/separately configured Atlassian OAuth/);
 });
 test('MCP article is published with focused SVG visuals and all five direct questions',()=>{
- const raw=readFileSync(new URL('../src/content/posts/2026-10-30-managing-mcp-connections.mdx',import.meta.url),'utf8');const post=matter(raw);assert.equal(post.data.draft,false);
+ const raw=readFileSync(new URL('../src/content/posts/2026-12-07-managing-mcp-connections.mdx',import.meta.url),'utf8');const post=matter(raw);assert.equal(post.data.draft,false);
  assert.ok(post.content.includes('<McpApimConnectionFlow />'));
  assert.ok(post.content.includes('<McpScenarioArchitectures />'));
  assert.ok(!post.content.includes('kind="coverage"'));
@@ -54,10 +54,28 @@ test('MCP article is published with focused SVG visuals and all five direct ques
  assert.ok(!post.content.includes('not intended for production use'));
  assert.ok(!post.content.includes('two meanings of “token”'));
  assert.ok(post.content.includes('If GSA closes the direct path, is GSA alone enough?'));
- assert.equal(mcpSources[68]?.url,'https://learn.microsoft.com/en-us/azure/api-management/rate-limit-by-key-policy');
- assert.ok(post.content.includes('(Sources: [1], [2], [10], [11], [15], [25], [56], [57], [60], [65], [68])'));
+ assert.equal(mcpSources[37]?.url,'https://learn.microsoft.com/en-us/azure/api-management/rate-limit-by-key-policy');
+ assert.ok(post.content.includes('(Sources: [1], [2], [8], [9], [12], [18], [32], [33], [34], [35], [37])'));
+ assert.ok(post.content.includes('<McpSourcesList />'));
  const apimFlow=readFileSync(new URL('../src/components/McpApimConnectionFlow.astro',import.meta.url),'utf8');
  assert.ok(!apimFlow.includes('B -->|Inbound Entra token| C'));
  assert.ok(apimFlow.includes('A[Agent Runtime] -->|Caller presents Entra token to APIM| C[APIM Gateway Endpoint]'));
  assert.ok(apimFlow.includes('B -->|Forwards covered traffic| C'));
+});
+
+test('MCP article citations stay 1:1 with mcpSources without uncited leftovers', () => {
+  const raw = readFileSync(new URL('../src/content/posts/2026-12-07-managing-mcp-connections.mdx', import.meta.url), 'utf8');
+  const post = matter(raw);
+  const apimFlow = readFileSync(new URL('../src/components/McpApimConnectionFlow.astro', import.meta.url), 'utf8');
+  const scenArch = readFileSync(new URL('../src/components/McpScenarioArchitectures.astro', import.meta.url), 'utf8');
+  const cited = new Set();
+  for (const m of post.content.matchAll(/\[(\d+)\]/g)) cited.add(Number(m[1]));
+  for (const src of [apimFlow, scenArch]) {
+    for (const m of src.matchAll(/ids=\{\[([^\]]+)\]\}/g)) {
+      for (const n of m[1].matchAll(/\d+/g)) cited.add(Number(n[0]));
+    }
+  }
+  const registryIds = Object.keys(mcpSources).map(Number).sort((a, b) => a - b);
+  assert.deepEqual([...cited].sort((a, b) => a - b), registryIds);
+  assert.ok(registryIds.length <= 40, `Expected <= 40 trimmed sources, got ${registryIds.length}`);
 });
