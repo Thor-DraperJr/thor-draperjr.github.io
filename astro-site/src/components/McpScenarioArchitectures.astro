@@ -5,107 +5,231 @@ const useCases = [
   {
     id: 'onprem',
     tab: '1. On-premises MCP',
-    badge: 'FULL BACKEND CONTROL',
-    badgeTone: 'teal',
-    title: 'On-premises MCP server accessing an internal system or database',
-    summary: 'You own the network, gateway, MCP server, and database. Lock the on-premises MCP server to accept calls only from the approved gateway so workstations cannot bypass policy.',
-    l1Pill: 'Registered in API Center + A365*',
-    authLabel: 'Entra ID -> Gateway -> Internal Auth',
-    authTone: 'teal',
-    gwTitle: 'APIM Self-Hosted',
-    gwSub: 'or Private Gateway',
-    gwHint1: 'Entra JWT validation',
-    gwHint2: 'Private network route',
-    mcpTitle: 'On-prem MCP',
-    mcpSub: 'Internal server',
-    mcpHint1: 'Locked to gateway IP',
-    mcpHint2: 'Least-privilege tools',
-    targetTitle: 'Internal System',
-    targetSub: 'Database / ERP',
-    targetHint1: 'Enforces own RBAC',
-    targetHint2: 'Internal audit log',
-    detailAuth: 'Caller presents Entra ID token to APIM; internal MCP server authenticates to the database using least-privilege delegated or scoped identity (avoid broad shared service accounts).',
-    detailBypass: 'Strongest anti-bypass posture: firewall the on-premises MCP server so it accepts traffic only from the gateway, backed by GSA on managed endpoints.',
-    detailCaveat: 'Self-hosted APIM requires classic Developer/Premium tiers (not native A365 Tools Gateway v2 sync) and retains last-known config if disconnected.',
-    sources: [1, 12, 21, 22, 26],
+    full: {
+      badge: 'FULL 3-LAYER · PRIVATE NET',
+      badgeTone: 'teal',
+      summary: 'You own the network, gateway, MCP server, and database. Lock the on-premises MCP server to accept traffic only from the gateway for the strongest anti-bypass posture.',
+      l1Pill: 'API Center + A365* (Sync)',
+      gwEyebrow: 'LAYER 3 · GATEWAY',
+      gwTitle: 'APIM Self-Hosted',
+      gwSub: 'or Private VNet GW',
+      gwHint1: 'Entra JWT + rate limits',
+      gwHint2: 'Private network bridge',
+      gwMode: 'full',
+      authLabel: 'Entra ID -> Gateway -> Internal Auth',
+      authTone: 'teal',
+      mcpTitle: 'On-prem MCP',
+      mcpSub: 'Internal server',
+      mcpHint1: 'Locked to gateway IP',
+      mcpHint2: 'Least-privilege tools',
+      targetTitle: 'Internal System',
+      targetSub: 'Database / ERP',
+      targetHint1: 'Enforces own RBAC',
+      targetHint2: 'Internal audit log',
+      siemHint: 'Token/tool logs + target audit correlation',
+      c1Title: 'Authentication & routing',
+      c1Body: 'Caller presents Entra ID token to APIM; internal MCP server authenticates to the database using least-privilege delegated or scoped identity (avoid broad shared service accounts).',
+      c2Title: 'What Full 3-Layer gains',
+      c2Body: 'Private VNet/on-prem reachability, per-consumer rate limits and quotas, centralized Azure Monitor/Sentinel gateway logs, and support for any MCP client (Codex CLI, Cursor, Foundry).',
+      c3Title: 'Trade-offs & anti-bypass',
+      c3Body: 'Strongest anti-bypass when the on-prem MCP only accepts gateway traffic. Trade-off: self-hosted APIM requires classic Developer/Premium tiers (outside native A365 v2 sync) and caches config if offline.',
+    },
+    light: {
+      badge: 'LAYER 3 REQUIRED · PRIVATE NET',
+      badgeTone: 'warn',
+      summary: 'Agent 365 BYO Tooling Gateway requires a publicly accessible HTTPS endpoint. On-premises and private VNet MCP servers cannot skip a private gateway or network bridge.',
+      l1Pill: 'BYO blocked (needs public HTTPS)',
+      gwEyebrow: 'LAYER 3 REQUIRED',
+      gwTitle: 'APIM / Private GW',
+      gwSub: 'Cannot skip for on-prem',
+      gwHint1: 'BYO needs public URL',
+      gwHint2: 'Use VNet / self-hosted GW',
+      gwMode: 'required',
+      authLabel: 'Private Network -> Gateway Required',
+      authTone: 'warn',
+      mcpTitle: 'On-prem MCP',
+      mcpSub: 'Private network only',
+      mcpHint1: 'Not publicly reachable',
+      mcpHint2: 'Locked to internal net',
+      targetTitle: 'Internal System',
+      targetSub: 'Database / ERP',
+      targetHint1: 'Enforces own RBAC',
+      targetHint2: 'Internal audit log',
+      siemHint: 'Private gateway or GSA Private Access required',
+      c1Title: 'Why Lightweight BYO does not fit',
+      c1Body: 'Microsoft documents a publicly accessible HTTPS endpoint as a prerequisite for Agent 365 BYO MCP registration. Exposing an internal database MCP server publicly just to use BYO weakens security.',
+      c2Title: 'What you must keep',
+      c2Body: 'Keep APIM (VNet or self-hosted gateway), GSA Private Access, or an internal LiteLLM proxy in front of the on-premises MCP server so internal data stays off the public internet.',
+      c3Title: 'Recommended posture',
+      c3Body: 'Use Full 3-Layer for on-premises workloads: Entra ID + GSA on endpoints, private APIM/gateway for network mediation and quotas, and origin firewalling on the MCP server.',
+    },
   },
   {
     id: 'vendor-integrated',
     tab: '2. Vendor (auth integrated)',
-    badge: 'SSO + API AUTH BOUNDARY',
-    badgeTone: 'teal',
-    title: 'Vendor MCP and SaaS app supporting corporate authentication (e.g. Jira)',
-    summary: 'Corporate SAML SSO governs user sign-in, while the vendor MCP endpoint uses OAuth 2.1 or scoped API auth. APIM or AI Gateway validates Entra inbound and mediates vendor OAuth outbound.',
-    l1Pill: 'Registered in A365 + API Center',
-    authLabel: 'Inbound Entra | Outbound Vendor OAuth',
-    authTone: 'teal',
-    gwTitle: 'APIM / AI GW',
-    gwSub: 'or LiteLLM',
-    gwHint1: 'Validates Entra token',
-    gwHint2: 'Mediates vendor OAuth',
-    mcpTitle: 'Vendor MCP',
-    mcpSub: 'e.g. Atlassian MCP',
-    mcpHint1: 'OAuth 2.1 / scopes',
-    mcpHint2: 'IP & client allowlist',
-    targetTitle: 'SaaS Application',
-    targetSub: 'e.g. Jira / Confluence',
-    targetHint1: 'Corporate SAML SSO',
-    targetHint2: 'Vendor audit log',
-    detailAuth: 'Corporate SSO does not mean the vendor MCP accepts raw Entra API tokens. Treat inbound Entra auth and outbound vendor OAuth as two distinct boundaries.',
-    detailBypass: 'Combine GSA MCP firewall on managed endpoints with vendor-side controls (e.g., Atlassian IP allowlists and OAuth client restrictions) to close direct calls.',
-    detailCaveat: 'Test revocation at both layers: disabling Entra sign-in does not automatically terminate already-issued vendor OAuth grants or API tokens.',
-    sources: [1, 2, 10, 11, 25, 56, 57, 60],
+    full: {
+      badge: 'FULL 3-LAYER · DEFENSE IN DEPTH',
+      badgeTone: 'teal',
+      summary: 'Corporate SAML SSO governs SaaS sign-in, while APIM / AI Gateway / LiteLLM validates Entra inbound, mediates Atlassian OAuth 2.1 outbound, and enforces quotas and pre-tool Defender checks.',
+      l1Pill: 'A365 + API Center -> Push Deny',
+      gwEyebrow: 'LAYER 3 · GATEWAY',
+      gwTitle: 'APIM / AI GW',
+      gwSub: 'or LiteLLM',
+      gwHint1: 'Quotas + OBO / OAuth',
+      gwHint2: 'Defender + Purview inline',
+      gwMode: 'full',
+      authLabel: 'Inbound Entra | Outbound Vendor OAuth',
+      authTone: 'teal',
+      mcpTitle: 'Vendor MCP',
+      mcpSub: 'e.g. Atlassian MCP',
+      mcpHint1: 'OAuth 2.1 / scopes',
+      mcpHint2: 'IP & client allowlist',
+      targetTitle: 'SaaS Application',
+      targetSub: 'e.g. Jira / Confluence',
+      targetHint1: 'Corporate SAML SSO',
+      targetHint2: 'Vendor audit log',
+      siemHint: 'Token/tool logs + target audit correlation',
+      c1Title: 'Authentication & routing',
+      c1Body: 'Corporate SSO does not mean the vendor MCP accepts raw Entra API tokens. APIM or LiteLLM validates Entra inbound and mediates separately configured vendor OAuth 2.1 outbound.',
+      c2Title: 'What Full 3-Layer gains over BYO',
+      c2Body: 'Adds per-team rate limits, token/tool FinOps chargeback, inline Defender + Purview tool threat protection, Azure Monitor/Sentinel gateway logs, and support for any client (Codex CLI, Foundry, custom).',
+      c3Title: 'Trade-offs & anti-bypass',
+      c3Body: 'Higher ops/Azure cost than BYO. Pair GSA MCP firewall with vendor IP/client allowlists and test revocation at both Entra and the vendor console (Entra revocation does not kill existing vendor OAuth grants).',
+    },
+    light: {
+      badge: 'LIGHTWEIGHT · A365 BYO + GSA',
+      badgeTone: 'light',
+      summary: 'Skip APIM and LiteLLM: register the public vendor MCP directly in Agent 365 Tooling Gateway (BYO with ExternalOAuth or EntraOAuth) and pair with GSA MCP Firewall to prevent direct URL bypass.',
+      l1Pill: 'A365 BYO direct · No APIM/LiteLLM',
+      gwEyebrow: 'A365 BYO · HOSTED',
+      gwTitle: 'A365 Tooling GW',
+      gwSub: 'Microsoft-hosted (No L3)',
+      gwHint1: 'Registry + Entra consent',
+      gwHint2: 'Defender hunting logs',
+      gwMode: 'light',
+      authLabel: 'A365 BYO Proxy | ExternalOAuth',
+      authTone: 'light',
+      mcpTitle: 'Vendor MCP',
+      mcpSub: 'e.g. Atlassian MCP',
+      mcpHint1: 'Public HTTPS endpoint',
+      mcpHint2: 'OAuth 2.1 / scopes',
+      targetTitle: 'SaaS Application',
+      targetSub: 'e.g. Jira / Confluence',
+      targetHint1: 'Corporate SAML SSO',
+      targetHint2: 'Vendor audit log',
+      siemHint: 'Defender ExecuteToolByGateway (no L3 logs)',
+      c1Title: 'What you gain (Zero L3 infra)',
+      c1Body: 'Fastest rollout with no APIM tier or LiteLLM proxy to run. You keep central M365 registry approval/blocking, Entra admin consent, tool schema evaluation, and Defender advanced hunting logs.',
+      c2Title: 'What you give up without Layer 3',
+      c2Body: 'No per-team rate limits or FinOps quotas, no custom request transforms or Azure Monitor gateway pipelines, and preview client limits (Copilot Studio, VS Code, Claude Code, GitHub Copilot CLI only).',
+      c3Title: 'Anti-bypass caveat',
+      c3Body: 'Blocking or deleting a BYO entry in Agent 365 does not block direct calls to the vendor URL. Keep GSA MCP Firewall on managed devices and vendor OAuth client/domain locks to stop bypass.',
+    },
   },
   {
     id: 'vendor-separate',
     tab: '3. Vendor (vendor-only auth)',
-    badge: 'RESIDUAL BYPASS RISK',
-    badgeTone: 'warn',
-    title: 'Vendor MCP and SaaS app where the vendor controls authentication',
-    summary: 'The vendor cannot integrate with corporate identity. Terminate the employee Entra token at APIM or LiteLLM, broker the vendor credential explicitly, and document any origin-restriction gap.',
-    l1Pill: 'Governed in A365 + Credential Vault',
-    authLabel: 'Inbound Entra | Brokered Vendor Key',
-    authTone: 'warn',
-    gwTitle: 'APIM / AI GW',
-    gwSub: 'or LiteLLM Broker',
-    gwHint1: 'Terminates Entra auth',
-    gwHint2: 'Injects vendor secret',
-    mcpTitle: 'Vendor MCP',
-    mcpSub: 'Vendor-only auth',
-    mcpHint1: 'Vendor-owned login',
-    mcpHint2: 'Often public endpoint',
-    targetTitle: 'Vendor SaaS',
-    targetSub: 'Third-party origin',
-    targetHint1: 'Sees brokered acct',
-    targetHint2: 'Vendor billing & log',
-    detailAuth: 'Employee authenticates to the gateway with Entra ID; the gateway brokers per-user (preferred) or explicitly approved shared vendor credentials outbound.',
-    detailBypass: 'Gateway rules only govern traffic that reaches the gateway. Without vendor IP/origin restrictions, GSA on managed workstations is your primary anti-bypass control.',
-    detailCaveat: 'If the vendor has a public endpoint, independent credentials, and no origin lock, document the residual bypass risk explicitly before approving.',
-    sources: [5, 11, 24, 39],
+    full: {
+      badge: 'FULL 3-LAYER · CREDENTIAL BROKER',
+      badgeTone: 'warn',
+      summary: 'Vendor cannot integrate with Entra ID. Terminate employee Entra auth at APIM or LiteLLM, broker per-user (or approved shared) vendor credentials from your vault, and log every mapped call.',
+      l1Pill: 'A365 + Vault-Backed Gateway',
+      gwEyebrow: 'LAYER 3 · GATEWAY',
+      gwTitle: 'APIM / AI GW',
+      gwSub: 'or LiteLLM Broker',
+      gwHint1: 'Terminates Entra auth',
+      gwHint2: 'Vault-brokered secret',
+      gwMode: 'full',
+      authLabel: 'Inbound Entra | Brokered Vendor Key',
+      authTone: 'warn',
+      mcpTitle: 'Vendor MCP',
+      mcpSub: 'Vendor-only auth',
+      mcpHint1: 'Vendor-owned login',
+      mcpHint2: 'Often public endpoint',
+      targetTitle: 'Vendor SaaS',
+      targetSub: 'Third-party origin',
+      targetHint1: 'Sees brokered acct',
+      targetHint2: 'Vendor billing & log',
+      siemHint: 'Correlates Entra user -> brokered account',
+      c1Title: 'Authentication & routing',
+      c1Body: 'Employee authenticates to the gateway with Entra ID; the gateway injects per-user (preferred) or explicitly approved shared vendor credentials without exposing raw keys to the laptop.',
+      c2Title: 'What Full 3-Layer gains over BYO',
+      c2Body: 'Keeps vendor API keys inside your own Azure Key Vault / gateway boundary, logs corporate-user-to-shared-account mapping, enforces per-user rate/spend limits, and works with any client.',
+      c3Title: 'Trade-offs & anti-bypass',
+      c3Body: 'If the vendor has a public endpoint, independent credentials, and no IP allowlist, GSA on managed workstations is your primary anti-bypass control; document any residual risk explicitly.',
+    },
+    light: {
+      badge: 'LIGHTWEIGHT · A365 BYO (API KEY)',
+      badgeTone: 'warn',
+      summary: 'Register the public vendor MCP in Agent 365 BYO using APIKey (header/query) or ExternalOAuth. Fast to govern, but you give up Azure-side vault brokering, quotas, and broad client support.',
+      l1Pill: 'A365 BYO direct · No APIM/LiteLLM',
+      gwEyebrow: 'A365 BYO · HOSTED',
+      gwTitle: 'A365 Tooling GW',
+      gwSub: 'Microsoft-hosted (No L3)',
+      gwHint1: 'APIKey / ExternalOAuth',
+      gwHint2: 'Per-user 1-time setup',
+      gwMode: 'light',
+      authLabel: 'A365 BYO Proxy | APIKey / Ext OAuth',
+      authTone: 'warn',
+      mcpTitle: 'Vendor MCP',
+      mcpSub: 'Vendor-only auth',
+      mcpHint1: 'Public HTTPS endpoint',
+      mcpHint2: 'Vendor-owned key/login',
+      targetTitle: 'Vendor SaaS',
+      targetSub: 'Third-party origin',
+      targetHint1: 'Sees vendor credential',
+      targetHint2: 'Vendor billing & log',
+      siemHint: 'Defender hunting only (no L3 vault logs)',
+      c1Title: 'What you gain (Zero L3 infra)',
+      c1Body: 'Central approval, blocking, and Defender ExecuteToolByGateway telemetry in M365 admin center without deploying APIM or LiteLLM; users complete a one-time connection setup on first invoke.',
+      c2Title: 'What you give up without Layer 3',
+      c2Body: 'Users handle their own vendor API key during setup instead of vault-backed brokering; no per-team quotas/FinOps, no request transforms, and limited to BYO preview clients (no Codex CLI or Foundry).',
+      c3Title: 'Residual bypass risk',
+      c3Body: 'Highest bypass risk if users hold raw vendor API keys. Deleting the A365 registration does not revoke vendor keys; enforce GSA MCP Firewall on endpoints and upgrade to Layer 3 for sensitive data.',
+    },
   },
 ] as const;
+
+const initial = useCases[0].full;
 ---
 
-<figure class="mcp-usecases" data-mcp-usecases data-active-case="onprem" aria-labelledby="mcp-usecases-heading">
+<figure class="mcp-usecases" data-mcp-usecases data-active-case="onprem" data-active-posture="full" aria-labelledby="mcp-usecases-heading">
   <header class="uc-header">
-    <span class="kicker">Use-case architectures / Client, agent, model, auth, gateway, MCP, and Microsoft controls</span>
-    <h3 id="mcp-usecases-heading">How the control stack maps across the three MCP deployment scenarios</h3>
-    <p class="takeaway">Switch between scenarios to see how authentication, gateway mediation, anti-bypass controls, and Microsoft governance services shift across on-premises and vendor MCP servers.</p>
+    <span class="kicker">Use-case architectures / Scenarios, deployment posture, and defense-in-depth gains</span>
+    <h3 id="mcp-usecases-heading">How the control stack shifts by scenario and deployment posture</h3>
+    <p class="takeaway">Pick a scenario, then toggle between <strong>Full 3-Layer (+ APIM / AI GW)</strong> and <strong>Lightweight (Agent 365 BYO + GSA)</strong> to see when you can skip APIM or LiteLLM and exactly what defense-in-depth controls you gain or give up.</p>
   </header>
 
   <div class="uc-body">
-    <div class="uc-tabs" role="tablist" aria-label="MCP deployment scenarios">
-      {useCases.map((u, i) => (
-        <button
-          type="button"
-          role="tab"
-          class={`uc-tab ${i === 0 ? 'is-active' : ''}`}
-          data-uc-btn={u.id}
-          aria-selected={i === 0 ? 'true' : 'false'}
-        >
-          {u.tab}
-        </button>
-      ))}
+    <div class="uc-controls">
+      <div class="uc-control-group">
+        <span class="uc-ctrl-lbl">Scenario</span>
+        <div class="uc-tabs" role="tablist" aria-label="MCP deployment scenarios">
+          {useCases.map((u, i) => (
+            <button
+              type="button"
+              role="tab"
+              class={`uc-tab ${i === 0 ? 'is-active' : ''}`}
+              data-uc-btn={u.id}
+              aria-selected={i === 0 ? 'true' : 'false'}
+            >
+              {u.tab}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="uc-control-group uc-control-group--posture">
+        <span class="uc-ctrl-lbl">Posture</span>
+        <div class="uc-posture" role="group" aria-label="Deployment posture">
+          <button type="button" class="uc-posture-btn is-active" data-uc-posture="full" aria-pressed="true">
+            Full 3-Layer (+ APIM / AI GW)
+          </button>
+          <button type="button" class="uc-posture-btn" data-uc-posture="light" aria-pressed="false">
+            Lightweight (A365 BYO + GSA)
+          </button>
+        </div>
+      </div>
     </div>
 
     <div class="uc-stage">
@@ -113,7 +237,7 @@ const useCases = [
         class="uc-svg"
         viewBox="0 0 1000 436"
         role="img"
-        aria-label="Architecture diagram showing AI Client, Agent Runtime, Model branch, Entra and GSA, APIM or AI Gateway or LiteLLM, MCP Server, Target System, Agent 365 and API Center governance plane, and Defender, Purview, and Sentinel monitoring plane."
+        aria-label="Architecture diagram showing AI Client, Agent Runtime, Model branch, Entra and GSA, Layer 3 Gateway or Agent 365 BYO Tooling Gateway, MCP Server, Target System, Agent 365 and API Center governance plane, and Defender, Purview, and Sentinel monitoring plane."
       >
         <defs>
           <marker id="uc-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
@@ -125,17 +249,20 @@ const useCases = [
           <marker id="uc-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
             <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#CC543A" />
           </marker>
+          <marker id="uc-arrow-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#5B4B8A" />
+          </marker>
         </defs>
 
         <!-- Top Governance Plane: Agent 365 + API Center -->
         <g class="uc-gov-band">
           <rect x="20" y="8" width="960" height="74" rx="10" fill="#EEF6F7" stroke="#006284" stroke-width="1.5" />
           <rect x="20" y="8" width="6" height="74" rx="3" fill="#006284" />
-          <text class="uc-eyebrow" x="40" y="28">GOVERNANCE &amp; REGISTRY PLANE (OUT-OF-BAND)</text>
+          <text class="uc-eyebrow" x="40" y="28">LAYER 1 · GOVERNANCE &amp; REGISTRY PLANE</text>
           <text class="uc-band-title" x="40" y="51">Agent 365 Tools Gateway + Azure API Center</text>
-          <text class="uc-band-sub" x="40" y="70">Approve external MCP servers, track owners, and push policy to connected gateways</text>
-          <rect x="730" y="31" width="234" height="28" rx="14" fill="#FFFFFF" stroke="#006284" stroke-width="1.2" />
-          <text class="uc-pill-txt" data-uc-l1-pill x="847" y="49" text-anchor="middle">{useCases[0].l1Pill}</text>
+          <text class="uc-band-sub" x="40" y="70">Approve external MCP servers, track owners, and govern connected gateways or BYO routes</text>
+          <rect x="720" y="31" width="244" height="28" rx="14" fill="#FFFFFF" stroke="#006284" stroke-width="1.2" />
+          <text class="uc-pill-txt" data-uc-l1-pill x="842" y="49" text-anchor="middle">{initial.l1Pill}</text>
         </g>
 
         <!-- Dashed governance sync line from Agent 365 down to Gateway -->
@@ -146,7 +273,7 @@ const useCases = [
           <rect x="20" y="114" width="166" height="218" rx="10" fill="#EEF6F7" stroke="#5A626A" stroke-width="1.6" />
           <text class="uc-step" x="34" y="138">WORKSTATION</text>
           <text class="uc-name" x="34" y="164">AI Client</text>
-          <text class="uc-sub" x="34" y="182">e.g. Codex CLI</text>
+          <text class="uc-sub" x="34" y="182">e.g. Codex / VS Code</text>
           <line x1="34" y1="196" x2="172" y2="196" stroke="#A5DEE4" stroke-width="1.2" />
           <text class="uc-name" x="34" y="220">Agent Runtime</text>
           <text class="uc-hint" x="34" y="239">Logical role in session</text>
@@ -193,20 +320,20 @@ const useCases = [
 
         <line x1="370" y1="274" x2="404" y2="274" stroke="#006284" stroke-width="2.4" marker-end="url(#uc-arrow-teal)" />
 
-        <!-- Node: Gateway (Layer 3 - Dynamic) -->
-        <g class="uc-node uc-node--gw">
-          <rect x="408" y="210" width="166" height="128" rx="10" fill="#0F2540" stroke="#006284" stroke-width="2.2" />
-          <text class="uc-step-light" x="422" y="232">LAYER 3 · GATEWAY</text>
-          <text class="uc-name-light" data-uc-gw-title x="422" y="257">{useCases[0].gwTitle}</text>
-          <text class="uc-sub-light" data-uc-gw-sub x="422" y="276">{useCases[0].gwSub}</text>
-          <text class="uc-hint-light" data-uc-gw-h1 x="422" y="300">{useCases[0].gwHint1}</text>
-          <text class="uc-hint-light" data-uc-gw-h2 x="422" y="317">{useCases[0].gwHint2}</text>
+        <!-- Node: Gateway (Layer 3 OR Agent 365 BYO - Dynamic) -->
+        <g class="uc-node uc-node--gw" data-uc-gw-box data-gw-mode="full">
+          <rect class="gw-rect" x="408" y="210" width="166" height="128" rx="10" />
+          <text class="gw-eyebrow" data-uc-gw-eyebrow x="422" y="232">{initial.gwEyebrow}</text>
+          <text class="gw-title" data-uc-gw-title x="422" y="257">{initial.gwTitle}</text>
+          <text class="gw-sub" data-uc-gw-sub x="422" y="276">{initial.gwSub}</text>
+          <text class="gw-hint" data-uc-gw-h1 x="422" y="300">{initial.gwHint1}</text>
+          <text class="gw-hint" data-uc-gw-h2 x="422" y="317">{initial.gwHint2}</text>
         </g>
 
         <!-- Auth boundary pill spanning Gateway -> MCP Server -->
         <g class="uc-auth-pill" data-uc-auth-pill data-tone="teal">
           <rect class="auth-pill-bg" x="590" y="194" width="234" height="24" rx="12" />
-          <text class="auth-pill-txt" data-uc-auth-txt x="707" y="210" text-anchor="middle">{useCases[0].authLabel}</text>
+          <text class="auth-pill-txt" data-uc-auth-txt x="707" y="210" text-anchor="middle">{initial.authLabel}</text>
         </g>
 
         <line class="uc-outbound-edge" data-uc-out-edge x1="574" y1="274" x2="610" y2="274" stroke="#006284" stroke-width="2.4" marker-end="url(#uc-arrow-teal)" />
@@ -215,10 +342,10 @@ const useCases = [
         <g class="uc-node">
           <rect x="614" y="216" width="164" height="116" rx="9" fill="#FFFFFF" stroke="#5A626A" stroke-width="1.6" />
           <text class="uc-step" x="628" y="236">TOOL EXECUTION</text>
-          <text class="uc-name" data-uc-mcp-title x="628" y="260">{useCases[0].mcpTitle}</text>
-          <text class="uc-sub" data-uc-mcp-sub x="628" y="278">{useCases[0].mcpSub}</text>
-          <text class="uc-hint" data-uc-mcp-h1 x="628" y="300">{useCases[0].mcpHint1}</text>
-          <text class="uc-hint" data-uc-mcp-h2 x="628" y="316">{useCases[0].mcpHint2}</text>
+          <text class="uc-name" data-uc-mcp-title x="628" y="260">{initial.mcpTitle}</text>
+          <text class="uc-sub" data-uc-mcp-sub x="628" y="278">{initial.mcpSub}</text>
+          <text class="uc-hint" data-uc-mcp-h1 x="628" y="300">{initial.mcpHint1}</text>
+          <text class="uc-hint" data-uc-mcp-h2 x="628" y="316">{initial.mcpHint2}</text>
         </g>
 
         <line x1="778" y1="274" x2="812" y2="274" stroke="#006284" stroke-width="2.4" marker-end="url(#uc-arrow-teal)" />
@@ -227,10 +354,10 @@ const useCases = [
         <g class="uc-node">
           <rect x="816" y="216" width="164" height="116" rx="9" fill="#F7F3E6" stroke="#5A626A" stroke-width="1.6" />
           <text class="uc-step" x="830" y="236">TARGET ORIGIN</text>
-          <text class="uc-name" data-uc-tgt-title x="830" y="260">{useCases[0].targetTitle}</text>
-          <text class="uc-sub" data-uc-tgt-sub x="830" y="278">{useCases[0].targetSub}</text>
-          <text class="uc-hint" data-uc-tgt-h1 x="830" y="300">{useCases[0].targetHint1}</text>
-          <text class="uc-hint" data-uc-tgt-h2 x="830" y="316">{useCases[0].targetHint2}</text>
+          <text class="uc-name" data-uc-tgt-title x="830" y="260">{initial.targetTitle}</text>
+          <text class="uc-sub" data-uc-tgt-sub x="830" y="278">{initial.targetSub}</text>
+          <text class="uc-hint" data-uc-tgt-h1 x="830" y="300">{initial.targetHint1}</text>
+          <text class="uc-hint" data-uc-tgt-h2 x="830" y="316">{initial.targetHint2}</text>
         </g>
 
         <!-- Bottom Security & Monitoring Plane -->
@@ -243,40 +370,40 @@ const useCases = [
           <rect x="346" y="358" width="308" height="64" rx="9" fill="#FAF7EE" stroke="#EAE3D2" stroke-width="1.5" />
           <text class="uc-eyebrow" x="360" y="380">THREAT &amp; DATA PROTECTION</text>
           <text class="uc-band-sm" x="360" y="401">Microsoft Defender &amp; Purview</text>
-          <text class="uc-hint" x="360" y="416">Pre-tool threat eval, data policy &amp; audit</text>
+          <text class="uc-hint" x="360" y="416">Pre-tool threat eval, hunting &amp; audit</text>
 
           <rect x="672" y="358" width="308" height="64" rx="9" fill="#FAF7EE" stroke="#EAE3D2" stroke-width="1.5" />
           <text class="uc-eyebrow" x="686" y="380">ANALYTICS &amp; SIEM</text>
           <text class="uc-band-sm" x="686" y="401">Azure Monitor &amp; Sentinel</text>
-          <text class="uc-hint" x="686" y="416">Token/tool logs + target audit correlation</text>
+          <text class="uc-hint" data-uc-siem-hint x="686" y="416">{initial.siemHint}</text>
         </g>
       </svg>
     </div>
 
     <div class="uc-detail" aria-live="polite">
       <div class="uc-detail-top">
-        <span class="uc-badge uc-badge--teal" data-uc-badge>{useCases[0].badge}</span>
-        <p class="uc-summary" data-uc-summary>{useCases[0].summary}</p>
+        <span class="uc-badge uc-badge--teal" data-uc-badge>{initial.badge}</span>
+        <p class="uc-summary" data-uc-summary>{initial.summary}</p>
       </div>
       <div class="uc-detail-grid">
         <div class="uc-cell">
-          <span class="uc-cell-label">Authentication boundary</span>
-          <p data-uc-auth-detail>{useCases[0].detailAuth}</p>
+          <span class="uc-cell-label" data-uc-c1-title>{initial.c1Title}</span>
+          <p data-uc-c1-body>{initial.c1Body}</p>
         </div>
         <div class="uc-cell">
-          <span class="uc-cell-label">Anti-bypass enforcement</span>
-          <p data-uc-bypass-detail>{useCases[0].detailBypass}</p>
+          <span class="uc-cell-label" data-uc-c2-title>{initial.c2Title}</span>
+          <p data-uc-c2-body>{initial.c2Body}</p>
         </div>
         <div class="uc-cell">
-          <span class="uc-cell-label">Validation caveat</span>
-          <p data-uc-caveat-detail>{useCases[0].detailCaveat}</p>
+          <span class="uc-cell-label" data-uc-c3-title>{initial.c3Title}</span>
+          <p data-uc-c3-body>{initial.c3Body}</p>
         </div>
       </div>
     </div>
   </div>
 
   <figcaption>
-    <p>Illustrative architectures for on-premises, corporate-auth vendor, and vendor-controlled auth MCP servers. Documented capability boundaries: <McpSourceRefs ids={[1, 2, 5, 10, 11, 12, 21, 24, 25, 39, 56, 60]} /></p>
+    <p>Illustrative architectures comparing Full 3-Layer defense in depth against Lightweight Agent 365 BYO + GSA across on-premises and vendor MCP scenarios. Documented capability boundaries: <McpSourceRefs ids={[1, 2, 5, 10, 11, 12, 21, 24, 25, 39, 56, 60, 69]} /></p>
   </figcaption>
 </figure>
 
@@ -287,61 +414,105 @@ const useCases = [
     const byId = new Map(useCases.map((u) => [u.id, u]));
 
     roots.forEach((root) => {
-      const btns = Array.from(root.querySelectorAll('[data-uc-btn]'));
+      const caseBtns = Array.from(root.querySelectorAll('[data-uc-btn]'));
+      const postureBtns = Array.from(root.querySelectorAll('[data-uc-posture]'));
+      let activeCase = root.getAttribute('data-active-case') || 'onprem';
+      let activePosture = root.getAttribute('data-active-posture') || 'full';
+
       const setTxt = (sel, val) => {
         const el = root.querySelector(sel);
         if (el) el.textContent = val;
       };
 
-      const select = (id) => {
-        const u = byId.get(id);
-        if (!u) return;
-        root.setAttribute('data-active-case', id);
-        btns.forEach((b) => {
-          const active = b.getAttribute('data-uc-btn') === id;
+      const render = () => {
+        const entry = byId.get(activeCase);
+        if (!entry) return;
+        const v = entry[activePosture];
+        if (!v) return;
+
+        root.setAttribute('data-active-case', activeCase);
+        root.setAttribute('data-active-posture', activePosture);
+
+        caseBtns.forEach((b) => {
+          const active = b.getAttribute('data-uc-btn') === activeCase;
           b.classList.toggle('is-active', active);
           b.setAttribute('aria-selected', active ? 'true' : 'false');
         });
 
-        setTxt('[data-uc-l1-pill]', u.l1Pill);
-        setTxt('[data-uc-gw-title]', u.gwTitle);
-        setTxt('[data-uc-gw-sub]', u.gwSub);
-        setTxt('[data-uc-gw-h1]', u.gwHint1);
-        setTxt('[data-uc-gw-h2]', u.gwHint2);
-        setTxt('[data-uc-mcp-title]', u.mcpTitle);
-        setTxt('[data-uc-mcp-sub]', u.mcpSub);
-        setTxt('[data-uc-mcp-h1]', u.mcpHint1);
-        setTxt('[data-uc-mcp-h2]', u.mcpHint2);
-        setTxt('[data-uc-tgt-title]', u.targetTitle);
-        setTxt('[data-uc-tgt-sub]', u.targetSub);
-        setTxt('[data-uc-tgt-h1]', u.targetHint1);
-        setTxt('[data-uc-tgt-h2]', u.targetHint2);
-        setTxt('[data-uc-auth-txt]', u.authLabel);
-        setTxt('[data-uc-summary]', u.summary);
-        setTxt('[data-uc-auth-detail]', u.detailAuth);
-        setTxt('[data-uc-bypass-detail]', u.detailBypass);
-        setTxt('[data-uc-caveat-detail]', u.detailCaveat);
+        postureBtns.forEach((b) => {
+          const active = b.getAttribute('data-uc-posture') === activePosture;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        setTxt('[data-uc-l1-pill]', v.l1Pill);
+        setTxt('[data-uc-gw-eyebrow]', v.gwEyebrow);
+        setTxt('[data-uc-gw-title]', v.gwTitle);
+        setTxt('[data-uc-gw-sub]', v.gwSub);
+        setTxt('[data-uc-gw-h1]', v.gwHint1);
+        setTxt('[data-uc-gw-h2]', v.gwHint2);
+        setTxt('[data-uc-mcp-title]', v.mcpTitle);
+        setTxt('[data-uc-mcp-sub]', v.mcpSub);
+        setTxt('[data-uc-mcp-h1]', v.mcpHint1);
+        setTxt('[data-uc-mcp-h2]', v.mcpHint2);
+        setTxt('[data-uc-tgt-title]', v.targetTitle);
+        setTxt('[data-uc-tgt-sub]', v.targetSub);
+        setTxt('[data-uc-tgt-h1]', v.targetHint1);
+        setTxt('[data-uc-tgt-h2]', v.targetHint2);
+        setTxt('[data-uc-auth-txt]', v.authLabel);
+        setTxt('[data-uc-siem-hint]', v.siemHint);
+        setTxt('[data-uc-summary]', v.summary);
+        setTxt('[data-uc-c1-title]', v.c1Title);
+        setTxt('[data-uc-c1-body]', v.c1Body);
+        setTxt('[data-uc-c2-title]', v.c2Title);
+        setTxt('[data-uc-c2-body]', v.c2Body);
+        setTxt('[data-uc-c3-title]', v.c3Title);
+        setTxt('[data-uc-c3-body]', v.c3Body);
+
+        const gwBox = root.querySelector('[data-uc-gw-box]');
+        gwBox?.setAttribute('data-gw-mode', v.gwMode);
 
         const badge = root.querySelector('[data-uc-badge]');
         if (badge) {
-          badge.textContent = u.badge;
-          badge.className = `uc-badge uc-badge--${u.badgeTone}`;
+          badge.textContent = v.badge;
+          badge.className = `uc-badge uc-badge--${v.badgeTone}`;
         }
 
         const authPill = root.querySelector('[data-uc-auth-pill]');
-        authPill?.setAttribute('data-tone', u.authTone);
+        authPill?.setAttribute('data-tone', v.authTone);
 
         const outEdge = root.querySelector('[data-uc-out-edge]');
         if (outEdge) {
-          outEdge.setAttribute('stroke', u.authTone === 'warn' ? '#CC543A' : '#006284');
-          outEdge.setAttribute('marker-end', u.authTone === 'warn' ? 'url(#uc-arrow-warn)' : 'url(#uc-arrow-teal)');
+          const stroke =
+            v.authTone === 'warn' ? '#CC543A' : v.authTone === 'light' ? '#5B4B8A' : '#006284';
+          const marker =
+            v.authTone === 'warn'
+              ? 'url(#uc-arrow-warn)'
+              : v.authTone === 'light'
+              ? 'url(#uc-arrow-light)'
+              : 'url(#uc-arrow-teal)';
+          outEdge.setAttribute('stroke', stroke);
+          outEdge.setAttribute('marker-end', marker);
         }
       };
 
-      btns.forEach((b) => {
+      caseBtns.forEach((b) => {
         b.addEventListener('click', () => {
           const id = b.getAttribute('data-uc-btn');
-          if (id) select(id);
+          if (id) {
+            activeCase = id;
+            render();
+          }
+        });
+      });
+
+      postureBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = b.getAttribute('data-uc-posture');
+          if (p) {
+            activePosture = p;
+            render();
+          }
         });
       });
     });
@@ -361,6 +532,8 @@ const useCases = [
     --border: #EAE3D2;
     --gray: #91989F;
     --warn: #CC543A;
+    --light: #5B4B8A;
+    --light-soft: #D9EFF2;
     position: relative;
     isolation: isolate;
     margin: 0;
@@ -397,15 +570,33 @@ const useCases = [
     margin: 0.4rem 0 0.55rem;
   }
   .takeaway {
-    font-size: 16px;
+    font-size: 15.5px;
     line-height: 1.5;
-    max-width: 76ch;
+    max-width: 82ch;
     color: var(--teal-soft);
   }
   .uc-body {
     padding: clamp(16px, 2.2vw, 24px);
     display: grid;
     gap: 14px;
+  }
+  .uc-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 18px;
+  }
+  .uc-control-group {
+    display: grid;
+    gap: 6px;
+  }
+  .uc-ctrl-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
   }
   .uc-tabs {
     display: flex;
@@ -418,9 +609,9 @@ const useCases = [
     background: #FFFFFF;
     color: var(--ink);
     border-radius: 999px;
-    padding: 8px 16px;
+    padding: 7px 14px;
     font: inherit;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -429,7 +620,8 @@ const useCases = [
     border-color: var(--teal);
     background: var(--teal-soft);
   }
-  .uc-tab:focus-visible {
+  .uc-tab:focus-visible,
+  .uc-posture-btn:focus-visible {
     outline: 3px solid var(--teal);
     outline-offset: 2px;
   }
@@ -437,6 +629,39 @@ const useCases = [
     background: var(--ink);
     border-color: var(--ink);
     color: var(--paper);
+  }
+  .uc-posture {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 3px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .uc-posture-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .uc-posture-btn:hover {
+    color: var(--ink);
+  }
+  .uc-posture-btn.is-active[data-uc-posture='full'] {
+    background: var(--teal);
+    color: #FFFFFF;
+  }
+  .uc-posture-btn.is-active[data-uc-posture='light'] {
+    background: var(--light);
+    color: #FFFFFF;
   }
 
   .uc-stage {
@@ -491,12 +716,6 @@ const useCases = [
     letter-spacing: 0.06em;
     fill: #2B5F75;
   }
-  .uc-step-light {
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    fill: #A5DEE4;
-  }
   .uc-name {
     font-size: 16px;
     font-weight: 800;
@@ -507,36 +726,84 @@ const useCases = [
     font-weight: 800;
     fill: #0F2540;
   }
-  .uc-name-light {
-    font-size: 16px;
-    font-weight: 800;
-    fill: #FFFDF4;
-  }
   .uc-sub {
     font-size: 12.5px;
     font-weight: 700;
     fill: #1D4557;
-  }
-  .uc-sub-light {
-    font-size: 12.5px;
-    font-weight: 700;
-    fill: #A5DEE4;
   }
   .uc-hint {
     font-size: 11.8px;
     font-weight: 500;
     fill: #434343;
   }
-  .uc-hint-light {
-    font-size: 11.8px;
-    font-weight: 500;
-    fill: #EEF6F7;
-  }
   .uc-mini-badge {
     font-size: 11px;
     font-weight: 800;
     fill: #006284;
   }
+
+  /* Dynamic Gateway box styles by mode */
+  .uc-node--gw .gw-rect {
+    fill: #0F2540;
+    stroke: #006284;
+    stroke-width: 2.2;
+    transition: fill 0.2s ease, stroke 0.2s ease;
+  }
+  .uc-node--gw .gw-eyebrow {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    fill: #A5DEE4;
+  }
+  .uc-node--gw .gw-title {
+    font-size: 16px;
+    font-weight: 800;
+    fill: #FFFDF4;
+  }
+  .uc-node--gw .gw-sub {
+    font-size: 12.5px;
+    font-weight: 700;
+    fill: #A5DEE4;
+  }
+  .uc-node--gw .gw-hint {
+    font-size: 11.8px;
+    font-weight: 500;
+    fill: #EEF6F7;
+  }
+
+  /* Lightweight BYO hosted mode */
+  .uc-node--gw[data-gw-mode='light'] .gw-rect {
+    fill: #D9EFF2;
+    stroke: #5B4B8A;
+    stroke-width: 2;
+    stroke-dasharray: 6 3;
+  }
+  .uc-node--gw[data-gw-mode='light'] .gw-eyebrow {
+    fill: #5B4B8A;
+  }
+  .uc-node--gw[data-gw-mode='light'] .gw-title {
+    fill: #0F2540;
+  }
+  .uc-node--gw[data-gw-mode='light'] .gw-sub {
+    fill: #5B4B8A;
+  }
+  .uc-node--gw[data-gw-mode='light'] .gw-hint {
+    fill: #1D4557;
+  }
+
+  /* Required warning mode (On-prem when Lightweight toggled) */
+  .uc-node--gw[data-gw-mode='required'] .gw-rect {
+    fill: #0B1B30;
+    stroke: #CC543A;
+    stroke-width: 2.4;
+  }
+  .uc-node--gw[data-gw-mode='required'] .gw-eyebrow {
+    fill: #F7F3E6;
+  }
+  .uc-node--gw[data-gw-mode='required'] .gw-sub {
+    fill: #F7F3E6;
+  }
+
   .auth-pill-bg {
     fill: #EEF6F7;
     stroke: #006284;
@@ -553,6 +820,13 @@ const useCases = [
   }
   .uc-auth-pill[data-tone='warn'] .auth-pill-txt {
     fill: #CC543A;
+  }
+  .uc-auth-pill[data-tone='light'] .auth-pill-bg {
+    fill: #D9EFF2;
+    stroke: #5B4B8A;
+  }
+  .uc-auth-pill[data-tone='light'] .auth-pill-txt {
+    fill: #5B4B8A;
   }
 
   .uc-detail {
@@ -581,6 +855,9 @@ const useCases = [
   }
   .uc-badge--teal {
     background: var(--teal);
+  }
+  .uc-badge--light {
+    background: var(--light);
   }
   .uc-badge--warn {
     background: var(--warn);

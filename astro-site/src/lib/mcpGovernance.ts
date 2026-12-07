@@ -266,6 +266,10 @@ export const mcpSources: Record<number, {title: string; url: string}> = {
   "68": {
     "title": "Microsoft: APIM rate limit by key policy",
     "url": "https://learn.microsoft.com/en-us/azure/api-management/rate-limit-by-key-policy"
+  },
+  "69": {
+    "title": "Microsoft: Bring your own (BYO) MCP server in Agent 365",
+    "url": "https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-byo-mcp-server"
   }
 };
 

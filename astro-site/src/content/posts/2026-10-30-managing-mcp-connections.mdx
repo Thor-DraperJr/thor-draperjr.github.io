@@ -52,6 +52,16 @@ When a vendor controls authentication and cannot integrate with Entra ID, termin
 - **Prefer per-user mapping:** Where individual permissions matter, broker per-user vendor connections. If a shared vendor account is unavoidable, approve its scope explicitly and log the corporate-user-to-shared-account mapping at the gateway.
 - **Document residual bypass risk:** If the vendor exposes a public endpoint with independently valid credentials and no IP or origin restrictions, the gateway can only block traffic that reaches it. Use GSA for covered workstations and record the remaining risk decision explicitly rather than treating a catalog entry as a control. (Sources: [5], [11], [24], [39])
 
+## Do you always need APIM or a Layer 3 gateway? (Posture trade-offs)
+
+No. You do **not** have to deploy APIM, Azure AI Gateway, or LiteLLM for every remote MCP server. For **publicly accessible vendor/SaaS MCP servers (Scenarios 2 and 3)**, Microsoft's **Bring Your Own (BYO) MCP server** flow lets developers register a remote server directly with the **Agent 365 Tooling Gateway** (`NoAuth`, `APIKey`, `ExternalOAuth`, or `EntraOAuth`), route approved clients through Microsoft's hosted gateway, and collect `ExecuteToolByGateway` telemetry in Microsoft Defender advanced hunting with zero Azure gateway infrastructure. (Source: [69])
+
+The choice is a **posture and defense-in-depth trade-off**, not an all-or-nothing rule:
+
+- **Agent 365 BYO only (fastest, weakest anti-bypass):** Best for low-risk pilots on supported preview clients (`Copilot Studio`, `VS Code`, `Claude Code`, `GitHub Copilot CLI`). You get central M365 registry approval, Entra consent, tool schema evaluation, and Defender hunting without operating APIM or LiteLLM. You give up bypass protection (deleting a BYO registration does not stop direct calls to the vendor's URL or revoke vendor keys), per-team quotas, and private networking. (Source: [69])
+- **Lightweight: Agent 365 BYO + GSA MCP Firewall (good SaaS default):** Pairs Microsoft-hosted BYO governance with network-level anti-bypass on managed endpoints. You still skip Layer 3 gateway cost and operations, while accepting no per-team token/call FinOps quotas, no vault-backed OBO credential brokering, no custom request mediation, and BYO preview client limits. (Sources: [2], [69])
+- **Full 3-Layer: Agent 365 + GSA + APIM / AI Gateway or LiteLLM (defense in depth):** **Required** for Scenario 1 (on-premises and private VNet MCP servers, because Agent 365 BYO requires a publicly accessible HTTPS endpoint) and for regulated workloads, Codex CLI / Foundry / custom clients, vault-backed credential brokering, per-team rate and spend limits, inline Defender and Purview tool threat protection, and Azure Monitor / Sentinel gateway pipelines. (Sources: [1], [4], [5], [7], [15], [39], [69])
+
 ## How do we approve, restrict, and revoke access?
 
 Approve tools centrally in Layer 1, restrict scopes and egress across Layers 2 and 3, and test revocation across **every** token boundary because no single off-switch kills every active session.
