@@ -11,7 +11,7 @@ interface Props {
 
 const { post } = Astro.props;
 const { html, headings } = enhanceHeadings(stripLeadingH1(await Astro.slots.render('default')));
-const showMap = !post.hasWideFigures && headings.filter((heading) => heading.depth === 2).length >= 4;
+const showMap = headings.filter((heading) => heading.depth === 2).length >= 3;
 ---
 
 <div class="article-body">

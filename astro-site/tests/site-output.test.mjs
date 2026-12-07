@@ -113,10 +113,11 @@ test('resume article renders a complete public-safe before-and-after review', as
     assert.ok(review.includes('Enterprise Rent-A-Car'));
     assert.ok(review.includes('Army National Guard'));
     assert.doesNotMatch(review, /decepticon-emblem\.svg/);
-    const setupIndex = html.indexOf('Once I marked up all three old pages');
-    const markupIndex = html.indexOf('data-resume-review');
-    const decepticonIndex = html.indexOf('class="decepticon-word"');
-    const payoffIndex = html.indexOf('The shoe is still on the other foot');
+    const bodyHtml = html.replace(/<details class="reading-map-mobile">[\s\S]*?<\/details>\s*<nav class="reading-map"[\s\S]*?<\/nav>/, '');
+    const setupIndex = bodyHtml.indexOf('Once I marked up all three old pages');
+    const markupIndex = bodyHtml.indexOf('data-resume-review');
+    const decepticonIndex = bodyHtml.indexOf('class="decepticon-word"');
+    const payoffIndex = bodyHtml.indexOf('The shoe is still on the other foot');
 
     assert.ok(setupIndex >= 0);
     assert.ok(markupIndex >= 0);
@@ -191,9 +192,10 @@ test('website presentation article interleaves scenes and keeps one complete pre
         'id="vw-gate"',
         'The repository pieces',
     ];
+    const articleBody = article.replace(/<details class="reading-map-mobile">[\s\S]*?<\/details>\s*<nav class="reading-map"[\s\S]*?<\/nav>/, '');
     let previousTeachingStep = -1;
     for (const step of teachingSequence) {
-        const teachingStepIndex = article.indexOf(step);
+        const teachingStepIndex = articleBody.indexOf(step);
 
         assert.ok(teachingStepIndex > previousTeachingStep, `${step} must appear in teaching order`);
         previousTeachingStep = teachingStepIndex;
@@ -234,11 +236,17 @@ test('website presentation article interleaves scenes and keeps one complete pre
 
 test('standard articles expose a durable reading layer', async () => {
     const html = await readFile(path.join(distPath, 'tech/coding/index.html'), 'utf8');
+    const mcpHtml = await readFile(path.join(distPath, 'tech/managing-mcp-connections/index.html'), 'utf8');
 
     assert.match(html, /class="reading-progress"/);
     assert.match(html, /class="reading-map"[^>]*aria-label="On this page"/);
+    assert.match(html, /class="reading-map-mobile"/);
     assert.match(html, /<h2 id="the-short-answer">/);
     assert.match(html, /class="heading-anchor" href="#the-short-answer"/);
+
+    assert.match(mcpHtml, /class="reading-map"[^>]*aria-label="On this page"/);
+    assert.match(mcpHtml, /class="reading-map-mobile"/);
+    assert.match(mcpHtml, /<span>09<\/span>/);
 });
 
 test('all publication modes self-host their fonts', async () => {

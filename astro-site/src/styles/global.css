@@ -1746,12 +1746,14 @@ img {
 }
 
 .post-hero {
-  margin-bottom: 2rem;
+  padding-bottom: 1.75rem;
+  margin-bottom: 2.75rem;
+  border-bottom: 1px solid var(--line);
 }
 
 /* ── Article grid ─────────────────────────────────
    One grid, named columns. Text sits on the reading measure; figures opt
-   into feature / wide / full. The side "aside" column holds the field index. */
+   into feature / wide / full. The top-left margin holds the numbered TOC. */
 .article-grid {
   --gutter: clamp(1rem, 4vw, 2rem);
   --measure: 42rem;
@@ -1778,11 +1780,11 @@ img {
   grid-template-columns: subgrid;
 }
 
-.article-body > .article-figure { margin-block: 2.5rem; min-width: 0; }
+.article-body > .article-figure { margin-block: 2.75rem; min-width: 0; }
 .article-body > .article-figure[data-size='text'] { grid-column: text; }
 .article-body > .article-figure[data-size='feature'] { grid-column: feature; }
-.article-body > .article-figure[data-size='wide'] { grid-column: wide; }
-.article-body > .article-figure[data-size='full'] { grid-column: full; padding-inline: var(--gutter); }
+.article-body > .article-figure[data-size='wide'] { grid-column: wide; position: relative; z-index: 2; }
+.article-body > .article-figure[data-size='full'] { grid-column: full; padding-inline: var(--gutter); position: relative; z-index: 2; }
 
 /* Legacy self-centering breakouts inside figures: the grid owns width now. */
 .article-figure :is(.m365-breakout, .zta-breakout) {
@@ -1798,7 +1800,7 @@ img {
   grid-column: feature;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1279px) {
   .article-body > .reading-map { display: none; }
 }
 
@@ -1832,11 +1834,17 @@ img {
 }
 
 .post-heading {
-  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  font-size: clamp(2.15rem, 4.4vw, 3.5rem);
+  line-height: 1.08;
 }
 
 .prose {
   font-size: 1.02rem;
+}
+
+.prose p,
+.prose li {
+  line-height: 1.7;
 }
 
 .prose h1,
@@ -1845,14 +1853,15 @@ img {
 .prose h4,
 .prose h5,
 .prose h6 {
-  margin: 2rem 0 0.75rem;
+  margin: 2.25rem 0 0.85rem;
   font-family: 'Lora', serif;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
 }
 
 .prose h2 {
-  font-size: 2.1rem;
+  margin: 3.25rem 0 1rem;
+  font-size: clamp(1.65rem, 2.6vw, 2.05rem);
 }
 
 .prose h2 .decepticon-word {
@@ -1870,7 +1879,9 @@ img {
 }
 
 .prose h3 {
-  font-size: 1.55rem;
+  margin: 2.25rem 0 0.75rem;
+  font-size: clamp(1.3rem, 2vw, 1.5rem);
+  line-height: 1.24;
 }
 
 .prose p,
@@ -1879,7 +1890,7 @@ img {
 .prose blockquote,
 .prose pre,
 .prose table {
-  margin: 0 0 1.2rem;
+  margin: 0 0 1.25rem;
 }
 
 .prose ul,
