@@ -1,121 +1,66 @@
 ---
 import McpSourceRefs from './McpSourceRefs.astro';
 
-const stages = [
-  {
-    index: '01',
-    id: 'caller',
-    name: 'Agent runtime',
-    role: 'Caller / workstation',
-    detail: 'Initiates the MCP tool request and presents the caller Entra token to the gateway endpoint.',
-    tone: 'caller',
-  },
-  {
-    index: '02',
-    id: 'network',
-    name: 'GSA network path',
-    role: 'Layer 2 · Network enforcement',
-    detail: 'Evaluates user, device, risk and remote HTTP MCP traffic on covered egress, closing direct bypass without re-architecting every client.',
-    tone: 'network',
-  },
-  {
-    index: '03',
-    id: 'gateway',
-    name: 'APIM / AI Gateway / LiteLLM',
-    role: 'Layer 3 · Gateway policy & mediation',
-    detail: 'Validates the caller Entra token, enforces rate limits and budgets, runs pre-tool threat checks, and brokers outbound vendor credentials.',
-    tone: 'gateway',
-  },
-  {
-    index: '04',
-    id: 'server',
-    name: 'MCP server',
-    role: 'Tool execution',
-    detail: 'Runs the authorized MCP tool operation behind its configured boundary.',
-    tone: 'origin',
-  },
-  {
-    index: '05',
-    id: 'target',
-    name: 'Target system',
-    role: 'Data / API origin',
-    detail: 'Enforces resource permissions and records the authoritative action.',
-    tone: 'origin',
-  },
-] as const;
-
 const scenarios = [
   {
     id: 'allow',
     label: 'All 3 layers pass',
     badge: 'ALLOWED',
     badgeTone: 'allow',
-    summary: 'Layer 1 approves the tool in the estate registry, Layer 2 clears covered egress, and Layer 3 validates Entra auth before brokering the outbound vendor credential.',
-    trace: '01 Agent runtime -> 02 GSA (egress cleared) -> 03 Gateway (Entra valid, budget & Defender OK, vendor cred attached) -> 04 MCP server -> 05 Target system',
+    summary: 'Layer 1 approves the tool in Agent 365, Layer 2 clears covered egress in GSA, and Layer 3 validates Entra auth before brokering the outbound vendor credential.',
     l1State: 'sync',
-    l1Note: 'Server and tool registered as approved; policy synced to connected gateway.',
+    l1Pill: 'Approved · synced to Layer 3',
+    l1LinkText: 'Out-of-band policy sync',
     stopAt: null,
-    stageNotes: {
-      caller: 'Sends MCP tool call with Entra token',
-      network: 'User, device, risk & remote MCP cleared',
-      gateway: 'Token valid; budget/Defender OK; vendor cred attached',
-      server: 'Executes authorized MCP tool',
-      target: 'Enforces RBAC & writes audit log',
-    },
+    inbound: 'Caller presents Entra OAuth token to the corporate gateway.',
+    decision: 'GSA clears covered egress; Gateway validates token, budget, and Defender check.',
+    outbound: 'Gateway attaches separate vendor credential; MCP server executes on target.',
+    nodeVerdicts: ['SEND', 'CLEARED', 'MEDIATED', 'EXECUTED', 'AUDITED'],
   },
   {
     id: 'block-l2',
     label: 'Blocked at Layer 2 (GSA)',
     badge: 'BLOCKED AT LAYER 2',
     badgeTone: 'block',
-    summary: 'GSA intercepts an unapproved direct vendor MCP destination, non-compliant device, or blocked tool on the network path before the request ever reaches a gateway or SaaS endpoint.',
-    trace: '01 Agent runtime -> 02 GSA MCP firewall [BLOCKED on covered egress] -> 03 Gateway, 04 MCP server, 05 Target never reached',
+    summary: 'GSA MCP firewall stops a direct/shadow MCP destination, non-compliant device, or disallowed tool on covered egress before traffic ever leaves the corporate network.',
     l1State: 'idle',
-    l1Note: 'Registry alone cannot stop a direct call that skips the gateway; GSA closes that bypass on covered egress.',
+    l1Pill: 'Direct call skips gateway',
+    l1LinkText: 'Gateway bypassed on direct path',
     stopAt: 1,
-    stageNotes: {
-      caller: 'Attempts direct or disallowed MCP call',
-      network: 'BLOCKED: direct bypass, risk, or denied tool',
-      gateway: 'Never reached',
-      server: 'Never reached',
-      target: 'Protected; no call arrived',
-    },
+    inbound: 'Caller attempts a direct or disallowed remote MCP call.',
+    decision: 'GSA MCP firewall blocks the request on covered egress using identity, device, and MCP inspection.',
+    outbound: 'Gateway, MCP server, and target system are never reached.',
+    nodeVerdicts: ['SEND', 'BLOCKED', 'SKIPPED', 'SKIPPED', 'PROTECTED'],
   },
   {
     id: 'block-l3',
     label: 'Blocked at Layer 3 (Gateway)',
     badge: 'BLOCKED AT LAYER 3',
     badgeTone: 'block',
-    summary: 'Traffic reaches the approved gateway endpoint, where APIM, Azure AI Gateway, or LiteLLM stops the tool call on a Defender pre-tool threat verdict, budget cap, or unauthorized scope before issuing any vendor credential.',
-    trace: '01 Agent runtime -> 02 GSA (approved gateway route) -> 03 Gateway [BLOCKED: Defender verdict / budget / policy] -> 04 MCP server, 05 Target never reached',
+    summary: 'Traffic clears GSA to the approved gateway endpoint, where APIM, Azure AI Gateway, or LiteLLM halts the call on a Defender pre-tool verdict, budget cap, or denied scope.',
     l1State: 'sync',
-    l1Note: 'Connected gateway enforces request-level policy, budgets, and pre-tool Defender evaluation.',
+    l1Pill: 'Policy active on Layer 3',
+    l1LinkText: 'Connected gateway telemetry & policy',
     stopAt: 2,
-    stageNotes: {
-      caller: 'Sends MCP call to corporate gateway',
-      network: 'Approved gateway destination forwarded',
-      gateway: 'BLOCKED: Defender verdict, budget cap, or denied tool',
-      server: 'Never reached; no vendor cred sent',
-      target: 'Protected; no write performed',
-    },
+    inbound: 'Caller sends Entra-authenticated request to the corporate gateway.',
+    decision: 'APIM / AI Gateway / LiteLLM blocks on Defender pre-tool threat check, rate limit, or budget.',
+    outbound: 'No outbound vendor credential is issued; MCP server and target are never reached.',
+    nodeVerdicts: ['SEND', 'CLEARED', 'BLOCKED', 'SKIPPED', 'PROTECTED'],
   },
   {
     id: 'block-l1',
     label: 'Revoked by Layer 1 (Agent 365)',
     badge: 'REVOKED BY LAYER 1',
     badgeTone: 'block',
-    summary: 'An admin disables the external MCP server or tool in Agent 365 Tools Gateway. Layer 1 pushes that governance decision out-of-band to connected gateways (APIM, AI Gateway, or LiteLLM), which block the next request inline.',
-    trace: 'Layer 1 Agent 365 [REVOKE pushed] -> 03 Connected gateway | 01 Agent runtime -> 02 GSA -> 03 Gateway [BLOCKED by A365 policy] -> 04, 05 never reached',
+    summary: 'An admin blocks the external MCP server or tool in Agent 365 Tools Gateway. Layer 1 pushes that revocation out-of-band to connected gateways, which stop the next call inline.',
     l1State: 'revoke',
-    l1Note: 'Admin blocks server/tool in Agent 365; revocation pushed out-of-band to connected gateways.',
+    l1Pill: 'Revoked · pushed to Layer 3',
+    l1LinkText: 'Revocation pushed out-of-band',
     stopAt: 2,
-    stageNotes: {
-      caller: 'Sends MCP call for newly revoked tool',
-      network: 'Approved gateway destination forwarded',
-      gateway: 'BLOCKED: Layer 1 Agent 365 revocation enforced',
-      server: 'Never reached',
-      target: 'Protected; estate revoke took effect',
-    },
+    inbound: 'Caller invokes a tool that was just disabled in Agent 365.',
+    decision: 'Layer 1 revocation pushed to APIM / AI Gateway / LiteLLM blocks the request inline.',
+    outbound: 'Estate-wide block takes effect at the connected gateway; target stays untouched.',
+    nodeVerdicts: ['SEND', 'CLEARED', 'REVOKED', 'SKIPPED', 'PROTECTED'],
   },
 ] as const;
 
@@ -131,7 +76,7 @@ const mermaidSource = `flowchart LR
   <header class="apim-flow-header">
     <span class="kicker">Three-layer control model / Governance, network, and gateway boundaries</span>
     <h3 id="mcp-apim-flow-heading">Where each control layer acts on an MCP connection</h3>
-    <p class="takeaway">Agent 365 governs tool registration and allow/block intent across connected gateways; GSA enforces covered client egress on the network path; APIM, AI Gateway, or LiteLLM enforces request policy and credential mediation at the service endpoint.</p>
+    <p class="takeaway">Select a scenario to watch how Agent 365 (Layer 1), Global Secure Access (Layer 2), and APIM, AI Gateway, or LiteLLM (Layer 3) allow or block an MCP tool call.</p>
   </header>
 
   <div class="apim-flow-body">
@@ -151,73 +96,166 @@ const mermaidSource = `flowchart LR
         ))}
       </div>
       <button type="button" class="replay-btn" data-replay-btn aria-label="Replay request animation">
-        Replay flow
+        Replay
       </button>
     </div>
 
-    <div class="governance-wrap">
-      <div class="governance-plane" data-l1-plane data-l1-state="sync" aria-label="Layer 1 tenant-level tool registry and governance plane">
-        <div class="governance-top">
-          <span class="plane-badge">Layer 1 · Tenant registry &amp; governance plane</span>
-          <span class="l1-pill" data-l1-pill>Policy synced to Layer 3</span>
-        </div>
-        <strong>Agent 365 Tools Gateway (+ API Center)</strong>
-        <p data-l1-note>Registers external MCP servers and connects supported gateways (APIM, AI Gateway, LiteLLM) for central ownership, discovery, and allow/block intent. Governs connected gateways without sitting inline on the network hop.</p>
-      </div>
-      <div class="governance-link" data-l1-link aria-hidden="true">
-        <span class="gov-link-line"></span>
-        <span class="gov-link-pulse"></span>
-        <span class="gov-link-label" data-l1-link-label>Out-of-band policy push to connected gateway</span>
-      </div>
+    <div class="stage-canvas">
+      <svg
+        class="flow-svg"
+        viewBox="0 0 1000 360"
+        role="img"
+        aria-label="Animated three-layer MCP connection diagram showing Layer 1 Agent 365 Tools Gateway governing Layer 3 connected gateway out-of-band, and inline traffic flowing from Agent Runtime through Layer 2 GSA MCP firewall and Layer 3 APIM, AI Gateway, or LiteLLM to the MCP server and target system."
+      >
+        <defs>
+          <marker id="mcp-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#006284" />
+          </marker>
+          <marker id="mcp-arrow-block" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#CC543A" />
+          </marker>
+          <marker id="mcp-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#91989F" />
+          </marker>
+        </defs>
+
+        <!-- Layer 1: Agent 365 Tools Gateway (out-of-band control plane) -->
+        <g class="svg-l1" data-svg-l1 data-l1-state="sync">
+          <rect class="l1-box" x="150" y="14" width="700" height="84" rx="10" />
+          <rect class="l1-accent" x="150" y="14" width="6" height="84" rx="3" />
+          <text class="svg-eyebrow l1-eyebrow" x="174" y="38">LAYER 1 · TENANT TOOL REGISTRY &amp; GOVERNANCE PLANE</text>
+          <text class="svg-title" x="174" y="62">Agent 365 Tools Gateway (+ API Center)</text>
+          <text class="svg-sub" x="174" y="83">Registers external MCP servers &amp; governs connected gateways out-of-band (APIM, AI Gateway, LiteLLM)</text>
+          <g class="l1-status-pill">
+            <rect class="l1-pill-bg" x="626" y="23" width="208" height="24" rx="12" />
+            <text class="l1-pill-text" data-svg-l1-pill x="730" y="39" text-anchor="middle">Approved · synced to Layer 3</text>
+          </g>
+        </g>
+
+        <!-- Out-of-band vertical connector from Layer 1 to Layer 3 -->
+        <g class="svg-l1-link" data-svg-l1-link data-l1-state="sync">
+          <line class="l1-wire" x1="500" y1="98" x2="500" y2="176" stroke-dasharray="6 5" marker-end="url(#mcp-arrow-teal)" />
+          <circle class="l1-drop" cx="500" cy="106" r="5" />
+          <rect class="l1-link-pill" x="514" y="122" width="214" height="24" rx="12" />
+          <text class="l1-link-text" data-svg-l1-link-text x="621" y="138" text-anchor="middle">Out-of-band policy sync</text>
+        </g>
+
+        <!-- Inline connectors between the 5 request hops -->
+        <g class="svg-edges">
+          <line class="edge-line" data-edge="0" x1="176" y1="248" x2="218" y2="248" />
+          <line class="edge-line" data-edge="1" x1="380" y1="248" x2="416" y2="248" />
+          <line class="edge-line" data-edge="2" x1="584" y1="248" x2="620" y2="248" />
+          <line class="edge-line" data-edge="3" x1="782" y1="248" x2="824" y2="248" />
+
+          <!-- Block X markers on edges when downstream is cut off -->
+          <g class="edge-cut" data-edge-cut="1" transform="translate(398, 248)">
+            <circle r="11" fill="#CC543A" />
+            <path d="M -4 -4 L 4 4 M 4 -4 L -4 4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+          <g class="edge-cut" data-edge-cut="2" transform="translate(602, 248)">
+            <circle r="11" fill="#CC543A" />
+            <path d="M -4 -4 L 4 4 M 4 -4 L -4 4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+        </g>
+
+        <!-- 5 Inline Request Stages -->
+        <!-- 01 Agent Runtime -->
+        <g class="svg-node svg-node--caller" data-svg-node="0" data-state="passed">
+          <rect class="node-card" x="16" y="182" width="160" height="132" rx="10" />
+          <text class="node-num" x="30" y="205">01</text>
+          <rect class="verdict-pill" x="92" y="191" width="72" height="20" rx="10" />
+          <text class="verdict-text" data-svg-verdict="0" x="128" y="204" text-anchor="middle">SEND</text>
+          <text class="node-name" x="30" y="238">Agent Runtime</text>
+          <text class="node-role-svg" x="30" y="257">Codex CLI / Host</text>
+          <text class="node-hint" x="30" y="282">Initiates MCP call</text>
+          <text class="node-hint" x="30" y="298">+ Entra token</text>
+        </g>
+
+        <!-- 02 GSA MCP Firewall (Layer 2) -->
+        <g class="svg-node svg-node--network" data-svg-node="1" data-state="passed">
+          <rect class="node-card" x="218" y="182" width="162" height="132" rx="10" />
+          <text class="node-num" x="232" y="205">02 · LAYER 2</text>
+          <rect class="verdict-pill" x="302" y="191" width="66" height="20" rx="10" />
+          <text class="verdict-text" data-svg-verdict="1" x="335" y="204" text-anchor="middle">CLEARED</text>
+          <text class="node-name" x="232" y="238">GSA Firewall</text>
+          <text class="node-role-svg" x="232" y="257">Network egress path</text>
+          <text class="node-hint" x="232" y="282">User, device, risk</text>
+          <text class="node-hint" x="232" y="298">+ remote MCP check</text>
+        </g>
+
+        <!-- 03 APIM / AI Gateway / LiteLLM (Layer 3) -->
+        <g class="svg-node svg-node--gateway" data-svg-node="2" data-state="passed">
+          <rect class="node-card" x="416" y="176" width="168" height="144" rx="10" />
+          <text class="node-num" x="430" y="200">03 · LAYER 3</text>
+          <rect class="verdict-pill" x="500" y="186" width="72" height="20" rx="10" />
+          <text class="verdict-text" data-svg-verdict="2" x="536" y="199" text-anchor="middle">MEDIATED</text>
+          <text class="node-name" x="430" y="232">APIM / AI GW</text>
+          <text class="node-name" x="430" y="252">or LiteLLM</text>
+          <text class="node-role-svg" x="430" y="274">Gateway &amp; mediation</text>
+          <text class="node-hint" x="430" y="295">Auth, budgets, Defender</text>
+          <text class="node-hint" x="430" y="310">+ vendor credentials</text>
+        </g>
+
+        <!-- 04 MCP Server -->
+        <g class="svg-node svg-node--origin" data-svg-node="3" data-state="passed">
+          <rect class="node-card" x="620" y="182" width="162" height="132" rx="10" />
+          <text class="node-num" x="634" y="205">04</text>
+          <rect class="verdict-pill" x="698" y="191" width="72" height="20" rx="10" />
+          <text class="verdict-text" data-svg-verdict="3" x="734" y="204" text-anchor="middle">EXECUTED</text>
+          <text class="node-name" x="634" y="238">MCP Server</text>
+          <text class="node-role-svg" x="634" y="257">Tool execution</text>
+          <text class="node-hint" x="634" y="282">Runs approved tool</text>
+          <text class="node-hint" x="634" y="298">behind its boundary</text>
+        </g>
+
+        <!-- 05 Target System -->
+        <g class="svg-node svg-node--origin" data-svg-node="4" data-state="passed">
+          <rect class="node-card" x="824" y="182" width="160" height="132" rx="10" />
+          <text class="node-num" x="838" y="205">05</text>
+          <rect class="verdict-pill" x="898" y="191" width="74" height="20" rx="10" />
+          <text class="verdict-text" data-svg-verdict="4" x="935" y="204" text-anchor="middle">AUDITED</text>
+          <text class="node-name" x="838" y="238">Target System</text>
+          <text class="node-role-svg" x="838" y="257">Jira / Data origin</text>
+          <text class="node-hint" x="838" y="282">Enforces RBAC &amp;</text>
+          <text class="node-hint" x="838" y="298">writes audit log</text>
+        </g>
+
+        <!-- Animated request packet moving along the request rail at y=338 -->
+        <g class="svg-rail">
+          <line class="rail-base" x1="96" y1="338" x2="904" y2="338" />
+          <line class="rail-progress" data-svg-progress x1="96" y1="338" x2="96" y2="338" />
+          <circle class="rail-stop-dot" data-svg-stop="0" cx="96" cy="338" r="5" />
+          <circle class="rail-stop-dot" data-svg-stop="1" cx="299" cy="338" r="5" />
+          <circle class="rail-stop-dot" data-svg-stop="2" cx="500" cy="338" r="5" />
+          <circle class="rail-stop-dot" data-svg-stop="3" cx="701" cy="338" r="5" />
+          <circle class="rail-stop-dot" data-svg-stop="4" cx="904" cy="338" r="5" />
+
+          <g class="svg-packet" data-svg-packet transform="translate(96, 338)">
+            <circle class="pkt-halo" r="13" />
+            <circle class="pkt-core" r="7" />
+          </g>
+        </g>
+      </svg>
     </div>
 
-    <div class="signal-rail" data-signal-rail aria-hidden="true">
-      <div class="rail-track"></div>
-      <div class="rail-fill" data-rail-fill></div>
-      <div class="rail-packet" data-rail-packet>
-        <span class="packet-core"></span>
-        <span class="packet-ring"></span>
-      </div>
-      <div class="rail-stops">
-        {stages.map((stage, idx) => (
-          <span class="rail-stop" data-rail-stop={idx}>
-            <span class="stop-dot"></span>
-          </span>
-        ))}
-      </div>
-    </div>
-
-    <ol class="apim-flow-track" aria-label="MCP request path through optional GSA network inspection and gateway enforcement">
-      {stages.map((stage, idx) => (
-        <li class={`apim-node apim-node--${stage.tone}`} data-stage-idx={idx} data-stage-id={stage.id} data-state="passed">
-          <div class="node-head">
-            <span class="node-step">{stage.index}</span>
-            <span class="node-verdict" data-stage-verdict>PASS</span>
-          </div>
-          <strong>{stage.name}</strong>
-          <span class="node-role">{stage.role}</span>
-          <p class="node-detail">{stage.detail}</p>
-          <p class="node-live" data-stage-live>{scenarios[0].stageNotes[stage.id]}</p>
-        </li>
-      ))}
-    </ol>
-
-    <div class="trace-bar" data-trace-bar aria-live="polite">
-      <div class="trace-head">
+    <div class="trace-panel" data-trace-panel aria-live="polite">
+      <div class="trace-top">
         <span class="trace-badge trace-badge--allow" data-trace-badge>{scenarios[0].badge}</span>
-        <code class="trace-path" data-trace-path>{scenarios[0].trace}</code>
+        <p class="trace-summary" data-trace-summary>{scenarios[0].summary}</p>
       </div>
-      <p class="trace-summary" data-trace-summary>{scenarios[0].summary}</p>
-    </div>
-
-    <div class="apim-handoffs" aria-label="Credential and policy handoffs">
-      <div class="handoff-card">
-        <span class="handoff-label">Inbound to gateway</span>
-        <p>Caller presents its Entra OAuth token to the gateway endpoint (GSA only forwards covered network traffic; APIM, AI Gateway, or LiteLLM validates the token).</p>
-      </div>
-      <div class="handoff-card">
-        <span class="handoff-label">Outbound from gateway</span>
-        <p>The gateway mediates backend access with a separately configured credential or token only after Layer 1, Layer 2, and Layer 3 checks succeed.</p>
+      <div class="trace-grid">
+        <div class="trace-cell">
+          <span class="cell-label">Inbound</span>
+          <p data-trace-inbound>{scenarios[0].inbound}</p>
+        </div>
+        <div class="trace-cell">
+          <span class="cell-label">Control decision</span>
+          <p data-trace-decision>{scenarios[0].decision}</p>
+        </div>
+        <div class="trace-cell">
+          <span class="cell-label">Outbound / result</span>
+          <p data-trace-outbound>{scenarios[0].outbound}</p>
+        </div>
       </div>
     </div>
 
@@ -228,7 +266,7 @@ const mermaidSource = `flowchart LR
   </div>
 
   <figcaption>
-    <p>Interactive control placement across the three layers: select a scenario to see where Agent 365, GSA, and APIM / AI Gateway / LiteLLM allow or stop an MCP request. Documented capabilities: <McpSourceRefs ids={[1, 2, 5, 11, 39, 63, 68]} /></p>
+    <p>Interactive control placement across the three layers: Agent 365 governance plane, GSA network egress, and the API/AI gateway endpoint. Documented capabilities: <McpSourceRefs ids={[1, 2, 5, 11, 39, 63, 68]} /></p>
   </figcaption>
 </figure>
 
@@ -239,23 +277,26 @@ const mermaidSource = `flowchart LR
 
     const scenarioMap = new Map(scenarios.map((s) => [s.id, s]));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const stopPositions = [10, 30, 50, 70, 90];
+    const stopX = [96, 299, 500, 701, 904];
 
     roots.forEach((root) => {
       const buttons = Array.from(root.querySelectorAll('[data-scenario-btn]'));
       const replayBtn = root.querySelector('[data-replay-btn]');
-      const nodes = Array.from(root.querySelectorAll('[data-stage-idx]'));
-      const railStops = Array.from(root.querySelectorAll('[data-rail-stop]'));
-      const railFill = root.querySelector('[data-rail-fill]');
-      const railPacket = root.querySelector('[data-rail-packet]');
-      const l1Plane = root.querySelector('[data-l1-plane]');
-      const l1Pill = root.querySelector('[data-l1-pill]');
-      const l1Note = root.querySelector('[data-l1-note]');
-      const l1Link = root.querySelector('[data-l1-link]');
-      const l1LinkLabel = root.querySelector('[data-l1-link-label]');
+      const svgNodes = Array.from(root.querySelectorAll('[data-svg-node]'));
+      const svgEdges = Array.from(root.querySelectorAll('[data-edge]'));
+      const svgCuts = Array.from(root.querySelectorAll('[data-edge-cut]'));
+      const svgStops = Array.from(root.querySelectorAll('[data-svg-stop]'));
+      const svgProgress = root.querySelector('[data-svg-progress]');
+      const svgPacket = root.querySelector('[data-svg-packet]');
+      const svgL1 = root.querySelector('[data-svg-l1]');
+      const svgL1Pill = root.querySelector('[data-svg-l1-pill]');
+      const svgL1Link = root.querySelector('[data-svg-l1-link]');
+      const svgL1LinkText = root.querySelector('[data-svg-l1-link-text]');
       const traceBadge = root.querySelector('[data-trace-badge]');
-      const tracePath = root.querySelector('[data-trace-path]');
       const traceSummary = root.querySelector('[data-trace-summary]');
+      const traceInbound = root.querySelector('[data-trace-inbound]');
+      const traceDecision = root.querySelector('[data-trace-decision]');
+      const traceOutbound = root.querySelector('[data-trace-outbound]');
 
       let timers = [];
       let currentId = 'allow';
@@ -265,46 +306,57 @@ const mermaidSource = `flowchart LR
         timers = [];
       };
 
-      const setNodeState = (node, state, verdictText) => {
-        node.setAttribute('data-state', state);
-        const v = node.querySelector('[data-stage-verdict]');
-        if (v) v.textContent = verdictText;
+      const setPacket = (x, tone, state) => {
+        if (svgPacket) {
+          svgPacket.style.transform = `translate(${x}px, 338px)`;
+          svgPacket.setAttribute('data-tone', tone);
+          svgPacket.setAttribute('data-state', state);
+        }
+        if (svgProgress) {
+          svgProgress.setAttribute('x2', String(x));
+          svgProgress.setAttribute('data-tone', tone);
+        }
       };
 
-      const applyFinalStates = (s) => {
+      const setNodeState = (idx, state, verdictText) => {
+        const n = svgNodes[idx];
+        if (!n) return;
+        n.setAttribute('data-state', state);
+        const v = n.querySelector(`[data-svg-verdict="${idx}"]`);
+        if (v && verdictText) v.textContent = verdictText;
+        svgStops[idx]?.setAttribute('data-state', state);
+      };
+
+      const applyFinal = (s) => {
         const stopAt = s.stopAt;
-        nodes.forEach((node, idx) => {
-          const id = node.getAttribute('data-stage-id');
-          const liveEl = node.querySelector('[data-stage-live]');
-          if (liveEl && id && s.stageNotes[id]) {
-            liveEl.textContent = s.stageNotes[id];
-          }
+        svgNodes.forEach((_, idx) => {
+          const vText = s.nodeVerdicts[idx];
           if (stopAt === null) {
-            setNodeState(node, 'passed', idx === 0 ? 'SEND' : idx === 4 ? 'DONE' : 'PASS');
-            railStops[idx]?.setAttribute('data-stop-state', 'passed');
+            setNodeState(idx, 'passed', vText);
           } else if (idx < stopAt) {
-            setNodeState(node, 'passed', idx === 0 ? 'SEND' : 'PASS');
-            railStops[idx]?.setAttribute('data-stop-state', 'passed');
+            setNodeState(idx, 'passed', vText);
           } else if (idx === stopAt) {
-            setNodeState(node, 'blocked', s.id === 'block-l1' ? 'REVOKED' : 'BLOCKED');
-            railStops[idx]?.setAttribute('data-stop-state', 'blocked');
+            setNodeState(idx, 'blocked', vText);
           } else {
-            setNodeState(node, 'unreached', 'SKIPPED');
-            railStops[idx]?.setAttribute('data-stop-state', 'unreached');
+            setNodeState(idx, 'unreached', vText);
           }
         });
 
+        svgEdges.forEach((edge, idx) => {
+          if (stopAt === null || idx < stopAt) {
+            edge.setAttribute('data-edge-state', 'passed');
+          } else {
+            edge.setAttribute('data-edge-state', 'unreached');
+          }
+        });
+
+        svgCuts.forEach((cut) => {
+          const cutIdx = Number(cut.getAttribute('data-edge-cut'));
+          cut.setAttribute('data-visible', stopAt === cutIdx ? 'true' : 'false');
+        });
+
         const endIdx = stopAt === null ? 4 : stopAt;
-        const pct = stopPositions[endIdx];
-        if (railFill) {
-          railFill.style.width = `${pct - stopPositions[0]}%`;
-          railFill.setAttribute('data-fill-tone', stopAt === null ? 'allow' : 'block');
-        }
-        if (railPacket) {
-          railPacket.style.left = `${pct}%`;
-          railPacket.setAttribute('data-packet-tone', stopAt === null ? 'allow' : 'block');
-          railPacket.setAttribute('data-packet-state', stopAt === null ? 'done' : 'blocked');
-        }
+        setPacket(stopX[endIdx], stopAt === null ? 'allow' : 'block', stopAt === null ? 'done' : 'blocked');
       };
 
       const runScenario = (id, animate = true) => {
@@ -320,96 +372,76 @@ const mermaidSource = `flowchart LR
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
         });
 
-        if (l1Plane) l1Plane.setAttribute('data-l1-state', s.l1State);
-        if (l1Link) {
-          l1Link.setAttribute('data-l1-state', s.l1State);
-          l1Link.classList.remove('is-pulsing');
-          void l1Link.offsetWidth;
-          if (s.l1State !== 'idle') l1Link.classList.add('is-pulsing');
+        svgL1?.setAttribute('data-l1-state', s.l1State);
+        if (svgL1Pill) svgL1Pill.textContent = s.l1Pill;
+        if (svgL1Link) {
+          svgL1Link.setAttribute('data-l1-state', s.l1State);
+          const wire = svgL1Link.querySelector('.l1-wire');
+          if (wire) {
+            wire.setAttribute(
+              'marker-end',
+              s.l1State === 'revoke'
+                ? 'url(#mcp-arrow-block)'
+                : s.l1State === 'sync'
+                  ? 'url(#mcp-arrow-teal)'
+                  : 'url(#mcp-arrow-muted)'
+            );
+          }
+          svgL1Link.classList.remove('is-pulsing');
+          void svgL1Link.getBoundingClientRect();
+          if (s.l1State !== 'idle') svgL1Link.classList.add('is-pulsing');
         }
-        if (l1Pill) {
-          l1Pill.textContent =
-            s.l1State === 'revoke'
-              ? 'Revocation pushed to Layer 3'
-              : s.l1State === 'sync'
-                ? 'Policy synced to Layer 3'
-                : 'Bypassed on direct egress';
-        }
-        if (l1LinkLabel) {
-          l1LinkLabel.textContent =
-            s.l1State === 'revoke'
-              ? 'Layer 1 revokes server/tool -> pushed to connected gateway'
-              : s.l1State === 'sync'
-                ? 'Out-of-band policy sync -> connected gateway'
-                : 'Direct call skips connected gateway (Layer 2 catches egress)';
-        }
-        if (l1Note) l1Note.textContent = s.l1Note;
+        if (svgL1LinkText) svgL1LinkText.textContent = s.l1LinkText;
 
         if (traceBadge) {
           traceBadge.textContent = s.badge;
           traceBadge.className = `trace-badge trace-badge--${s.badgeTone}`;
         }
-        if (tracePath) tracePath.textContent = s.trace;
         if (traceSummary) traceSummary.textContent = s.summary;
+        if (traceInbound) traceInbound.textContent = s.inbound;
+        if (traceDecision) traceDecision.textContent = s.decision;
+        if (traceOutbound) traceOutbound.textContent = s.outbound;
 
         if (!animate || reducedMotion.matches) {
-          applyFinalStates(s);
+          applyFinal(s);
           return;
         }
 
-        // Reset all hops to idle before stepping through
-        nodes.forEach((node, idx) => {
-          const stageId = node.getAttribute('data-stage-id');
-          const liveEl = node.querySelector('[data-stage-live]');
-          if (liveEl && stageId && s.stageNotes[stageId]) {
-            liveEl.textContent = s.stageNotes[stageId];
-          }
-          setNodeState(node, 'idle', 'WAIT');
-          railStops[idx]?.setAttribute('data-stop-state', 'idle');
-        });
-        if (railFill) {
-          railFill.style.width = '0%';
-          railFill.setAttribute('data-fill-tone', 'allow');
-        }
-        if (railPacket) {
-          railPacket.style.left = `${stopPositions[0]}%`;
-          railPacket.setAttribute('data-packet-tone', 'allow');
-          railPacket.setAttribute('data-packet-state', 'moving');
-        }
+        // Reset before animated traversal
+        svgNodes.forEach((_, idx) => setNodeState(idx, 'idle', 'WAIT'));
+        svgEdges.forEach((e) => e.setAttribute('data-edge-state', 'idle'));
+        svgCuts.forEach((c) => c.setAttribute('data-visible', 'false'));
+        setPacket(stopX[0], 'allow', 'moving');
 
-        const startDelay = s.id === 'block-l1' ? 520 : 120;
-        const stepMs = 460;
+        const startDelay = s.id === 'block-l1' ? 540 : 120;
+        const stepMs = 440;
         const lastIdx = s.stopAt === null ? 4 : s.stopAt;
 
         for (let i = 0; i <= lastIdx; i++) {
           const t = window.setTimeout(() => {
-            const isBlockedHop = s.stopAt !== null && i === s.stopAt;
-            if (railPacket) {
-              railPacket.style.left = `${stopPositions[i]}%`;
-              railPacket.setAttribute('data-packet-tone', isBlockedHop ? 'block' : 'allow');
-              railPacket.setAttribute(
-                'data-packet-state',
-                isBlockedHop ? 'blocked' : i === 4 ? 'done' : 'moving'
-              );
-            }
-            if (railFill) {
-              railFill.style.width = `${stopPositions[i] - stopPositions[0]}%`;
-              railFill.setAttribute('data-fill-tone', isBlockedHop ? 'block' : 'allow');
+            const isBlocked = s.stopAt !== null && i === s.stopAt;
+            setPacket(stopX[i], isBlocked ? 'block' : 'allow', isBlocked ? 'blocked' : i === 4 ? 'done' : 'moving');
+
+            if (i > 0) {
+              svgEdges[i - 1]?.setAttribute('data-edge-state', 'passed');
             }
 
-            if (isBlockedHop) {
-              setNodeState(nodes[i], 'blocked', s.id === 'block-l1' ? 'REVOKED' : 'BLOCKED');
-              railStops[i]?.setAttribute('data-stop-state', 'blocked');
-              for (let k = i + 1; k < nodes.length; k++) {
-                setNodeState(nodes[k], 'unreached', 'SKIPPED');
-                railStops[k]?.setAttribute('data-stop-state', 'unreached');
+            if (isBlocked) {
+              setNodeState(i, 'blocked', s.nodeVerdicts[i]);
+              svgCuts.forEach((cut) => {
+                const cutIdx = Number(cut.getAttribute('data-edge-cut'));
+                cut.setAttribute('data-visible', i === cutIdx ? 'true' : 'false');
+              });
+              for (let k = i; k < svgEdges.length; k++) {
+                svgEdges[k]?.setAttribute('data-edge-state', 'unreached');
+              }
+              for (let k = i + 1; k < svgNodes.length; k++) {
+                setNodeState(k, 'unreached', s.nodeVerdicts[k]);
               }
             } else {
-              setNodeState(nodes[i], 'active', i === 0 ? 'SEND' : 'CHECK');
-              railStops[i]?.setAttribute('data-stop-state', 'active');
+              setNodeState(i, 'active', i === 0 ? 'SEND' : 'CHECK');
               const settle = window.setTimeout(() => {
-                setNodeState(nodes[i], 'passed', i === 0 ? 'SEND' : i === 4 ? 'DONE' : 'PASS');
-                railStops[i]?.setAttribute('data-stop-state', 'passed');
+                setNodeState(i, 'passed', s.nodeVerdicts[i]);
               }, Math.round(stepMs * 0.65));
               timers.push(settle);
             }
@@ -425,11 +457,8 @@ const mermaidSource = `flowchart LR
         });
       });
 
-      if (replayBtn) {
-        replayBtn.addEventListener('click', () => runScenario(currentId, true));
-      }
+      replayBtn?.addEventListener('click', () => runScenario(currentId, true));
 
-      // Trigger initial animation once visible in viewport
       if ('IntersectionObserver' in window && !reducedMotion.matches) {
         let played = false;
         const io = new IntersectionObserver(
@@ -454,16 +483,19 @@ const mermaidSource = `flowchart LR
 <style>
   .mcp-apim-flow {
     --ink: #0F2540;
+    --ink-soft: #1D4557;
     --paper: #FFFDF4;
     --teal: #006284;
+    --teal-dark: #004B66;
     --teal-soft: #EEF6F7;
+    --teal-mid: #D9EFF2;
     --cyan: #A5DEE4;
     --cream: #F7F3E6;
+    --warm: #FAF7EE;
     --border: #EAE3D2;
-    --allow: #006284;
-    --allow-bg: #D9EFF2;
+    --muted: #5A626A;
+    --gray: #91989F;
     --block: #CC543A;
-    --block-bg: #FAF7EE;
     position: relative;
     isolation: isolate;
     margin: 0;
@@ -477,12 +509,12 @@ const mermaidSource = `flowchart LR
   .mcp-apim-flow * {
     box-sizing: border-box;
   }
-  .mcp-apim-flow :is(p, h3, ol, li, pre) {
+  .mcp-apim-flow :is(p, h3, pre) {
     margin: 0;
     color: inherit;
   }
   .apim-flow-header {
-    padding: clamp(20px, 2.8vw, 34px);
+    padding: clamp(18px, 2.4vw, 28px) clamp(20px, 2.8vw, 32px);
     background: var(--ink);
     color: var(--paper);
   }
@@ -495,23 +527,23 @@ const mermaidSource = `flowchart LR
   }
   .mcp-apim-flow h3 {
     color: inherit;
-    font-size: clamp(22px, 2.6vw, 30px);
+    font-size: clamp(22px, 2.4vw, 28px);
     line-height: 1.2;
-    margin: 0.45rem 0 0.75rem;
+    margin: 0.4rem 0 0.55rem;
   }
   .takeaway {
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.5;
-    max-width: 68ch;
+    max-width: 74ch;
     color: var(--teal-soft);
   }
   .apim-flow-body {
-    padding: clamp(18px, 2.5vw, 30px);
+    padding: clamp(16px, 2.2vw, 26px);
     display: grid;
-    gap: 18px;
+    gap: 16px;
   }
 
-  /* Interactive scenario bar */
+  /* Scenario selector controls */
   .flow-controls {
     display: flex;
     flex-wrap: wrap;
@@ -527,20 +559,20 @@ const mermaidSource = `flowchart LR
   .scenario-tab,
   .replay-btn {
     appearance: none;
-    border: 1px solid #91989F;
-    background: #fff;
+    border: 1px solid var(--gray);
+    background: #FFFFFF;
     color: var(--ink);
     border-radius: 999px;
-    padding: 8px 14px;
+    padding: 7px 14px;
     font: inherit;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     line-height: 1.2;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    gap: 7px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
   .scenario-tab:hover,
   .replay-btn:hover {
@@ -558,429 +590,356 @@ const mermaidSource = `flowchart LR
     color: var(--paper);
   }
   .tab-dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     flex: 0 0 auto;
   }
   .tab-dot--allow {
-    background: var(--allow);
+    background: var(--teal);
+  }
+  .scenario-tab.is-active .tab-dot--allow {
+    background: var(--cyan);
   }
   .tab-dot--block {
     background: var(--block);
   }
   .replay-btn {
     background: var(--cream);
-    border-color: #EAE3D2;
+    border-color: var(--border);
   }
 
-  /* Layer 1 banner + connector down to Layer 3 */
-  .governance-wrap {
-    display: grid;
-    gap: 0;
-  }
-  .governance-plane {
-    padding: 14px 18px;
-    background: var(--teal-soft);
-    border: 1px solid var(--teal);
-    border-left: 4px solid var(--teal);
-    border-radius: 8px;
-    display: grid;
-    gap: 4px;
-    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  }
-  .governance-plane[data-l1-state='revoke'] {
-    background: var(--block-bg);
-    border-color: var(--block);
-    box-shadow: 0 0 0 3px rgba(204, 84, 58, 0.16);
-  }
-  .governance-plane[data-l1-state='idle'] {
-    background: var(--cream);
-    border-color: #91989F;
-  }
-  .governance-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .plane-badge {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--teal);
-  }
-  .governance-plane[data-l1-state='revoke'] .plane-badge {
-    color: var(--block);
-  }
-  .l1-pill {
-    font-size: 12px;
-    font-weight: 800;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: #fff;
-    border: 1px solid var(--teal);
-    color: var(--teal);
-  }
-  .governance-plane[data-l1-state='revoke'] .l1-pill {
-    border-color: var(--block);
-    color: var(--block);
-  }
-  .governance-plane[data-l1-state='idle'] .l1-pill {
-    border-color: #91989F;
-    color: #5A626A;
-  }
-  .governance-plane strong {
-    font-size: 17px;
-    line-height: 1.3;
-    color: var(--ink);
-  }
-  .governance-plane p {
-    font-size: 15px;
-    line-height: 1.5;
-  }
-
-  .governance-link {
-    position: relative;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .gov-link-line {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    transform: translateX(-50%);
-    background: repeating-linear-gradient(
-      to bottom,
-      var(--teal) 0 5px,
-      transparent 5px 10px
-    );
-  }
-  .governance-link[data-l1-state='revoke'] .gov-link-line {
-    background: repeating-linear-gradient(
-      to bottom,
-      var(--block) 0 5px,
-      transparent 5px 10px
-    );
-  }
-  .governance-link[data-l1-state='idle'] .gov-link-line {
-    opacity: 0.35;
-  }
-  .gov-link-pulse {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--teal);
-    transform: translate(-50%, 0);
-    opacity: 0;
-  }
-  .governance-link[data-l1-state='revoke'] .gov-link-pulse {
-    background: var(--block);
-  }
-  .governance-link.is-pulsing .gov-link-pulse {
-    animation: l1Drop 0.65s ease-out 1;
-  }
-  .gov-link-label {
-    position: relative;
-    z-index: 1;
-    margin-left: 16px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--paper);
+  /* Spacious SVG canvas */
+  .stage-canvas {
+    background: var(--warm);
     border: 1px solid var(--border);
-    font-size: 12px;
-    font-weight: 700;
-    color: #1D4557;
+    border-radius: 10px;
+    padding: 12px 10px 8px;
+    overflow-x: auto;
   }
-  .governance-link[data-l1-state='revoke'] .gov-link-label {
-    color: var(--block);
-    border-color: rgba(204, 84, 58, 0.4);
-    background: var(--block-bg);
+  .flow-svg {
+    display: block;
+    width: 100%;
+    min-width: 720px;
+    height: auto;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
   }
 
-  /* Animated horizontal signal rail */
-  .signal-rail {
-    position: relative;
-    height: 28px;
-    margin: -6px 0 -4px;
+  /* Layer 1 SVG styles */
+  .l1-box {
+    fill: #EEF6F7;
+    stroke: #006284;
+    stroke-width: 1.5;
+    transition: fill 0.25s ease, stroke 0.25s ease;
   }
-  .rail-track {
-    position: absolute;
-    left: 10%;
-    right: 10%;
-    top: 50%;
-    height: 4px;
-    transform: translateY(-50%);
-    background: #EAE3D2;
-    border-radius: 999px;
+  .l1-accent {
+    fill: #006284;
+    transition: fill 0.25s ease;
   }
-  .rail-fill {
-    position: absolute;
-    left: 10%;
-    top: 50%;
-    height: 4px;
-    width: 0%;
-    transform: translateY(-50%);
-    background: var(--teal);
-    border-radius: 999px;
-    transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  .svg-l1[data-l1-state='revoke'] .l1-box {
+    fill: #F7F3E6;
+    stroke: #CC543A;
+    stroke-width: 2;
   }
-  .rail-fill[data-fill-tone='block'] {
-    background: linear-gradient(90deg, var(--teal) 0%, var(--block) 100%);
+  .svg-l1[data-l1-state='revoke'] .l1-accent {
+    fill: #CC543A;
   }
-  .rail-stops {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    align-items: center;
+  .svg-l1[data-l1-state='idle'] .l1-box {
+    fill: #F7F3E6;
+    stroke: #91989F;
   }
-  .rail-stop {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  .svg-l1[data-l1-state='idle'] .l1-accent {
+    fill: #91989F;
   }
-  .stop-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #fff;
-    border: 2px solid #91989F;
-    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+  .svg-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    fill: #006284;
   }
-  .rail-stop[data-stop-state='active'] .stop-dot {
-    border-color: var(--teal);
-    background: var(--cyan);
-    transform: scale(1.2);
+  .svg-l1[data-l1-state='revoke'] .l1-eyebrow {
+    fill: #CC543A;
   }
-  .rail-stop[data-stop-state='passed'] .stop-dot {
-    border-color: var(--allow);
-    background: var(--allow);
+  .svg-l1[data-l1-state='idle'] .l1-eyebrow {
+    fill: #5A626A;
   }
-  .rail-stop[data-stop-state='blocked'] .stop-dot {
-    border-color: var(--block);
-    background: var(--block);
-    transform: scale(1.3);
+  .svg-title {
+    font-size: 18px;
+    font-weight: 800;
+    fill: #0F2540;
   }
-  .rail-stop[data-stop-state='unreached'] .stop-dot {
-    border-color: #EAE3D2;
-    background: #F1F6F7;
+  .svg-sub {
+    font-size: 13px;
+    font-weight: 500;
+    fill: #1D4557;
   }
-  .rail-packet {
-    position: absolute;
-    top: 50%;
-    left: 10%;
-    transform: translate(-50%, -50%);
-    z-index: 2;
-    transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  .l1-pill-bg {
+    fill: #FFFFFF;
+    stroke: #006284;
+    stroke-width: 1.2;
   }
-  .packet-core {
-    display: block;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--teal);
-    border: 2px solid #fff;
-    box-shadow: 0 0 0 2px rgba(0, 98, 132, 0.28);
+  .l1-pill-text {
+    font-size: 11.5px;
+    font-weight: 800;
+    fill: #006284;
   }
-  .rail-packet[data-packet-tone='block'] .packet-core {
-    background: var(--block);
-    box-shadow: 0 0 0 2px rgba(204, 84, 58, 0.32);
+  .svg-l1[data-l1-state='revoke'] .l1-pill-bg {
+    fill: #CC543A;
+    stroke: #CC543A;
   }
-  .packet-ring {
-    position: absolute;
-    inset: -5px;
-    border-radius: 50%;
-    border: 2px solid var(--teal);
+  .svg-l1[data-l1-state='revoke'] .l1-pill-text {
+    fill: #FFFFFF;
+  }
+  .svg-l1[data-l1-state='idle'] .l1-pill-bg {
+    stroke: #91989F;
+  }
+  .svg-l1[data-l1-state='idle'] .l1-pill-text {
+    fill: #5A626A;
+  }
+
+  /* Out-of-band L1 -> L3 connector */
+  .l1-wire {
+    stroke: #006284;
+    stroke-width: 2.2;
+    transition: stroke 0.25s ease, opacity 0.25s ease;
+  }
+  .svg-l1-link[data-l1-state='revoke'] .l1-wire {
+    stroke: #CC543A;
+  }
+  .svg-l1-link[data-l1-state='idle'] .l1-wire {
+    stroke: #91989F;
+    opacity: 0.45;
+  }
+  .l1-drop {
+    fill: #006284;
     opacity: 0;
   }
-  .rail-packet[data-packet-state='moving'] .packet-ring {
-    animation: packetPulse 0.9s ease-out infinite;
+  .svg-l1-link[data-l1-state='revoke'] .l1-drop {
+    fill: #CC543A;
   }
-  .rail-packet[data-packet-state='blocked'] .packet-ring {
-    border-color: var(--block);
-    animation: blockShock 1.1s ease-out 2;
+  .svg-l1-link.is-pulsing .l1-drop {
+    animation: svgL1Drop 0.65s ease-out 1;
   }
-
-  /* Stage cards */
-  .apim-flow-track {
-    list-style: none;
-    padding: 0 !important;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 20px;
-    align-items: stretch;
+  .l1-link-pill {
+    fill: #FFFDF4;
+    stroke: #EAE3D2;
+    stroke-width: 1.2;
   }
-  .apim-node {
-    position: relative;
-    padding: 14px;
-    border: 1.5px solid #5A626A;
-    border-radius: 8px;
-    background: #fff;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    transition: opacity 0.28s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  }
-  .apim-node + .apim-node {
-    margin: 0 !important;
-  }
-  .apim-node + .apim-node::before {
-    content: '→';
-    position: absolute;
-    left: -17px;
-    top: 22px;
-    color: var(--ink);
-    font-size: 18px;
+  .l1-link-text {
+    font-size: 11.5px;
     font-weight: 700;
-    transition: color 0.25s ease, opacity 0.25s ease;
+    fill: #1D4557;
   }
-  .apim-node--caller {
-    background: var(--teal-soft);
-    border-color: #5A626A;
+  .svg-l1-link[data-l1-state='revoke'] .l1-link-pill {
+    fill: #F7F3E6;
+    stroke: #CC543A;
   }
-  .apim-node--network {
-    background: var(--cream);
-    border-style: dashed;
-  }
-  .apim-node--gateway {
-    background: var(--ink);
-    border-color: var(--teal);
-    border-width: 2px;
-    color: var(--paper);
-  }
-  .apim-node--origin {
-    border-top: 4px solid #5A626A;
-    background: var(--cream);
+  .svg-l1-link[data-l1-state='revoke'] .l1-link-text {
+    fill: #CC543A;
   }
 
-  /* Dynamic hop states */
-  .apim-node[data-state='active'] {
-    border-color: var(--teal);
-    box-shadow: 0 0 0 3px rgba(0, 98, 132, 0.22);
-    transform: translateY(-2px);
+  /* Inline edges */
+  .edge-line {
+    stroke: #91989F;
+    stroke-width: 2.5;
+    marker-end: url(#mcp-arrow-muted);
+    transition: stroke 0.25s ease, opacity 0.25s ease;
   }
-  .apim-node[data-state='blocked'] {
-    border-style: solid;
-    border-color: var(--block);
-    box-shadow: 0 0 0 4px rgba(204, 84, 58, 0.24);
-    transform: translateY(-2px);
+  .edge-line[data-edge-state='passed'] {
+    stroke: #006284;
+    marker-end: url(#mcp-arrow-teal);
   }
-  .apim-node[data-state='unreached'] {
+  .edge-line[data-edge-state='unreached'] {
+    stroke: #91989F;
+    stroke-dasharray: 4 4;
+    opacity: 0.4;
+  }
+  .edge-cut {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .edge-cut[data-visible='true'] {
+    opacity: 1;
+  }
+
+  /* 5 Stage nodes */
+  .svg-node {
+    transition: opacity 0.28s ease;
+  }
+  .svg-node[data-state='unreached'] {
     opacity: 0.42;
-    filter: grayscale(0.35);
   }
-  .apim-node[data-state='unreached']::before {
-    content: '×';
-    color: var(--block);
+  .node-card {
+    stroke-width: 1.6;
+    transition: stroke 0.25s ease, stroke-width 0.25s ease;
   }
-
-  .node-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+  .svg-node--caller .node-card {
+    fill: #EEF6F7;
+    stroke: #5A626A;
   }
-  .node-step {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: #2B5F75;
+  .svg-node--network .node-card {
+    fill: #F7F3E6;
+    stroke: #2B5F75;
+    stroke-dasharray: 6 4;
   }
-  .apim-node--gateway .node-step {
-    color: var(--cyan);
+  .svg-node--gateway .node-card {
+    fill: #0F2540;
+    stroke: #006284;
+    stroke-width: 2.2;
   }
-  .node-verdict {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(15, 37, 64, 0.08);
-    color: var(--ink);
+  .svg-node--origin .node-card {
+    fill: #FFFFFF;
+    stroke: #5A626A;
   }
-  .apim-node--gateway .node-verdict {
-    background: rgba(165, 222, 228, 0.18);
-    color: var(--cyan);
+  .svg-node[data-state='active'] .node-card {
+    stroke: #006284;
+    stroke-width: 3;
   }
-  .apim-node[data-state='passed'] .node-verdict {
-    background: var(--allow-bg);
-    color: var(--allow);
-  }
-  .apim-node[data-state='active'] .node-verdict {
-    background: var(--teal);
-    color: #fff;
-  }
-  .apim-node[data-state='blocked'] .node-verdict {
-    background: var(--block);
-    color: #fff;
-  }
-  .apim-node[data-state='unreached'] .node-verdict {
-    background: #EAE3D2;
-    color: #5A626A;
+  .svg-node[data-state='blocked'] .node-card {
+    stroke: #CC543A;
+    stroke-width: 3.2;
+    stroke-dasharray: none;
   }
 
-  .apim-node strong {
+  .node-num {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    fill: #2B5F75;
+  }
+  .svg-node--gateway .node-num {
+    fill: #A5DEE4;
+  }
+  .verdict-pill {
+    fill: #EAE3D2;
+    transition: fill 0.2s ease;
+  }
+  .verdict-text {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    fill: #0F2540;
+  }
+  .svg-node[data-state='passed'] .verdict-pill {
+    fill: #D9EFF2;
+  }
+  .svg-node[data-state='passed'] .verdict-text {
+    fill: #004B66;
+  }
+  .svg-node[data-state='active'] .verdict-pill {
+    fill: #006284;
+  }
+  .svg-node[data-state='active'] .verdict-text {
+    fill: #FFFFFF;
+  }
+  .svg-node[data-state='blocked'] .verdict-pill {
+    fill: #CC543A;
+  }
+  .svg-node[data-state='blocked'] .verdict-text {
+    fill: #FFFFFF;
+  }
+  .svg-node[data-state='unreached'] .verdict-pill {
+    fill: #EAE3D2;
+  }
+  .svg-node[data-state='unreached'] .verdict-text {
+    fill: #5A626A;
+  }
+
+  .node-name {
     font-size: 16px;
-    line-height: 1.3;
+    font-weight: 800;
+    fill: #0F2540;
   }
-  .node-role {
+  .svg-node--gateway .node-name {
+    fill: #FFFDF4;
+  }
+  .node-role-svg {
     font-size: 12.5px;
     font-weight: 700;
-    color: #1D4557;
+    fill: #1D4557;
   }
-  .apim-node--gateway .node-role {
-    color: var(--cyan);
+  .svg-node--gateway .node-role-svg {
+    fill: #A5DEE4;
   }
-  .node-detail {
-    font-size: 14px;
-    line-height: 1.45;
-    margin-top: 2px;
+  .node-hint {
+    font-size: 12px;
+    font-weight: 500;
+    fill: #434343;
   }
-  .node-live {
-    margin-top: auto !important;
-    padding-top: 8px;
-    border-top: 1px solid rgba(15, 37, 64, 0.12);
-    font-size: 12.5px;
-    font-weight: 700;
-    line-height: 1.35;
-    color: #1D4557;
-  }
-  .apim-node--gateway .node-live {
-    border-top-color: rgba(165, 222, 228, 0.25);
-    color: var(--cyan);
-  }
-  .apim-node[data-state='blocked'] .node-live {
-    color: var(--block);
-  }
-  .apim-node--gateway[data-state='blocked'] .node-live {
-    color: #FFFDF4;
+  .svg-node--gateway .node-hint {
+    fill: #EEF6F7;
   }
 
-  /* Live trace readout bar */
-  .trace-bar {
-    padding: 14px 18px;
-    border-radius: 8px;
+  /* Bottom animated signal rail */
+  .rail-base {
+    stroke: #EAE3D2;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .rail-progress {
+    stroke: #006284;
+    stroke-width: 4;
+    stroke-linecap: round;
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .rail-progress[data-tone='block'] {
+    stroke: #CC543A;
+  }
+  .rail-stop-dot {
+    fill: #FFFFFF;
+    stroke: #91989F;
+    stroke-width: 2;
+    transition: fill 0.25s ease, stroke 0.25s ease;
+  }
+  .rail-stop-dot[data-state='passed'] {
+    fill: #006284;
+    stroke: #006284;
+  }
+  .rail-stop-dot[data-state='blocked'] {
+    fill: #CC543A;
+    stroke: #CC543A;
+  }
+  .svg-packet {
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pkt-core {
+    fill: #006284;
+    stroke: #FFFFFF;
+    stroke-width: 2.2;
+  }
+  .pkt-halo {
+    fill: none;
+    stroke: #006284;
+    stroke-width: 2;
+    opacity: 0;
+  }
+  .svg-packet[data-tone='block'] .pkt-core {
+    fill: #CC543A;
+  }
+  .svg-packet[data-tone='block'] .pkt-halo {
+    stroke: #CC543A;
+  }
+  .svg-packet[data-state='moving'] .pkt-halo {
+    animation: svgPulse 0.9s ease-out infinite;
+  }
+  .svg-packet[data-state='blocked'] .pkt-halo {
+    animation: svgBlockPulse 1s ease-out 2;
+  }
+
+  /* Live explanation strip */
+  .trace-panel {
     background: var(--ink);
     color: var(--paper);
+    border-radius: 10px;
+    padding: 16px 18px;
     display: grid;
-    gap: 8px;
+    gap: 14px;
   }
-  .trace-head {
+  .trace-top {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
+    align-items: baseline;
+    gap: 12px;
   }
   .trace-badge {
     font-size: 11px;
@@ -992,54 +951,46 @@ const mermaidSource = `flowchart LR
     flex: 0 0 auto;
   }
   .trace-badge--allow {
-    background: var(--allow);
-    color: #fff;
+    background: var(--teal);
+    color: #FFFFFF;
   }
   .trace-badge--block {
     background: var(--block);
-    color: #fff;
-  }
-  .trace-path {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: var(--cyan);
-    background: transparent;
-    padding: 0;
+    color: #FFFFFF;
   }
   .trace-summary {
+    flex: 1 1 320px;
     font-size: 15px;
     line-height: 1.5;
     color: var(--teal-soft);
   }
-
-  .apim-handoffs {
+  .trace-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #1D4557;
   }
-  .handoff-card {
-    padding: 14px 16px;
-    background: var(--cream);
-    border-left: 4px solid var(--teal);
-    border-radius: 4px;
+  .trace-cell {
+    display: grid;
+    gap: 4px;
   }
-  .handoff-label {
-    display: block;
-    font-size: 13px;
+  .cell-label {
+    font-size: 11px;
     font-weight: 800;
-    text-transform: uppercase;
     letter-spacing: 0.08em;
-    margin-bottom: 4px;
-    color: var(--ink);
+    text-transform: uppercase;
+    color: var(--cyan);
   }
-  .handoff-card p {
-    font-size: 15px;
-    line-height: 1.5;
+  .trace-cell p {
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--paper);
   }
+
   .mermaid-source {
     font-size: 14px;
-    color: #1D4557;
+    color: var(--ink-soft);
   }
   .mermaid-source summary {
     cursor: pointer;
@@ -1056,79 +1007,63 @@ const mermaidSource = `flowchart LR
     line-height: 1.45;
   }
   figcaption {
-    padding: 16px clamp(18px, 2.5vw, 30px);
+    padding: 14px clamp(18px, 2.5vw, 30px);
     border-top: 1px solid var(--border);
     font-size: 15px;
     line-height: 1.5;
   }
 
-  @keyframes packetPulse {
+  @keyframes svgL1Drop {
     0% {
-      transform: scale(0.9);
-      opacity: 0.85;
-    }
-    100% {
-      transform: scale(1.85);
-      opacity: 0;
-    }
-  }
-  @keyframes blockShock {
-    0% {
-      transform: scale(0.9);
-      opacity: 0.95;
-    }
-    100% {
-      transform: scale(2.2);
-      opacity: 0;
-    }
-  }
-  @keyframes l1Drop {
-    0% {
-      transform: translate(-50%, 0);
+      transform: translateY(0);
       opacity: 0;
     }
     20% {
       opacity: 1;
     }
     100% {
-      transform: translate(-50%, 26px);
+      transform: translateY(64px);
       opacity: 0;
     }
   }
+  @keyframes svgPulse {
+    0% {
+      opacity: 0.85;
+      r: 8;
+    }
+    100% {
+      opacity: 0;
+      r: 18;
+    }
+  }
+  @keyframes svgBlockPulse {
+    0% {
+      opacity: 0.95;
+      r: 8;
+    }
+    100% {
+      opacity: 0;
+      r: 22;
+    }
+  }
 
-  @media (max-width: 960px) {
-    .signal-rail {
-      display: none;
-    }
-    .apim-flow-track {
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    .apim-node + .apim-node::before {
-      content: '↓';
-      left: 16px;
-      top: -21px;
-    }
-    .apim-node[data-state='unreached']::before {
-      content: '×';
-    }
-    .apim-handoffs {
+  @media (max-width: 760px) {
+    .trace-grid {
       grid-template-columns: 1fr;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .rail-fill,
-    .rail-packet,
-    .stop-dot,
-    .apim-node,
-    .governance-plane,
-    .scenario-tab,
-    .replay-btn {
+    .svg-packet,
+    .rail-progress,
+    .l1-box,
+    .l1-wire,
+    .node-card,
+    .svg-node {
       transition: none;
     }
-    .packet-ring,
-    .gov-link-pulse {
+    .pkt-halo,
+    .l1-drop {
       animation: none !important;
     }
   }
