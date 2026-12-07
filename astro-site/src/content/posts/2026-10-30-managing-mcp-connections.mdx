@@ -4,7 +4,7 @@ date: 2026-10-30
 categories: [tech]
 tags: [technical, ai, security, governance, mcp, microsoft-365]
 draft: false
-excerpt: "A practical comparison of Microsoft's approaches to governing AI and MCP connections, why LiteLLM appeals to platform teams, and where the controls work together."
+excerpt: "Why Microsoft's three-layer control model for MCP tools works: Agent 365 for tenant-level tool registration, Global Secure Access for network-path enforcement, and APIM or LiteLLM for request-level policy and mediation."
 ---
 
 import Figure from '../../components/Figure.astro';
@@ -13,45 +13,50 @@ import McpScenarioArchitectures from '../../components/McpScenarioArchitectures.
 import McpGuideComparison from '../../components/McpGuideComparison.astro';
 import JiraMcpPaths from '../../components/JiraMcpPaths.astro';
 
-Governing enterprise AI requires controlling the MCP servers and tool actions behind employee harnesses, not just the client apps on their laptops. Two complementary enforcement layers do that work: identity-based network controls and an application/API gateway.
+Governing enterprise AI requires controlling the MCP servers and tool actions behind employee harnesses, beyond the client apps on their laptops. Microsoft's approach is smart because it splits that job across three distinct control layers instead of betting everything on one choke point: a tenant-level tool registry and governance plane (Agent 365 Tools Gateway), an identity-aware network firewall (Global Secure Access), and a request-level gateway policy and mediation plane (Azure API Management, Azure AI Gateway, or a connected third-party gateway like LiteLLM).
 
-## Identity-based and application/API approaches enforce control in different places
+## Why Microsoft splits MCP tool control across three distinct layers
 
-Identity-based controls decide whether a caller can traverse the network path to a resource using user, device, and risk context, while an application/API gateway enforces authentication, authorization, and request policies at a governed service endpoint.
+Separating estate registration, network-path enforcement, and request-level gateway mediation lets each layer close a failure mode the other two cannot handle alone.
 
-Global Secure Access (GSA) applies the identity-based model across supported network paths. Azure API Management (APIM) applies the gateway model at an explicit endpoint. Both approaches can use identity and work together; the distinction is where the decision is enforced and which traffic reaches it. (Sources: [1], [11], [63])
+A central registry by itself cannot block a rogue call from a developer laptop. A network firewall by itself cannot broker vendor OAuth credentials, track model-token budgets, or govern calls made from a cloud runtime that never traverses the workstation Global Secure Access (GSA) client. An application or AI gateway by itself cannot stop a workstation from bypassing the gateway and calling a public vendor MCP endpoint directly.
+
+Keeping those three layers distinct produces two practical advantages for enterprise teams:
+
+- **Governance decouples from gateway choice:** security teams can manage ownership, discovery, and central allow or block intent in Agent 365 while platform teams choose the gateway (APIM, Azure AI Gateway, or LiteLLM) that fits their architecture.
+- **Rollout can happen incrementally:** you can enable GSA visibility and blocking on managed workstations immediately, register external tools in Agent 365 as teams adopt them, and place credential-brokered or budgeted routes behind APIM or LiteLLM without waiting for one monolithic proxy to absorb every client and vendor first. (Sources: [1], [2], [5], [11], [39], [63])
 
 <Figure size="wide"><McpApimConnectionFlow /></Figure>
 
-### Identity-based control across the network path
+### Layer 1: Tenant-level tool registry and governance plane (Agent 365 Tools Gateway)
 
-Global Secure Access (GSA) combines network access with identity context. Microsoft describes Entra Internet Access as an identity-based Secure Web Gateway, with Conditional Access integration that can use context such as user, device and risk.
+Agent 365 Tools Gateway (in preview) gives security and IT teams one tenant-level plane to register external MCP servers and connect supported gateways (APIM, Azure AI Gateway, and LiteLLM). Paired with API Center for broader API and MCP cataloging, this layer answers what tools exist, who owns them, and which central allow or block decisions apply across connected gateways.
 
-I'd categorize this as the identity-and-security-led approach: govern access across the network path used by covered clients. The MCP firewall can inspect the supported protocol and allow or block servers and tools; it goes beyond a destination-only filter.
+The boundary here matters: Agent 365 acts as the catalog and governance plane, separate from the network proxy and the request-mediation engine. Registering a tool or connecting a gateway manages estate intent and discovery; it does not automatically reroute arbitrary clients or place every call behind a gateway. Entra ID and Agent ID supply the identity foundation, while the MCP resource still has to validate the token and authorize the requested operation. (Sources: [5], [12], [17], [39])
 
-That firewall is in preview. The documented device path requires traffic forwarding and TLS inspection, and covers remote HTTP/SSE MCP traffic. Local servers, stdio and JSON-RPC batches are outside that documented inspection coverage.
+### Layer 2: Identity-aware network enforcement (Global Secure Access MCP firewall)
 
-Cloud execution needs its own path. A laptop client doesn't inspect calls made inside a vendor's cloud runtime. Microsoft separately documents Copilot Studio forwarding to GSA; that integration uses the tenant baseline profile and currently doesn't support Conditional Access-linked security profiles. (Sources: [2], [6], [9], [63])
+Global Secure Access (GSA) combines network egress control with identity context. Microsoft describes Entra Internet Access as an identity-based Secure Web Gateway with Conditional Access integration that evaluates user, device, and risk signals on the network path.
 
-### Application/API control at the service endpoint
+Its distinct value is closing the direct and shadow bypass gap. The GSA MCP firewall (in preview) inspects supported remote HTTP/SSE MCP traffic and allows or blocks specific servers and tools beyond destination-only filtering, catching calls that never touch an application gateway without requiring teams to re-architect every client or vendor first.
 
-Azure API Management (APIM) gives a team an explicit gateway endpoint through which to expose and manage APIs and remote MCP servers. It can apply authentication, authorization, traffic policies and monitoring to requests that traverse that endpoint.
+That coverage has clear boundaries. The documented device path requires traffic forwarding and TLS inspection and covers remote HTTP/SSE MCP traffic. Local servers, stdio, and JSON-RPC batches are outside that documented inspection coverage.
 
-I'd categorize this as the application/API-platform approach: the firm operates a governed front door for the service. APIM can validate Entra-issued tokens and use separately configured backend credentials, so identity is part of this approach too. The distinction from GSA is the enforcement point, rather than a clean split between identity and networking.
+Cloud execution also needs its own path. A laptop client does not inspect calls made inside a vendor's cloud runtime. Microsoft separately documents Copilot Studio forwarding to GSA; that integration uses the tenant baseline profile and currently does not support Conditional Access-linked security profiles. (Sources: [2], [6], [9], [63])
 
-For example, publishing a vendor MCP endpoint through APIM gives us a policy point for that route. It doesn't make that route mandatory; the runtime configuration and available origin/network restrictions still have to prevent direct access.
+### Layer 3: Application and AI gateway policy and mediation plane (APIM, AI Gateway, and LiteLLM)
 
-APIM's AI capabilities and the dedicated Azure AI Gateway preview are distinct products/resource types. The Agent 365 integration guide distinguishes server blocking on supported APIM v2 gateways from AI Gateway tool-level capabilities, requires static allowed tools for tool governance, and excludes classic/v1. Self-hosted APIM support does not establish support for that A365 integration. (Sources: [1], [5], [8], [11])
+Azure API Management (APIM), Azure AI Gateway (preview), and connected third-party gateways like LiteLLM enforce request-level policy at an explicit service endpoint. This is the layer that validates inbound Entra tokens, brokers outbound vendor credentials when a vendor MCP server does not accept Entra tokens, enforces per-consumer rate limits and model-token budgets, attributes spend, and runs pre-tool Defender threat evaluation.
 
-### API Center and Agent 365: catalog and estate governance
+Connecting LiteLLM alongside APIM is a pragmatic design choice. Many AI platform teams already run LiteLLM for multi-provider model routing, virtual keys, and team budgets. Supporting LiteLLM inside Agent 365 meets those teams where they operate instead of forcing every AI workload onto a single monolithic gateway.
 
-API Center provides API/MCP inventory and discovery. Agent 365 provides supported agent-estate governance and connections to supported gateways; its Tools Gateway integration is in preview. These help answer what is registered, who owns it and which supported access decisions can be managed centrally. They don't automatically place every call behind a gateway.
+Operating a gateway still carries explicit boundaries. Publishing a vendor MCP endpoint through APIM or LiteLLM creates a policy point for that route, while runtime configuration and available origin or network restrictions still have to prevent direct access.
 
-Entra ID and Agent ID supply the identity foundation. The MCP resource still has to validate the token and authorize the requested operation. (Sources: [12], [17], [39])
+APIM's AI capabilities and the dedicated Azure AI Gateway preview are distinct products and resource types. The Agent 365 integration guide distinguishes server blocking on supported APIM v2 gateways from AI Gateway tool-level capabilities, requires static allowed tools for tool governance, and excludes classic/v1. Self-hosted APIM support does not establish support for that A365 integration. (Sources: [1], [4], [5], [8], [11], [15], [39], [61], [68])
 
 ### Defender and Purview: threat and data controls
 
-Defender and Purview add threat detection, supported runtime protection, audit and data-policy capabilities within their documented workload and integration scope. They complement access and gateway controls; buying the entitlement doesn't automatically inspect every third-party connection. (Sources: [33], [34])
+Defender and Purview add threat detection, supported runtime protection, audit, and data-policy capabilities within their documented workload and integration scope. They complement the three control layers; buying the entitlement does not automatically inspect every third-party connection. (Sources: [33], [34])
 
 ## Why LiteLLM appeals to AI platform teams
 
@@ -72,15 +77,15 @@ APIM also has model-token controls, and Microsoft has its dedicated AI Gateway p
 
 Self-hosting also creates work: availability, upgrades, secrets, database operations and telemetry are still someone's responsibility. LiteLLM distinguishes its open-source gateway from Enterprise capabilities such as SSO, management audit logs and delegated administration. Its budgets require a connected database, and a DB-less global-budget configuration fails open.
 
-The Microsoft integration matters because the choice can be complementary. A firm can operate LiteLLM as its AI gateway and separately connect supported governance and threat-evaluation capabilities rather than assume it must choose one vendor for every layer. (Sources: [8], [15], [40], [51], [61], [62])
+The Microsoft integration matters because it turns Layer 3 into a choice rather than a lock-in. A firm can operate LiteLLM where its platform teams already manage multi-provider routing and budgets, connect it into Agent 365 for Layer 1 estate governance and pre-tool threat evaluation, and still use GSA on Layer 2 for covered network egress. (Sources: [4], [8], [15], [39], [40], [51], [61], [62])
 
-### The approaches can overlap and work together
+### How the three layers overlap and work together
 
-A firm might use GSA to constrain covered clients' network access, APIM to govern an approved service endpoint, and Agent 365 to manage supported gateway inventory and access decisions. The comparison below includes LiteLLM's AI-platform approach alongside those Microsoft offerings. Symbols show primary responsibility or conditional contribution; the relationship notes explain useful coexistence. (Sources: [2], [5])
+A firm can use Agent 365 (Layer 1) to govern registered tools and connected gateway intent, GSA (Layer 2) to constrain covered clients on the network path, and APIM, AI Gateway, or LiteLLM (Layer 3) to enforce request policy, credential mediation, and budgets at the service endpoint. The comparison below maps each product's fit across those jobs. Symbols show primary responsibility or conditional contribution; the relationship notes explain useful coexistence. (Sources: [2], [5], [39])
 
 <Figure size="wide"><McpGuideComparison kind="coverage" /></Figure>
 
-## How Agent 365 and LiteLLM integrate across three distinct layers
+## How Agent 365 and LiteLLM integrate across three separate paths
 
 Agent 365 connects to LiteLLM through three independent paths that carry different identity prerequisites: gateway inventory, pre-tool Defender threat evaluation, and OpenTelemetry runtime observability.
 

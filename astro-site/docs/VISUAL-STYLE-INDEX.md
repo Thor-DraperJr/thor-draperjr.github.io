@@ -128,7 +128,7 @@ High-clarity static diagrams, Graph primitive stacks, scorecards, and platform b
 | `CareerSignalMap.astro` | Static before/after resume signal map | `2026-08-09-my-resume-forgot-i-could-sell.mdx` |
 | `DiffPreview.astro` | Static code diff panel | `2026-06-23-first-pull-request.mdx` |
 | `JiraMcpPaths.astro` | Static 4-path MCP routing comparison | `2026-10-30-managing-mcp-connections.mdx` |
-| `McpApimConnectionFlow.astro` | Static APIM + GSA connection flow | `2026-10-30-managing-mcp-connections.mdx` |
+| `McpApimConnectionFlow.astro` | Static 3-layer MCP control flow (Agent 365 + GSA + APIM/LiteLLM) | `2026-10-30-managing-mcp-connections.mdx` |
 | `McpGuideComparison.astro` | Static coverage/licensing/telemetry tables | `2026-10-30-managing-mcp-connections.mdx` |
 | `McpScenarioArchitectures.astro` | Static 3-scenario MCP architecture cards | `2026-10-30-managing-mcp-connections.mdx` |
 | `McpSourceRefs.astro` | Helper used inside MCP components | Internal helper for `Mcp*.astro` |

@@ -12,15 +12,15 @@ const stages = [
   {
     index: '02',
     name: 'GSA network path',
-    role: 'Optional covered egress',
-    detail: 'Evaluates user, device, risk and remote HTTP MCP traffic, then forwards covered traffic on the network route.',
+    role: 'Layer 2 · Network enforcement',
+    detail: 'Evaluates user, device, risk and remote HTTP MCP traffic on covered egress, closing direct bypass without re-architecting every client.',
     tone: 'network',
   },
   {
     index: '03',
-    name: 'APIM gateway endpoint',
-    role: 'Service enforcement point',
-    detail: 'Validates the caller Entra token, applies tool and rate policy, and attaches outbound authorization.',
+    name: 'APIM / AI Gateway / LiteLLM',
+    role: 'Layer 3 · Gateway policy & mediation',
+    detail: 'Validates the caller Entra token, enforces rate limits and budgets, runs pre-tool threat checks, and brokers outbound vendor credentials.',
     tone: 'gateway',
   },
   {
@@ -49,13 +49,19 @@ const mermaidSource = `flowchart LR
 
 <figure class="mcp-apim-flow" data-apim-flow aria-labelledby="mcp-apim-flow-heading">
   <header class="apim-flow-header">
-    <span class="kicker">Connection path / Gateway vs. network boundary</span>
-    <h3 id="mcp-apim-flow-heading">Where APIM enforces control in an MCP connection</h3>
-    <p class="takeaway">GSA governs covered client traffic on the network route; APIM governs requests that reach its service endpoint.</p>
+    <span class="kicker">Three-layer control model / Governance, network, and gateway boundaries</span>
+    <h3 id="mcp-apim-flow-heading">Where each control layer acts on an MCP connection</h3>
+    <p class="takeaway">Agent 365 governs tool registration and allow/block intent across connected gateways; GSA enforces covered client egress on the network path; APIM, AI Gateway, or LiteLLM enforces request policy and credential mediation at the service endpoint.</p>
   </header>
 
   <div class="apim-flow-body">
-    <ol class="apim-flow-track" aria-label="MCP request path through optional GSA network inspection and APIM gateway enforcement">
+    <div class="governance-plane" aria-label="Layer 1 tenant-level tool registry and governance plane">
+      <span class="plane-badge">Layer 1 · Tenant registry &amp; governance plane</span>
+      <strong>Agent 365 Tools Gateway (+ API Center)</strong>
+      <p>Registers external MCP servers and connects supported gateways (APIM, AI Gateway, LiteLLM) for central ownership, discovery, and allow/block intent. Governs connected gateways without sitting inline on the network hop.</p>
+    </div>
+
+    <ol class="apim-flow-track" aria-label="MCP request path through optional GSA network inspection and gateway enforcement">
       {stages.map((stage) => (
         <li class={`apim-node apim-node--${stage.tone}`}>
           <span class="node-step">{stage.index}</span>
@@ -84,7 +90,7 @@ const mermaidSource = `flowchart LR
   </div>
 
   <figcaption>
-    <p>Illustrative control placement across network egress and the API gateway endpoint. Documented capabilities: <McpSourceRefs ids={[1, 2, 11, 63, 68]} /></p>
+    <p>Illustrative control placement across the three layers: Agent 365 governance plane, GSA network egress, and the API/AI gateway endpoint. Documented capabilities: <McpSourceRefs ids={[1, 2, 5, 11, 39, 63, 68]} /></p>
   </figcaption>
 </figure>
 
@@ -137,6 +143,31 @@ const mermaidSource = `flowchart LR
     padding: clamp(18px, 2.5vw, 30px);
     display: grid;
     gap: 20px;
+  }
+  .governance-plane {
+    padding: 14px 18px;
+    background: #EEF6F7;
+    border: 1px solid #006284;
+    border-left: 4px solid #006284;
+    border-radius: 6px;
+    display: grid;
+    gap: 4px;
+  }
+  .plane-badge {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #006284;
+  }
+  .governance-plane strong {
+    font-size: 17px;
+    line-height: 1.3;
+    color: #0F2540;
+  }
+  .governance-plane p {
+    font-size: 15px;
+    line-height: 1.5;
   }
   .apim-flow-track {
     list-style: none;
