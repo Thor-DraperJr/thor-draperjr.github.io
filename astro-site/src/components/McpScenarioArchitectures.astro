@@ -1,51 +1,628 @@
 ---
-import { scenarios, clientExample } from '../lib/mcpGovernance';
 import McpSourceRefs from './McpSourceRefs.astro';
-interface Props { scenario: typeof scenarios[number]['id'] }
-const s = scenarios.find(s => s.id === Astro.props.scenario);
-if (!s) throw new Error('Unknown MCP scenario');
+
+const useCases = [
+  {
+    id: 'onprem',
+    tab: '1. On-premises MCP',
+    badge: 'FULL BACKEND CONTROL',
+    badgeTone: 'teal',
+    title: 'On-premises MCP server accessing an internal system or database',
+    summary: 'You own the network, gateway, MCP server, and database. Lock the on-premises MCP server to accept calls only from the approved gateway so workstations cannot bypass policy.',
+    l1Pill: 'Registered in API Center + A365*',
+    authLabel: 'Entra ID -> Gateway -> Internal Auth',
+    authTone: 'teal',
+    gwTitle: 'APIM Self-Hosted',
+    gwSub: 'or Private Gateway',
+    gwHint1: 'Entra JWT validation',
+    gwHint2: 'Private network route',
+    mcpTitle: 'On-prem MCP',
+    mcpSub: 'Internal server',
+    mcpHint1: 'Locked to gateway IP',
+    mcpHint2: 'Least-privilege tools',
+    targetTitle: 'Internal System',
+    targetSub: 'Database / ERP',
+    targetHint1: 'Enforces own RBAC',
+    targetHint2: 'Internal audit log',
+    detailAuth: 'Caller presents Entra ID token to APIM; internal MCP server authenticates to the database using least-privilege delegated or scoped identity (avoid broad shared service accounts).',
+    detailBypass: 'Strongest anti-bypass posture: firewall the on-premises MCP server so it accepts traffic only from the gateway, backed by GSA on managed endpoints.',
+    detailCaveat: 'Self-hosted APIM requires classic Developer/Premium tiers (not native A365 Tools Gateway v2 sync) and retains last-known config if disconnected.',
+    sources: [1, 12, 21, 22, 26],
+  },
+  {
+    id: 'vendor-integrated',
+    tab: '2. Vendor (auth integrated)',
+    badge: 'SSO + API AUTH BOUNDARY',
+    badgeTone: 'teal',
+    title: 'Vendor MCP and SaaS app supporting corporate authentication (e.g. Jira)',
+    summary: 'Corporate SAML SSO governs user sign-in, while the vendor MCP endpoint uses OAuth 2.1 or scoped API auth. APIM or AI Gateway validates Entra inbound and mediates vendor OAuth outbound.',
+    l1Pill: 'Registered in A365 + API Center',
+    authLabel: 'Inbound Entra | Outbound Vendor OAuth',
+    authTone: 'teal',
+    gwTitle: 'APIM / AI GW',
+    gwSub: 'or LiteLLM',
+    gwHint1: 'Validates Entra token',
+    gwHint2: 'Mediates vendor OAuth',
+    mcpTitle: 'Vendor MCP',
+    mcpSub: 'e.g. Atlassian MCP',
+    mcpHint1: 'OAuth 2.1 / scopes',
+    mcpHint2: 'IP & client allowlist',
+    targetTitle: 'SaaS Application',
+    targetSub: 'e.g. Jira / Confluence',
+    targetHint1: 'Corporate SAML SSO',
+    targetHint2: 'Vendor audit log',
+    detailAuth: 'Corporate SSO does not mean the vendor MCP accepts raw Entra API tokens. Treat inbound Entra auth and outbound vendor OAuth as two distinct boundaries.',
+    detailBypass: 'Combine GSA MCP firewall on managed endpoints with vendor-side controls (e.g., Atlassian IP allowlists and OAuth client restrictions) to close direct calls.',
+    detailCaveat: 'Test revocation at both layers: disabling Entra sign-in does not automatically terminate already-issued vendor OAuth grants or API tokens.',
+    sources: [1, 2, 10, 11, 25, 56, 57, 60],
+  },
+  {
+    id: 'vendor-separate',
+    tab: '3. Vendor (vendor-only auth)',
+    badge: 'RESIDUAL BYPASS RISK',
+    badgeTone: 'warn',
+    title: 'Vendor MCP and SaaS app where the vendor controls authentication',
+    summary: 'The vendor cannot integrate with corporate identity. Terminate the employee Entra token at APIM or LiteLLM, broker the vendor credential explicitly, and document any origin-restriction gap.',
+    l1Pill: 'Governed in A365 + Credential Vault',
+    authLabel: 'Inbound Entra | Brokered Vendor Key',
+    authTone: 'warn',
+    gwTitle: 'APIM / AI GW',
+    gwSub: 'or LiteLLM Broker',
+    gwHint1: 'Terminates Entra auth',
+    gwHint2: 'Injects vendor secret',
+    mcpTitle: 'Vendor MCP',
+    mcpSub: 'Vendor-only auth',
+    mcpHint1: 'Vendor-owned login',
+    mcpHint2: 'Often public endpoint',
+    targetTitle: 'Vendor SaaS',
+    targetSub: 'Third-party origin',
+    targetHint1: 'Sees brokered acct',
+    targetHint2: 'Vendor billing & log',
+    detailAuth: 'Employee authenticates to the gateway with Entra ID; the gateway brokers per-user (preferred) or explicitly approved shared vendor credentials outbound.',
+    detailBypass: 'Gateway rules only govern traffic that reaches the gateway. Without vendor IP/origin restrictions, GSA on managed workstations is your primary anti-bypass control.',
+    detailCaveat: 'If the vendor has a public endpoint, independent credentials, and no origin lock, document the residual bypass risk explicitly before approving.',
+    sources: [5, 11, 24, 39],
+  },
+] as const;
 ---
-<figure class="mcp-architecture" data-mcp-scenario={s.id} aria-labelledby={`${s.id}-heading`}>
- <header><span class="kicker">Request path / {s.index}</span><h3 id={`${s.id}-heading`}>{s.title}</h3><p class="takeaway">{s.takeaway}</p></header>
- <div class="request-map">
-  <ol class="flow entry" aria-label="Client to agent runtime">
-   <li class="node"><strong>{clientExample.name}</strong><span>{clientExample.role}</span><small>{clientExample.location}</small></li>
-   <li class="node runtime"><strong>{clientExample.runtime}</strong><span>{clientExample.runtimeNote}</span></li>
-  </ol>
-  <p class="branch-origin">Both branches originate in the Codex session. Client and runtime are logical roles within that session, not two separately deployed services.</p>
-  <section class="branch model-branch" aria-labelledby={`${s.id}-model`}>
-   <h4 id={`${s.id}-model`}>Model request <span>Runtime-controlled inference; tokens, limits and estimated spend</span></h4>
-   <ol class="flow" aria-label="Model request path">
-    <li class="node"><strong>Model gateway <small>(optional)</small></strong><span>APIM, LiteLLM or dedicated AI Gateway. Configure the model route separately.</span></li>
-    <li class="node external"><strong>{s.model}</strong><span>{s.modelNote}</span></li>
-   </ol>
-  </section>
-  <section class="branch tool-branch" aria-labelledby={`${s.id}-tools`}>
-   <h4 id={`${s.id}-tools`}>Tool request <span>Connection, tool and target authorization</span></h4>
-   <ol class="flow" aria-label="MCP tool request path">
-    <li class="node"><strong>{s.gateway}</strong><span>{s.gatewayNote}</span></li>
-    <li class="node origin"><small>{s.zone}</small><strong>{s.server}</strong><span>Executes authorized tools</span></li>
-    <li class="node origin"><small>{s.zone}</small><strong>{s.target}</strong><span>Enforces its own permissions</span></li>
-   </ol>
-   <p class="return-path">Tool results return to the runtime; credentials remain at their authorized connection boundaries.</p>
-  </section>
- </div>
- <dl class="planes">
-  <div><dt>Authentication</dt><dd>{s.auth}</dd></div>
-  <div><dt>Network / bypass</dt><dd>{s.boundary} GSA can govern supported traffic actually routed through its network path; it is not a mandatory extra gateway hop.</dd></div>
-  <div><dt>Catalog / governance</dt><dd>API Center: approved assets, owners and discovery. Agent 365: supported agent inventory and preview connected-gateway governance. Neither is drawn as a data-plane hop; A365 integration is not assumed for classic/self-hosted APIM.</dd></div>
-  <div><dt>Monitoring</dt><dd>{s.telemetry} Join Azure Monitor/Application Insights with supported Defender, Purview and Sentinel collection.</dd></div>
- </dl>
- <div class="lifecycle">
-  {s.lifecycle.map(([label,text]) => <section><h4>{label}</h4><p>{text}</p></section>)}
- </div>
- <aside class="limit"><strong>Coverage to validate</strong><p>{s.limit}</p></aside>
- <figcaption><p><strong>Who owns what:</strong> {s.ownership}</p><p>Illustrative architecture and operating recommendations, not a tested connector deployment. Documented capability boundaries: <McpSourceRefs ids={[...s.sources, ...clientExample.sources]} /></p></figcaption>
+
+<figure class="mcp-usecases" data-mcp-usecases data-active-case="onprem" aria-labelledby="mcp-usecases-heading">
+  <header class="uc-header">
+    <span class="kicker">Use-case architectures / Client, agent, model, auth, gateway, MCP, and Microsoft controls</span>
+    <h3 id="mcp-usecases-heading">How the control stack maps across the three MCP deployment scenarios</h3>
+    <p class="takeaway">Switch between scenarios to see how authentication, gateway mediation, anti-bypass controls, and Microsoft governance services shift across on-premises and vendor MCP servers.</p>
+  </header>
+
+  <div class="uc-body">
+    <div class="uc-tabs" role="tablist" aria-label="MCP deployment scenarios">
+      {useCases.map((u, i) => (
+        <button
+          type="button"
+          role="tab"
+          class={`uc-tab ${i === 0 ? 'is-active' : ''}`}
+          data-uc-btn={u.id}
+          aria-selected={i === 0 ? 'true' : 'false'}
+        >
+          {u.tab}
+        </button>
+      ))}
+    </div>
+
+    <div class="uc-stage">
+      <svg
+        class="uc-svg"
+        viewBox="0 0 1000 436"
+        role="img"
+        aria-label="Architecture diagram showing AI Client, Agent Runtime, Model branch, Entra and GSA, APIM or AI Gateway or LiteLLM, MCP Server, Target System, Agent 365 and API Center governance plane, and Defender, Purview, and Sentinel monitoring plane."
+      >
+        <defs>
+          <marker id="uc-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#006284" />
+          </marker>
+          <marker id="uc-arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1D4557" />
+          </marker>
+          <marker id="uc-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#CC543A" />
+          </marker>
+        </defs>
+
+        <!-- Top Governance Plane: Agent 365 + API Center -->
+        <g class="uc-gov-band">
+          <rect x="20" y="12" width="960" height="64" rx="10" fill="#EEF6F7" stroke="#006284" stroke-width="1.5" />
+          <rect x="20" y="12" width="6" height="64" rx="3" fill="#006284" />
+          <text class="uc-eyebrow" x="40" y="34">GOVERNANCE &amp; REGISTRY PLANE (OUT-OF-BAND)</text>
+          <text class="uc-band-title" x="40" y="58">Agent 365 Tools Gateway + Azure API Center</text>
+          <text class="uc-band-sub" x="410" y="57">Approve, inventory, and push policy to connected gateways</text>
+          <rect x="744" y="29" width="220" height="28" rx="14" fill="#FFFFFF" stroke="#006284" stroke-width="1.2" />
+          <text class="uc-pill-txt" data-uc-l1-pill x="854" y="47" text-anchor="middle">{useCases[0].l1Pill}</text>
+        </g>
+
+        <!-- Dashed governance sync line from Agent 365 down to Gateway -->
+        <line x1="485" y1="76" x2="485" y2="206" stroke="#006284" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#uc-arrow-teal)" />
+
+        <!-- Left Entry: AI Client & Agent Runtime -->
+        <g class="uc-node uc-node--client">
+          <rect x="20" y="114" width="166" height="218" rx="10" fill="#EEF6F7" stroke="#5A626A" stroke-width="1.6" />
+          <text class="uc-step" x="34" y="138">WORKSTATION</text>
+          <text class="uc-name" x="34" y="164">AI Client</text>
+          <text class="uc-sub" x="34" y="182">e.g. Codex CLI</text>
+          <line x1="34" y1="196" x2="172" y2="196" stroke="#A5DEE4" stroke-width="1.2" />
+          <text class="uc-name" x="34" y="220">Agent Runtime</text>
+          <text class="uc-hint" x="34" y="239">Logical role in session</text>
+          <text class="uc-hint" x="34" y="256">Splits model calls &amp;</text>
+          <text class="uc-hint" x="34" y="272">MCP tool calls</text>
+          <rect x="34" y="290" width="138" height="26" rx="6" fill="#FFFFFF" stroke="#006284" stroke-width="1.1" />
+          <text class="uc-mini-badge" x="103" y="307" text-anchor="middle">Entra ID User Session</text>
+        </g>
+
+        <!-- Upper Model Branch connector -->
+        <path d="M 186 154 L 222 154" fill="none" stroke="#1D4557" stroke-width="2" marker-end="url(#uc-arrow-ink)" />
+        <text class="uc-branch-lbl" x="230" y="110">MODEL INFERENCE PATH (SEPARATE FROM MCP)</text>
+
+        <!-- Upper Branch: Model Gateway (optional) + Model Service -->
+        <g class="uc-node uc-node--model">
+          <rect x="226" y="118" width="214" height="68" rx="8" fill="#FFFFFF" stroke="#5A626A" stroke-width="1.4" stroke-dasharray="5 3" />
+          <text class="uc-name-sm" x="240" y="143">Model Gateway (optional)</text>
+          <text class="uc-hint" x="240" y="162">APIM, AI GW, or LiteLLM</text>
+          <text class="uc-hint" x="240" y="177">Token limits &amp; spend attribution</text>
+        </g>
+
+        <line x1="440" y1="152" x2="546" y2="152" stroke="#1D4557" stroke-width="2" marker-end="url(#uc-arrow-ink)" />
+
+        <g class="uc-node uc-node--model">
+          <rect x="550" y="118" width="220" height="68" rx="8" fill="#F7F3E6" stroke="#5A626A" stroke-width="1.4" />
+          <text class="uc-name-sm" x="564" y="143">LLM Model Service</text>
+          <text class="uc-hint" x="564" y="162">Azure OpenAI / Foundry /</text>
+          <text class="uc-hint" x="564" y="177">OpenAI / Anthropic API</text>
+        </g>
+
+        <!-- Lower Tool Branch connector -->
+        <text class="uc-branch-lbl" x="230" y="205">MCP TOOL &amp; AUTHENTICATION PATH</text>
+        <line x1="186" y1="274" x2="222" y2="274" stroke="#006284" stroke-width="2.4" marker-end="url(#uc-arrow-teal)" />
+
+        <!-- Node: Entra / GSA Firewall -->
+        <g class="uc-node">
+          <rect x="226" y="216" width="144" height="116" rx="9" fill="#F7F3E6" stroke="#2B5F75" stroke-width="1.6" stroke-dasharray="5 3" />
+          <text class="uc-step" x="238" y="236">LAYER 2 · EGRESS</text>
+          <text class="uc-name" x="238" y="260">Entra + GSA</text>
+          <text class="uc-sub" x="238" y="278">MCP Firewall</text>
+          <text class="uc-hint" x="238" y="300">Conditional Access</text>
+          <text class="uc-hint" x="238" y="316">Stops direct bypass</text>
+        </g>
+
+        <line x1="370" y1="274" x2="404" y2="274" stroke="#006284" stroke-width="2.4" marker-end="url(#uc-arrow-teal)" />
+
+        <!-- Node: Gateway (Layer 3 - Dynamic) -->
+        <g class="uc-node uc-node--gw">
+          <rect x="408" y="210" width="166" height="128" rx="10" fill="#0F2540" stroke="#006284" stroke-width="2.2" />
+          <text class="uc-step-light" x="422" y="232">LAYER 3 · GATEWAY</text>
+          <text class="uc-name-light" data-uc-gw-title x="422" y="257">{useCases[0].gwTitle}</text>
+          <text class="uc-sub-light" data-uc-gw-sub x="422" y="276">{useCases[0].gwSub}</text>
+          <text class="uc-hint-light" data-uc-gw-h1 x="422" y="300">{useCases[0].gwHint1}</text>
+          <text class="uc-hint-light" data-uc-gw-h2 x="422" y="317">{useCases[0].gwHint2}</text>
+        </g>
+
+        <!-- Auth boundary pill spanning Gateway -> MCP Server -->
+        <g class="uc-auth-pill" data-uc-auth-pill data-tone="teal">
+          <rect class="auth-pill-bg" x="590" y="194" width="234" height="24" rx="12" />
+          <text class="auth-pill-txt" data-uc-auth-txt x="707" y="210" text-anchor="middle">{useCases[0].authLabel}</text>
+        </g>
+
+        <line class="uc-outbound-edge" data-uc-out-edge x1="574" y1="274" x2="610" y2="274" stroke="#006284" stroke-width="2.4" marker-end="url(#uc-arrow-teal)" />
+
+        <!-- Node: MCP Server (Dynamic) -->
+        <g class="uc-node">
+          <rect x="614" y="216" width="164" height="116" rx="9" fill="#FFFFFF" stroke="#5A626A" stroke-width="1.6" />
+          <text class="uc-step" x="628" y="236">TOOL EXECUTION</text>
+          <text class="uc-name" data-uc-mcp-title x="628" y="260">{useCases[0].mcpTitle}</text>
+          <text class="uc-sub" data-uc-mcp-sub x="628" y="278">{useCases[0].mcpSub}</text>
+          <text class="uc-hint" data-uc-mcp-h1 x="628" y="300">{useCases[0].mcpHint1}</text>
+          <text class="uc-hint" data-uc-mcp-h2 x="628" y="316">{useCases[0].mcpHint2}</text>
+        </g>
+
+        <line x1="778" y1="274" x2="812" y2="274" stroke="#006284" stroke-width="2.4" marker-end="url(#uc-arrow-teal)" />
+
+        <!-- Node: Target System (Dynamic) -->
+        <g class="uc-node">
+          <rect x="816" y="216" width="164" height="116" rx="9" fill="#F7F3E6" stroke="#5A626A" stroke-width="1.6" />
+          <text class="uc-step" x="830" y="236">TARGET ORIGIN</text>
+          <text class="uc-name" data-uc-tgt-title x="830" y="260">{useCases[0].targetTitle}</text>
+          <text class="uc-sub" data-uc-tgt-sub x="830" y="278">{useCases[0].targetSub}</text>
+          <text class="uc-hint" data-uc-tgt-h1 x="830" y="300">{useCases[0].targetHint1}</text>
+          <text class="uc-hint" data-uc-tgt-h2 x="830" y="316">{useCases[0].targetHint2}</text>
+        </g>
+
+        <!-- Bottom Security & Monitoring Plane -->
+        <g class="uc-sec-band">
+          <rect x="20" y="358" width="308" height="64" rx="9" fill="#FAF7EE" stroke="#EAE3D2" stroke-width="1.5" />
+          <text class="uc-eyebrow" x="34" y="380">IDENTITY &amp; NETWORK</text>
+          <text class="uc-band-sm" x="34" y="401">Microsoft Entra ID &amp; GSA</text>
+          <text class="uc-hint" x="34" y="416">Sign-in, Conditional Access, AI Insights</text>
+
+          <rect x="346" y="358" width="308" height="64" rx="9" fill="#FAF7EE" stroke="#EAE3D2" stroke-width="1.5" />
+          <text class="uc-eyebrow" x="360" y="380">THREAT &amp; DATA PROTECTION</text>
+          <text class="uc-band-sm" x="360" y="401">Microsoft Defender &amp; Purview</text>
+          <text class="uc-hint" x="360" y="416">Pre-tool threat eval, data policy &amp; audit</text>
+
+          <rect x="672" y="358" width="308" height="64" rx="9" fill="#FAF7EE" stroke="#EAE3D2" stroke-width="1.5" />
+          <text class="uc-eyebrow" x="686" y="380">ANALYTICS &amp; SIEM</text>
+          <text class="uc-band-sm" x="686" y="401">Azure Monitor &amp; Sentinel</text>
+          <text class="uc-hint" x="686" y="416">Token/tool logs + target audit correlation</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="uc-detail" aria-live="polite">
+      <div class="uc-detail-top">
+        <span class="uc-badge uc-badge--teal" data-uc-badge>{useCases[0].badge}</span>
+        <p class="uc-summary" data-uc-summary>{useCases[0].summary}</p>
+      </div>
+      <div class="uc-detail-grid">
+        <div class="uc-cell">
+          <span class="uc-cell-label">Authentication boundary</span>
+          <p data-uc-auth-detail>{useCases[0].detailAuth}</p>
+        </div>
+        <div class="uc-cell">
+          <span class="uc-cell-label">Anti-bypass enforcement</span>
+          <p data-uc-bypass-detail>{useCases[0].detailBypass}</p>
+        </div>
+        <div class="uc-cell">
+          <span class="uc-cell-label">Validation caveat</span>
+          <p data-uc-caveat-detail>{useCases[0].detailCaveat}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <figcaption>
+    <p>Illustrative architectures for on-premises, corporate-auth vendor, and vendor-controlled auth MCP servers. Documented capability boundaries: <McpSourceRefs ids={[1, 2, 5, 10, 11, 12, 21, 24, 25, 39, 56, 60]} /></p>
+  </figcaption>
 </figure>
+
+<script define:vars={{ useCases }}>
+  (() => {
+    const roots = document.querySelectorAll('[data-mcp-usecases]');
+    if (!roots.length) return;
+    const byId = new Map(useCases.map((u) => [u.id, u]));
+
+    roots.forEach((root) => {
+      const btns = Array.from(root.querySelectorAll('[data-uc-btn]'));
+      const setTxt = (sel, val) => {
+        const el = root.querySelector(sel);
+        if (el) el.textContent = val;
+      };
+
+      const select = (id) => {
+        const u = byId.get(id);
+        if (!u) return;
+        root.setAttribute('data-active-case', id);
+        btns.forEach((b) => {
+          const active = b.getAttribute('data-uc-btn') === id;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        setTxt('[data-uc-l1-pill]', u.l1Pill);
+        setTxt('[data-uc-gw-title]', u.gwTitle);
+        setTxt('[data-uc-gw-sub]', u.gwSub);
+        setTxt('[data-uc-gw-h1]', u.gwHint1);
+        setTxt('[data-uc-gw-h2]', u.gwHint2);
+        setTxt('[data-uc-mcp-title]', u.mcpTitle);
+        setTxt('[data-uc-mcp-sub]', u.mcpSub);
+        setTxt('[data-uc-mcp-h1]', u.mcpHint1);
+        setTxt('[data-uc-mcp-h2]', u.mcpHint2);
+        setTxt('[data-uc-tgt-title]', u.targetTitle);
+        setTxt('[data-uc-tgt-sub]', u.targetSub);
+        setTxt('[data-uc-tgt-h1]', u.targetHint1);
+        setTxt('[data-uc-tgt-h2]', u.targetHint2);
+        setTxt('[data-uc-auth-txt]', u.authLabel);
+        setTxt('[data-uc-summary]', u.summary);
+        setTxt('[data-uc-auth-detail]', u.detailAuth);
+        setTxt('[data-uc-bypass-detail]', u.detailBypass);
+        setTxt('[data-uc-caveat-detail]', u.detailCaveat);
+
+        const badge = root.querySelector('[data-uc-badge]');
+        if (badge) {
+          badge.textContent = u.badge;
+          badge.className = `uc-badge uc-badge--${u.badgeTone}`;
+        }
+
+        const authPill = root.querySelector('[data-uc-auth-pill]');
+        authPill?.setAttribute('data-tone', u.authTone);
+
+        const outEdge = root.querySelector('[data-uc-out-edge]');
+        if (outEdge) {
+          outEdge.setAttribute('stroke', u.authTone === 'warn' ? '#CC543A' : '#006284');
+          outEdge.setAttribute('marker-end', u.authTone === 'warn' ? 'url(#uc-arrow-warn)' : 'url(#uc-arrow-teal)');
+        }
+      };
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = b.getAttribute('data-uc-btn');
+          if (id) select(id);
+        });
+      });
+    });
+  })();
+</script>
+
 <style>
- .mcp-architecture{--ink:#0F2540;--paper:#FFFDF4;position:relative;isolation:isolate;margin:0;color:var(--ink);background:var(--paper);border:1px solid #EAE3D2;border-radius:12px;overflow:clip;font-family:var(--font-sans,'Manrope',sans-serif)}
- .mcp-architecture *{box-sizing:border-box}.mcp-architecture :is(p,h3,h4,ol,li,dl,dd){margin:0}.mcp-architecture :is(p,dd,li){color:inherit}.mcp-architecture p,.mcp-architecture dd{font-size:18px;line-height:1.55}.mcp-architecture header{padding:clamp(22px,3vw,40px);background:#0F2540;color:#FFFDF4}.kicker{color:#A5DEE4;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}.mcp-architecture h3{color:inherit;font-size:clamp(25px,3vw,35px);line-height:1.2;margin:.5rem 0 1rem}.takeaway{max-width:70ch}
- .request-map{padding:clamp(18px,2.5vw,32px)}.flow{display:flex;list-style:none;padding:0!important;gap:28px;align-items:stretch}.flow>.node{position:relative;flex:1;min-width:0;padding:16px;border:1px solid #5A626A;border-radius:5px;background:#fff}.flow>.node+.node{margin:0!important}.flow>.node+.node:before{content:'→';position:absolute;left:-26px;top:24px;color:#0F2540;font-size:22px}.node strong{display:block;font-size:19px;line-height:1.3}.node span{display:block;font-size:18px;line-height:1.45;margin-top:8px}.node small{font-size:13px;font-weight:650;line-height:1.4}.node>small{display:block;margin-bottom:8px}.node.runtime{background:#EEF6F7;border-color:#5A626A}.node.external{border-style:dashed}.node.origin{border-top:4px solid #5A626A;background:#F7F3E6}.branch-origin{padding:18px 0 18px 20px;border-left:3px solid #006284;margin-top:14px!important}.branch{border-left:3px solid #006284;padding:6px 0 20px 20px}.branch h4{font-size:20px;line-height:1.3;margin-bottom:14px}.branch h4 span{display:block;font-size:16px;font-weight:500;line-height:1.45;margin-top:4px}.return-path{font-size:16px!important;margin-top:14px!important}.model-branch .node:first-child{flex:1}.model-branch .node:last-child{flex:1.5}
- .planes{border-block:1px solid #EAE3D2}.planes>div{display:grid;grid-template-columns:175px minmax(0,1fr);gap:20px;padding:20px clamp(18px,2.5vw,32px)}.planes>div+div{border-top:1px solid #EAE3D2}.planes dt{font-size:17px;font-weight:800}.lifecycle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:clamp(18px,2.5vw,32px)}.lifecycle h4{font-size:21px;margin-bottom:10px}.limit{margin:0 clamp(18px,2.5vw,32px) 25px;padding:18px 20px;background:#F7F3E6;border-left:4px solid #CC543A}.limit>strong{display:block;font-size:18px;margin-bottom:6px}figcaption{padding:22px clamp(18px,2.5vw,32px);border-top:1px solid #EAE3D2}figcaption p+p{margin-top:12px!important}figcaption p:last-child{font-size:16px}
- @media(max-width:720px){.flow{flex-direction:column;gap:26px}.flow>.node+.node:before{content:'↓';left:18px;top:-28px}.branch{padding-left:12px}.branch-origin{padding-left:12px}.planes>div{grid-template-columns:1fr;gap:8px}.lifecycle{grid-template-columns:1fr;gap:20px}.lifecycle section+section{padding-top:18px;border-top:1px solid #EAE3D2}.entry .node{padding:15px}.mcp-architecture p,.mcp-architecture dd,.node span{font-size:18px}.mcp-architecture{overflow-wrap:break-word}}
+  .mcp-usecases {
+    --ink: #0F2540;
+    --ink-soft: #1D4557;
+    --paper: #FFFDF4;
+    --teal: #006284;
+    --teal-soft: #EEF6F7;
+    --cyan: #A5DEE4;
+    --cream: #F7F3E6;
+    --warm: #FAF7EE;
+    --border: #EAE3D2;
+    --gray: #91989F;
+    --warn: #CC543A;
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .mcp-usecases * {
+    box-sizing: border-box;
+  }
+  .mcp-usecases :is(p, h3) {
+    margin: 0;
+    color: inherit;
+  }
+  .uc-header {
+    padding: clamp(18px, 2.4vw, 28px) clamp(20px, 2.8vw, 32px);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .kicker {
+    color: var(--cyan);
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .mcp-usecases h3 {
+    color: inherit;
+    font-size: clamp(22px, 2.4vw, 28px);
+    line-height: 1.2;
+    margin: 0.4rem 0 0.55rem;
+  }
+  .takeaway {
+    font-size: 16px;
+    line-height: 1.5;
+    max-width: 76ch;
+    color: var(--teal-soft);
+  }
+  .uc-body {
+    padding: clamp(16px, 2.2vw, 24px);
+    display: grid;
+    gap: 14px;
+  }
+  .uc-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .uc-tab {
+    appearance: none;
+    border: 1px solid var(--gray);
+    background: #FFFFFF;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .uc-tab:hover {
+    border-color: var(--teal);
+    background: var(--teal-soft);
+  }
+  .uc-tab:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .uc-tab.is-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .uc-stage {
+    background: var(--warm);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    overflow-x: auto;
+  }
+  .uc-svg {
+    display: block;
+    width: 100%;
+    min-width: 760px;
+    height: auto;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .uc-eyebrow {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    fill: #006284;
+  }
+  .uc-band-title {
+    font-size: 17px;
+    font-weight: 800;
+    fill: #0F2540;
+  }
+  .uc-band-sm {
+    font-size: 15px;
+    font-weight: 800;
+    fill: #0F2540;
+  }
+  .uc-band-sub {
+    font-size: 12.5px;
+    font-weight: 600;
+    fill: #1D4557;
+  }
+  .uc-pill-txt {
+    font-size: 11px;
+    font-weight: 800;
+    fill: #006284;
+  }
+  .uc-branch-lbl {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    fill: #1D4557;
+  }
+  .uc-step {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    fill: #2B5F75;
+  }
+  .uc-step-light {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    fill: #A5DEE4;
+  }
+  .uc-name {
+    font-size: 16px;
+    font-weight: 800;
+    fill: #0F2540;
+  }
+  .uc-name-sm {
+    font-size: 14.5px;
+    font-weight: 800;
+    fill: #0F2540;
+  }
+  .uc-name-light {
+    font-size: 16px;
+    font-weight: 800;
+    fill: #FFFDF4;
+  }
+  .uc-sub {
+    font-size: 12.5px;
+    font-weight: 700;
+    fill: #1D4557;
+  }
+  .uc-sub-light {
+    font-size: 12.5px;
+    font-weight: 700;
+    fill: #A5DEE4;
+  }
+  .uc-hint {
+    font-size: 11.8px;
+    font-weight: 500;
+    fill: #434343;
+  }
+  .uc-hint-light {
+    font-size: 11.8px;
+    font-weight: 500;
+    fill: #EEF6F7;
+  }
+  .uc-mini-badge {
+    font-size: 11px;
+    font-weight: 800;
+    fill: #006284;
+  }
+  .auth-pill-bg {
+    fill: #EEF6F7;
+    stroke: #006284;
+    stroke-width: 1.3;
+  }
+  .auth-pill-txt {
+    font-size: 11px;
+    font-weight: 800;
+    fill: #004B66;
+  }
+  .uc-auth-pill[data-tone='warn'] .auth-pill-bg {
+    fill: #F7F3E6;
+    stroke: #CC543A;
+  }
+  .uc-auth-pill[data-tone='warn'] .auth-pill-txt {
+    fill: #CC543A;
+  }
+
+  .uc-detail {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: grid;
+    gap: 14px;
+  }
+  .uc-detail-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .uc-badge {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    flex: 0 0 auto;
+    color: #FFFFFF;
+  }
+  .uc-badge--teal {
+    background: var(--teal);
+  }
+  .uc-badge--warn {
+    background: var(--warn);
+  }
+  .uc-summary {
+    flex: 1 1 320px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--teal-soft);
+  }
+  .uc-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #1D4557;
+  }
+  .uc-cell {
+    display: grid;
+    gap: 4px;
+  }
+  .uc-cell-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .uc-cell p {
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--paper);
+  }
+  figcaption {
+    padding: 14px clamp(18px, 2.5vw, 30px);
+    border-top: 1px solid var(--border);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  @media (max-width: 760px) {
+    .uc-detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
