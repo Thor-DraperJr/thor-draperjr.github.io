@@ -88,7 +88,9 @@ OData-Version: 4.0
     }
   ]
 }
-// Note: GET /v1.0/security/alerts_v2 requires SecurityAlert.Read.All (returns 403 without it)`,
+// Verified live with SecurityAlert.Read.All + SecurityIncident.Read.All:
+// GET /v1.0/security/alerts_v2?$top=5 -> HTTP 200 (5 alerts)
+// GET /v1.0/security/incidents?$top=5 -> HTTP 200 (5 incidents)`,
   },
   {
     id: 'UC-05',
@@ -96,7 +98,7 @@ OData-Version: 4.0
     title: 'Protect sensitive & regulated data (pre-execution PII block)',
     status: 'live',
     statusLabel: 'VERIFIED LIVE',
-    role: 'Runtime guardrail + InformationProtectionPolicy.Read.All (for label REST readback)',
+    role: 'Runtime guardrail + SensitivityLabels.Read.All (for /v1.0/security/dataSecurityAndGovernance/sensitivityLabels)',
     pass: 'Synthetic PII payload returns HTTP 403 Blocked and scrubs arguments before telemetry export.',
     req: `POST https://<ai-gateway>/mcp
 {
@@ -354,15 +356,12 @@ GET https://graph.microsoft.com/v1.0/deviceManagement/managedDevices
     pillar: 'p1',
     title: 'Connect external AI platforms (AWS, Vertex, Salesforce)',
     status: 'future',
-    statusLabel: 'FUTURE / ROADMAP',
+    statusLabel: 'PLATFORM-GATED',
     role: 'M365 Admin Center -> Connected Platforms + External Org Admin',
     pass: 'External platform agents sync into Agent Registry as Unmanaged with Defender posture scores.',
-    req: `# Zero-cost dev path:
-# 1. Sign up free: https://developer.salesforce.com/signup (Agentforce Dev Edition)
-# 2. M365 Admin Center -> Agents -> Connected Platforms -> Connect Salesforce`,
-    resp: `Status in lab: Not yet connected (planned next).
-Zero-cost dev org verified: Salesforce Agentforce Developer Edition
-(free forever with regular login; includes Agentforce + Data Cloud + hosted MCP).`,
+    req: `# Portal connector setup (requires an external AWS Bedrock, Vertex AI, or Salesforce org)
+Open: https://admin.microsoft.com -> Agents -> Connected Platforms`,
+    resp: `Status in lab: Not configured (no external Salesforce, AWS Bedrock, or Vertex AI tenant connected).`,
   },
   {
     id: 'UC-19',
@@ -388,32 +387,31 @@ GET http://127.0.0.1:4319/stats`,
     id: 'UC-20',
     pillar: 'p5',
     title: 'Compliance evidence, Purview Audit & eDiscovery',
-    status: 'portal',
-    statusLabel: 'EXTRA GRAPH ROLES',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
     role: 'AuditLogsQuery.Read.All, eDiscovery.Read.All',
-    pass: 'POST /auditLog/queries and GET /ediscoveryCases return HTTP 200 once the two read-only Graph roles are granted.',
-    req: `POST https://graph.microsoft.com/beta/security/auditLog/queries
-     { "displayName": "A365-Agent-Audit", "filterStartDateTime": "...", "filterEndDateTime": "..." }
+    pass: 'GET /beta/security/auditLog/queries and GET /v1.0/security/cases/ediscoveryCases return HTTP 200 OK.',
+    req: `GET https://graph.microsoft.com/beta/security/auditLog/queries?$top=5&$select=id,displayName,status
 
-GET  https://graph.microsoft.com/v1.0/security/cases/ediscoveryCases
-     ?$select=id,displayName,status`,
-    resp: `// Current automation app (missing the 2 read-only roles):
-HTTP 403 Forbidden (Authorization_RequestDenied)
+GET https://graph.microsoft.com/v1.0/security/cases/ediscoveryCases?$select=id,displayName,status`,
+    resp: `// Both endpoints verified live on thornet.onmicrosoft.com:
+// GET /beta/security/auditLog/queries -> HTTP 200 OK
+{ "value": [] }
 
-// Grant AuditLogsQuery.Read.All + eDiscovery.Read.All (Admin Consent)
-// -> Expected: HTTP 200 OK with Purview audit query job & eDiscovery cases`,
+// GET /v1.0/security/cases/ediscoveryCases -> HTTP 200 OK
+{ "value": [] }`,
   },
 ] as const;
 
 const filters = [
   { id: 'all', label: 'All 20' },
-  { id: 'live', label: 'Verified Live (15)' },
+  { id: 'live', label: 'Verified Live (16)' },
   { id: 'p1', label: '1. Inventory' },
   { id: 'p2', label: '2. Lifecycle' },
   { id: 'p3', label: '3. Access & Tools' },
   { id: 'p4', label: '4. Data & SOC' },
   { id: 'p5', label: '5. Audit & Spend' },
-  { id: 'gaps', label: 'Portal / Future (5)' },
+  { id: 'gaps', label: 'Portal / Platform-Gated (4)' },
 ] as const;
 ---
 
@@ -425,9 +423,9 @@ const filters = [
       Filter by governance pillar or status. Every card shows the exact request to run, the live response from <code>thornet.onmicrosoft.com</code>, the required Graph role, and the pass criterion.
     </p>
     <div class="uce-kpis">
-      <div class="uce-kpi"><strong>15</strong><span>Verified Live (API / OTel)</span></div>
-      <div class="uce-kpi"><strong>3</strong><span>Portal / Extra Role</span></div>
-      <div class="uce-kpi"><strong>2</strong><span>Roadmap (UC-18, UC-19)</span></div>
+      <div class="uce-kpi"><strong>16</strong><span>Verified Live (API / OTel)</span></div>
+      <div class="uce-kpi"><strong>2</strong><span>Portal-Only (UC-13, UC-15)</span></div>
+      <div class="uce-kpi"><strong>2</strong><span>Platform-Gated (UC-18, UC-19)</span></div>
     </div>
   </header>
 
