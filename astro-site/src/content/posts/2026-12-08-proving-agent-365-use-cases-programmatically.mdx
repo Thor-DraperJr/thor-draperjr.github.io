@@ -1,65 +1,55 @@
 ---
-title: "How to Evaluate Microsoft Agent 365 End to End: Live Graph Queries, Bulk Ownership Fixes, and 20 Use Cases"
+title: "How to Evaluate Microsoft Agent 365 Programmatically: All 20 Use Cases With Live Requests and Responses"
 date: 2026-12-08
 categories: [tech]
 tags: [technical, ai, security, governance, agent-365, entra, defender, purview, opentelemetry]
 draft: false
-excerpt: "An end-to-end engineering runbook for evaluating Microsoft Agent 365 right after turning it on: pull live agent inventory, find ownerless agents, bulk-assign owners and sponsors via Graph, test MCP and PII guardrails, and close the remaining API gaps."
+excerpt: "Right after lighting up Microsoft Agent 365, run these exact Graph, KQL, MCP, and OpenTelemetry checks across all 20 governance use cases, including counting ownerless agents, bulk-assigning owners and sponsors, and verifying every REQ and RESP."
 ---
 
 import Figure from '../../components/Figure.astro';
-import Agent365UseCaseScorecard from '../../components/Agent365UseCaseScorecard.astro';
-import Agent365BeforeAfterProof from '../../components/Agent365BeforeAfterProof.astro';
-import Agent365CommandPlaybook from '../../components/Agent365CommandPlaybook.astro';
+import Agent365UseCaseEvaluator from '../../components/Agent365UseCaseEvaluator.astro';
 
-Right after you light up Microsoft Agent 365 in a tenant, the fastest way to evaluate it is through Microsoft Graph, Defender Advanced Hunting, and OpenTelemetry rather than clicking through five admin portals. I ran all 20 common governance use cases against a live Microsoft 365 E7 and Agent 365 tenant (`thornet.onmicrosoft.com`) to see what you can pull, change, and prove programmatically today. Fifteen use cases return binary API or telemetry proof, three are still portal-first or Frontier previews, and two require an external platform connector or minimum Copilot seat count.
+Right after you light up Microsoft Agent 365 in a tenant, you can evaluate most of it directly through Microsoft Graph, Defender Advanced Hunting, and OpenTelemetry without clicking through five admin portals. I ran all 20 common governance use cases against a live Microsoft 365 E7 and Agent 365 tenant (`thornet.onmicrosoft.com`) to capture the exact request (`REQ`) and response (`RESP`) that prove each control works. Fifteen use cases return binary API or telemetry proof today, three remain portal-first or require extra read-only Graph roles, and two wait on an external platform connector or minimum Copilot seat count.
 
-<Figure size="wide"><Agent365UseCaseScorecard /></Figure>
+## Day-0 setup: one least-privilege Graph app
 
-## Step 1: Pull your Day-0 inventory and count ownerless agents (UC-01, UC-06, UC-09)
+Create one certificate-backed app registration in Entra ID with application permissions, grant admin consent, and mint an app-only token against `https://graph.microsoft.com/.default`:
 
-Once your certificate-backed app registration has `AgentIdentity.ReadWrite.All` and `AgentIdentityBlueprint.ReadWrite.All`, pull every `microsoft.graph.agentIdentity` in the tenant and inspect both `/owners` and `/sponsors`. Do not assume one implies the other.
+1. **Active roles used for the 15 live checks**: `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `AuditLog.Read.All`, `ThreatHunting.Read.All`, `DeviceManagementManagedDevices.Read.All`, `NetworkAccess.ReadWrite.All`, and `EntitlementManagement.Read.All`.
+2. **Five read-only roles to close the remaining REST endpoints (`UC-04`, `UC-05`, `UC-20`)**: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `InformationProtectionPolicy.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All`.
+3. **Hard licensing prerequisite (`UC-11`)**: assign at least one Microsoft 365 E7 or Agent 365 user license in the tenant, or Agent 365 silently drops OpenTelemetry spans.
+
+## First change to run: count ownerless agents and bulk-assign a user
+
+Before touching policies, pull every `microsoft.graph.agentIdentity` in the tenant and inspect both `/owners` and `/sponsors`. In our live tenant (`16` agent identities, `10` blueprints), **9 of 16 identities had split accountability**: `5` had an owner with `0` sponsors, and `4` had a sponsor with `0` owners.
+
+Run this script in dry-run mode (`APPLY = False`) to list every gap, then flip `APPLY = True` to bulk-assign a fallback Entra user to every missing owner and sponsor:
 
 ```python
-import requests
+import time, requests
 
-HEADERS = {"Authorization": f"Bearer {GRAPH_TOKEN}", "Accept": "application/json"}
+APPLY = False  # Review dry-run output first, then set True
+TARGET_USER_ID = "<entra-user-object-id>"
+HEADERS = {"Authorization": f"Bearer {GRAPH_TOKEN}", "Content-Type": "application/json"}
 BASE = "https://graph.microsoft.com/beta"
 
 agents = requests.get(
-    f"{BASE}/servicePrincipals/microsoft.graph.agentIdentity"
-    "?$select=id,displayName,accountEnabled,createdDateTime",
+    f"{BASE}/servicePrincipals/microsoft.graph.agentIdentity?$select=id,displayName,accountEnabled",
     headers=HEADERS,
 ).json().get("value", [])
 
 missing_owner, missing_sponsor = [], []
 for a in agents:
     aid = a["id"]
-    owners = requests.get(f"{BASE}/servicePrincipals/{aid}/owners?$select=id,userPrincipalName", headers=HEADERS).json().get("value", [])
-    sponsors = requests.get(f"{BASE}/servicePrincipals/{aid}/sponsors?$select=id,userPrincipalName", headers=HEADERS).json().get("value", [])
+    owners = requests.get(f"{BASE}/servicePrincipals/{aid}/owners?$select=id", headers=HEADERS).json().get("value", [])
+    sponsors = requests.get(f"{BASE}/servicePrincipals/{aid}/sponsors?$select=id", headers=HEADERS).json().get("value", [])
     if not owners:
         missing_owner.append(a)
     if not sponsors:
         missing_sponsor.append(a)
 
 print(f"Total: {len(agents)} | Missing owner: {len(missing_owner)} | Missing sponsor: {len(missing_sponsor)}")
-```
-
-Running this exact check on our live tenant returned **16 agent identities and 10 blueprints**, and immediately surfaced a real gap: **9 of the 16 identities had split accountability** (`5` had an Entra owner with `0` human sponsors, and `4` had a sponsor with `0` owners).
-
-## Step 2: Bulk-assign a user to every ownerless or sponsorless agent (UC-02, UC-09)
-
-Entra already blocks creating a brand-new sponsorless agent identity (`POST /beta/servicePrincipals/microsoft.graph.agentIdentity` without `sponsors@odata.bind` fails with `HTTP 400: "No sponsor specified"`). For existing agents that lack an owner or sponsor, you can bulk-assign them to a fallback user (for example, an AI Governance lead or service owner) in one pass.
-
-Run this in dry-run mode first, then flip `APPLY = True` to write changes:
-
-```python
-import time, requests
-
-APPLY = False  # Set True after reviewing the dry-run list
-TARGET_USER_ID = "<entra-user-object-id>"
-HEADERS = {"Authorization": f"Bearer {GRAPH_TOKEN}", "Content-Type": "application/json"}
-BASE = "https://graph.microsoft.com/beta"
 
 for a in missing_owner:
     print(f"[OWNER]   {a['displayName']} ({a['id']}) -> {TARGET_USER_ID}")
@@ -82,38 +72,19 @@ for a in missing_sponsor:
         assert r.status_code == 204, r.text
 
 if APPLY:
-    time.sleep(3)  # Entra directory object writes replicate in 1-3s before readback
+    time.sleep(3)  # Entra directory replication settles in 1-3s before readback
 ```
 
-Two practical details we confirmed live when testing both endpoints against a scoped test identity:
+Two live Graph details matter when running this in production: `/owners/$ref` expects `/directoryObjects/{id}` while `/microsoft.graph.agentIdentity/sponsors/$ref` takes `/users/{id}`, and Entra directory object writes take `1` to `3` seconds to replicate before readback reflects the new owner.
 
-1. **Both endpoints return `HTTP 204`**, but `/owners/$ref` expects a `/directoryObjects/{id}` reference while `/microsoft.graph.agentIdentity/sponsors/$ref` takes `/users/{id}`.
-2. **Wait 2 to 3 seconds before readback or deletion.** Entra directory object replication is eventually consistent; reading `/owners` on the very next millisecond returns `[]` before settling to the assigned user.
+## All 20 use cases: exact request and response proof
 
-To disable and retire a stale or unapproved agent in the same workflow, send `PATCH /beta/servicePrincipals/{id}` with `{"accountEnabled": false}` (`HTTP 204`), then `DELETE /beta/servicePrincipals/{id}` (`HTTP 204`).
+Walk through `UC-01` to `UC-20` below. Every card shows the exact request, the live response proving the control passed (or the exact portal/role prerequisite for the five gaps), and the Graph role required.
 
-## Step 3: Verify runtime telemetry, access guardrails, and PII blocking (UC-03 to UC-17)
+<Figure size="wide"><Agent365UseCaseEvaluator /></Figure>
 
-Once inventory and ownership are under control, validate enforcement at every layer with binary before-and-after tests rather than portal screenshots:
+## Next steps: zero-cost multi-cloud lab and standalone eval repo
 
-1. **Runtime telemetry (`UC-11`)**: Check your OpenTelemetry S2S forwarder stats. Our live forwarder confirmed **`108,177` spans accepted by Agent 365 with `0` rejections (`HTTP 200`)** across `flashpoint` (Defender), `sentinel`, and `esp` (Purview), plus `79,197` spans across `14,022` traces in local Arize Phoenix and `21` logged `fail_open_drops`. Note the licensing gotcha: at least one tenant user must hold an M365 E7 or Agent 365 license or OTLP telemetry is silently dropped.
-2. **Conditional Access, JIT packages, Intune, and GSA (`UC-03`, `UC-14`, `UC-17`)**: Read back live policy state from Graph. Our tenant confirmed `ThorNet - CA-MCP-04: Require MFA for AI MCP Gateway` (`enabled`), report-only agent policies (`CA-Agent-01..03`), two time-bound Entra ID Governance Access Packages (`IDG-AI-003 | Standard Access | 90 Days` and `IDG-AI-004 | Elevated Access | 24 Hours`), a `compliant` Intune device (`thornet-win11-01`), and an `enabled` Entra Global Secure Access internet forwarding profile.
-3. **MCP tool scoping (`UC-12`)**: Call an allowed tool and a cross-realm tool with the same agent key. With 7 registered MCP servers, our Real Estate Operations agent gets `HTTP 200` on its own pipeline tool and `HTTP 403` pre-execution when calling an infrastructure MCP tool.
-4. **Defender KQL and pre-execution PII redaction (`UC-04`, `UC-05`, `UC-15`, `UC-16`)**: Execute `POST /v1.0/security/runHuntingQuery` (`AlertInfo` returned `22` Medium Sentinel alerts over 30 days). Then run a benign external listing call (`guardrail_mode: "pre_mcp_call"`, `verdict: "Allow"`, `defender_status: "Evaluated"`) followed by a synthetic SSN and email-plus-phone payload (`HTTP 403 Blocked`, `gen_ai.tool.call.arguments: {"redacted": true}`).
-
-For the full 2-leg Entra Agent ID Federated Identity Credential (FMI) container pattern (`UC-07`, `UC-10`), see [Governing Code-First AI Agents With Microsoft Agent 365](/tech/governing-code-first-agents-agent-365/).
-
-<Figure size="wide"><Agent365BeforeAfterProof /></Figure>
-
-## Step 4: Keep one runnable command playbook by pillar
-
-Instead of maintaining a 20-row spreadsheet, keep one command reference mapped to least-privilege Graph permissions so you can re-run the entire evaluation after any tenant change.
-
-<Figure size="wide"><Agent365CommandPlaybook /></Figure>
-
-## Step 5: What still requires the portal or future setup (UC-08, UC-13, UC-18, UC-19, UC-20)
-
-1. **Portal-first and Frontier previews (`UC-08`, `UC-13`)**: **Agent Map** (`UC-13`) renders in the Microsoft 365 admin center with no public Graph rendering API yet, and **Shadow AI Intune blocking** (`UC-08`) is a Frontier preview configured through Defender and Intune endpoint policy.
-2. **Connected Platforms (`UC-18`)**: Syncing AWS Bedrock, Vertex AI, Databricks Genie, or Salesforce Agentforce requires an external platform org. The cleanest zero-cost lab option is **Salesforce Agentforce Developer Edition** (`developer.salesforce.com/signup`), which is free with no expiration as long as you log in regularly and includes Agentforce, Data Cloud, and hosted MCP servers. We plan to connect a free Agentforce Developer Edition org next to capture live multi-cloud sync receipts.
-3. **Spend and Business Analytics (`UC-19`)**: Microsoft's Business Analytics dashboard requires a minimum number of deployed Microsoft 365 Copilot seats before usage panels populate, which small lab tenants do not meet. Until a tenant crosses that threshold, per-Agent ID span rollups from the OTLP forwarder (`100,992` Operations, `4,249` Brand Studio, `2,936` Real Estate Ops) give clean utilization counts.
-4. **Remaining Purview and Defender REST endpoints (`UC-04`, `UC-05`, `UC-20`)**: Our automation app returned `403` / `401` on five read-only endpoints. Adding five least-privilege application roles closes the remaining REST checks without granting write access: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `InformationProtectionPolicy.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All`.
+1. **Multi-cloud sync (`UC-18`)**: **Salesforce Agentforce Developer Edition** (`developer.salesforce.com/signup`) is free with no expiration as long as you log in regularly and includes Agentforce, Data Cloud, and hosted MCP servers. We plan to connect it next to add live multi-cloud sync receipts.
+2. **Spend and Business Analytics (`UC-19`)**: Microsoft's Business Analytics UI requires a minimum number of deployed Microsoft 365 Copilot seats. Small labs can track per-agent volume programmatically through the OTLP forwarder's `by_agent` counter (`100,992` Operations, `4,249` Brand Studio, `2,936` Real Estate Ops).
+3. **Code-first container pattern (`UC-07`, `UC-10`)**: For the full 2-leg Entra Agent ID Federated Identity Credential (FMI) architecture and dual-export OTel forwarder, see [Governing Code-First AI Agents With Microsoft Agent 365](/tech/governing-code-first-agents-agent-365/).

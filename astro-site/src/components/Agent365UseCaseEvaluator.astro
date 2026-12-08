@@ -1,0 +1,711 @@
+---
+const useCases = [
+  {
+    id: 'UC-01',
+    pillar: 'p1',
+    title: 'Discover agent sprawl (Agent Registry & Blueprints)',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'AgentIdentity.ReadWrite.All, AgentIdentityBlueprint.ReadWrite.All',
+    pass: 'Both endpoints return HTTP 200 with full tenant agent identities and blueprints.',
+    req: `GET https://graph.microsoft.com/beta/servicePrincipals/microsoft.graph.agentIdentity
+    ?$select=id,displayName,accountEnabled,createdDateTime
+
+GET https://graph.microsoft.com/beta/applications/microsoft.graph.agentIdentityBlueprint
+    ?$select=id,displayName,appId`,
+    resp: `HTTP 200 OK
+{
+  "totalAgentIdentities": 16,
+  "totalBlueprints": 10,
+  "sample": [
+    { "displayName": "ThorNet Operations Orchestrator", "accountEnabled": true },
+    { "displayName": "WS01 Real Estate Operations Agent", "accountEnabled": true },
+    { "displayName": "WS01 Brand & Coaching Studio Agent", "accountEnabled": true }
+  ]
+}`,
+  },
+  {
+    id: 'UC-02',
+    pillar: 'p2',
+    title: 'Govern agent identity & enforce mandatory human sponsor',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'AgentIdentity.ReadWrite.All',
+    pass: 'Creating an agent without a sponsor fails HTTP 400; creating with a sponsor succeeds HTTP 201.',
+    req: `POST https://graph.microsoft.com/beta/servicePrincipals/microsoft.graph.agentIdentity
+OData-Version: 4.0
+{
+  "displayName": "Eval-NoSponsor-Test",
+  "agentIdentityBlueprintId": "<blueprint-app-id>"
+}`,
+    resp: `HTTP 400 Bad Request
+{
+  "error": {
+    "code": "Request_BadRequest",
+    "message": "No sponsor specified. Please provide at least one sponsor."
+  }
+}
+// With sponsors@odata.bind: ["https://graph.microsoft.com/v1.0/users/<user-id>"]
+// -> HTTP 201 Created`,
+  },
+  {
+    id: 'UC-03',
+    pillar: 'p3',
+    title: 'Enforce least-privilege access & Conditional Access',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'Policy.ReadWrite.ConditionalAccess',
+    pass: 'CA policies targeting the MCP gateway and agent identities return HTTP 200 with enforced/report-only states.',
+    req: `GET https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies
+    ?$select=id,displayName,state`,
+    resp: `HTTP 200 OK
+[
+  { "displayName": "ThorNet - CA-MCP-04: Require MFA for AI MCP Gateway", "state": "enabled" },
+  { "displayName": "CA-Agent-01: Audit access to agent blueprint app", "state": "enabledForReportingButNotEnforced" },
+  { "displayName": "CA-Agent-02: Require compliant device for agent blueprint access", "state": "enabledForReportingButNotEnforced" },
+  { "displayName": "ThorNet - CA-Agent-03: Govern Fleet Agent Identities", "state": "enabledForReportingButNotEnforced" }
+]`,
+  },
+  {
+    id: 'UC-04',
+    pillar: 'p4',
+    title: 'Detect a risky or compromised agent (Defender KQL)',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'ThreatHunting.Read.All (+ SecurityAlert.Read.All for /alerts_v2)',
+    pass: 'runHuntingQuery returns HTTP 200 with Defender/Sentinel alert rows for SOC triage.',
+    req: `POST https://graph.microsoft.com/v1.0/security/runHuntingQuery
+{
+  "Query": "AlertInfo | where Timestamp > ago(30d) | summarize AlertCount=count() by ServiceSource, Severity"
+}`,
+    resp: `HTTP 200 OK
+{
+  "results": [
+    {
+      "ServiceSource": "Microsoft Sentinel",
+      "Severity": "Medium",
+      "AlertCount": 22
+    }
+  ]
+}
+// Note: GET /v1.0/security/alerts_v2 requires SecurityAlert.Read.All (returns 403 without it)`,
+  },
+  {
+    id: 'UC-05',
+    pillar: 'p4',
+    title: 'Protect sensitive & regulated data (pre-execution PII block)',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'Runtime guardrail + InformationProtectionPolicy.Read.All (for label REST readback)',
+    pass: 'Synthetic PII payload returns HTTP 403 Blocked and scrubs arguments before telemetry export.',
+    req: `POST https://<ai-gateway>/mcp
+{
+  "method": "tools/call",
+  "params": {
+    "name": "draft_listing_social_copy",
+    "arguments": { "notes": "Contact test@example.com 555-0199 SSN 123-45-6789" }
+  }
+}`,
+    resp: `HTTP 403 Forbidden
+{
+  "security.guardrail.verdict": "Blocked",
+  "security.guardrail.policy": "thornet-layer2:pii_exfiltration_external_connector:pii_phone_plus_email",
+  "gen_ai.tool.call.arguments": { "redacted": true, "matched_rule": "pii_phone_plus_email" }
+}`,
+  },
+  {
+    id: 'UC-06',
+    pillar: 'p1',
+    title: 'Agent lifecycle transitions (disable, retire) & audit trail',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'AgentIdentity.ReadWrite.All, AuditLog.Read.All',
+    pass: 'PATCH accountEnabled=false and DELETE both return HTTP 204; directoryAudits returns HTTP 200.',
+    req: `PATCH  https://graph.microsoft.com/beta/servicePrincipals/{agentId}
+       { "accountEnabled": false }
+DELETE https://graph.microsoft.com/beta/servicePrincipals/{agentId}
+GET    https://graph.microsoft.com/v1.0/auditLogs/directoryAudits?$top=10`,
+    resp: `PATCH  -> HTTP 204 No Content
+DELETE -> HTTP 204 No Content
+GET    -> HTTP 200 OK (directoryAudits stream reachable)
+// Wait 2-3s after write for Entra directory replication before readback`,
+  },
+  {
+    id: 'UC-07',
+    pillar: 'p2',
+    title: 'Onboard custom/third-party agent via Entra Agent ID & SDK',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'AgentIdentity.ReadWrite.All, AgentInstance.ReadWrite.All',
+    pass: 'Custom agent identities exist in Entra with active accountEnabled=true and named owners/sponsors.',
+    req: `GET https://graph.microsoft.com/beta/servicePrincipals/microsoft.graph.agentIdentity
+    ?$filter=displayName eq 'ThorNet Operations Orchestrator'
+    &$select=id,displayName,accountEnabled`,
+    resp: `HTTP 200 OK
+{
+  "id": "a47d34c7-830c-4fe7-acbc-1c73c5f3b5ae",
+  "displayName": "ThorNet Operations Orchestrator",
+  "accountEnabled": true,
+  "owners": 2,
+  "sponsors": 1
+}`,
+  },
+  {
+    id: 'UC-08',
+    pillar: 'p4',
+    title: 'Shadow AI discovery & blocking with Microsoft Intune',
+    status: 'portal',
+    statusLabel: 'PORTAL / PREVIEW',
+    role: 'DeviceManagementManagedDevices.Read.All + Intune/Defender Portal (Frontier Preview)',
+    pass: 'Pilot Windows devices report compliant in Intune; Shadow AI block policy configured in Defender + Intune portal.',
+    req: `GET https://graph.microsoft.com/v1.0/deviceManagement/managedDevices
+    ?$select=deviceName,operatingSystem,complianceState
+// + Defender Portal -> Endpoint Shadow AI Discovery -> Intune block policy`,
+    resp: `HTTP 200 OK (Intune prerequisite verified)
+{
+  "managedDevices": 6,
+  "compliantWindows": ["thornet-win11-01", "wsa365claw", "CPCA-DJTBCKMP4J"],
+  "shadowAiBlockApi": "Portal-only (Frontier preview; no GA Graph endpoint yet)"
+}`,
+  },
+  {
+    id: 'UC-09',
+    pillar: 'p2',
+    title: 'Find ownerless agents & bulk-assign owners/sponsors',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'AgentIdentity.ReadWrite.All',
+    pass: 'Audit identifies split accountability; POST /owners/$ref and /sponsors/$ref return HTTP 204 and persist on readback.',
+    req: `POST https://graph.microsoft.com/beta/servicePrincipals/{agentId}/owners/$ref
+     { "@odata.id": "https://graph.microsoft.com/v1.0/directoryObjects/{userId}" }
+
+POST https://graph.microsoft.com/beta/servicePrincipals/{agentId}/microsoft.graph.agentIdentity/sponsors/$ref
+     { "@odata.id": "https://graph.microsoft.com/v1.0/users/{userId}" }`,
+    resp: `POST /owners/$ref   -> HTTP 204 No Content
+POST /sponsors/$ref -> HTTP 204 No Content
+
+// Verified readback after 3s Entra replication delay:
+{
+  "owners":   ["inga.ops@thornet.onmicrosoft.com"],
+  "sponsors": ["inga.ops@thornet.onmicrosoft.com"]
+}`,
+  },
+  {
+    id: 'UC-10',
+    pillar: 'p2',
+    title: 'Containerized agent — secretless Entra Agent ID token exchange',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'AgentIdentityBlueprint.ReadWrite.All + 2-leg FMI FIC',
+    pass: 'Agent acquires scoped Entra token via 2-leg FMI exchange with zero static client secrets inside the container.',
+    req: `POST https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token
+     grant_type=client_credentials
+     client_id={agentIdentityId}
+     client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+     client_assertion={blueprintFmiAssertion}
+     scope=https://api.agent365.microsoft.com/.default`,
+    resp: `HTTP 200 OK
+{
+  "token_type": "Bearer",
+  "expires_in": 3599,
+  "aud": "https://api.agent365.microsoft.com",
+  "oid": "a47d34c7-830c-4fe7-acbc-1c73c5f3b5ae"
+}`,
+  },
+  {
+    id: 'UC-11',
+    pillar: 'p1',
+    title: 'Agent observability via OpenTelemetry (OTel) S2S fan-out',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'Agent365.Observability.OtelWrite (or /.default S2S) + >=1 E7/A365 user license',
+    pass: 'Forwarder reports HTTP 200 upstream, spans_rejected == 0, and non-zero counts across flashpoint, sentinel, and esp.',
+    req: `GET http://127.0.0.1:4319/stats`,
+    resp: `HTTP 200 OK
+{
+  "last_upstream_http_status": 200,
+  "spans_sent": 108177,
+  "spans_rejected": 0,
+  "fail_open_drops": 21,
+  "sinks": { "flashpoint": 108177, "sentinel": 108177, "esp": 108177 }
+}`,
+  },
+  {
+    id: 'UC-12',
+    pillar: 'p3',
+    title: 'Govern tools & MCP servers (allow scoped, deny cross-realm)',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'Tools Registry registration + per-agent MCP gateway key',
+    pass: 'Agent calling its own scoped MCP tool gets HTTP 200; calling an out-of-scope MCP tool gets HTTP 403.',
+    req: `POST https://<ai-gateway>/mcp  (key: ws01-real-estate-ops)
+// Test A (in-scope):     "name": "real_estate_ops_mcp-lofty_pipeline_summary"
+// Test B (cross-realm):  "name": "thornoc_mcp-fleet_site_status"`,
+    resp: `// Test A (in-scope) -> HTTP 200 OK
+{ "active_buyers": 4, "pii_redacted": true, "mcp.server.name": "ext_ThorNetMcpGw" }
+
+// Test B (cross-realm) -> HTTP 403 Forbidden
+{ "error": "tool_not_authorized_for_agent_identity", "decision": "DENY" }`,
+  },
+  {
+    id: 'UC-13',
+    pillar: 'p1',
+    title: 'Visualize agent blast radius & relationships (Agent Map)',
+    status: 'portal',
+    statusLabel: 'PORTAL / PREVIEW',
+    role: 'M365 Admin Center -> Agents -> Agent Map',
+    pass: 'Agent Map and Single Agent Map render live nodes/edges connecting agents, tools, users, and risk indicators.',
+    req: `# Portal-only UI (no public Graph rendering endpoint yet)
+Open: https://admin.microsoft.com -> Agents -> Agent Map
+Select: "ThorNet Operations Orchestrator" -> Single Agent Map`,
+    resp: `UI Verification:
+- Renders relationship graph (Agent <-> MCP Servers <-> Users <-> Data)
+- Populates once UC-01 identities and UC-11 OTel traces are active`,
+  },
+  {
+    id: 'UC-14',
+    pillar: 'p2',
+    title: 'Time-bound JIT access packages & lifecycle rules',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'EntitlementManagement.Read.All',
+    pass: 'Graph returns active time-bound Access Packages (24h elevated, 90d standard) governing agent permissions.',
+    req: `GET https://graph.microsoft.com/v1.0/identityGovernance/entitlementManagement/accessPackages
+    ?$select=id,displayName,description`,
+    resp: `HTTP 200 OK
+[
+  { "displayName": "IDG-AI-003 | Standard Access | 90 Days" },
+  { "displayName": "IDG-AI-004 | Elevated Access | 24 Hours" }
+]`,
+  },
+  {
+    id: 'UC-15',
+    pillar: 'p4',
+    title: 'Real-time Defender pre_mcp_call tool-call evaluation',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'Defender for AI runtime hook (pre_mcp_call)',
+    pass: 'Benign MCP tool call returns defender_status: Evaluated with a Defender correlation_id before execution.',
+    req: `POST https://<ai-gateway>/mcp
+{
+  "method": "tools/call",
+  "params": {
+    "name": "draft_listing_social_copy",
+    "arguments": { "neighborhood": "Highland Creek", "beds": 4 }
+  }
+}`,
+    resp: `HTTP 200 OK
+{
+  "guardrail_name": "microsoft-agent-365",
+  "guardrail_mode": "pre_mcp_call",
+  "verdict": "Allow",
+  "defender_status": "Evaluated",
+  "correlation_id": "5a103ee0-4ef3-423d-a647-12f9cd309de9",
+  "latency_ms": 402.5
+}`,
+  },
+  {
+    id: 'UC-16',
+    pillar: 'p4',
+    title: 'Prompt input-blocking DLP & Purview telemetry sink',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'Inline PII/DLP filter + Purview esp OTel sink',
+    pass: 'Unsafe prompt is blocked pre-execution (HTTP 403) and redacted event delivers to Purview esp sink (HTTP 200).',
+    req: `# 1. Send synthetic sensitive prompt through AI gateway (see UC-05)
+# 2. Confirm Purview esp sink delivery on OTel forwarder:
+GET http://127.0.0.1:4319/stats`,
+    resp: `// Gateway decision: HTTP 403 Blocked, arguments: {"redacted": true}
+// Forwarder Purview sink receipt:
+{
+  "sinks": { "esp": 108177 },
+  "spans_rejected": 0,
+  "last_upstream_http_status": 200
+}`,
+  },
+  {
+    id: 'UC-17',
+    pillar: 'p3',
+    title: 'Agent network controls (Entra GSA) & Intune compliance',
+    status: 'live',
+    statusLabel: 'VERIFIED LIVE',
+    role: 'NetworkAccess.ReadWrite.All, DeviceManagementManagedDevices.Read.All',
+    pass: 'Entra GSA Internet forwarding profile returns state: enabled and Intune managed devices return compliant.',
+    req: `GET https://graph.microsoft.com/beta/networkAccess/forwardingProfiles
+    ?$select=name,state,trafficForwardingType
+
+GET https://graph.microsoft.com/v1.0/deviceManagement/managedDevices
+    ?$select=deviceName,complianceState`,
+    resp: `HTTP 200 OK
+{
+  "gsaProfile": { "name": "Internet traffic forwarding profile", "state": "enabled" },
+  "intuneDevice": { "deviceName": "thornet-win11-01", "complianceState": "compliant" }
+}`,
+  },
+  {
+    id: 'UC-18',
+    pillar: 'p1',
+    title: 'Connect external AI platforms (AWS, Vertex, Salesforce)',
+    status: 'future',
+    statusLabel: 'FUTURE / ROADMAP',
+    role: 'M365 Admin Center -> Connected Platforms + External Org Admin',
+    pass: 'External platform agents sync into Agent Registry as Unmanaged with Defender posture scores.',
+    req: `# Zero-cost dev path:
+# 1. Sign up free: https://developer.salesforce.com/signup (Agentforce Dev Edition)
+# 2. M365 Admin Center -> Agents -> Connected Platforms -> Connect Salesforce`,
+    resp: `Status in lab: Not yet connected (planned next).
+Zero-cost dev org verified: Salesforce Agentforce Developer Edition
+(free forever with regular login; includes Agentforce + Data Cloud + hosted MCP).`,
+  },
+  {
+    id: 'UC-19',
+    pillar: 'p5',
+    title: 'AI spend governance & ROI Business Analytics',
+    status: 'future',
+    statusLabel: 'FUTURE / ROADMAP',
+    role: 'Minimum deployed M365 Copilot seats (UI) / OTLP forwarder (workaround)',
+    pass: 'Business Analytics renders spend/ROI once tenant meets seat threshold; OTLP by_agent tracks utilization today.',
+    req: `# Programmatic utilization workaround while below M365 Copilot seat minimum:
+GET http://127.0.0.1:4319/stats`,
+    resp: `// Business Analytics UI: Blocked (insufficient deployed M365 Copilot seats in lab)
+// Live OTLP per-Agent ID span rollup:
+{
+  "by_agent": {
+    "a47d34c7-830c-4fe7-acbc-1c73c5f3b5ae": 100992,
+    "df5803ee-3179-4fb9-805a-cb3999cfdf45": 4249,
+    "406f9459-be69-412c-a5dc-403a54dd867e": 2936
+  }
+}`,
+  },
+  {
+    id: 'UC-20',
+    pillar: 'p5',
+    title: 'Compliance evidence, Purview Audit & eDiscovery',
+    status: 'portal',
+    statusLabel: 'EXTRA GRAPH ROLES',
+    role: 'AuditLogsQuery.Read.All, eDiscovery.Read.All',
+    pass: 'POST /auditLog/queries and GET /ediscoveryCases return HTTP 200 once the two read-only Graph roles are granted.',
+    req: `POST https://graph.microsoft.com/beta/security/auditLog/queries
+     { "displayName": "A365-Agent-Audit", "filterStartDateTime": "...", "filterEndDateTime": "..." }
+
+GET  https://graph.microsoft.com/v1.0/security/cases/ediscoveryCases
+     ?$select=id,displayName,status`,
+    resp: `// Current automation app (missing the 2 read-only roles):
+HTTP 403 Forbidden (Authorization_RequestDenied)
+
+// Grant AuditLogsQuery.Read.All + eDiscovery.Read.All (Admin Consent)
+// -> Expected: HTTP 200 OK with Purview audit query job & eDiscovery cases`,
+  },
+] as const;
+
+const filters = [
+  { id: 'all', label: 'All 20' },
+  { id: 'live', label: 'Verified Live (15)' },
+  { id: 'p1', label: '1. Inventory' },
+  { id: 'p2', label: '2. Lifecycle' },
+  { id: 'p3', label: '3. Access & Tools' },
+  { id: 'p4', label: '4. Data & SOC' },
+  { id: 'p5', label: '5. Audit & Spend' },
+  { id: 'gaps', label: 'Portal / Future (5)' },
+] as const;
+---
+
+<figure class="uc-eval" data-uc-eval aria-labelledby="uc-eval-heading">
+  <header class="uce-header">
+    <span class="uce-kicker">UC-01 through UC-20 / Live Request &amp; Response Evidence</span>
+    <h3 id="uc-eval-heading">Use-case-by-use-case evaluation: exact REQ and RESP proof</h3>
+    <p class="uce-sub">
+      Filter by governance pillar or status. Every card shows the exact request to run, the live response from <code>thornet.onmicrosoft.com</code>, the required Graph role, and the pass criterion.
+    </p>
+    <div class="uce-kpis">
+      <div class="uce-kpi"><strong>15</strong><span>Verified Live (API / OTel)</span></div>
+      <div class="uce-kpi"><strong>3</strong><span>Portal / Extra Role</span></div>
+      <div class="uce-kpi"><strong>2</strong><span>Roadmap (UC-18, UC-19)</span></div>
+    </div>
+  </header>
+
+  <div class="uce-toolbar" role="tablist" aria-label="Filter use cases">
+    {filters.map((f, i) => (
+      <button
+        type="button"
+        class={`uce-filter ${i === 0 ? 'is-active' : ''}`}
+        role="tab"
+        aria-selected={i === 0 ? 'true' : 'false'}
+        data-uce-filter={f.id}
+      >
+        {f.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="uce-list">
+    {useCases.map((uc) => (
+      <article
+        class="uce-card"
+        data-uce-card
+        data-pillar={uc.pillar}
+        data-status={uc.status}
+      >
+        <div class="uce-card-head">
+          <div class="uce-title-wrap">
+            <span class="uce-id">{uc.id}</span>
+            <h4>{uc.title}</h4>
+          </div>
+          <span class={`uce-badge uce-badge--${uc.status}`}>{uc.statusLabel}</span>
+        </div>
+
+        <div class="uce-meta">
+          <span><strong>Pass check:</strong> {uc.pass}</span>
+          <span><strong>Required role / prereq:</strong> <code>{uc.role}</code></span>
+        </div>
+
+        <div class="uce-io">
+          <div class="uce-pane uce-pane--req">
+            <div class="uce-pane-bar">REQUEST (REQ)</div>
+            <pre><code>{uc.req}</code></pre>
+          </div>
+          <div class="uce-pane uce-pane--resp">
+            <div class="uce-pane-bar">RESPONSE (RESP)</div>
+            <pre><code>{uc.resp}</code></pre>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <figcaption>
+    <p>
+      All 15 live receipts were captured directly from <code>thornet.onmicrosoft.com</code> and the ThorNet AI control plane on 2026-12-08. Synthetic PII fixtures were used for guardrail tests, and temporary test agent identities were deleted cleanly after readback.
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  (() => {
+    document.querySelectorAll('[data-uc-eval]').forEach((root) => {
+      const buttons = Array.from(root.querySelectorAll('[data-uce-filter]'));
+      const cards = Array.from(root.querySelectorAll('[data-uce-card]'));
+      const applyFilter = (id) => {
+        buttons.forEach((b) => {
+          const active = b.getAttribute('data-uce-filter') === id;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        cards.forEach((c) => {
+          const pillar = c.getAttribute('data-pillar');
+          const status = c.getAttribute('data-status');
+          let show = true;
+          if (id === 'live') show = status === 'live';
+          else if (id === 'gaps') show = status !== 'live';
+          else if (id !== 'all') show = pillar === id;
+          c.hidden = !show;
+        });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => applyFilter(b.getAttribute('data-uce-filter'))));
+    });
+  })();
+</script>
+
+<style>
+  .uc-eval {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: #0F2540;
+    background: #FFFDF4;
+    border: 1px solid #EAE3D2;
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .uc-eval * { box-sizing: border-box; }
+  .uc-eval :is(p, h3, h4) { margin: 0; color: inherit; }
+  .uce-header {
+    padding: clamp(20px, 2.8vw, 32px);
+    background: #0F2540;
+    color: #FFFDF4;
+    display: grid;
+    gap: 10px;
+  }
+  .uce-kicker {
+    color: #A5DEE4;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .uce-header h3 { font-size: clamp(22px, 2.5vw, 29px); line-height: 1.2; }
+  .uce-sub { font-size: 15.5px; line-height: 1.5; max-width: 76ch; color: #EEF6F7; }
+  .uce-sub code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 13px;
+    background: #173554;
+    color: #A5DEE4;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .uce-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .uce-kpi {
+    background: #173554;
+    border: 1px solid #2B5F75;
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .uce-kpi strong { font-size: 22px; font-weight: 800; color: #FFFDF4; }
+  .uce-kpi span { font-size: 12px; color: #A5DEE4; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .uce-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 13px clamp(16px, 2.4vw, 26px);
+    background: #FAF7EE;
+    border-bottom: 1px solid #EAE3D2;
+  }
+  .uce-filter {
+    appearance: none;
+    border: 1px solid #EAE3D2;
+    background: #ffffff;
+    color: #173554;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .uce-filter:hover { border-color: #006284; color: #0F2540; }
+  .uce-filter.is-active { background: #0F2540; border-color: #0F2540; color: #FFFDF4; }
+  .uce-list {
+    padding: clamp(16px, 2.2vw, 24px);
+    display: grid;
+    gap: 16px;
+  }
+  .uce-card {
+    background: #ffffff;
+    border: 1px solid #EAE3D2;
+    border-radius: 10px;
+    padding: 15px 16px;
+    display: grid;
+    gap: 11px;
+  }
+  .uce-card[hidden] { display: none; }
+  .uce-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .uce-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .uce-id {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12px;
+    font-weight: 800;
+    background: #0F2540;
+    color: #FFFDF4;
+    padding: 3px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .uce-title-wrap h4 { font-size: 16px; line-height: 1.3; color: #0F2540; }
+  .uce-badge {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .uce-badge--live { background: #006284; color: #FFFDF4; }
+  .uce-badge--portal { background: #F7F3E6; color: #173554; border: 1px solid #2B5F75; }
+  .uce-badge--future { background: #FCFAF2; color: #CC543A; border: 1px solid #CC543A; }
+  .uce-meta {
+    display: grid;
+    gap: 4px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #173554;
+    padding: 9px 12px;
+    background: #FAF7EE;
+    border-radius: 7px;
+    border: 1px solid #EAE3D2;
+  }
+  .uce-meta strong { color: #0F2540; }
+  .uce-meta code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11.8px;
+    background: #F7F3E6;
+    color: #0F2540;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .uce-io {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .uce-pane {
+    background: #0B1B30;
+    border: 1px solid #173554;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .uce-pane--req { border-top: 3px solid #2B5F75; }
+  .uce-pane--resp { border-top: 3px solid #A5DEE4; }
+  .uce-pane-bar {
+    padding: 7px 12px;
+    background: #173554;
+    color: #A5DEE4;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .uce-pane pre {
+    margin: 0;
+    padding: 11px 13px;
+    overflow-x: auto;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11.6px;
+    line-height: 1.48;
+    color: #EEF6F7;
+    background: #0B1B30;
+    flex: 1;
+  }
+  .uce-pane pre code { font-family: inherit; color: inherit; background: transparent; padding: 0; }
+  figcaption {
+    padding: 13px clamp(16px, 2.4vw, 26px);
+    border-top: 1px solid #EAE3D2;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1D4557;
+  }
+  figcaption code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.5px;
+    background: #F7F3E6;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0F2540;
+  }
+  @media (max-width: 820px) {
+    .uce-kpis, .uce-io { grid-template-columns: 1fr; }
+  }
+</style>
