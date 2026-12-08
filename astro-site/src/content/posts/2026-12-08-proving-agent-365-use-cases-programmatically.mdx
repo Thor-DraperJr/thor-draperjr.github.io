@@ -22,7 +22,7 @@ To remove manual Entra portal setup from your security team, [Thor-DraperJr/agen
 git clone https://github.com/Thor-DraperJr/agent365-eval-kit.git
 cd agent365-eval-kit
 pip install -r requirements.txt
-az login --tenant "<your-tenant-guid>"
+az login --tenant "<your-tenant-guid>" --allow-no-subscriptions
 
 # Preview resolved roles without creating Entra objects (optional)
 python3 bootstrap_app.py --full --dry-run
@@ -38,8 +38,8 @@ If PIM or Conditional Access blocks CLI admin consent, pass `--browser-consent` 
 
 Permissions requested by `permissions.json`:
 
-1. **Core active Graph roles (15 live checks)**: `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `AuditLog.Read.All`, `ThreatHunting.Read.All`, `DeviceManagementManagedDevices.Read.All`, `NetworkAccess.ReadWrite.All`, and `EntitlementManagement.Read.All`.
-2. **Five extra read-only Graph roles (`UC-04`, `UC-05`, `UC-20`)**: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `SensitivityLabels.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All` (included with `--full`).
+1. **Core active Graph roles (15 live checks)**: `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.Read.All`, `Policy.ReadWrite.ConditionalAccess`, `AuditLog.Read.All`, `ThreatHunting.Read.All`, `DeviceManagementManagedDevices.Read.All`, `NetworkAccess.ReadWrite.All`, and `EntitlementManagement.Read.All`.
+2. **Five extra read-only Graph roles (`UC-04`, `UC-05`, `UC-20`)**: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `SensitivityLabels.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All` (included with `--full`; note that a dedicated non-admin Service Principal also needs Purview data-plane registration via `Connect-IPPSSession` `New-ServicePrincipal` + `eDiscoveryManager`/`eDiscoveryCaseAdmin` for `UC-20` to return `HTTP 200` instead of `401`).
 3. **Agent 365 Observability role (`UC-11`)**: `Agent365.Observability.OtelWrite` on resource `9b975845-388f-4429-889e-eab1ef63949c`, paired with at least one assigned Microsoft 365 E7 or Agent 365 user license in the tenant.
 
 ## First change to run: why agents end up ownerless and how to bulk-fix them
