@@ -1,0 +1,395 @@
+---
+const proofs = [
+  {
+    id: 'ownerless',
+    tab: '1. Ownerless Agent -> Sponsored & Retired',
+    ucs: 'UC-02 · UC-06 · UC-09',
+    summary: 'Entra hard-blocks creating a sponsorless agent identity (HTTP 400), yet real multi-platform tenants still accumulate split accountability (9 of 16 identities in our audit lacked either an owner or a sponsor). Here is the live API remediation and lifecycle disable.',
+    beforeTitle: 'BEFORE: Split Accountability / Ownerless Check',
+    beforeBadge: 'HTTP 400 + 0 OWNERS',
+    beforeCode: `POST /beta/servicePrincipals/microsoft.graph.agentIdentity
+// Attempt without sponsors@odata.bind:
+-> HTTP 400: "No sponsor specified. Please provide at least one sponsor."
+
+// Live tenant inventory audit (16 agent identities):
+{
+  "totalAgentIdentities": 16,
+  "bothOwnerAndSponsor": 7,
+  "ownerOnlyMissingSponsor": 5,
+  "sponsorOnlyMissingOwner": 4
+}
+
+// Scoped test identity before remediation:
+{
+  "agentId": "fca220df-eca5-48a5-a5d8-3bcf6c13ba48",
+  "owners": [],
+  "sponsors": ["operator-a@thornet.onmicrosoft.com"]
+}`,
+    afterTitle: 'AFTER: Programmatic Sponsor Transfer & Disable',
+    afterBadge: 'HTTP 204 VERIFIED',
+    afterCode: `POST   .../microsoft.graph.agentIdentity/sponsors/$ref  -> 204
+DELETE .../microsoft.graph.agentIdentity/sponsors/{old} -> 204
+PATCH  /beta/servicePrincipals/{id} {accountEnabled:false} -> 204
+DELETE /beta/servicePrincipals/{id} (clean teardown)    -> 204
+
+// Verified readback after sponsor transfer:
+{
+  "agentId": "fca220df-eca5-48a5-a5d8-3bcf6c13ba48",
+  "accountEnabled": true,
+  "sponsors": [
+    {
+      "displayName": "Inga Brokerage Operations",
+      "userPrincipalName": "inga.ops@thornet.onmicrosoft.com"
+    }
+  ],
+  "cleanupDeleteStatus": 204
+}`,
+    impact: 'Replaces manual portal cleanup with a repeatable CI/cron hygiene check that flags ownerless or sponsorless agents, transfers accountability on role change, and disables stale identities cleanly.',
+  },
+  {
+    id: 'mcp-scope',
+    tab: '2. Scoped Tool -> Cross-Realm Deny',
+    ucs: 'UC-12 · UC-03',
+    summary: 'Registering 7 external MCP servers in the Tools Registry and binding each agent identity to an explicit tool allow-list stops an agent from invoking tools outside its business realm.',
+    beforeTitle: 'ALLOWED: Agent Invokes Its Scoped MCP Tool',
+    beforeBadge: 'HTTP 200 OK',
+    beforeCode: `POST /mcp  (x-litellm-api-key: ws01-real-estate-ops)
+{
+  "method": "tools/call",
+  "params": {
+    "name": "real_estate_ops_mcp-lofty_pipeline_summary",
+    "arguments": { "market": "Charlotte" }
+  }
+}
+
+-> HTTP 200 OK
+{
+  "active_buyers": 4,
+  "pii_redacted": true,
+  "mcp.server.name": "ext_ThorNetMcpGw"
+}`,
+    afterTitle: 'DENIED: Same Agent Invokes Infrastructure MCP',
+    afterBadge: 'HTTP 403 BLOCKED',
+    afterCode: `POST /mcp  (x-litellm-api-key: ws01-real-estate-ops)
+{
+  "method": "tools/call",
+  "params": {
+    "name": "thornoc_mcp-fleet_site_status",
+    "arguments": { "site": "poplar" }
+  }
+}
+
+-> HTTP 403 Forbidden
+{
+  "error": "tool_not_authorized_for_agent_identity",
+  "agent_id": "406f9459-be69-412c-a5dc-403a54dd867e",
+  "decision": "DENY"
+}`,
+    impact: 'Proves least-privilege tool isolation at the protocol boundary: a compromised business workflow agent cannot pivot into infrastructure MCP servers even when both share one gateway.',
+  },
+  {
+    id: 'pii-guardrail',
+    tab: '3. Benign Draft -> Synthetic PII Block',
+    ucs: 'UC-05 · UC-15 · UC-16',
+    summary: 'Every external publishing tool call passes inline Microsoft Defender evaluation and deterministic Layer 2 PII inspection before execution, scrubbing sensitive inputs before they ever enter telemetry.',
+    beforeTitle: 'BENIGN: Listing Draft Passes Inline Defender',
+    beforeBadge: 'ALLOW · EVALUATED',
+    beforeCode: `// Tool: draft_listing_social_copy ("Highland Creek", 4 beds)
+{
+  "guardrail_name": "microsoft-agent-365",
+  "guardrail_mode": "pre_mcp_call",
+  "guardrail_response": {
+    "verdict": "Allow",
+    "defender_status": "Evaluated",
+    "correlation_id": "5a103ee0-4ef3-423d-a647-12f9cd309de9",
+    "latency_ms": 402.5
+  },
+  "result": "fair_housing_checked"
+}`,
+    afterTitle: 'BLOCKED: Synthetic SSN / Email+Phone Redacted',
+    afterBadge: 'HTTP 403 · REDACTED',
+    afterCode: `// Input: synthetic SSN + email/phone into external connector
+{
+  "name": "execute_tool draft_listing_social_copy [BLOCKED]",
+  "http.response.status_code": 403,
+  "security.guardrail.verdict": "Blocked",
+  "security.guardrail.policy": "thornet-layer2:pii_exfiltration_external_connector:pii_phone_plus_email",
+  "gen_ai.tool.call.arguments": {
+    "redacted": true,
+    "matched_rule": "pii_phone_plus_email"
+  }
+}`,
+    impact: 'Prevents sensitive data exfiltration pre-execution and guarantees the blocked PII string never leaks into Arize Phoenix, Sentinel, or Purview logs.',
+  },
+  {
+    id: 'ca-gsa-kql',
+    tab: '4. CA + Intune + GSA + Defender KQL',
+    ucs: 'UC-03 · UC-04 · UC-14 · UC-17',
+    summary: 'Identity, device compliance, network egress, JIT access packages, and SOC hunting all verify from a single Graph token without clicking through five admin portals.',
+    beforeTitle: 'CONTROL PLANE: CA, JIT Packages, Intune & GSA',
+    beforeBadge: 'GRAPH HTTP 200',
+    beforeCode: `// Conditional Access & JIT Access Packages
+{
+  "ca_enforced": "ThorNet - CA-MCP-04: Require MFA for AI MCP Gateway",
+  "ca_report_only": [
+    "CA-Agent-02: Require compliant device for agent blueprint access",
+    "ThorNet - CA-Agent-03: Govern Fleet Agent Identities"
+  ],
+  "access_packages": [
+    "IDG-AI-003 | Standard Access | 90 Days",
+    "IDG-AI-004 | Elevated Access | 24 Hours"
+  ],
+  "intune_device": { "name": "thornet-win11-01", "state": "compliant" },
+  "gsa_profile": { "name": "Internet traffic forwarding", "state": "enabled" }
+}`,
+    afterTitle: 'SOC & OTEL: Defender KQL + Agent 365 Sinks',
+    afterBadge: '108,177 SPANS · 0 REJECTED',
+    afterCode: `POST /v1.0/security/runHuntingQuery
+// Query: AlertInfo | where Timestamp > ago(30d) | summarize count()
+-> { "ServiceSource": "Microsoft Sentinel", "Severity": "Medium", "AlertCount": 22 }
+
+// Live Agent 365 OTLP S2S Forwarder (/stats)
+{
+  "upstream_http_status": 200,
+  "spans_sent": 108177,
+  "spans_rejected": 0,
+  "fail_open_drops": 21,
+  "sinks": { "flashpoint": 108177, "sentinel": 108177, "esp": 108177 }
+}`,
+    impact: 'Turns quarterly governance reviews into an automated compliance snapshot backed by live Entra, Intune, GSA, Defender, and OpenTelemetry receipts.',
+  },
+] as const;
+---
+
+<figure class="ba-proof" data-ba-proof aria-labelledby="ba-proof-heading">
+  <header class="ba-header">
+    <span class="ba-kicker">Programmatic Before-and-After Proof / Live Tenant Output</span>
+    <h3 id="ba-proof-heading">Four side-by-side receipts from a live Microsoft Agent 365 tenant</h3>
+    <p class="ba-takeaway">
+      Switch tabs to inspect the exact HTTP status codes, JSON responses, and telemetry records captured before and after applying each control.
+    </p>
+  </header>
+
+  <div class="ba-tabs" role="tablist" aria-label="Select before and after proof">
+    {proofs.map((p, i) => (
+      <button
+        type="button"
+        class={`ba-tab ${i === 0 ? 'is-active' : ''}`}
+        role="tab"
+        aria-selected={i === 0 ? 'true' : 'false'}
+        aria-controls={`ba-panel-${p.id}`}
+        id={`ba-tab-${p.id}`}
+        data-ba-tab={p.id}
+      >
+        {p.tab}
+      </button>
+    ))}
+  </div>
+
+  <div class="ba-panels">
+    {proofs.map((p, i) => (
+      <div
+        class={`ba-panel ${i === 0 ? 'is-active' : ''}`}
+        role="tabpanel"
+        id={`ba-panel-${p.id}`}
+        aria-labelledby={`ba-tab-${p.id}`}
+        data-ba-panel={p.id}
+        hidden={i !== 0}
+      >
+        <div class="ba-meta">
+          <span class="ba-ucs">{p.ucs}</span>
+          <p class="ba-summary">{p.summary}</p>
+        </div>
+
+        <div class="ba-cols">
+          <div class="ba-card ba-card--before">
+            <div class="ba-card-bar">
+              <span>{p.beforeTitle}</span>
+              <span class="ba-pill ba-pill--before">{p.beforeBadge}</span>
+            </div>
+            <pre><code>{p.beforeCode}</code></pre>
+          </div>
+
+          <div class="ba-card ba-card--after">
+            <div class="ba-card-bar">
+              <span>{p.afterTitle}</span>
+              <span class="ba-pill ba-pill--after">{p.afterBadge}</span>
+            </div>
+            <pre><code>{p.afterCode}</code></pre>
+          </div>
+        </div>
+
+        <div class="ba-impact">
+          <strong>Operational impact:</strong> {p.impact}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <figcaption>
+    <p>
+      Captured live from <code>thornet.onmicrosoft.com</code> and the ThorNet AI control plane on 2026-12-08. Synthetic PII fixtures were used for all guardrail tests; test agent identities were deleted cleanly after readback.
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  (() => {
+    document.querySelectorAll('[data-ba-proof]').forEach((root) => {
+      const tabs = Array.from(root.querySelectorAll('[data-ba-tab]'));
+      const panels = Array.from(root.querySelectorAll('[data-ba-panel]'));
+      const activate = (id) => {
+        tabs.forEach((t) => {
+          const active = t.getAttribute('data-ba-tab') === id;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          const active = p.getAttribute('data-ba-panel') === id;
+          p.classList.toggle('is-active', active);
+          p.hidden = !active;
+        });
+      };
+      tabs.forEach((t) => t.addEventListener('click', () => activate(t.getAttribute('data-ba-tab'))));
+    });
+  })();
+</script>
+
+<style>
+  .ba-proof {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: #0F2540;
+    background: #FFFDF4;
+    border: 1px solid #EAE3D2;
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .ba-proof * { box-sizing: border-box; }
+  .ba-proof :is(p, h3) { margin: 0; color: inherit; }
+  .ba-header {
+    padding: clamp(20px, 2.8vw, 32px);
+    background: #0F2540;
+    color: #FFFDF4;
+    display: grid;
+    gap: 8px;
+  }
+  .ba-kicker {
+    color: #A5DEE4;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .ba-header h3 { font-size: clamp(22px, 2.5vw, 29px); line-height: 1.2; }
+  .ba-takeaway { font-size: 16px; line-height: 1.5; max-width: 74ch; color: #EEF6F7; }
+  .ba-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px clamp(16px, 2.4vw, 28px);
+    background: #FAF7EE;
+    border-bottom: 1px solid #EAE3D2;
+  }
+  .ba-tab {
+    appearance: none;
+    border: 1px solid #EAE3D2;
+    background: #ffffff;
+    color: #173554;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .ba-tab:hover { border-color: #006284; color: #0F2540; }
+  .ba-tab.is-active { background: #0F2540; border-color: #0F2540; color: #FFFDF4; }
+  .ba-panels { padding: clamp(18px, 2.5vw, 28px); }
+  .ba-panel { display: grid; gap: 16px; }
+  .ba-panel[hidden] { display: none; }
+  .ba-meta { display: grid; gap: 6px; }
+  .ba-ucs {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12px;
+    font-weight: 800;
+    color: #006284;
+    letter-spacing: 0.05em;
+  }
+  .ba-summary { font-size: 15px; line-height: 1.5; color: #173554; max-width: 80ch; }
+  .ba-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .ba-card {
+    background: #0B1B30;
+    border: 1px solid #173554;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .ba-card--before { border-top: 3px solid #CC543A; }
+  .ba-card--after { border-top: 3px solid #A5DEE4; }
+  .ba-card-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 10px 14px;
+    background: #173554;
+    color: #FFFDF4;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .ba-pill {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .ba-pill--before { background: #CC543A; color: #FFFDF4; }
+  .ba-pill--after { background: #D9EFF2; color: #0F2540; }
+  .ba-card pre {
+    margin: 0;
+    padding: 13px 15px;
+    overflow-x: auto;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11.8px;
+    line-height: 1.5;
+    color: #EEF6F7;
+    background: #0B1B30;
+    flex: 1;
+  }
+  .ba-card pre code { font-family: inherit; color: inherit; background: transparent; padding: 0; }
+  .ba-impact {
+    background: #FAF7EE;
+    border: 1px solid #EAE3D2;
+    border-left: 4px solid #006284;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #173554;
+  }
+  .ba-impact strong { color: #0F2540; }
+  figcaption {
+    padding: 13px clamp(18px, 2.5vw, 28px);
+    border-top: 1px solid #EAE3D2;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1D4557;
+  }
+  figcaption code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.5px;
+    background: #F7F3E6;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0F2540;
+  }
+  @media (max-width: 860px) {
+    .ba-cols { grid-template-columns: 1fr; }
+  }
+</style>

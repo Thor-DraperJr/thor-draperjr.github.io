@@ -1,0 +1,269 @@
+---
+const pillars = [
+  {
+    pillar: '1. Unified Observability & Inventory',
+    proven: ['UC-01', 'UC-06', 'UC-11'],
+    portal: ['UC-13'],
+    future: ['UC-18'],
+    evidence: '16 agent identities & 10 blueprints via Graph; 108,177 OTel spans (0 rejected) across Defender, Sentinel, and Purview.',
+  },
+  {
+    pillar: '2. Intake, Ownership & Lifecycle',
+    proven: ['UC-02', 'UC-07', 'UC-09', 'UC-10', 'UC-14'],
+    portal: [],
+    future: [],
+    evidence: 'Sponsorless create rejected (HTTP 400); live sponsor transfer & disable (HTTP 204); 24h & 90d Access Packages verified.',
+  },
+  {
+    pillar: '3. Identity, Access & Tool Guardrails',
+    proven: ['UC-03', 'UC-12', 'UC-17'],
+    portal: [],
+    future: [],
+    evidence: 'MFA Conditional Access enabled; 7 MCP servers registered with HTTP 403 cross-realm deny; Intune compliant device + GSA active.',
+  },
+  {
+    pillar: '4. Data Protection & SOC Model',
+    proven: ['UC-04', 'UC-05', 'UC-15', 'UC-16'],
+    portal: ['UC-08'],
+    future: [],
+    evidence: 'Defender KQL hunting live (22 Sentinel alerts); Defender pre_mcp_call Evaluated; synthetic PII blocked (HTTP 403) & redacted.',
+  },
+  {
+    pillar: '5. Audit, Spend & Oversight',
+    proven: [],
+    portal: ['UC-20'],
+    future: ['UC-19'],
+    evidence: 'Entra directoryAudits & Purview esp sink live; eDiscovery Graph needs 2 extra read roles; UC-19 needs minimum M365 Copilot seats.',
+  },
+] as const;
+
+const roleGroups = [
+  {
+    title: 'Active & Proven Today (Read / Lifecycle)',
+    tone: 'ok',
+    roles: [
+      'AgentIdentity.ReadWrite.All',
+      'AgentIdentityBlueprint.ReadWrite.All',
+      'AgentInstance.ReadWrite.All',
+      'Policy.ReadWrite.ConditionalAccess',
+      'AuditLog.Read.All',
+      'ThreatHunting.Read.All',
+      'DeviceManagementManagedDevices.Read.All',
+      'NetworkAccess.ReadWrite.All',
+      'EntitlementManagement.Read.All',
+    ],
+  },
+  {
+    title: 'Additional Read-Only Roles to Close UC-04 / UC-05 / UC-20 APIs',
+    tone: 'gap',
+    roles: [
+      'SecurityAlert.Read.All (GET /v1.0/security/alerts_v2)',
+      'SecurityIncident.Read.All (GET /v1.0/security/incidents)',
+      'InformationProtectionPolicy.Read.All (sensitivity labels)',
+      'AuditLogsQuery.Read.All (POST /beta/security/auditLog/queries)',
+      'eDiscovery.Read.All (GET /v1.0/security/cases/ediscoveryCases)',
+    ],
+  },
+] as const;
+---
+
+<figure class="uc-scorecard" data-uc-scorecard aria-labelledby="uc-scorecard-heading">
+  <header class="ucs-header">
+    <span class="ucs-kicker">20-Use-Case Verification Matrix / Live Tenant Audit (2026-12-08)</span>
+    <h3 id="uc-scorecard-heading">What is programmatically provable today versus portal-first or roadmap</h3>
+    <p class="ucs-takeaway">
+      Across all 20 common Microsoft Agent 365 evaluation use cases, 15 produce binary API or telemetry proof today, 3 rely on portal-first or preview surfaces, and 2 wait on external platform onboarding or minimum seat thresholds.
+    </p>
+    <div class="ucs-kpis" aria-label="Use case verification summary">
+      <div class="ucs-kpi ucs-kpi--ok"><strong>15 / 20</strong><span>Programmatic Live</span></div>
+      <div class="ucs-kpi ucs-kpi--portal"><strong>3 / 20</strong><span>Portal / Preview</span></div>
+      <div class="ucs-kpi ucs-kpi--future"><strong>2 / 20</strong><span>Roadmap (UC-18, UC-19)</span></div>
+    </div>
+  </header>
+
+  <div class="ucs-body">
+    <div class="ucs-pillars">
+      {pillars.map((row) => (
+        <article class="ucs-pillar">
+          <div class="ucs-pillar-top">
+            <h4>{row.pillar}</h4>
+            <div class="ucs-chips">
+              {row.proven.map((id) => <span class="chip chip--ok">{id}</span>)}
+              {row.portal.map((id) => <span class="chip chip--portal">{id}</span>)}
+              {row.future.map((id) => <span class="chip chip--future">{id}</span>)}
+            </div>
+          </div>
+          <p>{row.evidence}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="ucs-legend" aria-label="Status badge legend">
+      <span><i class="dot dot--ok" /> Programmatic API / OTel proof captured</span>
+      <span><i class="dot dot--portal" /> Portal UI, Frontier preview, or extra Graph read role</span>
+      <span><i class="dot dot--future" /> External dev org or seat threshold required</span>
+    </div>
+
+    <section class="ucs-roles" aria-label="Microsoft Graph application permission manifest">
+      <h4>Least-Privilege Microsoft Graph App Role Manifest</h4>
+      <div class="ucs-role-grid">
+        {roleGroups.map((g) => (
+          <div class={`role-box role-box--${g.tone}`}>
+            <strong>{g.title}</strong>
+            <ul>
+              {g.roles.map((r) => <li><code>{r}</code></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <figcaption>
+    <p>
+      Verified against live Microsoft Graph, Defender Advanced Hunting, Intune, Entra Global Secure Access, and OpenTelemetry endpoints in <code>thornet.onmicrosoft.com</code> on 2026-12-08.
+    </p>
+  </figcaption>
+</figure>
+
+<style>
+  .uc-scorecard {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: #0F2540;
+    background: #FFFDF4;
+    border: 1px solid #EAE3D2;
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .uc-scorecard * { box-sizing: border-box; }
+  .uc-scorecard :is(p, h3, h4, ul) { margin: 0; color: inherit; }
+  .ucs-header {
+    padding: clamp(20px, 2.8vw, 32px);
+    background: #0F2540;
+    color: #FFFDF4;
+    display: grid;
+    gap: 12px;
+  }
+  .ucs-kicker {
+    color: #A5DEE4;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .ucs-header h3 { font-size: clamp(22px, 2.5vw, 29px); line-height: 1.2; }
+  .ucs-takeaway { font-size: 16px; line-height: 1.5; max-width: 74ch; color: #EEF6F7; }
+  .ucs-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .ucs-kpi {
+    background: #173554;
+    border: 1px solid #2B5F75;
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 2px;
+  }
+  .ucs-kpi strong { font-size: 22px; font-weight: 800; color: #FFFDF4; }
+  .ucs-kpi span { font-size: 12.5px; color: #A5DEE4; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .ucs-kpi--future strong { color: #A5DEE4; }
+  .ucs-body {
+    padding: clamp(18px, 2.5vw, 28px);
+    display: grid;
+    gap: 20px;
+  }
+  .ucs-pillars { display: grid; gap: 10px; }
+  .ucs-pillar {
+    background: #ffffff;
+    border: 1px solid #EAE3D2;
+    border-radius: 8px;
+    padding: 13px 16px;
+    display: grid;
+    gap: 7px;
+  }
+  .ucs-pillar-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 14px;
+  }
+  .ucs-pillar-top h4 { font-size: 15.5px; color: #0F2540; }
+  .ucs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .chip--ok { background: #006284; color: #FFFDF4; }
+  .chip--portal { background: #F7F3E6; color: #173554; border: 1px solid #2B5F75; }
+  .chip--future { background: #FCFAF2; color: #CC543A; border: 1px solid #CC543A; }
+  .ucs-pillar p { font-size: 14px; line-height: 1.45; color: #173554; }
+  .ucs-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    font-size: 13px;
+    color: #1D4557;
+    padding: 10px 14px;
+    background: #FAF7EE;
+    border: 1px solid #EAE3D2;
+    border-radius: 8px;
+  }
+  .ucs-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+  .dot--ok { background: #006284; }
+  .dot--portal { background: #2B5F75; }
+  .dot--future { background: #CC543A; }
+  .ucs-roles { display: grid; gap: 12px; }
+  .ucs-roles h4 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #0F2540; }
+  .ucs-role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .role-box {
+    background: #ffffff;
+    border: 1px solid #EAE3D2;
+    border-radius: 8px;
+    padding: 13px 15px;
+    display: grid;
+    gap: 9px;
+    align-content: start;
+  }
+  .role-box--ok { border-left: 4px solid #006284; }
+  .role-box--gap { border-left: 4px solid #CC543A; }
+  .role-box strong { font-size: 14px; color: #0F2540; }
+  .role-box ul { list-style: none; padding: 0; display: grid; gap: 5px; }
+  .role-box li code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12px;
+    color: #0F2540;
+    background: #F7F3E6;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  figcaption {
+    padding: 13px clamp(18px, 2.5vw, 28px);
+    border-top: 1px solid #EAE3D2;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1D4557;
+  }
+  figcaption code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.5px;
+    background: #F7F3E6;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0F2540;
+  }
+  @media (max-width: 780px) {
+    .ucs-kpis, .ucs-role-grid { grid-template-columns: 1fr; }
+  }
+</style>

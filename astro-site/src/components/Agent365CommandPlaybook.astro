@@ -1,0 +1,273 @@
+---
+const tabs = [
+  {
+    id: 'p1',
+    label: '1. Observability & Inventory',
+    ucs: 'UC-01 · UC-06 · UC-11 · UC-13 · UC-18',
+    roles: 'AgentIdentity.ReadWrite.All, AgentIdentityBlueprint.ReadWrite.All, AuditLog.Read.All, Agent365.Observability.OtelWrite',
+    commands: `# UC-01: Inventory every Entra Agent Identity & Blueprint
+GET https://graph.microsoft.com/beta/servicePrincipals/microsoft.graph.agentIdentity?$select=id,displayName,accountEnabled,createdDateTime
+GET https://graph.microsoft.com/beta/applications/microsoft.graph.agentIdentityBlueprint?$select=id,displayName,appId
+
+# UC-06: Pull directory audit trail for agent lifecycle actions
+GET https://graph.microsoft.com/v1.0/auditLogs/directoryAudits?$top=25&$select=activityDateTime,activityDisplayName,result,targetResources
+
+# UC-11: Verify live OTel fan-out (local collector + Agent 365 S2S sinks)
+curl -s http://127.0.0.1:4319/stats | jq '{spans_sent, spans_rejected, fail_open_drops, sinks, by_agent}'
+
+# UC-13 / UC-18: Portal-only today
+# M365 Admin Center -> Agents -> Agent Map (UC-13) & Connected Platforms (UC-18)`,
+  },
+  {
+    id: 'p2',
+    label: '2. Ownership & Lifecycle',
+    ucs: 'UC-02 · UC-07 · UC-09 · UC-10 · UC-14',
+    roles: 'AgentIdentity.ReadWrite.All, EntitlementManagement.Read.All',
+    commands: `# UC-09: Audit owner & sponsor attribution on every agent identity
+GET https://graph.microsoft.com/beta/servicePrincipals/{agentId}/owners?$select=id,displayName,userPrincipalName
+GET https://graph.microsoft.com/beta/servicePrincipals/{agentId}/sponsors?$select=id,displayName,userPrincipalName
+
+# UC-02 / UC-09: Transfer sponsor & assign owner programmatically
+POST   https://graph.microsoft.com/beta/servicePrincipals/{agentId}/microsoft.graph.agentIdentity/sponsors/$ref
+       Body: {"@odata.id": "https://graph.microsoft.com/v1.0/users/{newSponsorId}"}
+DELETE https://graph.microsoft.com/beta/servicePrincipals/{agentId}/microsoft.graph.agentIdentity/sponsors/{oldSponsorId}/$ref
+
+# UC-06: Disable and retire a stale or compromised agent identity
+PATCH  https://graph.microsoft.com/beta/servicePrincipals/{agentId}   Body: {"accountEnabled": false}
+DELETE https://graph.microsoft.com/beta/servicePrincipals/{agentId}
+
+# UC-14: Verify JIT & time-bound Entra ID Governance Access Packages
+GET https://graph.microsoft.com/v1.0/identityGovernance/entitlementManagement/accessPackages?$select=id,displayName,description`,
+  },
+  {
+    id: 'p3',
+    label: '3. Access, Tools & Network',
+    ucs: 'UC-03 · UC-12 · UC-17',
+    roles: 'Policy.ReadWrite.ConditionalAccess, DeviceManagementManagedDevices.Read.All, NetworkAccess.ReadWrite.All',
+    commands: `# UC-03: Verify enforced & report-only Conditional Access policies for agents
+GET https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies?$select=id,displayName,state
+
+# UC-12: Verify MCP tool scoping (allowed workflow tool vs cross-realm deny)
+POST https://<mcp-gateway>/mcp   Header: x-litellm-api-key: <agent-scoped-key>
+     Body: {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"<out-of-scope-tool>","arguments":{}}}
+     # Expected: HTTP 403 Forbidden
+
+# UC-17: Verify Intune device compliance & Entra Global Secure Access profiles
+GET https://graph.microsoft.com/v1.0/deviceManagement/managedDevices?$select=deviceName,operatingSystem,complianceState
+GET https://graph.microsoft.com/beta/networkAccess/forwardingProfiles?$select=name,state,trafficForwardingType`,
+  },
+  {
+    id: 'p4',
+    label: '4. Data Protection & SOC',
+    ucs: 'UC-04 · UC-05 · UC-08 · UC-15 · UC-16',
+    roles: 'ThreatHunting.Read.All (+ SecurityAlert.Read.All, InformationProtectionPolicy.Read.All for full REST parity)',
+    commands: `# UC-04: Run Microsoft Defender XDR Advanced Hunting KQL via Graph
+POST https://graph.microsoft.com/v1.0/security/runHuntingQuery
+     Body: {"Query": "AlertInfo | where Timestamp > ago(30d) | summarize AlertCount=count() by ServiceSource, Severity"}
+
+# UC-05 / UC-15 / UC-16: Verify Defender pre_mcp_call & pre-export PII redaction
+# 1. Benign call -> Defender guardrail_mode=pre_mcp_call, verdict=Allow, defender_status=Evaluated
+# 2. Synthetic SSN/email+phone -> HTTP 403 Blocked, gen_ai.tool.call.arguments={"redacted":true}
+
+# UC-08: Endpoint shadow AI discovery (Frontier preview)
+# Microsoft Defender portal + Intune endpoint policy targeting pilot Windows group`,
+  },
+  {
+    id: 'p5',
+    label: '5. Audit, Spend & Future',
+    ucs: 'UC-19 · UC-20',
+    roles: 'AuditLogsQuery.Read.All, eDiscovery.Read.All (required to automate Purview queries)',
+    commands: `# UC-20: Programmatic Purview Audit & eDiscovery (requires extra read roles)
+POST https://graph.microsoft.com/beta/security/auditLog/queries
+GET  https://graph.microsoft.com/v1.0/security/cases/ediscoveryCases?$select=id,displayName,status
+
+# UC-19: Programmatic per-Agent ID usage rollup (until tenant meets Copilot seat minimum)
+curl -s http://127.0.0.1:4319/stats | jq '.by_agent'
+# Business Analytics & Cost Management UI: M365 Admin Center -> Agents -> Analytics`,
+  },
+] as const;
+---
+
+<figure class="cmd-playbook" data-cmd-playbook aria-labelledby="cmd-playbook-heading">
+  <header class="cp-header">
+    <span class="cp-kicker">Runnable Verification Playbook / Commands &amp; Permissions</span>
+    <h3 id="cmd-playbook-heading">Skip the 20-row spreadsheet: run these exact checks by pillar</h3>
+    <p class="cp-takeaway">
+      Every command below maps directly to one of the five governance pillars so engineers can collect binary evidence in minutes instead of screenshotting portals by hand.
+    </p>
+  </header>
+
+  <div class="cp-tabs" role="tablist" aria-label="Choose governance pillar commands">
+    {tabs.map((t, i) => (
+      <button
+        type="button"
+        class={`cp-tab ${i === 0 ? 'is-active' : ''}`}
+        role="tab"
+        aria-selected={i === 0 ? 'true' : 'false'}
+        aria-controls={`cp-panel-${t.id}`}
+        id={`cp-tab-${t.id}`}
+        data-cp-tab={t.id}
+      >
+        {t.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="cp-panels">
+    {tabs.map((t, i) => (
+      <div
+        class={`cp-panel ${i === 0 ? 'is-active' : ''}`}
+        role="tabpanel"
+        id={`cp-panel-${t.id}`}
+        aria-labelledby={`cp-tab-${t.id}`}
+        data-cp-panel={t.id}
+        hidden={i !== 0}
+      >
+        <div class="cp-meta-bar">
+          <span class="cp-ucs">{t.ucs}</span>
+          <span class="cp-roles"><strong>Required roles:</strong> <code>{t.roles}</code></span>
+        </div>
+        <pre class="cp-pre"><code>{t.commands}</code></pre>
+      </div>
+    ))}
+  </div>
+
+  <figcaption>
+    <p>
+      Use certificate-backed app-only auth or managed identity with least-privilege read roles for continuous auditing; reserve write roles (<code>AgentIdentity.ReadWrite.All</code>) for automated lifecycle remediation jobs.
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  (() => {
+    document.querySelectorAll('[data-cmd-playbook]').forEach((root) => {
+      const tabs = Array.from(root.querySelectorAll('[data-cp-tab]'));
+      const panels = Array.from(root.querySelectorAll('[data-cp-panel]'));
+      const activate = (id) => {
+        tabs.forEach((t) => {
+          const active = t.getAttribute('data-cp-tab') === id;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          const active = p.getAttribute('data-cp-panel') === id;
+          p.classList.toggle('is-active', active);
+          p.hidden = !active;
+        });
+      };
+      tabs.forEach((t) => t.addEventListener('click', () => activate(t.getAttribute('data-cp-tab'))));
+    });
+  })();
+</script>
+
+<style>
+  .cmd-playbook {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: #0F2540;
+    background: #FFFDF4;
+    border: 1px solid #EAE3D2;
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .cmd-playbook * { box-sizing: border-box; }
+  .cmd-playbook :is(p, h3) { margin: 0; color: inherit; }
+  .cp-header {
+    padding: clamp(20px, 2.8vw, 32px);
+    background: #0F2540;
+    color: #FFFDF4;
+    display: grid;
+    gap: 8px;
+  }
+  .cp-kicker {
+    color: #A5DEE4;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .cp-header h3 { font-size: clamp(22px, 2.5vw, 29px); line-height: 1.2; }
+  .cp-takeaway { font-size: 16px; line-height: 1.5; max-width: 74ch; color: #EEF6F7; }
+  .cp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px clamp(16px, 2.4vw, 28px);
+    background: #FAF7EE;
+    border-bottom: 1px solid #EAE3D2;
+  }
+  .cp-tab {
+    appearance: none;
+    border: 1px solid #EAE3D2;
+    background: #ffffff;
+    color: #173554;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .cp-tab:hover { border-color: #006284; color: #0F2540; }
+  .cp-tab.is-active { background: #0F2540; border-color: #0F2540; color: #FFFDF4; }
+  .cp-panels { padding: clamp(18px, 2.5vw, 28px); }
+  .cp-panel { display: grid; gap: 12px; }
+  .cp-panel[hidden] { display: none; }
+  .cp-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+    background: #FAF7EE;
+    border: 1px solid #EAE3D2;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #173554;
+  }
+  .cp-ucs {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-weight: 800;
+    color: #006284;
+  }
+  .cp-roles code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11.8px;
+    background: #F7F3E6;
+    color: #0F2540;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .cp-pre {
+    margin: 0;
+    padding: 15px 17px;
+    overflow-x: auto;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.2px;
+    line-height: 1.55;
+    color: #EEF6F7;
+    background: #0B1B30;
+    border-radius: 10px;
+    border: 1px solid #173554;
+  }
+  .cp-pre code { font-family: inherit; color: inherit; background: transparent; padding: 0; }
+  figcaption {
+    padding: 13px clamp(18px, 2.5vw, 28px);
+    border-top: 1px solid #EAE3D2;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1D4557;
+  }
+  figcaption code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.5px;
+    background: #F7F3E6;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0F2540;
+  }
+</style>

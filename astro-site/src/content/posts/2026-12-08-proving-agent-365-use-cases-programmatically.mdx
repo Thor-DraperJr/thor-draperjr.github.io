@@ -1,0 +1,73 @@
+---
+title: "Proving Microsoft Agent 365 in a Live Tenant: Programmatic Evidence Across 20 Governance Use Cases"
+date: 2026-12-08
+categories: [tech]
+tags: [technical, ai, security, governance, agent-365, entra, defender, purview, opentelemetry]
+draft: false
+excerpt: "How to evaluate Microsoft Agent 365 with real API receipts instead of slideware: 15 programmatically proven use cases, live before-and-after Graph/MCP/guardrail proof, exact role requirements, and honest gaps."
+---
+
+import Figure from '../../components/Figure.astro';
+import Agent365UseCaseScorecard from '../../components/Agent365UseCaseScorecard.astro';
+import Agent365BeforeAfterProof from '../../components/Agent365BeforeAfterProof.astro';
+import Agent365CommandPlaybook from '../../components/Agent365CommandPlaybook.astro';
+
+Most Microsoft Agent 365 evaluations stall in slideware because teams treat governance as a portal checklist instead of an API-verifiable system. When you test all 20 common enterprise governance use cases programmatically in a live Microsoft 365 E7 and Agent 365 tenant, you get an immediate, honest split: **15 use cases produce binary proof today** through Microsoft Graph, Defender Advanced Hunting KQL, Intune, Entra Global Secure Access (GSA), and OpenTelemetry (OTel); **3 remain portal-first or Frontier previews**; and **2 depend on external cloud connectors or minimum seat thresholds**.
+
+Microsoft Agent 365 is not an agent builder. It is the enterprise control plane that extends Microsoft Entra, Microsoft Purview, Microsoft Defender, and Microsoft Intune across first-party, third-party, containerized, and shadow AI agents. The goal of an evaluation is simple: establish complete observability first, enforce identity and runtime guardrails second, and walk out with repeatable, code-backed governance proof.
+
+<Figure size="wide"><Agent365UseCaseScorecard /></Figure>
+
+## Before-and-after proof beats portal screenshots
+
+A static screenshot proves a toggle existed on one afternoon. A before-and-after API receipt proves the control actually changes system behavior and can be re-verified automatically in CI or a scheduled compliance job.
+
+The interactive proof explorer below captures four live before-and-after runs executed against our `thornet.onmicrosoft.com` tenant and AI control plane: remediating an ownerless agent identity and retiring it via Microsoft Graph, denying a cross-realm Model Context Protocol (MCP) tool call, blocking synthetic Personally Identifiable Information (PII) before external connector dispatch with pre-export redaction, and reading back Conditional Access, Just-in-Time (JIT) access packages, Intune device compliance, Entra GSA profiles, and Defender KQL in one pass.
+
+<Figure size="wide"><Agent365BeforeAfterProof /></Figure>
+
+## Five governance pillars and what live execution actually revealed
+
+### 1. Unified observability and inventory (UC-01, UC-06, UC-11, UC-13, UC-18)
+
+Querying `/beta/servicePrincipals/microsoft.graph.agentIdentity` and `/beta/applications/microsoft.graph.agentIdentityBlueprint` immediately surfaced **16 agent identities and 10 blueprints** across first-party and custom workloads. That single query exposed a real operational blind spot before any policy was even written: **9 of the 16 identities had split accountability** (5 had an Entra owner with 0 human sponsors, and 4 had a sponsor with 0 owners).
+
+On the runtime telemetry side, our OpenTelemetry S2S forwarder confirmed **`108,177` spans delivered to Microsoft Agent 365 with `0` rejections (`HTTP 200`)** across all three downstream Microsoft sinks (`flashpoint` for Defender, `sentinel` for Microsoft Sentinel, and `esp` for Purview), alongside `79,197` spans across `14,022` traces stored permanently in local Arize Phoenix and `21` logged `fail_open_drops` proving cloud pauses never interrupt agent execution. One hard prerequisite catches almost every pilot: at least one user in the tenant must hold an M365 E7 or Agent 365 license, or Agent 365 OTLP telemetry is silently dropped.
+
+### 2. Intake, ownership, and lifecycle standards (UC-02, UC-07, UC-09, UC-10, UC-14)
+
+Testing agent creation programmatically surfaced a useful Entra guardrail immediately: attempting `POST /beta/servicePrincipals/microsoft.graph.agentIdentity` without `sponsors@odata.bind` fails with **`HTTP 400: "No sponsor specified. Please provide at least one sponsor."`** Entra blocks brand-new sponsorless identities at creation time, while existing multi-platform sprawl still requires automated owner and sponsor reconciliation.
+
+To prove remediation end to end without touching production agents, we provisioned a scoped test identity, confirmed its initial ownerless state (`owners: []`), transferred its human sponsor via `POST` and `DELETE` on `/microsoft.graph.agentIdentity/sponsors/$ref` (`HTTP 204`), disabled it (`PATCH accountEnabled: false`, `HTTP 204`), and deleted it cleanly (`HTTP 204`). Pair that with Entra ID Governance Access Packages (`IDG-AI-003 | Standard Access | 90 Days` and `IDG-AI-004 | Elevated Access | 24 Hours`) so elevated permissions expire automatically instead of lingering as standing privilege.
+
+For custom and containerized agents (`UC-07`, `UC-10`), our three production ThorNet identities authenticate out-of-band using 2-leg Entra Agent ID Federated Identity Credential (FMI) exchanges with zero static secrets inside agent containers (the exact architecture detailed in [Governing Code-First AI Agents With Microsoft Agent 365](/tech/governing-code-first-agents-agent-365/)).
+
+### 3. Identity, access, and tool guardrails (UC-03, UC-12, UC-17)
+
+Identity without tool and network boundaries still leaves wide blast radius. In our live tenant readback:
+
+1. **Conditional Access (`UC-03`)**: `ThorNet - CA-MCP-04: Require MFA for AI MCP Gateway` is live and `enabled`, paired with report-only policies (`CA-Agent-01`, `CA-Agent-02` for compliant devices, and `ThorNet - CA-Agent-03`) so teams validate impact before flipping enforcement.
+2. **Tools Registry and MCP scoping (`UC-12`)**: 7 external MCP servers are registered and scoped per agent identity. When a Real Estate Operations agent calls its own pipeline tool, the gateway returns `HTTP 200`; when the same credential invokes an infrastructure MCP tool, the gateway returns `HTTP 403` pre-execution.
+3. **Device and network defense-in-depth (`UC-17`)**: Intune managed device readback confirms `thornet-win11-01` is `compliant`, and Entra Global Secure Access confirms `Internet traffic forwarding profile` is `enabled`.
+
+### 4. Data protection and SOC operating model (UC-04, UC-05, UC-08, UC-15, UC-16)
+
+Security operations teams need both reactive hunting and synchronous pre-execution blocking:
+
+1. **Programmatic Defender hunting (`UC-04`)**: `POST /v1.0/security/runHuntingQuery` with `ThreatHunting.Read.All` executes Advanced Hunting KQL directly from automation (our live 30-day `AlertInfo` check returned `22` Medium Sentinel alerts).
+2. **Inline Defender and PII blocking (`UC-05`, `UC-15`, `UC-16`)**: Benign external listing drafts pass inline Microsoft Defender evaluation (`guardrail_mode: "pre_mcp_call"`, `verdict: "Allow"`, `defender_status: "Evaluated"`, `402.5 ms`). Synthetic SSN and email-plus-phone payloads hit a deterministic `HTTP 403` block before external dispatch and emit a pre-redacted span (`gen_ai.tool.call.arguments: {"redacted": true}`) so sensitive strings never leak into Phoenix, Sentinel, or Purview.
+
+## Exact commands and least-privilege permissions
+
+Instead of maintaining a sprawling 20-row spreadsheet, keep one compact command playbook tied to least-privilege Microsoft Graph application permissions. Click any pillar below for the exact endpoints, KQL queries, and required roles.
+
+<Figure size="wide"><Agent365CommandPlaybook /></Figure>
+
+## What we could not automate yet (and how we plan to add it)
+
+Honest evaluations separate what works over API today from what still requires the portal, extra permissions, or external tenants:
+
+1. **Portal-first and Frontier preview surfaces (`UC-08`, `UC-13`)**: **Agent Map** (`UC-13`) renders live relationship graphs in the Microsoft 365 admin center with no public Graph rendering API yet, and **Shadow AI Intune blocking** (`UC-08`) remains a Frontier preview configured through Defender and Intune endpoint policies.
+2. **Multi-cloud Connected Platforms (`UC-18`)**: Syncing AWS Bedrock, Vertex AI, Databricks Genie, or Salesforce Agentforce into the Agent Registry requires an active external platform org. The cleanest zero-cost lab path is **Salesforce Agentforce Developer Edition** (`developer.salesforce.com/signup`), which is free with no expiration as long as you log in regularly and includes Agentforce, Data Cloud, and hosted MCP servers. We plan to connect a free Agentforce Developer Edition org next to capture live multi-cloud sync and Defender posture receipts.
+3. **AI Spend and Business Analytics (`UC-19`)**: Microsoft's Business Analytics dashboard requires a minimum number of deployed Microsoft 365 Copilot seats before usage and ROI panels populate, which small lab tenants do not meet. Until a tenant crosses that threshold, per-Agent ID span rollups from the OTLP forwarder (`100,992` Operations, `4,249` Brand Studio, `2,936` Real Estate Ops) give clean programmatic utilization tracking.
+4. **Closing the last Purview and Defender REST endpoints (`UC-04`, `UC-05`, `UC-20`)**: While `runHuntingQuery`, `directoryAudits`, and the Purview `esp` telemetry sink are live today, our automation app returned `403` / `401` on five read-only endpoints. Adding five least-privilege application roles closes those remaining programmatic checks without granting write access: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `InformationProtectionPolicy.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All`.
