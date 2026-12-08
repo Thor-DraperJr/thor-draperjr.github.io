@@ -214,17 +214,28 @@ Total agents: 16 | Missing owner: 0 | Missing sponsor: 0`,
     title: 'Agent observability via OpenTelemetry (OTel) S2S fan-out',
     status: 'live',
     statusLabel: 'VERIFIED LIVE',
-    role: 'Agent365.Observability.OtelWrite (or /.default S2S) + >=1 E7/A365 user license',
-    pass: 'Forwarder reports HTTP 200 upstream, spans_rejected == 0, and non-zero counts across flashpoint, sentinel, and esp.',
-    req: `GET http://127.0.0.1:4319/stats`,
-    resp: `HTTP 200 OK
+    role: 'Agent365.Observability.OtelWrite (9b975845-388f-4429-889e-eab1ef63949c) + >=1 E7/A365 user license + OTel SDK/exporter',
+    pass: 'Eligibility returns enabled=true AND OTLP POST returns HTTP 200 with results[].sinks showing status="sent" for flashpoint, sentinel, and esp (do not trust HTTP 200 alone).',
+    req: `# Step 1: Tenant eligibility check
+GET https://agent365.svc.cloud.microsoft/observabilityService/tenants/{tenantId}/eligibility?api-version=1
+
+# Step 2: Synthetic OTLP/HTTP+JSON span (via python3 otel_probe.py)
+POST https://agent365.svc.cloud.microsoft/observabilityService/tenants/{tenantId}/otlp/agents/{agentId}/traces?api-version=1`,
+    resp: `// Step 1 -> HTTP 200 OK
+{ "enabled": true }
+
+// Step 2 -> HTTP 200 OK (inspect results[].sinks, not just rejectedSpans)
 {
-  "last_upstream_http_status": 200,
-  "spans_sent": 108177,
-  "spans_rejected": 0,
-  "fail_open_drops": 21,
-  "sinks": { "flashpoint": 108177, "sentinel": 108177, "esp": 108177 }
-}`,
+  "partialSuccess": { "rejectedSpans": 0, "errorMessage": "" },
+  "results": [{
+    "sinks": {
+      "flashpoint": { "status": "sent" },
+      "sentinel":   { "status": "sent" },
+      "esp":        { "status": "sent" }
+    }
+  }]
+}
+// Live thornet.onmicrosoft.com forwarder total: 108,177 sent, 0 rejected`,
   },
   {
     id: 'UC-12',

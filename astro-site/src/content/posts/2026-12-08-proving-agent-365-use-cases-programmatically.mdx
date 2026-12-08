@@ -4,7 +4,7 @@ date: 2026-12-08
 categories: [tech]
 tags: [technical, ai, security, governance, agent-365, entra, defender, purview, opentelemetry]
 draft: false
-excerpt: "Run these exact Microsoft Graph, KQL, MCP, and OpenTelemetry checks from any local workstation or CI runner right after lighting up Agent 365 — including forensic origin checks for ownerless agents, live bulk owner/sponsor assignment, and where mandatory sponsor enforcement actually lives."
+excerpt: "Run these exact Microsoft Graph, KQL, MCP, and OpenTelemetry checks from any local workstation or CI runner right after lighting up Agent 365, including one-command Entra app setup, forensic origin checks for ownerless agents, live bulk owner/sponsor assignment, and dedicated UC-11 OpenTelemetry verification."
 ---
 
 import Figure from '../../components/Figure.astro';
@@ -14,20 +14,38 @@ Right after you light up Microsoft Agent 365 in a tenant, you can evaluate most 
 
 ## Where you run this and Day-0 setup
 
-Run every script and `REQ` below from **any local workstation (macOS, Linux, Windows PowerShell/WSL) or CI runner** that has Python 3.10+ and outbound HTTPS access to `login.microsoftonline.com` and `graph.microsoft.com`. You do not need Azure Cloud Shell or an interactive browser session.
+Run every script and `REQ` below from **any local workstation (macOS, Linux, Windows PowerShell/WSL) or CI runner** that has Python 3.10+ and outbound HTTPS access to `login.microsoftonline.com`, `graph.microsoft.com`, and `agent365.svc.cloud.microsoft`. You do not need Azure Cloud Shell or an interactive browser session for the evaluation runs.
 
-Create one certificate-backed app registration in Entra ID with application permissions, grant admin consent, and mint an app-only token against `https://graph.microsoft.com/.default`:
+To remove manual Entra portal setup from your security team, `agent365-eval-kit` ships a **one-command single-tenant bootstrap** (`bootstrap_app.py`). It stays 100% inside your own directory (no third-party multi-tenant app trust), generates a local X.509 keypair with zero client secrets, attaches the exact Microsoft Graph and Agent 365 Observability role GUIDs from `permissions.json`, triggers admin consent, and writes `.env`:
 
-1. **Core active roles (15 live checks)**: `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `AuditLog.Read.All`, `ThreatHunting.Read.All`, `DeviceManagementManagedDevices.Read.All`, `NetworkAccess.ReadWrite.All`, and `EntitlementManagement.Read.All`.
-2. **Five extra read-only roles (`UC-04`, `UC-05`, `UC-20`)**: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `InformationProtectionPolicy.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All`.
-3. **Hard licensing prerequisite (`UC-11`)**: assign at least one Microsoft 365 E7 or Agent 365 user license in the tenant, or Agent 365 silently drops OpenTelemetry spans.
+```bash
+pip install -r requirements.txt
+az login --tenant "<your-tenant-guid>"
+
+# Preview resolved roles without creating Entra objects (optional)
+python3 bootstrap_app.py --full --dry-run
+
+# Create single-tenant cert-backed app, request roles, consent, and write .env
+python3 bootstrap_app.py --full
+
+# Run the read-only evaluation harness (loads .env automatically)
+python3 eval_a365.py --out evidence.json
+```
+
+If PIM or Conditional Access blocks CLI admin consent, pass `--browser-consent` (or open the tenant-scoped admin consent URL printed by `bootstrap_app.py`) so an admin can approve the requested permissions in one click.
+
+Permissions requested by `permissions.json`:
+
+1. **Core active Graph roles (15 live checks)**: `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `AuditLog.Read.All`, `ThreatHunting.Read.All`, `DeviceManagementManagedDevices.Read.All`, `NetworkAccess.ReadWrite.All`, and `EntitlementManagement.Read.All`.
+2. **Five extra read-only Graph roles (`UC-04`, `UC-05`, `UC-20`)**: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `InformationProtectionPolicy.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All` (included with `--full`).
+3. **Agent 365 Observability role (`UC-11`)**: `Agent365.Observability.OtelWrite` on resource `9b975845-388f-4429-889e-eab1ef63949c`, paired with at least one assigned Microsoft 365 E7 or Agent 365 user license in the tenant.
 
 ## First change to run: why agents end up ownerless and how to bulk-fix them
 
-Before touching policies, pull every `microsoft.graph.agentIdentity` in your tenant and inspect both `/owners` (technical administrators) and `/sponsors` (business accountability). In our live tenant (`16` agent identities, `10` blueprints), **9 of 16 identities had split accountability** — and tracing each one back to its `agentIdentityBlueprintId` showed exactly why:
+Before touching policies, pull every `microsoft.graph.agentIdentity` in your tenant and inspect both `/owners` (technical administrators) and `/sponsors` (business accountability). In our live tenant (`16` agent identities, `10` blueprints), **9 of 16 identities had split accountability**, and tracing each one back to its `agentIdentityBlueprintId` showed exactly why:
 
-1. **4 agents had zero `/owners` (`owners=[]`) — created by Microsoft Copilot Studio (`2`) and Security Copilot (`2`)**: Microsoft's first-party SaaS blueprints automatically assign the creator as the `/sponsors` entry, but leave `/owners` completely empty because Entra treats owners as optional at creation time.
-2. **5 agents had zero `/sponsors` (`sponsors=[]`) — created by Azure AI Foundry (`3`) and earlier custom blueprints (`2`)**: Azure AI Foundry projects provision project-level agent identities with the Foundry project's **non-human Managed Identity** as `/owners` and **zero human `/sponsors`**.
+1. **4 agents had zero `/owners` (`owners=[]`), created by Microsoft Copilot Studio (`2`) and Security Copilot (`2`)**: Microsoft's first-party SaaS blueprints automatically assign the creator as the `/sponsors` entry, but leave `/owners` completely empty because Entra treats owners as optional at creation time.
+2. **5 agents had zero `/sponsors` (`sponsors=[]`), created by Azure AI Foundry (`3`) and earlier custom blueprints (`2`)**: Azure AI Foundry projects provision project-level agent identities with the Foundry project's **non-human Managed Identity** as `/owners` and **zero human `/sponsors`**.
 
 Run `bulk_assign_owners.py` from the companion repo first in dry-run mode to classify every agent's origin, then pass `--apply` to backfill missing owners and sponsors in bulk:
 
@@ -60,13 +78,52 @@ Two Graph details matter in production: `/owners/$ref` expects `/v1.0/directoryO
 
 ## Where mandatory human sponsor enforcement actually lives (`UC-02`)
 
-Enforcement splits into **two layers** — one built into the Graph API schema, and one configured as a tenant lifecycle policy:
+Enforcement splits into **two layers**: one built into the Graph API schema, and one configured as a tenant lifecycle policy:
 
 1. **Creation-time enforcement (built-in, no toggle needed)**: Entra ID natively rejects app-only `POST /beta/servicePrincipals/microsoft.graph.agentIdentity` calls that omit `sponsors@odata.bind` with `HTTP 400 Bad Request: No sponsor specified`. Owners remain optional at creation, and if an Agent ID Administrator creates an agent interactively without naming a sponsor, Entra does **not** auto-assign the admin as sponsor.
-2. **Ongoing tenant enforcement (Entra Agent ID Lifecycle Policy — portal-only Preview)**: To automatically disable or delete agents whose sponsor leaves, or Foundry/legacy agents that have `0` sponsors, configure a tenant policy at:
+2. **Ongoing tenant enforcement (Entra Agent ID Lifecycle Policy, portal-only Preview)**: To automatically disable or delete agents whose sponsor leaves, or Foundry/legacy agents that have `0` sponsors, configure a tenant policy at:
    **Microsoft Entra admin center (`entra.microsoft.com`) -> ID Governance -> Lifecycle Workflows -> Lifecycle Policies -> Agent ID (Preview) -> New policy**.
    Enable the **Minimum sponsor requirement** rule (optionally paired with **Periodic reconfirmation** and **Inactivity monitoring**), choose an enforcement action (**Disable**, **Delete**, or **Disable and delete** after a grace period), and add a security/AI governance mailbox under **Fallback recipients**.
-3. **Programmatic status today**: There is no GA Graph write API for Agent ID Lifecycle Policies yet — probing `GET /beta/identityGovernance/lifecyclePolicies` returns `HTTP 400 Resource not found`. Until Microsoft exposes that endpoint, configure the Lifecycle Policy once in Entra, pair it with Lifecycle Workflows mover/leaver sponsor-transfer tasks, and run `bulk_assign_owners.py` on a schedule in CI to catch gaps immediately.
+3. **Programmatic status today**: There is no GA Graph write API for Agent ID Lifecycle Policies yet; probing `GET /beta/identityGovernance/lifecyclePolicies` returns `HTTP 400 Resource not found`. Until Microsoft exposes that endpoint, configure the Lifecycle Policy once in Entra, pair it with Lifecycle Workflows mover/leaver sponsor-transfer tasks, and run `bulk_assign_owners.py` on a schedule in CI to catch gaps immediately.
+
+## OpenTelemetry setup and `UC-11` evaluation
+
+Microsoft Agent 365 does **not** automatically capture traces from custom or code-first agents unless you install and configure OpenTelemetry. Treat OTel setup and `UC-11` as its own evaluation category so your team verifies both instrumentation and downstream routing to Defender, Sentinel, and Purview.
+
+### Step 1: Install OpenTelemetry (choose one instrumentation path)
+
+1. **Path A (Microsoft Agent 365 Observability SDK)**: For agents adopting the Microsoft SDK, install `microsoft-agents-a365-observability-core` (Python) or the matching .NET/Node package so the agent emits `gen_ai.*` spans directly to Agent 365 Observability.
+2. **Path B (Standard OpenTelemetry SDK or Collector, framework-agnostic)**: For LangGraph, CrewAI, Hermes Agent, or custom runtimes, install the standard OTLP/HTTP exporter and point it at the Agent 365 S2S endpoint:
+   - Python: `pip install opentelemetry-sdk opentelemetry-exporter-otlp-proto-http`
+   - Node.js / TypeScript: `npm install @opentelemetry/exporter-trace-otlp-http`
+   - .NET: `dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol`
+   - Exporter URL: `https://agent365.svc.cloud.microsoft/observabilityService/tenants/{tenantId}/otlp/agents/{agentId}/traces?api-version=1`
+   - Auth header: `Authorization: Bearer <token>` minted for scope `9b975845-388f-4429-889e-eab1ef63949c/.default` (standard Entra apps require `Agent365.Observability.OtelWrite`; registered Agent Identities use 2-leg FMI token exchange).
+
+### Step 2: Run the standalone `UC-11` probe
+
+Before instrumenting a full production agent, run `otel_probe.py` from `agent365-eval-kit`. It reuses the same `.env` and X.509 certificate created by `bootstrap_app.py`, checks tenant eligibility, and submits one spec-compliant OTLP/HTTP+JSON `invoke_agent` span:
+
+```bash
+# 1. Check tenant eligibility + send one synthetic invoke_agent OTLP span
+python3 otel_probe.py --out uc11-otel-evidence.json
+
+# 2. Check eligibility only without emitting a span
+python3 otel_probe.py --eligibility-only
+```
+
+### Step 3: How to interpret `UC-11` results
+
+1. **Eligibility `HTTP 200 {"enabled": true}`**: The tenant meets Agent 365 observability licensing prerequisites and is ready to ingest spans.
+2. **Eligibility `HTTP 200 {"enabled": false}`**: Licensing prerequisite is missing. Assign at least one Microsoft 365 E7 or Agent 365 user license in the tenant before expecting spans to land.
+3. **Do not trust `HTTP 200 OK` or `partialSuccess.rejectedSpans: 0` alone**: For whole-request routing decisions, Agent 365 can return `HTTP 200` with `rejectedSpans: 0` even when every sink rejects the span. Always inspect `results[].sinks`:
+   - `flashpoint: "sent"` confirms routing to **Microsoft Defender**.
+   - `sentinel: "sent"` confirms routing to **Microsoft Sentinel**.
+   - `esp: "sent"` confirms routing to **Microsoft Purview / ESP**.
+   - `status: "rejected"` with `reason: "tenant_not_licensed"` means the E7/Agent 365 user license gate blocked ingestion.
+   - `status: "not_routed"` means that sink is not enabled or selected for the span type (check the `reason` field).
+4. **`HTTP 403 Forbidden` (`insufficient_scope`)**: Grant and admin-consent `Agent365.Observability.OtelWrite` on `9b975845-388f-4429-889e-eab1ef63949c` for a standard Entra app, or verify your Agent Identity is registered in Agent 365 and `{agentId}` matches the token `appid`/`azp` claim.
+5. **Confirm portal landing**: After seeing `status: "sent"` across your target sinks, verify the trace appears in Microsoft Defender (`Assets > AI agents`). If you also run a persistent local OTel forwarder, set `A365_OTEL_STATS_URL="http://127.0.0.1:4319/stats"` so `eval_a365.py` includes cumulative forwarder counts.
 
 ## All 20 use cases: exact request and response proof
 
