@@ -14,6 +14,7 @@ import Agent365ControlPlaneFlow from '../../components/Agent365ControlPlaneFlow.
 import Agent365OsBoundaryNote from '../../components/Agent365OsBoundaryNote.astro';
 import Agent365TerminalReplay from '../../components/Agent365TerminalReplay.astro';
 import Agent365TelemetryScorecard from '../../components/Agent365TelemetryScorecard.astro';
+import Agent365TelemetryInspector from '../../components/Agent365TelemetryInspector.astro';
 import Agent365DefenseMatrix from '../../components/Agent365DefenseMatrix.astro';
 
 The practical question about Microsoft Agent 365 is whether it governs only agents built inside Copilot Studio, or whether it can govern code-first agents built with open-source frameworks running in your own containers.
@@ -129,9 +130,13 @@ PII_PATTERNS = [
 ]
 ```
 
-Those controls are backed by live telemetry verified on November 29, 2026 in our reference deployment: `15,813` spans across `827` traces stored permanently in local Arize Phoenix (swappable for Azure Monitor or Datadog in enterprise deployments), and `13,434` spans forwarded with `0` rejections (`HTTP 200`, `status: ok`) across all three Microsoft Agent 365 downstream sinks (`flashpoint` for Defender, `sentinel` for Sentinel, and `esp` for Purview).
+Those controls are backed by continuous production telemetry verified through December 8, 2026 in our reference deployment: `107,411` spans forwarded to Microsoft Agent 365 with `0` rejections (`HTTP 200`, `status: ok`) across all three downstream sinks (`flashpoint` for Defender, `sentinel` for Sentinel, and `esp` for Purview) and three Entra Agent IDs, alongside `79,197` spans across `14,022` traces stored permanently in local Arize Phoenix (swappable for Azure Monitor, Datadog, or Grafana Tempo in enterprise deployments).
 
 <Figure size="wide"><Agent365TelemetryScorecard /></Figure>
+
+Counts alone do not tell a security team whether the collected records are actionable during an incident or audit. The interactive inspector below surfaces four sanitized payloads captured directly from our live control plane: the Agent 365 S2S ingestion receipt, an inline Microsoft Defender `pre_mcp_call` verdict span, a Layer 2 PII block with pre-export redaction, and a full W3C `execute_tool` attribution span.
+
+<Figure size="wide"><Agent365TelemetryInspector /></Figure>
 
 ## Registering, controlling, and monitoring MCP servers and tools
 

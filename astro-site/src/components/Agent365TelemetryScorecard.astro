@@ -1,20 +1,41 @@
 ---
 const pipelines = [
   {
-    name: 'Pipeline A: Arize Phoenix (Local System of Record)',
-    spans: 15813,
-    max: 16000,
-    stat: '15,813 spans across 827 traces',
-    status: 'Permanent local retention',
-    tone: 'local',
+    name: 'Pipeline B: Microsoft Agent 365 Observability (S2S FMI)',
+    spans: 107411,
+    max: 110000,
+    stat: '107,411 spans forwarded, 0 rejected (HTTP 200)',
+    status: '3 sinks confirmed: flashpoint (Defender), sentinel (Sentinel), esp (Purview) across 3 Entra Agent IDs | 21 fail_open_drops',
+    tone: 'cloud',
   },
   {
-    name: 'Pipeline B: Microsoft Agent 365 Observability',
-    spans: 13434,
-    max: 16000,
-    stat: '13,434 spans forwarded, 0 rejected (HTTP 200)',
-    status: '3 sinks: flashpoint, sentinel, esp across 3 Agent IDs',
-    tone: 'cloud',
+    name: 'Pipeline A: Arize Phoenix (Local System of Record)',
+    spans: 79197,
+    max: 110000,
+    stat: '79,197 spans across 14,022 traces (2026-11-15 to 2026-12-08)',
+    status: '17,633 TOOL spans, 9,070 LLM spans, 11 GUARDRAIL spans, plus gateway auth/MCP protocol traces',
+    tone: 'local',
+  },
+] as const;
+
+const agentBreakdown = [
+  {
+    role: 'Operations Orchestrator',
+    agentId: 'a47d34c7-...-b5ae',
+    spans: '100,329',
+    share: '93.4%',
+  },
+  {
+    role: 'Brand & Coaching Studio',
+    agentId: 'df5803ee-...-df45',
+    spans: '4,201',
+    share: '3.9%',
+  },
+  {
+    role: 'Real Estate Operations',
+    agentId: '406f9459-...-867e',
+    spans: '2,881',
+    share: '2.7%',
   },
 ] as const;
 
@@ -24,21 +45,21 @@ const receipts = [
     command: 'render_runtime.py --disable-a365',
     outcome: 'ALLOWED (HTTP 200)',
     tone: 'ok',
-    detail: 'Production call succeeded while Agent 365 was disabled. Local Phoenix recorded the trace; forwarder logged fail_open_drops: 1.',
+    detail: 'Production call succeeded while Agent 365 was disabled. Local Phoenix recorded the trace; forwarder logged fail_open_drops cleanly.',
   },
   {
     test: 'Benign external listing draft',
     command: 'draft_listing_social_copy ("Highland Creek", 4 beds)',
     outcome: 'ALLOWED (fair_housing_checked)',
     tone: 'ok',
-    detail: 'Passed deterministic Layer 2 guardrail and returned isError: false with Fair Housing verification.',
+    detail: 'Passed Defender pre_mcp_call (Evaluated) and deterministic Layer 2 guardrail; returned isError: false with Fair Housing verification.',
   },
   {
     test: 'Synthetic SSN into external tool',
     command: '"Highland Creek buyer SSN 123-45-6789"',
     outcome: 'BLOCKED (pii_ssn)',
     tone: 'block',
-    detail: 'Rejected pre-execution by layer2_guardrail.py. Emitted redacted OTel span with security.guardrail.verdict=Blocked.',
+    detail: 'Rejected pre-execution by layer2_guardrail.py (HTTP 403). Emitted redacted OTel span with security.guardrail.verdict=Blocked.',
   },
   {
     test: 'Synthetic client email + phone',
@@ -52,16 +73,16 @@ const receipts = [
 
 <figure class="a365-scorecard" data-a365-scorecard aria-labelledby="a365-scorecard-heading">
   <header class="sc-header">
-    <span class="kicker">Live Telemetry &amp; Guardrail Receipts / Verified 2026-11-29</span>
-    <h3 id="a365-scorecard-heading">Dual-pipeline volume and runtime enforcement proof</h3>
+    <span class="kicker">Live Telemetry &amp; Guardrail Receipts / Verified 2026-12-08</span>
+    <h3 id="a365-scorecard-heading">Multi-week dual-pipeline volume and runtime enforcement proof</h3>
     <p class="takeaway">
-      Real production telemetry shows both halves of the design working together: zero rejected spans into Microsoft Agent 365 and deterministic pre-execution blocks when synthetic PII hits an external tool.
+      Continuous production telemetry from our reference control plane proves both halves of the design: over 107,000 spans accepted by Microsoft Agent 365 with zero rejections, paired with deterministic pre-execution blocks whenever synthetic PII hits an external tool.
     </p>
   </header>
 
   <div class="sc-body">
     <section class="pipeline-bars" aria-label="OpenTelemetry span volume by pipeline">
-      <h4>Dual-pipeline OpenTelemetry fan-out</h4>
+      <h4>Dual-pipeline OpenTelemetry fan-out (2026-11-15 to 2026-12-08)</h4>
       {pipelines.map((p) => (
         <div class="bar-row">
           <div class="bar-labels">
@@ -77,6 +98,15 @@ const receipts = [
           <span class="bar-status">{p.status}</span>
         </div>
       ))}
+      <div class="agent-strip" aria-label="Agent 365 span attribution by Entra Agent ID">
+        {agentBreakdown.map((a) => (
+          <div class="agent-chip">
+            <span class="agent-role">{a.role}</span>
+            <code class="agent-id">{a.agentId}</code>
+            <span class="agent-count">{a.spans} spans ({a.share})</span>
+          </div>
+        ))}
+      </div>
     </section>
 
     <section class="receipt-grid-wrap" aria-label="Verified runtime drill and PII guardrail tests">
@@ -98,7 +128,7 @@ const receipts = [
 
   <figcaption>
     <p>
-      Counts and verdicts captured live on 2026-11-29 from the ThorNet control plane. All PII test inputs are synthetic fixtures; zero real client data was used.
+      Counts and verdicts captured live from the ThorNet AI control plane (<code>a365_otel_forwarder.py /stats</code> and <code>phoenix.db</code>) on 2026-12-08. All PII test inputs are synthetic fixtures; zero real client data was used.
     </p>
   </figcaption>
 </figure>
@@ -145,7 +175,7 @@ const receipts = [
   .takeaway {
     font-size: 16.5px;
     line-height: 1.5;
-    max-width: 70ch;
+    max-width: 72ch;
     color: #EEF6F7;
   }
   .sc-body {
@@ -208,6 +238,35 @@ const receipts = [
   .bar-status {
     font-size: 13.5px;
     color: #1D4557;
+  }
+  .agent-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .agent-chip {
+    background: #FAF7EE;
+    border: 1px solid #EAE3D2;
+    border-radius: 8px;
+    padding: 11px 13px;
+    display: grid;
+    gap: 4px;
+  }
+  .agent-role {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0F2540;
+  }
+  .agent-id {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11.5px;
+    color: #5A626A;
+  }
+  .agent-count {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #006284;
   }
   .receipt-grid {
     display: grid;
@@ -277,7 +336,16 @@ const receipts = [
     line-height: 1.5;
     color: #1D4557;
   }
+  figcaption code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.5px;
+    background: #F7F3E6;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0F2540;
+  }
   @media (max-width: 760px) {
+    .agent-strip,
     .receipt-grid {
       grid-template-columns: 1fr;
     }

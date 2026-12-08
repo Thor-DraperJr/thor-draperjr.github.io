@@ -1,0 +1,462 @@
+---
+const records = [
+  {
+    id: 's2s-receipt',
+    tab: '1. Agent 365 S2S Receipt',
+    badge: 'HTTP 200 · 0 REJECTED',
+    tone: 'ok',
+    source: 'a365_otel_forwarder.py · /stats + a365_otlp_ingested',
+    summary: 'Proves the 2-leg Entra Agent ID FMI token exchange delivers spans cleanly into all three Microsoft security and compliance sinks with per-agent attribution.',
+    payload: `{
+  "event": "a365_otlp_ingested",
+  "captured_at": "2026-12-08T13:22:06Z",
+  "upstream_http_status": 200,
+  "last_status": "ok",
+  "last_error": null,
+  "batches_forwarded": 22033,
+  "spans_sent": 107411,
+  "spans_rejected": 0,
+  "fail_open_drops": 21,
+  "sinks": {
+    "flashpoint": 107411,
+    "sentinel": 107411,
+    "esp": 107411
+  },
+  "by_agent": {
+    "a47d34c7-830c-4fe7-acbc-1c73c5f3b5ae": 100329,
+    "df5803ee-3179-4fb9-805a-cb3999cfdf45": 4201,
+    "406f9459-be69-412c-a5dc-403a54dd867e": 2881
+  }
+}`,
+    callouts: [
+      {
+        field: 'sinks.{flashpoint, sentinel, esp}',
+        value: 'Per-sink acceptance confirmation across Microsoft Defender (flashpoint), Microsoft Sentinel, and Microsoft Purview (esp) on every batch.',
+      },
+      {
+        field: 'by_agent.<entra-agent-id>',
+        value: 'Every span lands under a distinct #microsoft.graph.agentIdentity principal, never collapsed into one shared service account.',
+      },
+      {
+        field: 'fail_open_drops: 21',
+        value: 'Demonstrates that cloud telemetry pauses are counted explicitly without breaking local tracing or blocking production agent tasks.',
+      },
+    ],
+  },
+  {
+    id: 'defender-verdict',
+    tab: '2. Defender pre_mcp_call',
+    badge: 'VERDICT: ALLOW',
+    tone: 'ok',
+    source: 'phoenix.db · span_kind=GUARDRAIL · 2026-11-29 14:59:38Z',
+    summary: 'Shows the inline Microsoft Defender evaluation recorded before an external MCP tool executes, complete with correlation ID and measured round-trip latency.',
+    payload: `{
+  "name": "guardrail",
+  "openinference.span.kind": "GUARDRAIL",
+  "guardrail_name": "microsoft-agent-365",
+  "guardrail_mode": "pre_mcp_call",
+  "guardrail_status": "success",
+  "guardrail_response": {
+    "verdict": "Allow",
+    "defender_status": "Evaluated",
+    "correlation_id": "5a103ee0-4ef3-423d-a647-12f9cd309de9",
+    "latency_ms": 1181.9
+  }
+}`,
+    callouts: [
+      {
+        field: 'guardrail_mode: "pre_mcp_call"',
+        value: 'Confirms inspection happened synchronously before the gateway dispatched the MCP tool call.',
+      },
+      {
+        field: 'defender_status + correlation_id',
+        value: 'Gives SOC analysts a direct join key between local OpenTelemetry traces and Microsoft Defender XDR incident timelines.',
+      },
+      {
+        field: 'latency_ms: 402.5 - 1181.9',
+        value: 'Captures real inline inspection cost so platform engineers can budget timeouts and SLA headroom accurately.',
+      },
+    ],
+  },
+  {
+    id: 'pii-block',
+    tab: '3. Layer 2 PII Block',
+    badge: 'HTTP 403 · REDACTED',
+    tone: 'block',
+    source: 'phoenix.db · execute_tool [BLOCKED] · 2026-11-29 15:01:22Z',
+    summary: 'Shows a deterministic pre-execution block when synthetic PII targets an external publishing tool, with sensitive arguments stripped before telemetry export.',
+    payload: `{
+  "name": "execute_tool draft_listing_social_copy [BLOCKED]",
+  "status_code": "ERROR",
+  "http.response.status_code": 403,
+  "litellm.user_api_key_alias": "ws01-real-estate-mcp",
+  "microsoft.channel.name": "mcp-gateway-guardrail",
+  "gen_ai.operation.name": "execute_tool",
+  "gen_ai.tool.type": "mcp",
+  "gen_ai.tool.name": "draft_listing_social_copy",
+  "gen_ai.tool.call.arguments": {
+    "redacted": true,
+    "matched_rule": "pii_phone_plus_email"
+  },
+  "security.guardrail.verdict": "Blocked",
+  "security.guardrail.policy": "thornet-layer2:pii_exfiltration_external_connector:pii_phone_plus_email"
+}`,
+    callouts: [
+      {
+        field: 'gen_ai.tool.call.arguments.redacted: true',
+        value: 'Proves the blocked SSN, phone, or email string never leaks into Arize Phoenix, Sentinel, or Purview telemetry logs.',
+      },
+      {
+        field: 'security.guardrail.verdict: "Blocked"',
+        value: 'Structured attribute ready for Sentinel KQL detections, compliance dashboards, and automated alert routing.',
+      },
+      {
+        field: 'http.response.status_code: 403',
+        value: 'External connector never received the request; the gateway stopped the call pre-execution and returned a deterministic policy error.',
+      },
+    ],
+  },
+  {
+    id: 'otlp-tool',
+    tab: '4. OTLP execute_tool Span',
+    badge: 'W3C TRACE + IDENTITY',
+    tone: 'ok',
+    source: 'a365-telemetry-gsa-evidence.json + phoenix.db (live 2026-12-08)',
+    summary: 'Shows the full semantic convention payload linking an agent session, Entra Agent ID, MCP server, business capability, and redacted tool output in one W3C trace.',
+    payload: `{
+  "traceId": "b0d85a719d39734104be46c0219f3df8",
+  "parentSpanId": "8a8508556657b65d",
+  "name": "execute_tool real_estate_ops_mcp-lofty_pipeline_summary",
+  "attributes": {
+    "gen_ai.operation.name": "execute_tool",
+    "gen_ai.agent.id": "406f9459-be69-412c-a5dc-403a54dd867e",
+    "gen_ai.agent.name": "WS01 Real Estate Operations Agent",
+    "gen_ai.tool.type": "mcp",
+    "mcp.server.name": "ext_ThorNetMcpGw",
+    "microsoft.channel.name": "discord-governed-gateway",
+    "microsoft.session.id": "conv-re-mcp-b0d85a719d",
+    "microsoft.business.capability": "Real Estate Operations",
+    "client.address": "gsa-client.thornet.onmicrosoft.com",
+    "server.address": "mcp.thordraperjr.com",
+    "gen_ai.tool.call.result": "{\"active_buyers\": 4, \"pii_redacted\": true}"
+  }
+}`,
+    callouts: [
+      {
+        field: 'traceId + parentSpanId',
+        value: 'Links every downstream MCP tool execution back to its parent invoke_agent turn for full end-to-end forensic replay.',
+      },
+      {
+        field: 'mcp.server.name + server.address',
+        value: 'Identifies exactly which registered MCP server and external host were called, making shadow-MCP detection trivial.',
+      },
+      {
+        field: 'microsoft.business.capability + channel.name',
+        value: 'Gives business and governance owners cost, usage, and risk rollups by workflow capability and chat surface.',
+      },
+    ],
+  },
+] as const;
+---
+
+<figure class="a365-inspector" data-a365-inspector aria-labelledby="a365-inspector-heading">
+  <header class="ins-header">
+    <span class="ins-kicker">Collected Telemetry Inspector / Sanitized Production Logs</span>
+    <h3 id="a365-inspector-heading">What security and compliance teams actually see</h3>
+    <p class="ins-takeaway">
+      Inspect four real, sanitized records collected from our live control plane. Each payload shows the exact identity, guardrail verdict, and redaction metadata delivered to Defender, Sentinel, Purview, and your local trace store.
+    </p>
+  </header>
+
+  <div class="ins-tabs" role="tablist" aria-label="Choose collected telemetry record">
+    {records.map((rec, i) => (
+      <button
+        type="button"
+        class={`ins-tab ${i === 0 ? 'is-active' : ''}`}
+        role="tab"
+        aria-selected={i === 0 ? 'true' : 'false'}
+        aria-controls={`ins-panel-${rec.id}`}
+        id={`ins-tab-${rec.id}`}
+        data-ins-tab={rec.id}
+      >
+        {rec.tab}
+      </button>
+    ))}
+  </div>
+
+  <div class="ins-panels">
+    {records.map((rec, i) => (
+      <div
+        class={`ins-panel ${i === 0 ? 'is-active' : ''}`}
+        role="tabpanel"
+        id={`ins-panel-${rec.id}`}
+        aria-labelledby={`ins-tab-${rec.id}`}
+        data-ins-panel={rec.id}
+        hidden={i !== 0}
+      >
+        <p class="ins-summary">{rec.summary}</p>
+        <div class="ins-grid">
+          <div class="ins-code-card">
+            <div class="ins-code-bar">
+              <span class="ins-source">{rec.source}</span>
+              <span class={`ins-badge ins-badge--${rec.tone}`}>{rec.badge}</span>
+            </div>
+            <pre class="ins-pre"><code>{rec.payload}</code></pre>
+          </div>
+          <aside class="ins-callouts" aria-label="Operational value of collected fields">
+            <h4>What a SOC analyst or auditor gets</h4>
+            {rec.callouts.map((c) => (
+              <div class={`ins-callout ins-callout--${rec.tone}`}>
+                <code>{c.field}</code>
+                <p>{c.value}</p>
+              </div>
+            ))}
+          </aside>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <figcaption>
+    <p>
+      Sanitized records extracted directly from <code>phoenix.db</code>, <code>a365_otel_forwarder.py</code>, and <code>a365-telemetry-gsa-evidence.json</code>. LAN IPs, tokens, and synthetic PII test inputs are scrubbed before export.
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  (() => {
+    const roots = document.querySelectorAll('[data-a365-inspector]');
+    roots.forEach((root) => {
+      const tabs = Array.from(root.querySelectorAll('[data-ins-tab]'));
+      const panels = Array.from(root.querySelectorAll('[data-ins-panel]'));
+      const activate = (id) => {
+        tabs.forEach((t) => {
+          const active = t.getAttribute('data-ins-tab') === id;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          const active = p.getAttribute('data-ins-panel') === id;
+          p.classList.toggle('is-active', active);
+          p.hidden = !active;
+        });
+      };
+      tabs.forEach((t) => {
+        t.addEventListener('click', () => activate(t.getAttribute('data-ins-tab')));
+      });
+    });
+  })();
+</script>
+
+<style>
+  .a365-inspector {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: #0F2540;
+    background: #FFFDF4;
+    border: 1px solid #EAE3D2;
+    border-radius: 12px;
+    overflow: clip;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+  }
+  .a365-inspector * {
+    box-sizing: border-box;
+  }
+  .a365-inspector :is(p, h3, h4) {
+    margin: 0;
+    color: inherit;
+  }
+  .ins-header {
+    padding: clamp(20px, 2.8vw, 32px);
+    background: #0F2540;
+    color: #FFFDF4;
+  }
+  .ins-kicker {
+    display: block;
+    color: #A5DEE4;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .ins-header h3 {
+    font-size: clamp(22px, 2.5vw, 29px);
+    line-height: 1.2;
+    margin: 0.45rem 0 0.65rem;
+  }
+  .ins-takeaway {
+    font-size: 16px;
+    line-height: 1.5;
+    max-width: 72ch;
+    color: #EEF6F7;
+  }
+  .ins-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px clamp(16px, 2.4vw, 28px);
+    background: #FAF7EE;
+    border-bottom: 1px solid #EAE3D2;
+  }
+  .ins-tab {
+    appearance: none;
+    border: 1px solid #EAE3D2;
+    background: #ffffff;
+    color: #173554;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .ins-tab:hover {
+    border-color: #006284;
+    color: #0F2540;
+  }
+  .ins-tab.is-active {
+    background: #0F2540;
+    border-color: #0F2540;
+    color: #FFFDF4;
+  }
+  .ins-panels {
+    padding: clamp(18px, 2.5vw, 28px);
+  }
+  .ins-panel {
+    display: grid;
+    gap: 16px;
+  }
+  .ins-panel[hidden] {
+    display: none;
+  }
+  .ins-summary {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #173554;
+    max-width: 78ch;
+  }
+  .ins-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .ins-code-card {
+    background: #0B1B30;
+    border: 1px solid #173554;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .ins-code-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 14px;
+    background: #173554;
+    border-bottom: 1px solid #2B5F75;
+  }
+  .ins-source {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11.5px;
+    color: #A5DEE4;
+    font-weight: 600;
+  }
+  .ins-badge {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+  .ins-badge--ok {
+    background: #D9EFF2;
+    color: #0F2540;
+  }
+  .ins-badge--block {
+    background: #CC543A;
+    color: #FFFDF4;
+  }
+  .ins-pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.2px;
+    line-height: 1.55;
+    color: #EEF6F7;
+    background: #0B1B30;
+  }
+  .ins-pre code {
+    font-family: inherit;
+    color: inherit;
+    background: transparent;
+    padding: 0;
+  }
+  .ins-callouts {
+    display: grid;
+    gap: 12px;
+  }
+  .ins-callouts h4 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0F2540;
+  }
+  .ins-callout {
+    background: #ffffff;
+    border: 1px solid #EAE3D2;
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 6px;
+  }
+  .ins-callout--ok {
+    border-left: 4px solid #006284;
+  }
+  .ins-callout--block {
+    border-left: 4px solid #CC543A;
+  }
+  .ins-callout code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12px;
+    font-weight: 700;
+    color: #0F2540;
+    background: #F7F3E6;
+    padding: 3px 6px;
+    border-radius: 4px;
+    width: fit-content;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .ins-callout p {
+    font-size: 13.8px;
+    line-height: 1.45;
+    color: #173554;
+  }
+  figcaption {
+    padding: 14px clamp(18px, 2.5vw, 28px);
+    border-top: 1px solid #EAE3D2;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1D4557;
+  }
+  figcaption code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 12.5px;
+    background: #F7F3E6;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0F2540;
+  }
+  @media (max-width: 860px) {
+    .ins-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
