@@ -4,7 +4,7 @@ date: 2026-12-08
 categories: [tech]
 tags: [technical, ai, security, governance, agent-365, entra, defender, purview, opentelemetry]
 draft: false
-excerpt: "Right after lighting up Microsoft Agent 365, run these exact Graph, KQL, MCP, and OpenTelemetry checks across all 20 governance use cases, including counting ownerless agents, bulk-assigning owners and sponsors, and verifying every REQ and RESP."
+excerpt: "Run these exact Microsoft Graph, KQL, MCP, and OpenTelemetry checks from any local workstation or CI runner right after lighting up Agent 365 — including forensic origin checks for ownerless agents, live bulk owner/sponsor assignment, and where mandatory sponsor enforcement actually lives."
 ---
 
 import Figure from '../../components/Figure.astro';
@@ -12,74 +12,65 @@ import Agent365UseCaseEvaluator from '../../components/Agent365UseCaseEvaluator.
 
 Right after you light up Microsoft Agent 365 in a tenant, you can evaluate most of it directly through Microsoft Graph, Defender Advanced Hunting, and OpenTelemetry without clicking through five admin portals. I ran all 20 common governance use cases against a live Microsoft 365 E7 and Agent 365 tenant (`thornet.onmicrosoft.com`) to capture the exact request (`REQ`) and response (`RESP`) that prove each control works. Fifteen use cases return binary API or telemetry proof today, three remain portal-first or require extra read-only Graph roles, and two wait on an external platform connector or minimum Copilot seat count.
 
-## Day-0 setup: one least-privilege Graph app
+## Where you run this and Day-0 setup
+
+Run every script and `REQ` below from **any local workstation (macOS, Linux, Windows PowerShell/WSL) or CI runner** that has Python 3.10+ and outbound HTTPS access to `login.microsoftonline.com` and `graph.microsoft.com`. You do not need Azure Cloud Shell or an interactive browser session.
 
 Create one certificate-backed app registration in Entra ID with application permissions, grant admin consent, and mint an app-only token against `https://graph.microsoft.com/.default`:
 
-1. **Active roles used for the 15 live checks**: `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `AuditLog.Read.All`, `ThreatHunting.Read.All`, `DeviceManagementManagedDevices.Read.All`, `NetworkAccess.ReadWrite.All`, and `EntitlementManagement.Read.All`.
-2. **Five read-only roles to close the remaining REST endpoints (`UC-04`, `UC-05`, `UC-20`)**: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `InformationProtectionPolicy.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All`.
+1. **Core active roles (15 live checks)**: `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `AuditLog.Read.All`, `ThreatHunting.Read.All`, `DeviceManagementManagedDevices.Read.All`, `NetworkAccess.ReadWrite.All`, and `EntitlementManagement.Read.All`.
+2. **Five extra read-only roles (`UC-04`, `UC-05`, `UC-20`)**: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `InformationProtectionPolicy.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All`.
 3. **Hard licensing prerequisite (`UC-11`)**: assign at least one Microsoft 365 E7 or Agent 365 user license in the tenant, or Agent 365 silently drops OpenTelemetry spans.
 
-## First change to run: count ownerless agents and bulk-assign a user
+## First change to run: why agents end up ownerless and how to bulk-fix them
 
-Before touching policies, pull every `microsoft.graph.agentIdentity` in the tenant and inspect both `/owners` and `/sponsors`. In our live tenant (`16` agent identities, `10` blueprints), **9 of 16 identities had split accountability**: `5` had an owner with `0` sponsors, and `4` had a sponsor with `0` owners.
+Before touching policies, pull every `microsoft.graph.agentIdentity` in your tenant and inspect both `/owners` (technical administrators) and `/sponsors` (business accountability). In our live tenant (`16` agent identities, `10` blueprints), **9 of 16 identities had split accountability** — and tracing each one back to its `agentIdentityBlueprintId` showed exactly why:
 
-Run this script in dry-run mode (`APPLY = False`) to list every gap, then flip `APPLY = True` to bulk-assign a fallback Entra user to every missing owner and sponsor:
+1. **4 agents had zero `/owners` (`owners=[]`) — created by Microsoft Copilot Studio (`2`) and Security Copilot (`2`)**: Microsoft's first-party SaaS blueprints automatically assign the creator as the `/sponsors` entry, but leave `/owners` completely empty because Entra treats owners as optional at creation time.
+2. **5 agents had zero `/sponsors` (`sponsors=[]`) — created by Azure AI Foundry (`3`) and earlier custom blueprints (`2`)**: Azure AI Foundry projects provision project-level agent identities with the Foundry project's **non-human Managed Identity** as `/owners` and **zero human `/sponsors`**.
 
-```python
-import time, requests
+Run `bulk_assign_owners.py` from the companion repo first in dry-run mode to classify every agent's origin, then pass `--apply` to backfill missing owners and sponsors in bulk:
 
-APPLY = False  # Review dry-run output first, then set True
-TARGET_USER_ID = "<entra-user-object-id>"
-HEADERS = {"Authorization": f"Bearer {GRAPH_TOKEN}", "Content-Type": "application/json"}
-BASE = "https://graph.microsoft.com/beta"
+```bash
+# 1. Dry-run audit (classifies Copilot Studio, Security Copilot, Azure AI Foundry, or Custom Blueprint)
+python3 bulk_assign_owners.py --target-user-id "<entra-user-object-id>"
 
-agents = requests.get(
-    f"{BASE}/servicePrincipals/microsoft.graph.agentIdentity?$select=id,displayName,accountEnabled",
-    headers=HEADERS,
-).json().get("value", [])
+# 2. Apply bulk assignment (writes /owners/$ref and /sponsors/$ref, waits 10s for Entra replication)
+python3 bulk_assign_owners.py --target-user-id "<entra-user-object-id>" --apply
 
-missing_owner, missing_sponsor = [], []
-for a in agents:
-    aid = a["id"]
-    owners = requests.get(f"{BASE}/servicePrincipals/{aid}/owners?$select=id", headers=HEADERS).json().get("value", [])
-    sponsors = requests.get(f"{BASE}/servicePrincipals/{aid}/sponsors?$select=id", headers=HEADERS).json().get("value", [])
-    if not owners:
-        missing_owner.append(a)
-    if not sponsors:
-        missing_sponsor.append(a)
-
-print(f"Total: {len(agents)} | Missing owner: {len(missing_owner)} | Missing sponsor: {len(missing_sponsor)}")
-
-for a in missing_owner:
-    print(f"[OWNER]   {a['displayName']} ({a['id']}) -> {TARGET_USER_ID}")
-    if APPLY:
-        r = requests.post(
-            f"{BASE}/servicePrincipals/{a['id']}/owners/$ref",
-            headers=HEADERS,
-            json={"@odata.id": f"https://graph.microsoft.com/v1.0/directoryObjects/{TARGET_USER_ID}"},
-        )
-        assert r.status_code == 204, r.text
-
-for a in missing_sponsor:
-    print(f"[SPONSOR] {a['displayName']} ({a['id']}) -> {TARGET_USER_ID}")
-    if APPLY:
-        r = requests.post(
-            f"{BASE}/servicePrincipals/{a['id']}/microsoft.graph.agentIdentity/sponsors/$ref",
-            headers=HEADERS,
-            json={"@odata.id": f"https://graph.microsoft.com/v1.0/users/{TARGET_USER_ID}"},
-        )
-        assert r.status_code == 204, r.text
-
-if APPLY:
-    time.sleep(3)  # Entra directory replication settles in 1-3s before readback
+# 3. Verify readback
+python3 bulk_assign_owners.py --target-user-id "<entra-user-object-id>"
 ```
 
-Two live Graph details matter when running this in production: `/owners/$ref` expects `/directoryObjects/{id}` while `/microsoft.graph.agentIdentity/sponsors/$ref` takes `/users/{id}`, and Entra directory object writes take `1` to `3` seconds to replicate before readback reflects the new owner.
+Live before-and-after verification on `thornet.onmicrosoft.com`:
+
+```text
+# Before (dry-run):
+Total agents: 16 | Missing owner: 4 | Missing sponsor: 5
+[MISSING OWNER]   Account Data Lookup Agent (Microsoft Copilot Studio) | origin=Microsoft Copilot Studio
+[MISSING OWNER]   Conditional Access Optimization Agent (Security Copilot) | origin=Microsoft Security Copilot
+[MISSING SPONSOR] wcsfoundry392206-weekly-security-agent-AgentIdentity | origin=Azure AI Foundry project
+...
+
+# After (--apply -> 9x HTTP 204 No Content -> 10s Entra eventual-consistency wait -> readback):
+Total agents: 16 | Missing owner: 0 | Missing sponsor: 0
+```
+
+Two Graph details matter in production: `/owners/$ref` expects `/v1.0/directoryObjects/{userId}` while `/microsoft.graph.agentIdentity/sponsors/$ref` expects `/v1.0/users/{userId}`, and bulk directory writes need `5` to `10` seconds to replicate across Entra before readback shows `0` remaining gaps (at `3` seconds, `3` of `9` writes were still replicating).
+
+## Where mandatory human sponsor enforcement actually lives (`UC-02`)
+
+Enforcement splits into **two layers** — one built into the Graph API schema, and one configured as a tenant lifecycle policy:
+
+1. **Creation-time enforcement (built-in, no toggle needed)**: Entra ID natively rejects app-only `POST /beta/servicePrincipals/microsoft.graph.agentIdentity` calls that omit `sponsors@odata.bind` with `HTTP 400 Bad Request: No sponsor specified`. Owners remain optional at creation, and if an Agent ID Administrator creates an agent interactively without naming a sponsor, Entra does **not** auto-assign the admin as sponsor.
+2. **Ongoing tenant enforcement (Entra Agent ID Lifecycle Policy — portal-only Preview)**: To automatically disable or delete agents whose sponsor leaves, or Foundry/legacy agents that have `0` sponsors, configure a tenant policy at:
+   **Microsoft Entra admin center (`entra.microsoft.com`) -> ID Governance -> Lifecycle Workflows -> Lifecycle Policies -> Agent ID (Preview) -> New policy**.
+   Enable the **Minimum sponsor requirement** rule (optionally paired with **Periodic reconfirmation** and **Inactivity monitoring**), choose an enforcement action (**Disable**, **Delete**, or **Disable and delete** after a grace period), and add a security/AI governance mailbox under **Fallback recipients**.
+3. **Programmatic status today**: There is no GA Graph write API for Agent ID Lifecycle Policies yet — probing `GET /beta/identityGovernance/lifecyclePolicies` returns `HTTP 400 Resource not found`. Until Microsoft exposes that endpoint, configure the Lifecycle Policy once in Entra, pair it with Lifecycle Workflows mover/leaver sponsor-transfer tasks, and run `bulk_assign_owners.py` on a schedule in CI to catch gaps immediately.
 
 ## All 20 use cases: exact request and response proof
 
-Walk through `UC-01` to `UC-20` below. Every card shows the exact request, the live response proving the control passed (or the exact portal/role prerequisite for the five gaps), and the Graph role required.
+Walk through `UC-01` to `UC-20` below. Every card includes a **Copy** button on `REQUEST (REQ)`, the live `RESPONSE (RESP)` from `thornet.onmicrosoft.com`, the pass criterion, and the exact Graph role required.
 
 <Figure size="wide"><Agent365UseCaseEvaluator /></Figure>
 

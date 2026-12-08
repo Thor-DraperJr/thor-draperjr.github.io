@@ -31,7 +31,7 @@ GET https://graph.microsoft.com/beta/applications/microsoft.graph.agentIdentityB
     status: 'live',
     statusLabel: 'VERIFIED LIVE',
     role: 'AgentIdentity.ReadWrite.All',
-    pass: 'Creating an agent without a sponsor fails HTTP 400; creating with a sponsor succeeds HTTP 201.',
+    pass: 'Creation-time enforcement is native (HTTP 400 without sponsor); ongoing enforcement lives in Entra -> ID Governance -> Lifecycle Policies -> Agent ID (Minimum sponsor requirement).',
     req: `POST https://graph.microsoft.com/beta/servicePrincipals/microsoft.graph.agentIdentity
 OData-Version: 4.0
 {
@@ -181,14 +181,10 @@ GET    -> HTTP 200 OK (directoryAudits stream reachable)
 
 POST https://graph.microsoft.com/beta/servicePrincipals/{agentId}/microsoft.graph.agentIdentity/sponsors/$ref
      { "@odata.id": "https://graph.microsoft.com/v1.0/users/{userId}" }`,
-    resp: `POST /owners/$ref   -> HTTP 204 No Content
-POST /sponsors/$ref -> HTTP 204 No Content
-
-// Verified readback after 3s Entra replication delay:
-{
-  "owners":   ["inga.ops@thornet.onmicrosoft.com"],
-  "sponsors": ["inga.ops@thornet.onmicrosoft.com"]
-}`,
+    resp: `// Before (16 agents): Missing owner: 4 (Copilot Studio + Security Copilot) | Missing sponsor: 5 (AI Foundry + Lab)
+// Bulk apply: 9x HTTP 204 No Content -> wait 10s for Entra replication
+// After readback:
+Total agents: 16 | Missing owner: 0 | Missing sponsor: 0`,
   },
   {
     id: 'UC-10',
@@ -461,7 +457,10 @@ const filters = [
 
         <div class="uce-io">
           <div class="uce-pane uce-pane--req">
-            <div class="uce-pane-bar">REQUEST (REQ)</div>
+            <div class="uce-pane-bar">
+              <span>REQUEST (REQ)</span>
+              <button type="button" class="uce-copy" data-uce-copy>Copy</button>
+            </div>
             <pre><code>{uc.req}</code></pre>
           </div>
           <div class="uce-pane uce-pane--resp">
@@ -502,6 +501,19 @@ const filters = [
         });
       };
       buttons.forEach((b) => b.addEventListener('click', () => applyFilter(b.getAttribute('data-uce-filter'))));
+      root.querySelectorAll('[data-uce-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.closest('.uce-pane')?.querySelector('pre code')?.textContent || '';
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+          } catch {
+            btn.textContent = 'Copy failed';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+          }
+        });
+      });
     });
   })();
 </script>
@@ -670,14 +682,32 @@ const filters = [
   .uce-pane--req { border-top: 3px solid #2B5F75; }
   .uce-pane--resp { border-top: 3px solid #A5DEE4; }
   .uce-pane-bar {
-    padding: 7px 12px;
+    padding: 6px 12px;
     background: #173554;
     color: #A5DEE4;
     font-family: var(--font-mono, 'JetBrains Mono', monospace);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
+  .uce-copy {
+    appearance: none;
+    border: 1px solid #2B5F75;
+    background: #0F2540;
+    color: #FFFDF4;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+  }
+  .uce-copy:hover { border-color: #A5DEE4; color: #A5DEE4; }
   .uce-pane pre {
     margin: 0;
     padding: 11px 13px;
