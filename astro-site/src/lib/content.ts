@@ -43,6 +43,7 @@ export interface Post {
   /** True when a wide or full-bleed figure needs the side column. */
   hasWideFigures: boolean;
   date: Date;
+  updated?: Date;
   permalink: string;
   presentation?: PresentationId;
   presentHref?: string;
@@ -241,6 +242,11 @@ export function getPosts(): Post[] {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dateValue) {
         throw new Error(`${source} must declare a date or use a YYYY-MM-DD-prefixed filename`);
       }
+      const updatedValue = entry.data.updated?.toISOString().slice(0, 10);
+      const updated = updatedValue ? new Date(`${updatedValue}T12:00:00Z`) : undefined;
+      if (updatedValue && (!updated || Number.isNaN(updated.getTime()) || updated.toISOString().slice(0, 10) !== updatedValue)) {
+        throw new Error(`${source} has an invalid updated date`);
+      }
       const excerpt = deriveExcerpt(content, entry.data.excerpt);
       const draft = entry.data.draft;
       const presentation = entry.data.presentation as PresentationId | undefined;
@@ -259,6 +265,7 @@ export function getPosts(): Post[] {
         featured: entry.data.featured ?? false,
         hasWideFigures: /<Figure size="(wide|full)"/.test(content),
         date,
+        updated,
         permalink,
         presentation,
         presentHref: presentation ? `${permalink}present/` : undefined,

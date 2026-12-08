@@ -30,6 +30,7 @@ const { Content } = await render(post.entry);
   pageType="article"
   socialImage={`/social/${post.category}/${post.slug}.png`}
   publishedTime={post.date.toISOString()}
+  modifiedTime={(post.updated ?? post.date).toISOString()}
 >
   <article class="article-grid prose">
     <PostHeader post={post} showPresentAction={Boolean(post.presentHref)} />

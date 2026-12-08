@@ -15,6 +15,7 @@ const posts = defineCollection({
     layout: z.literal('post').optional(),
     title: z.string().trim().min(1),
     date: z.coerce.date().optional(),
+    updated: z.coerce.date().optional(),
     draft: z.boolean(),
     categories: z.array(z.enum(['business', 'career', 'life', 'tech'])).min(1),
     tags: z.array(z.string().trim().min(1)).min(1),
