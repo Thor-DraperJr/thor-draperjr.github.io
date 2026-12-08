@@ -16,9 +16,11 @@ Right after you light up Microsoft Agent 365 in a tenant, you can evaluate most 
 
 Run every script and `REQ` below from **any local workstation (macOS, Linux, Windows PowerShell/WSL) or CI runner** that has Python 3.10+ and outbound HTTPS access to `login.microsoftonline.com`, `graph.microsoft.com`, and `agent365.svc.cloud.microsoft`. You do not need Azure Cloud Shell or an interactive browser session for the evaluation runs.
 
-To remove manual Entra portal setup from your security team, `agent365-eval-kit` ships a **one-command single-tenant bootstrap** (`bootstrap_app.py`). It stays 100% inside your own directory (no third-party multi-tenant app trust), generates a local X.509 keypair with zero client secrets, attaches the exact Microsoft Graph and Agent 365 Observability role GUIDs from `permissions.json`, triggers admin consent, and writes `.env`:
+To remove manual Entra portal setup from your security team, [Thor-DraperJr/agent365-eval-kit](https://github.com/Thor-DraperJr/agent365-eval-kit) ships a **one-command single-tenant bootstrap** (`bootstrap_app.py`). It stays 100% inside your own directory (no third-party multi-tenant app trust), generates a local X.509 keypair with zero client secrets, attaches the exact Microsoft Graph and Agent 365 Observability role GUIDs from `permissions.json`, triggers admin consent, and writes `.env`:
 
 ```bash
+git clone https://github.com/Thor-DraperJr/agent365-eval-kit.git
+cd agent365-eval-kit
 pip install -r requirements.txt
 az login --tenant "<your-tenant-guid>"
 
@@ -117,7 +119,7 @@ If your environment already standardizes on raw OpenTelemetry without the Agent 
 
 ### Step 2: Run the standalone `UC-11` probe
 
-Before instrumenting a full production agent, run `otel_probe.py` from `agent365-eval-kit`. It reuses the same `.env` and X.509 certificate created by `bootstrap_app.py`, checks tenant eligibility, and submits one spec-compliant OTLP/HTTP+JSON `invoke_agent` span:
+Before instrumenting a full production agent, run `otel_probe.py` from [Thor-DraperJr/agent365-eval-kit](https://github.com/Thor-DraperJr/agent365-eval-kit). It reuses the same `.env` and X.509 certificate created by `bootstrap_app.py`, checks tenant eligibility, and submits one spec-compliant OTLP/HTTP+JSON `invoke_agent` span:
 
 ```bash
 # 1. Check tenant eligibility + send one synthetic invoke_agent OTLP span
@@ -148,6 +150,6 @@ Walk through `UC-01` to `UC-20` below. Every card includes a **Copy** button on 
 
 ## Companion repository and reference architecture
 
-1. **Standalone evaluation kit (`agent365-eval-kit`)**: Includes `bootstrap_app.py` (one-command single-tenant Entra setup), `eval_a365.py` (all live Graph, Defender, Intune, GSA, Sensitivity Labels, Audit Log Queries, and eDiscovery checks), `otel_probe.py` (`UC-11` eligibility and sink routing probe), and `bulk_assign_owners.py` (ownerless/sponsorless forensics and bulk backfill).
+1. **Standalone evaluation kit ([Thor-DraperJr/agent365-eval-kit](https://github.com/Thor-DraperJr/agent365-eval-kit))**: Includes `bootstrap_app.py` (one-command single-tenant Entra setup), `eval_a365.py` (all live Graph, Defender, Intune, GSA, Sensitivity Labels, Audit Log Queries, and eDiscovery checks), `otel_probe.py` (`UC-11` eligibility and sink routing probe), and `bulk_assign_owners.py` (ownerless/sponsorless forensics and bulk backfill).
 2. **Spend and Business Analytics (`UC-19`)**: Microsoft's Business Analytics UI requires a minimum number of deployed Microsoft 365 Copilot seats. Small labs can track per-agent volume programmatically through the OTLP forwarder's `by_agent` counter (`100,992` Operations, `4,249` Brand Studio, `2,936` Real Estate Ops).
 3. **Code-first container pattern (`UC-07`, `UC-10`)**: For the full 2-leg Entra Agent ID Federated Identity Credential (FMI) architecture and dual-export OTel forwarder, see [Governing Code-First AI Agents With Microsoft Agent 365](/tech/governing-code-first-agents-agent-365/).
