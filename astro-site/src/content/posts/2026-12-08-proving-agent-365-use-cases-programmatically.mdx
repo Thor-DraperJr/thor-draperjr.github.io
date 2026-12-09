@@ -17,18 +17,24 @@ Right after you enable Microsoft Agent 365 in a tenant, you can evaluate most of
 1. **Azure Cloud Shell (fastest, zero local setup)**: Open `https://shell.azure.com` (Bash). `az`, `python3`, and `git` are pre-installed and pre-authenticated to your tenant.
 2. **Local workstation or CI runner**: macOS, Linux, or Windows PowerShell/WSL with Python 3.10+, Azure CLI (`az`), and outbound HTTPS access to `login.microsoftonline.com`, `graph.microsoft.com`, and `agent365.svc.cloud.microsoft`.
 
-### Tenant and role prerequisites
+### Tenant prerequisites
 
 1. **Microsoft Agent 365 enabled** in your Microsoft Entra and Microsoft 365 tenant.
 2. **One-time admin consent**: A Global Administrator or Privileged Role Administrator grants consent once to the single-tenant evaluation app created inside your own directory (no third-party multi-tenant app trust). If the person running the kit is not a Global Administrator, run `bootstrap_app.py --browser-consent` to generate a consent link a Global Administrator can approve in 15 seconds.
-3. **Purview eDiscovery access (`UC-20` only)**: Microsoft Graph's `/v1.0/security/cases/ediscoveryCases` endpoint requires the evaluation app's service principal to hold either the **Compliance Administrator** Entra directory role or Purview `eDiscoveryManager` membership via `Connect-IPPSSession`. Without that role, `UC-20` returns `HTTP 401` while every other check completes normally.
 
 ### Permissions
 
 Authentication uses a locally generated RS256 X.509 certificate (`client_assertion`) with **zero static client secrets**.
 
-- **Read-only (default)**: Grants `16` Microsoft Graph `*.Read.All` application roles (`AgentIdentity.Read.All`, `AgentIdentityBlueprint.Read.All`, `AgentInstance.Read.All`, `Policy.Read.All`, `AuditLog.Read.All`, `ThreatHunting.Read.All`, `DeviceManagementManagedDevices.Read.All`, `NetworkAccess.Read.All`, `EntitlementManagement.Read.All`, `LifecycleWorkflows.Read.All`, `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `SensitivityLabels.Read.All`, `AuditLogsQuery.Read.All`, `eDiscovery.Read.All`, `User.Read.All`) plus `Agent365.Observability.OtelWrite` on resource `9b975845-388f-4429-889e-eab1ef63949c`.
-- **Write (optional, `--with-write`)**: Adds `7` write roles (`AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `NetworkAccess.ReadWrite.All`, `LifecycleWorkflows.ReadWrite.All`, `EntitlementManagement.ReadWrite.All`) only when you choose to deploy starter policies or backfill missing owners and sponsors.
+| Mode | Scope | Permissions granted |
+|---|---|---|
+| **Read-only (default)** | Identity & Registry | `AgentIdentity.Read.All`, `AgentIdentityBlueprint.Read.All`, `AgentInstance.Read.All`, `User.Read.All` |
+| **Read-only (default)** | Governance & Access | `Policy.Read.All`, `EntitlementManagement.Read.All`, `LifecycleWorkflows.Read.All`, `AuditLog.Read.All` |
+| **Read-only (default)** | Defender & Purview | `ThreatHunting.Read.All`, `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `SensitivityLabels.Read.All`, `AuditLogsQuery.Read.All`, `eDiscovery.Read.All` |
+| **Read-only (default)** | Network & Endpoints | `NetworkAccess.Read.All`, `DeviceManagementManagedDevices.Read.All` |
+| **Read-only (default)** | Observability (`UC-11`) | `Agent365.Observability.OtelWrite` (app `9b975845-388f-4429-889e-eab1ef63949c`) |
+| **Optional (`UC-20`)** | Entra Directory Role | **Compliance Administrator** on the evaluation app service principal (required by Microsoft Graph for eDiscovery case reads) |
+| **Write (`--with-write`)** | Starter Policy Deployment | `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `NetworkAccess.ReadWrite.All`, `LifecycleWorkflows.ReadWrite.All`, `EntitlementManagement.ReadWrite.All` |
 
 ## 2. Install and run the evaluation kit
 
