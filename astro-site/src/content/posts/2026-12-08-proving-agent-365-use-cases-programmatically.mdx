@@ -161,7 +161,16 @@ In most environments, agents are already running before an evaluation begins. Wh
 
 ### Recommended tenant policies
 
-Activating Agent 365 does not automatically reject agents created without an Owner or lock down who can register new blueprints. In Entra Agent ID, `/owners` is optional at creation time (there is no native tenant toggle that blocks empty owners), and ongoing sponsor or inactivity enforcement requires enabling explicit portal controls. Before moving these policies from audit/report-only to enforced, review how each one affects teams across the tenant:
+Activating Agent 365 does not automatically reject agents created without an Owner or lock down who can register new blueprints. In Entra Agent ID, `/owners` is optional at creation time (there is no native tenant toggle that blocks empty owners). Conditional Access (`AI-CA01-HighRisk`, `AI-CA02-MedHighRisk`), Lifecycle Workflows, and the GSA MCP Firewall run safely in **Report-Only or Draft mode** first, while blueprint restrictions and Agent ID Lifecycle Policies are **binary on/off toggles**. On its very first run, `eval_a365.py` pulls live `/beta/auditLogs/signIns` report-only evaluations, Defender `AgentsInfo` dormant counts, and owner/sponsor gaps into a **Pre-Enforcement Readiness** table inside `a365-eval-report.html` so you can verify blast radius before switching any control to enforced:
+
+| Tenant policy | Mode | Day-1 readiness | Live pre-audit evidence pulled into `a365-eval-report.html` |
+|---|---|---|---|
+| **Agent Conditional Access (`AI-CA01` / `AI-CA02`)** | Report-Only | `0 would-block` | Sampled last `50` service-principal sign-ins via `/beta/auditLogs/signIns`; `AI-CA01-HighRisk` and `AI-CA02-MedHighRisk` logged `0` `reportOnlyFailure` (`6` total `reportOnlyFailure` across other custom agent CA policies to review before enforcing). |
+| **Default Inactivity Policy (`60d` / `90d` / `455d`)** | Binary Toggle | `Review dormant` | `2` dormant agents detected in Defender `AgentsInfo`; `0` ownerless agents; `16/16` covered by M365 group cosponsor. |
+| **Minimum Sponsor Requirement** | Binary Toggle | `Safe to enable` | `0` sponsorless agents of `16` audited (if `> 0`, run `bulk_assign_owners.py` first). |
+| **Restrict Blueprint Creation (`Users = No`)** | Binary Toggle | `Assign PIM role` | `10` agent blueprints registered; assign **Agent ID Developer** via PIM to Foundry/code-first devs before turning off self-service. |
+
+Before switching each policy on, review how it affects teams across the tenant:
 
 1. **Restrict blueprint creation (`Users can create agent blueprints = No`)**: Limits custom blueprint creation to **Agent ID Developer** and **Agent ID Administrator** roles, and ensures fleet blueprint principals cannot mint agent identities until an admin grants `AgentIdentity.CreateAsManager` ([Create an agent identity blueprint](https://learn.microsoft.com/en-us/entra/agent-id/create-blueprint)).
    - **Code-First & Foundry Developers**: Developers building custom blueprints (including Azure AI Foundry and custom container platforms via Entra, Graph, CLI, or IaC) lose ad-hoc blueprint self-service and must request **Agent ID Developer** (ideally via PIM) or use an approved intake flow. Existing blueprint owners can still create child agent identities under already-approved blueprints.
