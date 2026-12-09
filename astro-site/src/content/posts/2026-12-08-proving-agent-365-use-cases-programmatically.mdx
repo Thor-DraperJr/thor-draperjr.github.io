@@ -95,10 +95,10 @@ Each use case below lists its live verification status, why it matters, required
 
 ---
 
-### UC-01: Inventory every agent identity, blueprint, and privilege blast radius
+### UC-01: Inventory every agent identity, blueprint, and direct Graph privilege
 
 - **Status**: `Verified Live`
-- **Why it matters**: Gives security teams a single Entra Agent ID Registry inventory of every agent identity, blueprint, and assigned Microsoft Graph write privilege (`Mail.Send`, `Sites.FullControl`, `RoleManagement.ReadWrite`) so shadow agents cannot accumulate unseen blast radius. `eval_a365.py` flags any agent holding high-risk write roles as a `GAP` rather than passing passively on `HTTP 200`.
+- **Why it matters**: Gives security teams a single Entra Agent ID Registry inventory of every agent identity, blueprint, and assigned Microsoft Graph write privilege (`Mail.Send`, `Sites.FullControl`, `RoleManagement.ReadWrite`) so shadow agents cannot accumulate silent high-privilege permissions (full lateral attack-path blast radius is mapped in `UC-13`). `eval_a365.py` flags any agent holding high-risk write roles as a `GAP` rather than passing passively on `HTTP 200`.
 - **Required role**: `AgentIdentity.Read.All`, `AgentIdentityBlueprint.Read.All`
 - **Pass check**: `HTTP 200` on blueprints and agent identities, with zero unreviewed high-risk Graph write role assignments on `/appRoleAssignments`.
 - **Microsoft Learn**: [Agent Registry overview](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-registry-overview)
@@ -413,10 +413,10 @@ GET https://graph.microsoft.com/beta/networkAccess/filteringProfiles?$expand=pol
 
 ---
 
-### UC-13: Visualize agent-to-data and agent-to-tool blast radius in Agent Map
+### UC-13: Map lateral connections and attack-path blast radius in Agent Map
 
 - **Status**: `Portal-Only`
-- **Why it matters**: Visualizes indirect agent-to-data, agent-to-tool, and agent-to-agent relationships in Microsoft 365 Admin Center Agent Map to expose lateral movement paths before an incident occurs.
+- **Why it matters**: Performs attack-path blast-radius analysis in Microsoft 365 Admin Center and Defender Agent Map, showing connected data stores, tools, and downstream resources that enable lateral movement if an agent is compromised.
 - **Required role**: Security Reader / AI Administrator (no public Microsoft Graph API yet)
 - **Pass check**: Open `M365 Admin Center > Agents > Agent Map` and verify pilot agents render connected data stores and tools.
 - **Microsoft Learn**: [Agent Map in M365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-map)
