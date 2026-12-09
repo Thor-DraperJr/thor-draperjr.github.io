@@ -122,7 +122,7 @@ OData-Version: 4.0
   },
   {
     id: 'UC-06',
-    why: 'Automates sponsor offboarding and role-change handoffs (AI-LW01-SponsorLeaver, AI-LW02-SponsorMover) and audit trails so departing employees never leave orphaned agents behind.',
+    why: 'Automates sponsor offboarding/mover handoffs (AI-LW01-SponsorLeaver, AI-LW02-SponsorMover) and stale-agent cleanup via Entra Agent ID Lifecycle Policies (60d notify, 90d disable, 455d auto-delete, customizable with 30d Owner/Admin soft-delete recovery) so idle or orphaned agents do not linger.',
     pillar: 'p1',
     title: 'Agent lifecycle transitions (disable, retire) & audit trail',
     status: 'live',
