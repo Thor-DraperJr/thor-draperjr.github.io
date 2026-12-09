@@ -54,10 +54,16 @@ az login --tenant "<your-tenant-guid>" --allow-no-subscriptions
 python3 bootstrap_app.py
 ```
 
-**Step 4. Run the evaluation and OpenTelemetry sink probe** (writes `a365-eval-report.json` and `a365-eval-report.md`):
+**Step 4. Run the evaluation and OpenTelemetry sink probe** (writes `a365-eval-report.html`, `a365-eval-report.md`, and `a365-eval-report.json`):
 
 ```bash
 python3 eval_a365.py --probe-otel --out a365-eval-report.json
+```
+
+**Download the executive HTML report from Azure Cloud Shell** (opens directly in Edge or Chrome, print-to-PDF ready):
+
+```bash
+download a365-eval-report.html
 ```
 
 **Step 5 (Optional). Deploy starter policies for any detected gaps** (upgrades the existing app in place without rotating its local certificate):
@@ -76,7 +82,69 @@ python3 eval_a365.py --probe-otel --deploy-gaps
 python3 pov_controls.py --sponsor-user-id "<entra-user-object-id>"
 ```
 
-## 3. Starter policies the kit deploys
+## 3. Expected output and proving Before vs. After value
+
+`eval_a365.py` generates a self-contained `a365-eval-report.html` report alongside `a365-eval-report.md` and raw `a365-eval-report.json`. Pass `--compare before.json` on a follow-up run after deploying starter policies to automatically render a **Before vs. After Posture Delta** table at the top of the HTML report.
+
+### Example live output from a governed Microsoft 365 E7 + Agent 365 tenant
+
+```text
+Summary: 12 PASS | 3 READY | 1 GAP | 4 PORTAL/GATEWAY | 0 FAIL (20/20 covered)
+
+UC-01  Discover agent sprawl & risk     PASS       16 agents, 10 blueprints; 0 hold high-risk Graph write roles
+UC-02  Mandatory human sponsor          PASS       16/16 agents have sponsors
+UC-03  Agent Conditional Access         READY      5 agent CA policies (4 report-only, 0 enforced) of 20 total
+UC-04  Defender KQL, alerts & incidents PASS       18 alerts (30d KQL), 5 alerts_v2, 5 incidents
+UC-05  Sensitivity labels & DLP         READY      5/5 Purview labels enabled; validate PII block in gateway
+UC-06  Lifecycle workflows & audits     READY      2 agent/sponsor workflows (leaver+mover, 0 enabled), 10 audits
+UC-07  Custom agent onboarding          PASS       10 custom blueprints (10 total blueprints)
+UC-08  Shadow AI & Intune endpoints     GAP        6 Intune devices (3 compliant, 3 non-compliant)
+UC-09  Ownerless agent audit            PASS       0 ownerless, 0 sponsorless (16 audited, 16/16 with M365 group cosponsor)
+UC-10  Secretless Entra token auth      PASS       RS256 X.509 client_assertion minted (0 client secrets)
+UC-11  OTel eligibility & span routing  PASS       Eligible; flashpoint=sent, sentinel=sent, esp=sent
+UC-12  Govern tools & MCP servers       PASS       3 GSA MCP policies, 3 TLS policies (2 linked & enabled)
+UC-14  JIT Entra Access Packages        PASS       5 agent access packages (6 total)
+UC-16  Prompt DLP & Purview ESP sink    PASS       Purview ESP sink live (esp=sent)
+UC-17  Network (GSA) & device posture   PASS       2/4 GSA profiles enabled; 3/6 compliant devices
+UC-20  Purview Audit & eDiscovery       PASS       0 eDiscovery cases
+```
+
+### How to read the verdict tiers
+
+1. **`PASS`**: The control is reachable and actively configured in the tenant (for example, zero ownerless agents, 100% M365 group cosponsor coverage, or live `flashpoint`/`sentinel`/`esp` OTel delivery).
+2. **`READY`**: The starter governance artifact is deployed safely in report-only or draft mode (`AI-CA01-HighRisk`, `AI-LW01-SponsorLeaver`, disabled `AI-GSA01-MCP`) and is ready for pilot validation before enforcement.
+3. **`GAP`**: An active risk or missing control that needs action (for example, `UC-08` flagging `3 of 6` non-compliant Intune devices, ownerless/sponsorless agents, or an agent holding high-risk Graph write roles).
+4. **`PORTAL UI` / `GATEWAY`**: Controls verified in the admin portal (`UC-13` Agent Map, `UC-18` Connected Platforms) or inline at the runtime MCP gateway (`UC-15`).
+
+### The executive story: why Agent 365 adds unique value
+
+When presenting the downloaded HTML report to leadership, anchor the Before vs. After delta around four outcomes that standalone point tools do not deliver together:
+
+1. **One registry across four separate builders (`UC-01`, `UC-07`, `UC-09`, `UC-10`)**: Unifies Azure AI Foundry, Copilot Studio, Security Copilot, and custom container agents with distinct Owner, Sponsor, and centralized M365 group cosponsor accountability (`16/16` covered) and zero static client secrets.
+2. **Non-human identity lifecycle (`UC-03`, `UC-06`, `UC-14`)**: Replaces broken human MFA with risk-based Agent Conditional Access, automatic sponsor transfers when humans leave or move, built-in `60d`/`90d`/`455d` inactivity cleanup, and time-bound JIT Access Packages.
+3. **MCP network edge plus prompt-boundary DLP (`UC-05`, `UC-12`, `UC-16`)**: Pairs Global Secure Access MCP Firewall per-tool controls with Purview sensitivity labels and `esp` prompt inspection.
+4. **One OpenTelemetry pipe into three security planes (`UC-04`, `UC-11`, `UC-16`, `UC-20`)**: One `invoke_agent` trace feeds Defender XDR (`flashpoint`), Sentinel (`sentinel`), and Purview (`esp` + eDiscovery) simultaneously.
+
+### Where to visually verify the controls in the portals
+
+1. **Conditional Access (`UC-03`)**: `Entra Admin Center > Protection > Conditional Access > Policies` (filter `AI-`; open **Insights and reporting**).
+2. **Lifecycle & Inactivity (`UC-06`)**: `Entra Admin Center > ID Governance > Lifecycle Workflows > Workflows` and `Lifecycle Policies > Agent ID (Preview)`.
+3. **JIT Access Packages (`UC-14`)**: `Entra Admin Center > ID Governance > Entitlement Management > Catalogs > AI-Agents`.
+4. **GSA MCP Firewall (`UC-12`)**: `Entra Admin Center > Global Secure Access > Secure` (MCP Policies, TLS Inspection, Filtering Profiles).
+5. **Observability & Agent Map (`UC-01`, `UC-04`, `UC-11`, `UC-13`, `UC-16`)**: `M365 Admin Center > Agents > Overview / Agent Map`, `Defender Portal > Hunting > Advanced Hunting` (`AgentsInfo`, `BehaviorInfo`, `CloudAppEvents`), and `Purview > DSPM > AI observability`.
+
+To generate a side-by-side Before vs. After HTML report during an evaluation session:
+
+```bash
+python3 eval_a365.py --probe-otel --out before.json
+```
+
+```bash
+python3 eval_a365.py --probe-otel --deploy-gaps --compare before.json --out after.json
+download after.html
+```
+
+## 4. Starter policies the kit deploys
 
 In most environments, agents are already running before an evaluation begins. When `eval_a365.py` finds missing governance controls, running `python3 eval_a365.py --probe-otel --deploy-gaps` (or `python3 deploy_baseline_policies.py --apply`) creates four starter policy groups in **report-only, draft, or disabled mode** so teams can inspect and test them on pilot agents without altering existing production rules:
 
@@ -99,7 +167,7 @@ Activating Agent 365 does not automatically reject agents created without an Own
 4. **Enforce Conditional Access, GSA MCP Firewall, and Shadow AI blocking**: Review Conditional Access Insights and GSA MCP logs on pilot agents first. Prepare a **SOC Risky Agents triage runbook** (hunt in Defender `AgentsInfo`, `BehaviorInfo`, and `CloudAppEvents`, rotate credentials before re-enabling, or retire), exclude agent identities from broad "All users require MFA" policies, and communicate approved tools before pushing Intune Shadow AI blocks (`UC-08`) to managed Windows devices. Do not globally disable all agent identities tenant-wide: Microsoft warns this breaks first-party Microsoft experiences and pushes builders toward opaque plain service principals ([Manage agent identities](https://learn.microsoft.com/en-us/entra/agent-id/manage-agent-identities-admin)).
 5. **Bind controls into Agent 365 Policy Templates & Modern Purview DSPM**: Map Entra, Purview, Defender, and SharePoint controls into reusable **Agent 365 Policy Templates** so new agents inherit governance at activation ([Policy templates](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/policy-template)). Confirm Purview uses modern **Purview DSPM > AI observability** because classic DSPM does not support Agent 365 ([Purview for Agent 365](https://learn.microsoft.com/en-us/purview/ai-agent-365)).
 
-## 4. Agent 365 evaluation use cases
+## 5. Agent 365 evaluation use cases
 
 `eval_a365.py` runs every Microsoft Graph request below automatically and writes the raw JSON responses to `a365-eval-report.json` alongside a readable summary in `a365-eval-report.md`. To run any single `GET` request interactively yourself, paste the URL into [Microsoft Graph Explorer](https://developer.microsoft.com/graph/graph-explorer) or run `az rest --method get --url "<url>"` in Azure Cloud Shell.
 
@@ -531,7 +599,7 @@ GET https://graph.microsoft.com/v1.0/security/cases/ediscoveryCases?$top=5&$sele
 }
 ```
 
-## 5. Clean teardown and companion repository
+## 6. Clean teardown and companion repository
 
 Every starter artifact created by the kit uses the `AI-*` prefix and removes cleanly without touching existing human policies.
 
