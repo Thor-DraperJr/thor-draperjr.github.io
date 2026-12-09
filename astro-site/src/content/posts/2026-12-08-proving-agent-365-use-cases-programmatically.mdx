@@ -24,23 +24,24 @@ cd agent365-eval-kit
 pip install -r requirements.txt
 az login --tenant "<your-tenant-guid>" --allow-no-subscriptions
 
-# Preview resolved roles without creating Entra objects (optional)
-python3 bootstrap_app.py --full --dry-run
+# 1. Create single-tenant read-only cert-backed app, grant consent, write .env, and verify auth
+python3 bootstrap_app.py
 
-# Create single-tenant cert-backed app, request roles, consent, and write .env
-python3 bootstrap_app.py --full
+# 2. Run all checks + live UC-11 OTel span routing in one command
+#    Prints an executive scorecard and saves both evidence.json and evidence.md
+python3 eval_a365.py --probe-otel --out evidence.json
 
-# Run the read-only evaluation harness (loads .env automatically)
-python3 eval_a365.py --out evidence.json
+# 3. Optional clean teardown after your evaluation
+python3 bootstrap_app.py --delete
 ```
 
-If PIM or Conditional Access blocks CLI admin consent, pass `--browser-consent` (or open the tenant-scoped admin consent URL printed by `bootstrap_app.py`) so an admin can approve the requested permissions in one click.
+On a locked-down corporate laptop, run the same commands inside **Azure Cloud Shell (Bash)** (Python 3 and `az` are preinstalled; skip `az login`). If PIM or Conditional Access blocks CLI admin consent, pass `--browser-consent` (or open the tenant-scoped admin consent URL printed by `bootstrap_app.py`) so a Global Admin can approve the requested permissions in one click.
 
-Permissions requested by `permissions.json`:
+Permissions requested by `permissions.json` (**read-only by default**):
 
-1. **Core active Graph roles (15 live checks)**: `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.Read.All`, `Policy.ReadWrite.ConditionalAccess`, `AuditLog.Read.All`, `ThreatHunting.Read.All`, `DeviceManagementManagedDevices.Read.All`, `NetworkAccess.ReadWrite.All`, and `EntitlementManagement.Read.All`.
-2. **Five extra read-only Graph roles (`UC-04`, `UC-05`, `UC-20`)**: `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `SensitivityLabels.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All` (included with `--full`; note that a dedicated non-admin Service Principal also needs Purview data-plane registration via `Connect-IPPSSession` `New-ServicePrincipal` + `eDiscoveryManager`/`eDiscoveryCaseAdmin` for `UC-20` to return `HTTP 200` instead of `401`).
-3. **Agent 365 Observability role (`UC-11`)**: `Agent365.Observability.OtelWrite` on resource `9b975845-388f-4429-889e-eab1ef63949c`, paired with at least one assigned Microsoft 365 E7 or Agent 365 user license in the tenant.
+1. **Default read-only Graph roles (`14x *.Read.All`, zero write permissions)**: `AgentIdentity.Read.All`, `AgentIdentityBlueprint.Read.All`, `AgentInstance.Read.All`, `Policy.Read.All`, `AuditLog.Read.All`, `ThreatHunting.Read.All`, `DeviceManagementManagedDevices.Read.All`, `NetworkAccess.Read.All`, `EntitlementManagement.Read.All`, `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `SensitivityLabels.Read.All`, `AuditLogsQuery.Read.All`, and `eDiscovery.Read.All` (note that a dedicated non-admin Service Principal also needs Purview data-plane registration via `Connect-IPPSSession` `New-ServicePrincipal` + `eDiscoveryManager`/`eDiscoveryCaseAdmin` for `UC-20` to return `HTTP 200` instead of `401`).
+2. **Agent 365 Observability role (`UC-11`)**: `Agent365.Observability.OtelWrite` on resource `9b975845-388f-4429-889e-eab1ef63949c`, paired with at least one assigned Microsoft 365 E7 or Agent 365 user license in the tenant.
+3. **Optional write roles (`--with-write`)**: Only requested if you opt in to run `bulk_assign_owners.py --apply` or policy mutations (`AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `NetworkAccess.ReadWrite.All`).
 
 ## First change to run: why agents end up ownerless and how to bulk-fix them
 
