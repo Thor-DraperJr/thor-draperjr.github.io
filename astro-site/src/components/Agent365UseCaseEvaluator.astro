@@ -2,6 +2,7 @@
 const useCases = [
   {
     id: 'UC-01',
+    why: 'Gives security teams a single inventory of every agent identity, blueprint, and assigned Graph write privilege so shadow agents cannot accumulate unseen blast radius.',
     pillar: 'p1',
     title: 'Discover agent sprawl (Agent Registry & Blueprints)',
     status: 'live',
@@ -26,6 +27,7 @@ GET https://graph.microsoft.com/beta/applications/microsoft.graph.agentIdentityB
   },
   {
     id: 'UC-02',
+    why: 'Binds every autonomous agent to an accountable human sponsor so no agent runs without a named owner responsible for risk and reviews.',
     pillar: 'p2',
     title: 'Govern agent identity & enforce mandatory human sponsor',
     status: 'live',
@@ -50,6 +52,7 @@ OData-Version: 4.0
   },
   {
     id: 'UC-03',
+    why: 'Applies automated risk-based Conditional Access (AI-CA01-HighRisk, AI-CA02-MedHighRisk) to autonomous agents that cannot complete interactive MFA.',
     pillar: 'p3',
     title: 'Enforce least-privilege access & Conditional Access',
     status: 'live',
@@ -68,6 +71,7 @@ OData-Version: 4.0
   },
   {
     id: 'UC-04',
+    why: 'Surfaces agent-related alerts and incidents in Defender XDR so SOC analysts can hunt and correlate AI threats alongside human and endpoint telemetry.',
     pillar: 'p4',
     title: 'Detect a risky or compromised agent (Defender KQL)',
     status: 'live',
@@ -94,6 +98,7 @@ OData-Version: 4.0
   },
   {
     id: 'UC-05',
+    why: 'Verifies Purview sensitivity labels are active so agents respect enterprise data classification boundaries and do not leak labeled content.',
     pillar: 'p4',
     title: 'Protect sensitive & regulated data (pre-execution PII block)',
     status: 'live',
@@ -117,6 +122,7 @@ OData-Version: 4.0
   },
   {
     id: 'UC-06',
+    why: 'Automates sponsor offboarding and role-change handoffs (AI-LW01-SponsorLeaver, AI-LW02-SponsorMover) and audit trails so departing employees never leave orphaned agents behind.',
     pillar: 'p1',
     title: 'Agent lifecycle transitions (disable, retire) & audit trail',
     status: 'live',
@@ -134,6 +140,7 @@ GET    -> HTTP 200 OK (directoryAudits stream reachable)
   },
   {
     id: 'UC-07',
+    why: 'Separates code-first container blueprints from low-code Studio/Foundry agents so security teams can apply different review gates by origin.',
     pillar: 'p2',
     title: 'Onboard custom/third-party agent via Entra Agent ID & SDK',
     status: 'live',
@@ -154,6 +161,7 @@ GET    -> HTTP 200 OK (directoryAudits stream reachable)
   },
   {
     id: 'UC-08',
+    why: 'Tracks Intune endpoint compliance alongside agent activity so unmanaged or non-compliant devices do not become shadow AI launchpads.',
     pillar: 'p4',
     title: 'Shadow AI discovery & blocking with Microsoft Intune',
     status: 'portal',
@@ -172,6 +180,7 @@ GET    -> HTTP 200 OK (directoryAudits stream reachable)
   },
   {
     id: 'UC-09',
+    why: 'Audits /owners and /sponsors on every agent so legacy or migration-created agents with missing accountability are surfaced and backfilled.',
     pillar: 'p2',
     title: 'Find ownerless agents & bulk-assign owners/sponsors',
     status: 'live',
@@ -190,6 +199,7 @@ Total agents: 16 | Missing owner: 0 | Missing sponsor: 0`,
   },
   {
     id: 'UC-10',
+    why: 'Proves certificate-backed RS256 client_assertion authentication with zero static client secrets that could be leaked in code or CI logs.',
     pillar: 'p2',
     title: 'Containerized agent — secretless Entra Agent ID token exchange',
     status: 'live',
@@ -212,6 +222,7 @@ Total agents: 16 | Missing owner: 0 | Missing sponsor: 0`,
   },
   {
     id: 'UC-11',
+    why: 'Verifies live OpenTelemetry ingestion into Defender (flashpoint), Sentinel (sentinel), and Purview (esp) so agent reasoning and tool calls are observable end to end.',
     pillar: 'p1',
     title: 'Agent observability via OpenTelemetry (OTel) S2S fan-out',
     status: 'live',
@@ -241,6 +252,7 @@ POST https://agent365.svc.cloud.microsoft/observabilityService/tenants/{tenantId
   },
   {
     id: 'UC-12',
+    why: 'Enforces network-layer MCP server and per-tool allow/block controls via Global Secure Access MCP Firewall (AI-MCP01-Policy, AI-TLS01-MCP, AI-GSA01-MCP).',
     pillar: 'p3',
     title: 'Govern tools & MCP servers (allow scoped, deny cross-realm)',
     status: 'live',
@@ -258,6 +270,7 @@ POST https://agent365.svc.cloud.microsoft/observabilityService/tenants/{tenantId
   },
   {
     id: 'UC-13',
+    why: 'Visualizes agent-to-data and agent-to-tool relationships in Defender/Entra Agent Map to expose indirect blast radius before an incident occurs.',
     pillar: 'p1',
     title: 'Visualize agent blast radius & relationships (Agent Map)',
     status: 'portal',
@@ -273,6 +286,7 @@ Select: "ThorNet Operations Orchestrator" -> Single Agent Map`,
   },
   {
     id: 'UC-14',
+    why: 'Replaces standing privileges with time-bound, approval-gated Entra Access Packages (AI-AP01-Std-90d, AI-AP02-JIT-24h) in a dedicated AI-Agents catalog.',
     pillar: 'p2',
     title: 'Time-bound JIT access packages & lifecycle rules',
     status: 'live',
@@ -289,6 +303,7 @@ Select: "ThorNet Operations Orchestrator" -> Single Agent Map`,
   },
   {
     id: 'UC-15',
+    why: 'Inspects tool arguments in real time before MCP execution via Defender Agent Tools Threat Protection to block prompt injection and data exfiltration inline.',
     pillar: 'p4',
     title: 'Real-time Defender pre_mcp_call tool-call evaluation',
     status: 'live',
@@ -315,6 +330,7 @@ Select: "ThorNet Operations Orchestrator" -> Single Agent Map`,
   },
   {
     id: 'UC-16',
+    why: 'Routes prompts and responses into Purview DSPM for AI (esp) so sensitive data policies detect and block PII or secret leakage at the prompt boundary.',
     pillar: 'p4',
     title: 'Prompt input-blocking DLP & Purview telemetry sink',
     status: 'live',
@@ -334,6 +350,7 @@ GET http://127.0.0.1:4319/stats`,
   },
   {
     id: 'UC-17',
+    why: 'Combines Global Secure Access traffic forwarding profiles with Intune device posture to restrict where and how agent traffic traverses the network.',
     pillar: 'p3',
     title: 'Agent network controls (Entra GSA) & Intune compliance',
     status: 'live',
@@ -353,6 +370,7 @@ GET https://graph.microsoft.com/v1.0/deviceManagement/managedDevices
   },
   {
     id: 'UC-18',
+    why: 'Extends inventory and governance beyond Microsoft to external AI clouds (AWS, GCP, third-party SaaS) from one control plane.',
     pillar: 'p1',
     title: 'Connect external AI platforms (AWS, Vertex, Salesforce)',
     status: 'future',
@@ -365,6 +383,7 @@ Open: https://admin.microsoft.com -> Agents -> Connected Platforms`,
   },
   {
     id: 'UC-19',
+    why: 'Tracks per-agent usage and token/request volume so leadership can tie AI spend to business value and spot runaway loops early.',
     pillar: 'p5',
     title: 'AI spend governance & ROI Business Analytics',
     status: 'future',
@@ -385,6 +404,7 @@ GET http://127.0.0.1:4319/stats`,
   },
   {
     id: 'UC-20',
+    why: 'Preserves immutable agent audit records for Purview eDiscovery and legal hold so AI-assisted decisions meet regulatory retention requirements.',
     pillar: 'p5',
     title: 'Compliance evidence, Purview Audit & eDiscovery',
     status: 'live',
@@ -460,6 +480,7 @@ const filters = [
         </div>
 
         <div class="uce-meta">
+          <span><strong>Why it matters:</strong> {uc.why}</span>
           <span><strong>Pass check:</strong> {uc.pass}</span>
           <span><strong>Required role / prereq:</strong> <code>{uc.role}</code></span>
         </div>
