@@ -8,7 +8,7 @@ draft: false
 excerpt: "A linear, end-to-end engineering guide to proving all 20 Microsoft Agent 365 governance use cases via Microsoft Graph, Defender Advanced Hunting, Global Secure Access, and OpenTelemetry, from Day-0 prerequisites and zero-secret installation through UC-01 to UC-20."
 ---
 
-Right after you enable Microsoft Agent 365 in a tenant, you can prove most of its governance posture directly through Microsoft Graph, Microsoft Defender Advanced Hunting, Global Secure Access (GSA), and OpenTelemetry without clicking through five admin portals. Running all 20 standard Agent 365 governance use cases against a live Microsoft 365 E7 and Agent 365 tenant (`thornet.onmicrosoft.com`) shows that **16 use cases return binary API or telemetry proof today**, **2 remain portal-only (`UC-08`, `UC-13`)**, and **2 depend on an external platform connector (`UC-18`) or minimum Copilot seat threshold (`UC-19`)**.
+Right after you enable Microsoft Agent 365 in a tenant, you can prove most of its governance posture directly through Microsoft Graph, Microsoft Defender Advanced Hunting, Global Secure Access (GSA), and OpenTelemetry without clicking through five admin portals. Running all 20 standard Agent 365 governance use cases against a live Microsoft 365 E7 and Agent 365 lab tenant shows that **16 use cases return binary API or telemetry proof today**, **2 remain portal-only (`UC-08`, `UC-13`)**, and **2 depend on an external platform connector (`UC-18`) or minimum Copilot seat threshold (`UC-19`)**.
 
 This guide walks through the evaluation in execution order: prerequisites, zero-secret installation, recommended baseline governance controls and affected-team impacts, and every use case sequentially from `UC-01` through `UC-20` with live requests (`REQ`), verified responses (`RESP`), governing standards, and Microsoft Learn references. Every runnable script lives in [Thor-DraperJr/agent365-eval-kit](https://github.com/Thor-DraperJr/agent365-eval-kit).
 
@@ -316,9 +316,9 @@ python3 bulk_assign_owners.py --target-user-id "<admin-object-id>" --cosponsor-g
 ```
 
 ```text
-# RESP: Live verified output on thornet.onmicrosoft.com
+# RESP: Live verified output
 Total agents: 16 | Missing owner: 0 | Missing sponsor: 0
-Cosponsor group b5342df2-5c14-4799-bbb1-4deb99eac21b: 16/16 assigned (0 missing)
+Cosponsor group <ai-governance-ops-group-id>: 16/16 assigned (0 missing)
 UC-09 PASS | 0 ownerless, 0 sponsorless (16 audited, 16/16 with M365 group cosponsor)
 ```
 
