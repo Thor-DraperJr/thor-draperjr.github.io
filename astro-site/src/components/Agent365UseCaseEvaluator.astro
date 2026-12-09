@@ -180,7 +180,7 @@ GET    -> HTTP 200 OK (directoryAudits stream reachable)
   },
   {
     id: 'UC-09',
-    why: 'Audits /owners and /sponsors on every agent so legacy or migration-created agents with missing accountability are surfaced and backfilled.',
+    why: 'Audits both /owners (technical identity control) and /sponsors (business accountability, leaver transfers, and access requests) so neither role is left empty on existing or migrated agents.',
     pillar: 'p2',
     title: 'Find ownerless agents & bulk-assign owners/sponsors',
     status: 'live',
