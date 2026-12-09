@@ -2,12 +2,14 @@
 const useCases = [
   {
     id: 'UC-01',
+    docLabel: 'Agent Registry overview',
+    docUrl: 'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-registry-overview',
     why: 'Gives security teams a single inventory of every agent identity, blueprint, and assigned Graph write privilege so shadow agents cannot accumulate unseen blast radius.',
     pillar: 'p1',
     title: 'Discover agent sprawl (Agent Registry & Blueprints)',
     status: 'live',
     statusLabel: 'VERIFIED LIVE',
-    role: 'AgentIdentity.ReadWrite.All, AgentIdentityBlueprint.ReadWrite.All',
+    role: 'AgentIdentity.Read.All, AgentIdentityBlueprint.Read.All',
     pass: 'Both endpoints return HTTP 200 with full tenant agent identities and blueprints.',
     req: `GET https://graph.microsoft.com/beta/servicePrincipals/microsoft.graph.agentIdentity
     ?$select=id,displayName,accountEnabled,createdDateTime
@@ -27,6 +29,8 @@ GET https://graph.microsoft.com/beta/applications/microsoft.graph.agentIdentityB
   },
   {
     id: 'UC-02',
+    docLabel: 'Entra Agent ID lifecycle policies',
+    docUrl: 'https://learn.microsoft.com/en-us/entra/id-governance/agent-lifecycle-policies',
     why: 'Binds every autonomous agent to an accountable human sponsor so no agent runs without a named owner responsible for risk and reviews.',
     pillar: 'p2',
     title: 'Govern agent identity & enforce mandatory human sponsor',
@@ -52,12 +56,14 @@ OData-Version: 4.0
   },
   {
     id: 'UC-03',
+    docLabel: 'Target agents in Conditional Access',
+    docUrl: 'https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-target-agent-identities',
     why: 'Applies automated risk-based Conditional Access (AI-CA01-HighRisk, AI-CA02-MedHighRisk) to autonomous agents that cannot complete interactive MFA.',
     pillar: 'p3',
     title: 'Enforce least-privilege access & Conditional Access',
     status: 'live',
     statusLabel: 'VERIFIED LIVE',
-    role: 'Policy.ReadWrite.ConditionalAccess',
+    role: 'Policy.Read.All (Policy.ReadWrite.ConditionalAccess with --with-write)',
     pass: 'CA policies targeting the MCP gateway and agent identities return HTTP 200 with enforced/report-only states.',
     req: `GET https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies
     ?$select=id,displayName,state`,
@@ -71,6 +77,8 @@ OData-Version: 4.0
   },
   {
     id: 'UC-04',
+    docLabel: 'Detect AI agent threats in Defender',
+    docUrl: 'https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-detection-protection',
     why: 'Surfaces agent-related alerts and incidents in Defender XDR so SOC analysts can hunt and correlate AI threats alongside human and endpoint telemetry.',
     pillar: 'p4',
     title: 'Detect a risky or compromised agent (Defender KQL)',
@@ -98,6 +106,8 @@ OData-Version: 4.0
   },
   {
     id: 'UC-05',
+    docLabel: 'Purview data security for Agent 365',
+    docUrl: 'https://learn.microsoft.com/en-us/purview/ai-agent-365',
     why: 'Verifies Purview sensitivity labels are active so agents respect enterprise data classification boundaries and do not leak labeled content.',
     pillar: 'p4',
     title: 'Protect sensitive & regulated data (pre-execution PII block)',
@@ -122,12 +132,14 @@ OData-Version: 4.0
   },
   {
     id: 'UC-06',
+    docLabel: 'Agent sponsor Lifecycle Workflows',
+    docUrl: 'https://learn.microsoft.com/en-us/entra/id-governance/agent-sponsor-tasks',
     why: 'Automates sponsor offboarding/mover handoffs (AI-LW01-SponsorLeaver, AI-LW02-SponsorMover) and stale-agent cleanup via Entra Agent ID Lifecycle Policies (60d notify, 90d disable, 455d auto-delete, customizable with 30d Owner/Admin soft-delete recovery) so idle or orphaned agents do not linger.',
     pillar: 'p1',
     title: 'Agent lifecycle transitions (disable, retire) & audit trail',
     status: 'live',
     statusLabel: 'VERIFIED LIVE',
-    role: 'AgentIdentity.ReadWrite.All, AuditLog.Read.All',
+    role: 'LifecycleWorkflows.Read.All, AuditLog.Read.All (AgentIdentity.ReadWrite.All for kill-switch)',
     pass: 'PATCH accountEnabled=false and DELETE both return HTTP 204; directoryAudits returns HTTP 200.',
     req: `PATCH  https://graph.microsoft.com/beta/servicePrincipals/{agentId}
        { "accountEnabled": false }
@@ -140,6 +152,8 @@ GET    -> HTTP 200 OK (directoryAudits stream reachable)
   },
   {
     id: 'UC-07',
+    docLabel: 'Agent 365 blueprint registration',
+    docUrl: 'https://learn.microsoft.com/en-us/microsoft-agent-365/developer/registration',
     why: 'Separates code-first container blueprints from low-code Studio/Foundry agents so security teams can apply different review gates by origin.',
     pillar: 'p2',
     title: 'Onboard custom/third-party agent via Entra Agent ID & SDK',
@@ -161,6 +175,8 @@ GET    -> HTTP 200 OK (directoryAudits stream reachable)
   },
   {
     id: 'UC-08',
+    docLabel: 'Shadow AI in M365 admin center',
+    docUrl: 'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-shadow-ai',
     why: 'Tracks Intune endpoint compliance alongside agent activity so unmanaged or non-compliant devices do not become shadow AI launchpads.',
     pillar: 'p4',
     title: 'Shadow AI discovery & blocking with Microsoft Intune',
@@ -180,6 +196,8 @@ GET    -> HTTP 200 OK (directoryAudits stream reachable)
   },
   {
     id: 'UC-09',
+    docLabel: 'Manage agent owners and sponsors',
+    docUrl: 'https://learn.microsoft.com/en-us/entra/agent-id/manage-owners-sponsors-agents',
     why: 'Audits both /owners (technical identity control) and /sponsors (business accountability, leaver transfers, and access requests) so neither role is left empty on existing or migrated agents.',
     pillar: 'p2',
     title: 'Find ownerless agents & bulk-assign owners/sponsors',
@@ -199,9 +217,11 @@ Total agents: 16 | Missing owner: 0 | Missing sponsor: 0`,
   },
   {
     id: 'UC-10',
+    docLabel: 'Autonomous agent OAuth flow',
+    docUrl: 'https://learn.microsoft.com/en-us/entra/agent-id/agent-autonomous-app-oauth-flow',
     why: 'Proves certificate-backed RS256 client_assertion authentication with zero static client secrets that could be leaked in code or CI logs.',
     pillar: 'p2',
-    title: 'Containerized agent — secretless Entra Agent ID token exchange',
+    title: 'Containerized agent: secretless Entra Agent ID token exchange',
     status: 'live',
     statusLabel: 'VERIFIED LIVE',
     role: 'AgentIdentityBlueprint.ReadWrite.All + 2-leg FMI FIC',
@@ -222,6 +242,8 @@ Total agents: 16 | Missing owner: 0 | Missing sponsor: 0`,
   },
   {
     id: 'UC-11',
+    docLabel: 'Agent 365 Direct OTel integration',
+    docUrl: 'https://learn.microsoft.com/en-us/microsoft-agent-365/developer/direct-open-telemetry-integration',
     why: 'Verifies live OpenTelemetry ingestion into Defender (flashpoint), Sentinel (sentinel), and Purview (esp) so agent reasoning and tool calls are observable end to end.',
     pillar: 'p1',
     title: 'Agent observability via OpenTelemetry (OTel) S2S fan-out',
@@ -252,6 +274,8 @@ POST https://agent365.svc.cloud.microsoft/observabilityService/tenants/{tenantId
   },
   {
     id: 'UC-12',
+    docLabel: 'Global Secure Access MCP firewall',
+    docUrl: 'https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-configure-mcp-firewall',
     why: 'Enforces network-layer MCP server and per-tool allow/block controls via Global Secure Access MCP Firewall (AI-MCP01-Policy, AI-TLS01-MCP, AI-GSA01-MCP).',
     pillar: 'p3',
     title: 'Govern tools & MCP servers (allow scoped, deny cross-realm)',
@@ -259,17 +283,19 @@ POST https://agent365.svc.cloud.microsoft/observabilityService/tenants/{tenantId
     statusLabel: 'VERIFIED LIVE',
     role: 'Tools Registry registration + per-agent MCP gateway key',
     pass: 'Agent calling its own scoped MCP tool gets HTTP 200; calling an out-of-scope MCP tool gets HTTP 403.',
-    req: `POST https://<ai-gateway>/mcp  (key: ws01-real-estate-ops)
-// Test A (in-scope):     "name": "real_estate_ops_mcp-lofty_pipeline_summary"
-// Test B (cross-realm):  "name": "thornoc_mcp-fleet_site_status"`,
-    resp: `// Test A (in-scope) -> HTTP 200 OK
-{ "active_buyers": 4, "pii_redacted": true, "mcp.server.name": "ext_ThorNetMcpGw" }
-
-// Test B (cross-realm) -> HTTP 403 Forbidden
-{ "error": "tool_not_authorized_for_agent_identity", "decision": "DENY" }`,
+    req: `GET https://graph.microsoft.com/beta/networkAccess/mcpPolicies?$select=id,name,settings
+GET https://graph.microsoft.com/beta/networkAccess/tlsInspectionPolicies?$select=id,name,settings
+GET https://graph.microsoft.com/beta/networkAccess/filteringProfiles?$expand=policies&$select=id,name,state,priority`,
+    resp: `HTTP 200 OK (3 GSA MCP policies, 3 TLS policies, 2 linked & enabled)
+{
+  "baselineTemplates": ["AI-MCP01-Policy", "AI-TLS01-MCP", "AI-GSA01-MCP"],
+  "verdict": "PASS (mcpPolicyLink enabled in filtering profile)"
+}`,
   },
   {
     id: 'UC-13',
+    docLabel: 'Agent Map in M365 admin center',
+    docUrl: 'https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-map',
     why: 'Visualizes agent-to-data and agent-to-tool relationships in Defender/Entra Agent Map to expose indirect blast radius before an incident occurs.',
     pillar: 'p1',
     title: 'Visualize agent blast radius & relationships (Agent Map)',
@@ -286,6 +312,8 @@ Select: "ThorNet Operations Orchestrator" -> Single Agent Map`,
   },
   {
     id: 'UC-14',
+    docLabel: 'Access packages for agent identities',
+    docUrl: 'https://learn.microsoft.com/en-us/entra/agent-id/agent-access-packages',
     why: 'Replaces standing privileges with time-bound, approval-gated Entra Access Packages (AI-AP01-Std-90d, AI-AP02-JIT-24h) in a dedicated AI-Agents catalog.',
     pillar: 'p2',
     title: 'Time-bound JIT access packages & lifecycle rules',
@@ -297,12 +325,14 @@ Select: "ThorNet Operations Orchestrator" -> Single Agent Map`,
     ?$select=id,displayName,description`,
     resp: `HTTP 200 OK
 [
-  { "displayName": "IDG-AI-003 | Standard Access | 90 Days" },
-  { "displayName": "IDG-AI-004 | Elevated Access | 24 Hours" }
+  { "displayName": "AI-AP01-Std-90d (Standard Agent Access, 90d)" },
+  { "displayName": "AI-AP02-JIT-24h (Elevated JIT Agent Access, 24h)" }
 ]`,
   },
   {
     id: 'UC-15',
+    docLabel: 'Defender real-time agent protection',
+    docUrl: 'https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-real-time-protection',
     why: 'Inspects tool arguments in real time before MCP execution via Defender Agent Tools Threat Protection to block prompt injection and data exfiltration inline.',
     pillar: 'p4',
     title: 'Real-time Defender pre_mcp_call tool-call evaluation',
@@ -330,6 +360,8 @@ Select: "ThorNet Operations Orchestrator" -> Single Agent Map`,
   },
   {
     id: 'UC-16',
+    docLabel: 'Purview DSPM for AI',
+    docUrl: 'https://learn.microsoft.com/en-us/purview/dspm-for-ai',
     why: 'Routes prompts and responses into Purview DSPM for AI (esp) so sensitive data policies detect and block PII or secret leakage at the prompt boundary.',
     pillar: 'p4',
     title: 'Prompt input-blocking DLP & Purview telemetry sink',
@@ -350,12 +382,14 @@ GET http://127.0.0.1:4319/stats`,
   },
   {
     id: 'UC-17',
+    docLabel: 'GSA traffic forwarding profiles',
+    docUrl: 'https://learn.microsoft.com/en-us/entra/global-secure-access/concept-traffic-forwarding',
     why: 'Combines Global Secure Access traffic forwarding profiles with Intune device posture to restrict where and how agent traffic traverses the network.',
     pillar: 'p3',
     title: 'Agent network controls (Entra GSA) & Intune compliance',
     status: 'live',
     statusLabel: 'VERIFIED LIVE',
-    role: 'NetworkAccess.ReadWrite.All, DeviceManagementManagedDevices.Read.All',
+    role: 'NetworkAccess.Read.All, DeviceManagementManagedDevices.Read.All',
     pass: 'Entra GSA Internet forwarding profile returns state: enabled and Intune managed devices return compliant.',
     req: `GET https://graph.microsoft.com/beta/networkAccess/forwardingProfiles
     ?$select=name,state,trafficForwardingType
@@ -370,6 +404,8 @@ GET https://graph.microsoft.com/v1.0/deviceManagement/managedDevices
   },
   {
     id: 'UC-18',
+    docLabel: 'Agent 365 Connected Platforms',
+    docUrl: 'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms',
     why: 'Extends inventory and governance beyond Microsoft to external AI clouds (AWS, GCP, third-party SaaS) from one control plane.',
     pillar: 'p1',
     title: 'Connect external AI platforms (AWS, Vertex, Salesforce)',
@@ -383,6 +419,8 @@ Open: https://admin.microsoft.com -> Agents -> Connected Platforms`,
   },
   {
     id: 'UC-19',
+    docLabel: 'Agent 365 Business Analytics',
+    docUrl: 'https://learn.microsoft.com/en-us/a365-business-analytics/introduction',
     why: 'Tracks per-agent usage and token/request volume so leadership can tie AI spend to business value and spot runaway loops early.',
     pillar: 'p5',
     title: 'AI spend governance & ROI Business Analytics',
@@ -404,6 +442,8 @@ GET http://127.0.0.1:4319/stats`,
   },
   {
     id: 'UC-20',
+    docLabel: 'Purview Audit for Copilot & AI',
+    docUrl: 'https://learn.microsoft.com/en-us/purview/audit-copilot',
     why: 'Preserves immutable agent audit records for Purview eDiscovery and legal hold so AI-assisted decisions meet regulatory retention requirements.',
     pillar: 'p5',
     title: 'Compliance evidence, Purview Audit & eDiscovery',
@@ -444,7 +484,7 @@ const filters = [
     </p>
     <div class="uce-kpis">
       <div class="uce-kpi"><strong>16</strong><span>Verified Live (API / OTel)</span></div>
-      <div class="uce-kpi"><strong>2</strong><span>Portal-Only (UC-13, UC-15)</span></div>
+      <div class="uce-kpi"><strong>2</strong><span>Portal-Only (UC-08, UC-13)</span></div>
       <div class="uce-kpi"><strong>2</strong><span>Platform-Gated (UC-18, UC-19)</span></div>
     </div>
   </header>
@@ -483,6 +523,7 @@ const filters = [
           <span><strong>Why it matters:</strong> {uc.why}</span>
           <span><strong>Pass check:</strong> {uc.pass}</span>
           <span><strong>Required role / prereq:</strong> <code>{uc.role}</code></span>
+          <span><strong>Microsoft Learn:</strong> <a href={uc.docUrl} target="_blank" rel="noopener noreferrer">{uc.docLabel}</a></span>
         </div>
 
         <div class="uce-io">
@@ -504,7 +545,7 @@ const filters = [
 
   <figcaption>
     <p>
-      All 15 live receipts were captured directly from <code>thornet.onmicrosoft.com</code> and the ThorNet AI control plane on 2026-12-08. Synthetic PII fixtures were used for guardrail tests, and temporary test agent identities were deleted cleanly after readback.
+      All 16 live receipts were captured directly from <code>thornet.onmicrosoft.com</code> and the ThorNet AI control plane on 2026-12-08. Synthetic PII fixtures were used for guardrail tests, and temporary test agent identities were deleted cleanly after readback.
     </p>
   </figcaption>
 </figure>
