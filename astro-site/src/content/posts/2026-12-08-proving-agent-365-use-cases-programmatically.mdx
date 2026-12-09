@@ -103,14 +103,14 @@ UC-02  Mandatory human sponsor          PASS       16/16 agents have sponsors
 UC-03  Agent Conditional Access         READY      5 agent CA policies (4 report-only, 0 enforced) of 20 total
 UC-04  Defender KQL, alerts & incidents PASS       18 alerts (30d), 5 incidents, 569 AgentsInfo (40 Med/High risk indicators)
 UC-05  Sensitivity labels & DLP         READY      5/5 Purview labels enabled; validate PII block in gateway
-UC-06  Lifecycle workflows & audits     READY      2 agent/sponsor workflows (leaver+mover, 0 enabled), 10 audits
+UC-06  Lifecycle workflows & audits     READY      2 workflows (leaver+mover, 0 enabled); agents: 16 provisioned, 0 disabled, 9 deprovisioned
 UC-07  Custom agent onboarding          PASS       10 custom blueprints (10 total blueprints)
 UC-08  Shadow AI & Intune endpoints     GAP        6 Intune devices (3 compliant, 3 non-compliant); 1 LocalAgents (OpenClaw (Deleted))
 UC-09  Ownerless agent audit            PASS       0 ownerless, 0 sponsorless (16 audited, 16/16 with M365 group cosponsor)
 UC-10  Secretless Entra token auth      PASS       RS256 X.509 client_assertion minted (0 client secrets)
 UC-11  OTel eligibility & span routing  PASS       Eligible; flashpoint=sent, sentinel=sent, esp=sent
 UC-12  Govern tools & MCP servers       PASS       3 GSA MCP policies, 3 TLS policies (2 linked & enabled)
-UC-14  JIT Entra Access Packages        PASS       5 agent access packages (6 total)
+UC-14  JIT Entra Access Packages        PASS       5 agent packages (6 total); assignments: 0 provisioned, 1 expired
 UC-16  Prompt DLP & Purview ESP sink    PASS       Purview ESP sink live (esp=sent)
 UC-17  Network (GSA) & device posture   PASS       2/4 GSA profiles enabled; 3/6 compliant devices
 UC-20  Purview Audit & eDiscovery       PASS       0 eDiscovery cases
@@ -129,7 +129,7 @@ UC-20  Purview Audit & eDiscovery       PASS       0 eDiscovery cases
 2. **Lifecycle & Inactivity (`UC-06`)**: `Entra Admin Center > ID Governance > Lifecycle Workflows > Workflows` and `Lifecycle Policies > Agent ID (Preview)`.
 3. **JIT Access Packages (`UC-14`)**: `Entra Admin Center > ID Governance > Entitlement Management > Catalogs > AI-Agents`.
 4. **GSA MCP Firewall (`UC-12`)**: `Entra Admin Center > Global Secure Access > Secure` (MCP Policies, TLS Inspection, Filtering Profiles).
-5. **Observability & Agent Map (`UC-01`, `UC-04`, `UC-11`, `UC-13`, `UC-16`)**: `M365 Admin Center > Agents > Overview / Agent Map`, `Defender Portal > Hunting > Advanced Hunting` (`AgentsInfo`, `BehaviorInfo`, `CloudAppEvents`), and `Purview > DSPM > AI observability`.
+5. **Observability, Inventory & Attack Paths (`UC-01`, `UC-04`, `UC-11`, `UC-13`, `UC-16`)**: `M365 Admin Center > Agents > Overview / Agent Map` (inventory & topology), `Defender Portal > AI agents > Agent pane > Attack paths` (lateral blast radius), `Defender Portal > Hunting > Advanced Hunting` (`AgentsInfo`, `BehaviorInfo`, `CloudAppEvents`), and `Purview > DSPM > AI observability`.
 
 To generate a side-by-side Before vs. After HTML report during an evaluation session:
 
@@ -273,9 +273,10 @@ Live proof snippet (Purview sensitivity labels):
 - **Microsoft Learn**: [Agent sponsor Lifecycle Workflows](https://learn.microsoft.com/en-us/entra/id-governance/agent-sponsor-tasks)
 
 ```text
-Live proof snippet (Sponsor Lifecycle Workflows):
+Live proof snippet (Sponsor Lifecycle Workflows & Provisioned/Deprovisioned Agents):
 - AI-LW01-SponsorLeaver | category: leaver | isEnabled: false (draft) | transfers sponsorship to departing sponsor's manager
 - AI-LW02-SponsorMover  | category: mover  | isEnabled: false (draft) | notifies manager and cosponsors on role change
+- Agent lifecycle state: 16 provisioned (enabled), 0 disabled, 9 deprovisioned (soft-deleted in 30-day recycle bin)
 ```
 
 ---
@@ -366,25 +367,29 @@ Live proof snippet (GSA MCP Firewall):
 
 ---
 
-### UC-13: Map lateral connections and attack-path blast radius in Agent Map
+### UC-13: Analyze lateral attack paths and blast radius in Defender Portal
 
-- **Why it matters**: Performs attack-path blast-radius analysis in Microsoft 365 Admin Center and Defender Agent Map, showing connected data stores, tools, and downstream resources that enable lateral movement if an agent is compromised.
-- **Required role**: Security Reader / AI Administrator (portal-only today; no public Microsoft Graph API yet)
-- **Portal check**: `M365 Admin Center > Agents > Agent Map`
-- **Microsoft Learn**: [Agent Map in M365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-map)
+- **Why it matters**: Shows true lateral attack paths and blast radius inside **Microsoft Defender Portal (`security.microsoft.com`) > AI agents > Agent pane > Attack paths** (Exposure Management), revealing which downstream identities, data stores, or resources an attacker could reach if an agent is compromised. (M365 Admin Center > Agent Map shows connection topology only, not attack-path blast radiuses.)
+- **Required role**: Security Reader (portal-only today; no public Microsoft Graph API yet)
+- **Portal check**: `Microsoft Defender Portal > AI agents > open an agent pane > Attack paths`
+- **Microsoft Learn**: [Detect AI agent threats in Defender](https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-detection-protection)
 
 ---
 
 ### UC-14: Replace standing privileges with JIT Entra Access Packages
 
-- **Why it matters**: Replaces standing privileges with time-bound, approval-gated Entra Access Packages (`AI-AP01-Std-90d`, `AI-AP02-JIT-24h`) inside a dedicated `AI-Agents` catalog. Pilot agents can be assigned and unassigned directly via `deploy_baseline_policies.py --assign-agent <agentId>` / `--unassign-agent <agentId>`.
+- **Why it matters**: Replaces standing privileges with time-bound, approval-gated Entra Access Packages (`AI-AP01-Std-90d`, `AI-AP02-JIT-24h`) inside a dedicated `AI-Agents` catalog.
+- **How the approval flow works**:
+  1. **Request**: The agent's **Owner or Sponsor** signs in to `https://myaccess.microsoft.com > Access packages > Request`, selects **Requesting for Sponsored agent** or **Requesting for Owned agent**, and enters business justification (or the agent itself requests JIT access via Graph, or an Admin assigns directly with `deploy_baseline_policies.py --assign-agent <agentId>`).
+  2. **Separation-of-duties approval**: The request routes to the **designated approvers configured on the Access Package policy** (typically the resource/data owner or IAM/Security, or a 2-stage flow with Sponsor + Resource Owner) rather than letting an agent owner self-approve privileged access.
+  3. **Automatic expiry**: Before expiration (`90d` or `24h`), Entra notifies the Sponsor to extend (re-triggering approval) or let the assignment expire automatically, revoking Security Groups, OAuth API roles, and Entra roles cleanly.
 - **Required role**: `EntitlementManagement.Read.All` (`EntitlementManagement.ReadWrite.All` with `--with-write`)
 - **Microsoft Learn**: [Access packages for agent identities](https://learn.microsoft.com/en-us/entra/agent-id/agent-access-packages)
 
 ```text
-Live proof snippet (Agent Access Packages):
+Live proof snippet (Agent Access Packages & Provisioning State):
 - Catalog: AI-Agents | Packages: AI-AP01-Std-90d (90d recurring), AI-AP02-JIT-24h (24h JIT, approval required)
-- Live pilot assignment test: AdminAdd Delivered/Fulfilled -> AdminRemove Fulfilled
+- Assignment history: 0 currently provisioned (delivered), 1 auto-expired (deprovisioned)
 ```
 
 ---
