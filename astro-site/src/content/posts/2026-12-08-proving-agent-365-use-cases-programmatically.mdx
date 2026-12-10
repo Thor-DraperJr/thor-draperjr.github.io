@@ -29,7 +29,7 @@ Authentication uses a locally generated RS256 X.509 certificate (`client_asserti
 
 | Mode | Scope | Permissions granted |
 |---|---|---|
-| **Read-only (default)** | Identity & Registry | `AgentIdentity.Read.All`, `AgentIdentityBlueprint.Read.All`, `AgentInstance.Read.All`, `User.Read.All` |
+| **Read-only (default)** | Identity & Registry | `AgentIdentity.Read.All`, `AgentIdentityBlueprint.Read.All`, `Application.Read.All`, `AgentInstance.Read.All`, `User.Read.All` |
 | **Read-only (default)** | Governance & Access | `Policy.Read.All`, `EntitlementManagement.Read.All`, `LifecycleWorkflows.Read.All`, `AuditLog.Read.All` |
 | **Read-only (default)** | Defender & Purview | `ThreatHunting.Read.All`, `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `SensitivityLabels.Read.All`, `AuditLogsQuery.Read.All`, `eDiscovery.Read.All` |
 | **Read-only (default)** | Network & Endpoints | `NetworkAccess.Read.All`, `DeviceManagementManagedDevices.Read.All` |
@@ -185,7 +185,7 @@ Each use case below shows **why it matters** and a **compact live data snippet**
 ### UC-01: Inventory every agent identity, blueprint, and direct Graph privilege
 
 - **Why it matters**: Gives security teams one Entra Agent ID Registry inventory of every agent identity, blueprint, and assigned Microsoft Graph write privilege (`Mail.Send`, `Sites.FullControl`, `RoleManagement.ReadWrite`) so shadow agents cannot accumulate silent high-privilege permissions (lateral attack-path blast radius is mapped in `UC-13`).
-- **Required role**: `AgentIdentity.Read.All`, `AgentIdentityBlueprint.Read.All`
+- **Required role**: `AgentIdentity.Read.All`, `AgentIdentityBlueprint.Read.All`, `Application.Read.All`
 - **Microsoft Learn**: [Agent Registry overview](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-registry-overview)
 
 ```text
