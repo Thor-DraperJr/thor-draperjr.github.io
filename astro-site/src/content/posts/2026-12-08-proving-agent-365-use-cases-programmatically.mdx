@@ -1,7 +1,7 @@
 ---
 title: "Programmatically Evaluating Microsoft Agent 365"
 date: 2026-12-08
-updated: 2026-12-09
+updated: 2026-12-10
 categories: [tech]
 tags: [technical, ai, security, governance, agent-365, entra, defender, purview, opentelemetry]
 draft: false
@@ -37,57 +37,51 @@ Authentication uses a locally generated RS256 X.509 certificate (`client_asserti
 | **Optional (`UC-20`)** | Entra Directory Role | **Compliance Administrator** on the evaluation app service principal (required by Microsoft Graph for eDiscovery case reads) |
 | **Write (`--with-write`)** | Starter Policy Deployment | `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `NetworkAccess.ReadWrite.All`, `LifecycleWorkflows.ReadWrite.All`, `EntitlementManagement.ReadWrite.All` |
 
-## 2. Install and run the evaluation kit
+## 2. How to run the evaluation kit (< 5 minutes)
 
-Run these steps one block at a time in Azure Cloud Shell or your local terminal.
+Start with **Phase 1 (Read-Only)**. It makes zero changes to your tenant and generates a self-contained executive HTML report (`a365-eval-report.html`) you can review before deciding whether to deploy any starter policies.
 
-**Step 1. Clone the repo and install dependencies:**
+### Phase 1: Read-only baseline (Azure Cloud Shell recommended)
+
+Open [Azure Cloud Shell](https://shell.azure.com) (**Bash**). `git`, `python3`, and `az` are already installed and authenticated to your tenant. (If running on a local workstation instead, run `az login --tenant "<your-tenant-id>" --allow-no-subscriptions` before Step 2.)
+
+**Step 1. Clone the repository and install Python dependencies:**
 
 ```bash
 git clone https://github.com/Thor-DraperJr/agent365-eval-kit.git
 cd agent365-eval-kit
-pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate
+pip install -q -r requirements.txt
 ```
 
-**Step 2. Sign in to your Entra tenant** (skip if already signed in inside Azure Cloud Shell):
+**Step 2. Register the single-tenant read-only app (cert-only, zero client secrets):**
 
 ```bash
-az login --tenant "<your-tenant-guid>" --allow-no-subscriptions
+python3 bootstrap_app.py --browser-consent
 ```
 
-**Step 3. Create the single-tenant read-only app, grant consent, and write `.env`:**
+Open the printed Microsoft Entra admin consent URL (or send it to a **Privileged Role Administrator** to click **Accept** once).
 
-```bash
-python3 bootstrap_app.py
-```
-
-**Step 4. Run the evaluation and OpenTelemetry sink probe** (writes `a365-eval-report.html`, `a365-eval-report.md`, and `a365-eval-report.json`):
+**Step 3. Run the 20-domain evaluation and download the HTML report:**
 
 ```bash
 python3 eval_a365.py --probe-otel --out a365-eval-report.json
-```
-
-**Download the executive HTML report from Azure Cloud Shell** (opens directly in Edge or Chrome, print-to-PDF ready):
-
-```bash
 download a365-eval-report.html
 ```
 
-**Step 5 (Optional). Deploy starter policies for any detected gaps** (upgrades the existing app in place without rotating its local certificate):
+Open `a365-eval-report.html` in Edge or Chrome (print-to-PDF ready). To remove the evaluation app and local certificates afterward, run `python3 bootstrap_app.py --delete`.
+
+### Phase 2 (Optional): Deploy non-disruptive starter policies after review
+
+Once your team reviews `a365-eval-report.html`, you can upgrade the same app in place (keeping the existing certificate) to deploy starter Entra and GSA policies in **Report-Only, Draft, or Disabled** mode and generate a side-by-side Before vs. After delta report:
 
 ```bash
-python3 bootstrap_app.py --with-write --reuse-existing
+python3 bootstrap_app.py --with-write --reuse-existing --browser-consent
+python3 eval_a365.py --probe-otel --deploy-gaps --compare a365-eval-report.json --out a365-after.json
+download a365-after.html
 ```
 
-```bash
-python3 eval_a365.py --probe-otel --deploy-gaps
-```
-
-**Step 6 (Optional). Run active sandbox proofs** (sponsorless negative test, kill-switch disable/delete, and tagged OTel trace with automatic cleanup):
-
-```bash
-python3 pov_controls.py --sponsor-user-id "<entra-user-object-id>"
-```
+Optional cleanup removes all `AI-*` starter policies cleanly: `python3 deploy_baseline_policies.py --delete`.
 
 ## 3. Expected output and proving Before vs. After value
 
@@ -122,6 +116,7 @@ UC-20  Purview Audit & eDiscovery       PASS       0 eDiscovery cases
 2. **`READY`**: The starter governance artifact is deployed safely in report-only or draft mode (`AI-CA01-HighRisk`, `AI-LW01-SponsorLeaver`, disabled `AI-GSA01-MCP`) and is ready for pilot validation before enforcement.
 3. **`GAP`**: An active risk or missing control that needs action (for example, `UC-08` flagging `3 of 6` non-compliant Intune devices, ownerless/sponsorless agents, or an agent holding high-risk Graph write roles).
 4. **`PORTAL UI` / `GATEWAY`**: Controls verified in the admin portal (`UC-13` Agent Map, `UC-18` Connected Platforms) or inline at the runtime MCP gateway (`UC-15`).
+5. **`NO PERMISSION`**: The evaluation app lacked consent for that specific Graph or Defender role (`401`/`403`). The report prints the exact missing permission and never flags an authorization error as a tenant `GAP`.
 
 ### Where to visually verify the controls in the portals
 
