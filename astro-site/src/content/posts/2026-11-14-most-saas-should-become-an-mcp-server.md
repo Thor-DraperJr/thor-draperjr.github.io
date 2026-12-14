@@ -3,7 +3,7 @@ title: "Most SaaS Should Become an MCP Server"
 date: 2026-11-14
 categories: [business]
 tags: [ai, mcp, margins, saas]
-draft: true
+draft: false
 excerpt: "Most SaaS should become an MCP server. Keep the data, the policy, and the system of record, charge the seat, and let the customer pay the lab for the conversation."
 ---
 
