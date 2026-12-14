@@ -1,0 +1,109 @@
+---
+title: "Third-Party Agents in Agent 365: Follow the Integration"
+date: 2026-11-03
+categories: [tech]
+tags: [technical, ai, security, governance, entra, microsoft-365]
+draft: false
+excerpt: "Agent 365 coverage depends on how an external agent connects, authenticates, delegates access and reports its work. Four diagrams trace those boundaries."
+---
+
+import Figure from '../../components/Figure.astro';
+import ThirdPartyAgentGovernance from '../../components/ThirdPartyAgentGovernance.astro';
+
+An external agent appears in your Microsoft 365 admin center. What can your security team actually control?
+
+I'd start with how it got there. A synchronized registry entry, a pre-integrated partner agent and a custom runtime with identity and telemetry integrations can all appear in the same administrative estate. The available controls depend on what each connection implements.[1][2]
+
+My [agent risk map](/tech/agent-risk-governance/) starts with the authority an agent has. This is the next question: how far do the controls reach when that agent runs outside Microsoft?
+
+I break that into four checks: connection, authentication, delegation and activity. The diagrams are my interpretation of Microsoft's public documentation, rather than an official reference architecture. Platform support and preview availability are worth rechecking before implementation.
+
+## Governance depends on how the agent is connected
+
+There are three useful integration routes to compare. They aren't guaranteed cumulative levels of protection.[1]
+
+Registry sync brings supported external agents into the inventory without changing their code. Microsoft's current connected-platform guidance also supports source-platform observability for several integrations through Frontier preview collection. That makes “inventory only” too narrow a description. Connections remain read-only by design, apart from explicitly permitted agent deletion; they don't execute the source agent or add code-level capabilities.[2]
+
+Pre-integrated ecosystem agents and agent factories offer another route. Ready-built agents can be deployed from the admin center, while integrated factories such as Kore, n8n and Kasisto provision governed Entra Agent IDs. Confirm the specific partner's capabilities and availability.[3]
+
+For a custom runtime, add the Agent 365 capabilities you need. The SDK covers identity, tooling and notifications; Microsoft OpenTelemetry supplies observability separately. Installing the SDK doesn't configure every downstream security policy.[1][4]
+
+<Figure size="wide"><ThirdPartyAgentGovernance scene="integration" /></Figure>
+
+I'd start with the existing platform integration, then fill the gaps for agents with meaningful authority. Rebuilding an integration you already have adds work without necessarily adding control.
+
+## Authentication ends at a resource that trusts the token
+
+Microsoft documents two third-party authentication patterns. A companion Entra ID Auth SDK container can acquire tokens for a containerized agent. Workload identity federation can instead exchange a supported external assertion for an Entra token using configured trust.[5]
+
+Both keep credential acquisition out of the agent's business logic. Neither removes the need to secure the identity infrastructure. Microsoft advises against production client secrets for agent blueprints; use the supported managed identity, federated credential or certificate pattern.[6]
+
+<Figure size="wide"><ThirdPartyAgentGovernance scene="authentication" /></Figure>
+
+The boundary is the resource. Entra Conditional Access protects access through Entra token issuance; an unrelated service accessed with its own API key is outside that path.[7]
+
+For supported identities, administrators can configure risk-based policies, sponsorship and time-limited access packages. These are controls to configure and verify, not benefits established by discovery. Agent ID Protection currently detects risky-agent behavior offline, and OBO risk is attributed to the user.[8][9]
+
+## Delegation needs the agent and the user
+
+When the agent acts for a signed-in user, it needs its own authentication plus authorized delegated access. The client supplies a real user token, and the agent exchanges it through the agent-specific on-behalf-of flow.[6]
+
+The token's audience matters. The user assertion must be intended for the blueprint. A token issued for another resource, such as Microsoft Graph, cannot simply be passed around as interchangeable proof of user access.[6]
+
+<Figure size="wide"><ThirdPartyAgentGovernance scene="delegation" /></Figure>
+
+Child agent identities cannot initiate interactive consent. Preauthorize the required delegated permissions on the parent blueprint and ensure administrator consent has actually been granted. Effective access remains bounded by authorized delegated scopes and the user's access. Conditional Access for this flow targets the user; targeting only the agent identity doesn't cover those delegated requests.[6][7]
+
+Users who authenticate through another identity provider can still participate through Entra federation. Keep that user sign-in path separate from the workload identity federation used to authenticate the agent itself.[10]
+
+## Activity tracking depends on what gets captured
+
+For new custom integrations, Microsoft recommends the Microsoft OpenTelemetry Distro. The older Agent 365 Observability SDK is deprecated. Spans describe the invocation, model calls, tool calls and response, with the content and context the integration actually captures.[4][11]
+
+That evidence supports different operational questions across the admin center, Purview and Defender. Content-policy enforcement needs its supported integration and policy configuration; exporting a trace doesn't establish that inline DLP evaluated the request.[12][13]
+
+<Figure size="wide"><ThirdPartyAgentGovernance scene="activity" /></Figure>
+
+Defender investigation requires supported telemetry and connector setup. Sentinel collection also needs its configured integration; neither is an automatic copy of everything an external agent does.[14][15]
+
+Agent 365 observability retains data for 30 days. Customer content is stored in the tenant's default geography, with documented exceptions for some service-generated data. Plan longer-term evidence retention through the applicable Purview or SIEM policies, and verify which records actually arrive.[16]
+
+An Entra Agent ID isn't required merely to emit telemetry: a standard Entra app registration is also supported. Authentication, permissions, consent and tenant licensing still apply. Microsoft explicitly warns that an HTTP 200 response alone doesn't prove telemetry ingestion.[11]
+
+For a high-priority external agent, I'd verify one real action from token acquisition to the resulting evidence. Who authorized it? Which resource enforced access? What reached the audit and investigation tools? Who can revoke the access that was actually used?
+
+Those answers tell you how much governance you have.
+
+## Sources
+
+[1] [Choose an Agent 365 integration option](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option)
+
+[2] [Connected platforms in Agent 365](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
+
+[3] [Ecosystem partner agents](https://learn.microsoft.com/en-us/microsoft-agent-365/third-party-agents)
+
+[4] [Agent 365 SDK overview](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/agent-365-sdk)
+
+[5] [Integrate third-party agents with Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/configure-third-party-agents)
+
+[6] [Agent OAuth on-behalf-of flow](https://learn.microsoft.com/en-us/entra/agent-id/agent-on-behalf-of-oauth-flow)
+
+[7] [Conditional Access for agents](https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id)
+
+[8] [ID Protection for agents](https://learn.microsoft.com/en-us/entra/id-protection/concept-risky-agents)
+
+[9] [Governing agent identities](https://learn.microsoft.com/en-us/entra/id-governance/agent-id-governance-overview)
+
+[10] [Third-party identity providers](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/third-party-identity-providers)
+
+[11] [Observability data model and concepts](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/observability-concepts)
+
+[12] [Purview for Agent 365](https://learn.microsoft.com/en-us/purview/ai-agent-365)
+
+[13] [Purview integration with Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/purview)
+
+[14] [Defender security for AI setup](https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/get-started-defender-security-for-ai)
+
+[15] [Connect Defender XDR to Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/connect-microsoft-365-defender)
+
+[16] [Observability data handling, residency and retention](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/data-residency-protection-compliance)
