@@ -3,7 +3,7 @@ title: "I Want to Comment Where I'm Reading"
 date: 2026-11-01
 categories: [tech]
 tags: [technical, ai, writing, documentation, workflow]
-draft: true
+draft: false
 excerpt: "I want a repeatable way to co-write articles and maintain documentation: leave feedback in context, let an agent make a scoped change, and review the result."
 ---
 
