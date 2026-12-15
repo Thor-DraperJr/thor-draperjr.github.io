@@ -53,7 +53,7 @@ const mapHeadings = headings.filter((heading) => heading.depth === 2);
     })
     .filter((entry): entry is { id: string; el: HTMLElement; link: HTMLAnchorElement } => Boolean(entry));
   const wideFigures = article
-    ? Array.from(article.querySelectorAll<HTMLElement>('.article-figure[data-size="wide"], .article-figure[data-size="full"]'))
+    ? Array.from(article.querySelectorAll<HTMLElement>('.article-figure[data-size="feature"], .article-figure[data-size="wide"], .article-figure[data-size="full"]'))
     : [];
 
   if (bar && article) {
@@ -188,11 +188,14 @@ const mapHeadings = headings.filter((heading) => heading.depth === 2);
     font-size: 0.84rem;
     line-height: 1.38;
     text-decoration: none;
+    overflow-wrap: break-word;
     transition: color 150ms ease;
   }
 
   .reading-map a em {
     font-style: normal;
+    min-width: 0;
+    overflow-wrap: break-word;
   }
 
   .reading-map a span {

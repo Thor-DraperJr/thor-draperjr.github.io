@@ -232,7 +232,7 @@ const initialPath = paths.container;
         </g>
 
         <!-- Left Runtime Zone: Managed Windows 11 Endpoint (visible when path=endpoint) -->
-        <g class="arch-runtime-endpoint" data-arch-rt-endpoint hidden>
+        <g class="arch-runtime-endpoint is-hidden" data-arch-rt-endpoint hidden>
           <rect x="20" y="102" width="206" height="248" rx="11" fill="#EEF6F7" stroke="#5B4B8A" stroke-width="1.8" />
           <text class="svg-eyebrow svg-eyebrow--purple" x="34" y="124">MANAGED WORKSTATION</text>
           <text class="svg-node-title" x="34" y="152">Windows 11 Endpoint</text>
@@ -427,10 +427,14 @@ const initialPath = paths.container;
         if (rtContainer && rtEndpoint) {
           if (activePath === 'container') {
             rtContainer.removeAttribute('hidden');
+            rtContainer.classList.remove('is-hidden');
             rtEndpoint.setAttribute('hidden', '');
+            rtEndpoint.classList.add('is-hidden');
           } else {
             rtContainer.setAttribute('hidden', '');
+            rtContainer.classList.add('is-hidden');
             rtEndpoint.removeAttribute('hidden');
+            rtEndpoint.classList.remove('is-hidden');
           }
         }
 
@@ -529,6 +533,11 @@ const initialPath = paths.container;
   }
   .a365-arch * {
     box-sizing: border-box;
+  }
+  .a365-arch [hidden],
+  .a365-arch g[hidden],
+  .a365-arch .is-hidden {
+    display: none !important;
   }
   .a365-arch :is(p, h3) {
     margin: 0;

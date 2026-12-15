@@ -48,7 +48,7 @@ export const imageSlots: ImageSlot[] = [
         alt: 'Thor on Panthers draft day in Charlotte',
         role: 'Charlotte',
         note: 'Charlotte moment - draft day, uptown, or Belk Theater.',
-        caption: 'Charlotte. Panthers, Hornets, and a Yankees.',
+        caption: 'Charlotte. Panthers, Hornets, and Yankees.',
         tilt: -2.4,
     },
     {

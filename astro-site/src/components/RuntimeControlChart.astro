@@ -178,15 +178,15 @@ const controlLevels: ControlLevel[] = [
     place-items: center;
     width: 3.1rem;
     aspect-ratio: 1;
-    border: 1px solid color-mix(in srgb, var(--viz-amber) 50%, transparent);
-    color: var(--viz-amber);
+    border: 1px solid color-mix(in srgb, var(--viz-amber) 60%, transparent);
+    color: #FFFDF4;
     font-size: 0.68rem;
     font-weight: 800;
   }
 
   .stage-kicker {
     margin: 0 0 0.35rem;
-    color: var(--viz-amber);
+    color: var(--accent-bright);
     font-size: clamp(0.62rem, 1.2cqw, 0.72rem);
     font-weight: 800;
   }
@@ -205,7 +205,7 @@ const controlLevels: ControlLevel[] = [
     gap: 0.45rem;
     align-items: center;
     padding-top: 0.25rem;
-    color: color-mix(in srgb, var(--paper) 62%, transparent);
+    color: #D9EFF2;
     font-size: 0.62rem;
     white-space: nowrap;
   }
@@ -264,7 +264,7 @@ const controlLevels: ControlLevel[] = [
   .level-marker {
     display: flex;
     align-items: center;
-    color: color-mix(in srgb, var(--paper) 42%, transparent);
+    color: #D9EFF2;
     font: 700 0.6rem 'SFMono-Regular', Consolas, monospace;
   }
 
@@ -337,15 +337,15 @@ const controlLevels: ControlLevel[] = [
     transform: rotate(45deg);
   }
 
-  .tone-blue { --node-color: #A5DEE4; }
-  .tone-teal { --node-color: var(--viz-teal); }
-  .tone-rust { --node-color: #CC543A; }
-  .tone-gold { --node-color: var(--viz-amber); }
+  .tone-blue { --node-color: #A5DEE4; --node-label: #A5DEE4; }
+  .tone-teal { --node-color: var(--viz-teal); --node-label: #A5DEE4; }
+  .tone-rust { --node-color: #CC543A; --node-label: #FFFDF4; }
+  .tone-gold { --node-color: var(--viz-amber); --node-label: #FFFDF4; }
 
   .node-kicker {
     display: block;
     margin-bottom: 0.35rem;
-    color: var(--node-color);
+    color: var(--node-label, #A5DEE4);
     font-size: clamp(0.58rem, 1.05cqw, 0.68rem);
     font-weight: 800;
   }
@@ -360,7 +360,7 @@ const controlLevels: ControlLevel[] = [
   .stage-axis {
     display: flex;
     justify-content: space-between;
-    color: color-mix(in srgb, var(--paper) 58%, transparent);
+    color: #D9EFF2;
     font-size: 0.62rem;
   }
 
@@ -377,13 +377,13 @@ const controlLevels: ControlLevel[] = [
   }
 
   .runtime-control.is-sequencing .control-stage {
-    opacity: 0.34;
-    filter: saturate(0.5) brightness(0.72);
+    opacity: 0.78;
+    filter: saturate(0.8);
   }
 
   .runtime-control.is-sequencing .control-stage.is-passed {
-    opacity: 0.78;
-    filter: saturate(0.85) brightness(0.9);
+    opacity: 0.9;
+    filter: none;
   }
 
   .runtime-control.is-sequencing .control-stage.is-active {
@@ -407,8 +407,12 @@ const controlLevels: ControlLevel[] = [
   }
 
   .runtime-control.is-sequencing .control-stage.is-active .level-marker {
-    color: var(--viz-amber);
+    color: #FFFDF4;
     text-shadow: 0 0 12px color-mix(in srgb, var(--viz-amber) 70%, transparent);
+  }
+
+  .runtime-control.is-sequencing .control-stage.is-active .level-marker::after {
+    background: var(--viz-amber);
   }
 
   .runtime-control.is-sequencing .control-stage.is-active .stage-branches.has-split::before,
@@ -490,7 +494,7 @@ const controlLevels: ControlLevel[] = [
       aspect-ratio: 1;
       border: 1px solid var(--node-color);
       background: var(--blue-black);
-      color: var(--node-color);
+      color: var(--node-label, #FFFDF4);
     }
 
     .level-marker::after {

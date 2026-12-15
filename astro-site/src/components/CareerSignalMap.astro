@@ -127,10 +127,9 @@ const newPageTwoRoles = timeline.slice(3);
       </section>
       <section class="resume-section">
         <h5>Experience</h5>
-        <div class="annotated-block old-role">
+        <div class="annotated-block old-role old-role--underlined">
           <h6><span>{oldRoles[0].title}</span><span>{oldRoles[0].years}</span></h6>
           <p>{oldRoles[0].paragraphs[0]}</p>
-          <span class="red-mark red-mark--underline" aria-hidden="true"></span>
           <aside>{oldRoles[0].note}</aside>
         </div>
         <section class="resume-section public-redaction">
@@ -246,6 +245,8 @@ const newPageTwoRoles = timeline.slice(3);
   .red-mark--strike { top: 18%; left: 0; width: 98%; height: 3px; background: var(--viz-red); transform: rotate(-1deg); box-shadow: 0 2.2rem 0 var(--viz-red), 0 4.4rem 0 var(--viz-red); }
   .red-mark--circle { inset: -.4rem -.55rem .2rem; border: 3px solid var(--viz-red); border-radius: 48% 52% 50% 46% / 52% 47% 53% 48%; transform: rotate(-1deg); }
   .red-mark--underline { bottom: 2.8rem; left: 0; width: 92%; height: 3px; background: var(--viz-red); transform: rotate(.5deg); }
+  .old-role--underlined > p { position: relative; padding-bottom: .4rem; }
+  .old-role--underlined > p::after { content: ''; position: absolute; left: 0; bottom: 0; width: 92%; height: 3px; background: var(--viz-red); transform: rotate(.4deg); pointer-events: none; }
   .red-mark--cross { inset: 1.1rem -.3rem 2.7rem; border: 3px solid var(--viz-red); border-radius: 48%; transform: rotate(1deg); }
   .red-mark--cross::after { position: absolute; content: ''; top: 48%; left: -2%; width: 104%; height: 3px; background: var(--viz-red); transform: rotate(-7deg); }
   .orphan-heading { margin-top: 1rem; }
@@ -270,7 +271,7 @@ const newPageTwoRoles = timeline.slice(3);
     .skills { font-size: .7rem !important; }
     .compact-list { columns: 1; }
     .old-role h6, .new-role h6, .orphan-heading { display: block; }
-    .old-role h6 span, .new-role h6 span { display: block; }
+    .old-role h6 span, .new-role h6 span, .orphan-heading span { display: block; }
     .old-other p { display: block; }
     .old-other p span { display: block; }
     .red-mark--strike { box-shadow: 0 4rem 0 var(--viz-red), 0 8rem 0 var(--viz-red); }

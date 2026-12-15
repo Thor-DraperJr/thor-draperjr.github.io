@@ -806,23 +806,44 @@ const slides = [
   }
 
   @media (max-width: 48rem) {
+    .fpr-deck[data-present='true'] .fpr-slide.is-current {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .fpr-deck[data-present='true'] .fpr-slide-inner {
+      height: auto;
+      min-height: 100%;
+      padding: 1rem 0.9rem 1.4rem;
+    }
+
     .fpr-deck[data-present='true'] .fpr-two-col,
     .fpr-deck[data-present='true'] .fpr-cover-grid,
     .fpr-deck[data-present='true'] .fpr-visual-grid,
     .fpr-deck[data-present='true'] .fpr-visual-grid.wide-visual {
       grid-template-columns: 1fr;
-      align-content: center;
+      align-content: start;
+      gap: 0.9rem;
     }
 
     .fpr-deck[data-present='true'] .fpr-copy {
       max-width: min(42rem, 100%);
     }
 
-    .fpr-deck[data-present='true'] .fpr-visual,
-    .fpr-deck[data-present='true'] .branch-lab,
-    .fpr-deck[data-present='true'] .approval-gate,
-    .fpr-deck[data-present='true'] .repair-stage {
-      display: none;
+    .fpr-deck[data-present='true'] .fpr-copy h2,
+    .fpr-deck[data-present='true'] .fpr-copy.compact h2 {
+      font-size: clamp(1.45rem, 6.5vw, 2.1rem);
+      line-height: 1.06;
+    }
+
+    .fpr-deck[data-present='true'] .fpr-copy p {
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .fpr-deck[data-present='true'] .fpr-visual :global(figure) {
+      max-height: none;
+      overflow: visible;
     }
   }
 

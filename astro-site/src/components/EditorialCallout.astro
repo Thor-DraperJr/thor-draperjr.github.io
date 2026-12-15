@@ -87,4 +87,20 @@ const { label, tone = 'insight' } = Astro.props;
   .editorial-callout__body :global(p + p) {
     margin-top: 0.65rem;
   }
+  .editorial-callout__body :global(strong) {
+    color: #0f2540;
+  }
+  .editorial-callout__body :global(code) {
+    padding: 0.1rem 0.36rem;
+    border: 1px solid #d9eff2;
+    border-radius: 0.35rem;
+    background: #eef6f7;
+    color: #004b66;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.87em;
+    overflow-wrap: anywhere;
+  }
+  .editorial-callout__body :global(a) {
+    color: #006284;
+  }
 </style>

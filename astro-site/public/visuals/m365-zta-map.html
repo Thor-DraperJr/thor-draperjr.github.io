@@ -5,48 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Microsoft 365 E3 → E5 → E7 · Zero Trust Architecture Map</title>
 <style>
-/* NOSHIMEHANA scheme - same tokens as coverage-matrix.html; every value is a named color from NIPPON COLORS */
+/* Canonical Paper-First Japanese Traditional palette (Kon, Ai, Shironeri, Sumi, Hanada, Mizu, Shu, Ginnezumi) */
 :root {
   color-scheme: light;
-  --cp-bg: #FCFAF2;            /* SHIRONERI 白練 */
-  --cp-bg-elevated: #FFFFFB;   /* GOFUN 胡粉 */
-  --cp-surface: #FFFFFB;       /* GOFUN 胡粉 */
-  --cp-surface-soft: color-mix(in srgb, #BDC0BA 22%, #FFFFFB); /* SHIRONEZUMI tint */
-  --cp-border: color-mix(in srgb, #BDC0BA 60%, #FFFFFB);       /* SHIRONEZUMI tint */
-  --cp-border-strong: #91989F; /* GINNEZUMI 銀鼠 */
-  --cp-text: #1C1C1C;          /* SUMI 墨 */
-  --cp-text-muted: #434343;    /* KESHIZUMI 消炭 */
-  --cp-text-soft: #656765;     /* NIBI 鈍 */
-  --cp-accent: #2B5F75;        /* NOSHIMEHANA 熨斗目花 */
-  --cp-accent-hover: #255359;  /* TETSUONANDO 鉄御納戸 */
+  --cp-bg: #FCFAF2;            /* SHIRONERI */
+  --cp-bg-elevated: #FFFDF4;   /* SHIRONERI bright */
+  --cp-surface: #FFFDF4;       /* SHIRONERI bright */
+  --cp-surface-soft: #F7F3E6;  /* SHIRONERI warm */
+  --cp-border: #EAE3D2;        /* SHIRONERI sand */
+  --cp-border-strong: #91989F; /* GINNEZUMI */
+  --cp-text: #1C1C1C;          /* SUMI */
+  --cp-text-muted: #434343;    /* SUMI soft */
+  --cp-text-soft: #5A626A;     /* GINNEZUMI ink */
+  --cp-accent: #2B5F75;        /* AI */
+  --cp-accent-hover: #004B66;  /* HANADA strong */
   --cp-accent-soft: rgba(43, 95, 117, 0.09);
-  --cp-accent-fg: #FFFFFB;     /* GOFUN */
-  --cp-success: #5DAC81;       /* WAKATAKE 若竹 */
-  --cp-danger: #CB4042;        /* AKABENI 赤紅 */
-  --cp-warning: #FFB11B;       /* YAMABUKI 山吹 */
-  --cp-link: #006284;          /* HANADA 縹 */
-  --cp-shadow: 0 18px 48px rgba(8, 25, 45, 0.14);
-  --cp-panel-strong: rgba(255, 255, 251, 0.97);
+  --cp-accent-fg: #FCFAF2;     /* SHIRONERI */
+  --cp-success: #006284;       /* HANADA */
+  --cp-danger: #CC543A;        /* SHU */
+  --cp-warning: #5B4B8A;       /* VIOLET */
+  --cp-link: #006284;          /* HANADA */
+  --cp-shadow: 0 18px 48px rgba(15, 37, 64, 0.14);
+  --cp-panel-strong: rgba(255, 253, 244, 0.97);
 
-  --tier-e3: #A5DEE4;          /* KAMENOZOKI 瓶覗 */
-  --tier-e5: #2B5F75;          /* NOSHIMEHANA 熨斗目花 */
-  --tier-e7: #0F2540;          /* KON 紺 */
+  --tier-e3: #A5DEE4;          /* MIZU */
+  --tier-e5: #2B5F75;          /* AI */
+  --tier-e7: #0F2540;          /* KON */
   --tier-e3-fg: #0F2540;
-  --tier-e5-fg: #FFFFFB;
-  --tier-e7-fg: #FFFFFB;
-  --n26-e3: #CA7A2C;           /* KOHAKU 琥珀: 2026 additions to E3 */
-  --n26-e5: #005CAF;           /* RURI 瑠璃: 2026 additions to E5 */
-  --hi: #1B813E;               /* TOKIWA 常磐: green marks what a step adds */
-  --partial: color-mix(in srgb, #A5DEE4 45%, #FFFFFB); /* KAMENOZOKI tint */
+  --tier-e5-fg: #FCFAF2;
+  --tier-e7-fg: #FCFAF2;
+  --n26-e3: #CC543A;           /* SHU: 2026 additions to E3 */
+  --n26-e5: #006284;           /* HANADA: 2026 additions to E5 */
+  --hi: #006284;               /* HANADA: marks what a step adds */
+  --partial: color-mix(in srgb, #A5DEE4 45%, #FFFDF4); /* MIZU tint */
   --partial-fill: repeating-linear-gradient(135deg, var(--partial) 0 5px, var(--cp-surface) 5px 10px);
   --outside-fill: radial-gradient(color-mix(in srgb, var(--cp-border-strong) 55%, transparent) 1px, transparent 1.3px) 0 0 / 6px 6px, var(--cp-surface);
-  --card-shadow: 0 0 2px rgba(8,25,45,0.12), 0 1px 2px rgba(8,25,45,0.14);
+  --card-shadow: 0 0 2px rgba(15,37,64,0.12), 0 1px 2px rgba(15,37,64,0.14);
 
-  /* ZTA group strips echo the Microsoft diagram roles: sources, policy engine, network, resources */
-  --grp-src: #434343;          /* KESHIZUMI 消炭 */
-  --grp-engine: #2B5F75;       /* NOSHIMEHANA 熨斗目花 */
-  --grp-net: #FFB11B;          /* YAMABUKI 山吹 */
-  --grp-res: #5DAC81;          /* WAKATAKE 若竹 */
+  /* ZTA group strips harmonized to the Japanese Traditional palette */
+  --grp-src: #434343;          /* SUMI soft */
+  --grp-engine: #2B5F75;       /* AI */
+  --grp-net: #CC543A;          /* SHU */
+  --grp-res: #006284;          /* HANADA */
 }
 
 * { box-sizing: border-box; }
@@ -87,7 +87,13 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
 .section { margin-top: 16px; }
 
 /* ---------- ZTA stage (fixed 1440 × 840 coordinate space, scaled to fit) ---------- */
+.zwrap-cue { display: none; margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: var(--cp-surface-soft); border: 1px solid var(--cp-border); color: var(--cp-link); font-size: 12px; font-weight: 700; }
 .zwrap { position: relative; width: 100%; overflow: hidden; }
+.zcanvas { position: relative; overflow: hidden; }
+@media (max-width: 760px) {
+  .zwrap-cue { display: block; }
+  .zwrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+}
 .stage { position: absolute; left: 0; top: 0; width: 1440px; height: 840px; transform-origin: 0 0; background: var(--cp-bg); border-radius: 12px; }
 .stage svg.lines { position: absolute; left: 0; top: 0; width: 1440px; height: 840px; overflow: visible; }
 .lines path { fill: none; stroke: var(--cp-border-strong); stroke-width: 1.5; stroke-dasharray: 5 4; }
@@ -359,12 +365,15 @@ footer { margin-top: 20px; color: var(--cp-text-muted); font-size: 12px; }
           </div>
         </div>
     </div>
+    <p class="zwrap-cue" aria-hidden="true">Swipe horizontally to inspect the full architecture map &rarr;</p>
     <div class="zwrap" id="zwrap">
+      <div class="zcanvas" id="zcanvas">
       <div class="stage" id="stage">
         <svg class="lines" id="lines" viewBox="0 0 1440 840" aria-hidden="true"></svg>
         <div class="ztitle">Zero Trust architecture</div>
         <div class="ztier" id="zTier"></div>
 
+      </div>
       </div>
     </div>
   </section>
@@ -769,9 +778,17 @@ function buildStage() {
 
 function fit() {
   const wrap = document.getElementById("zwrap");
-  const s = document.body.classList.contains("export") ? 1 : Math.min(1.15, wrap.clientWidth / 1440);
+  const canvas = document.getElementById("zcanvas");
+  const targetWidth = Math.max(wrap.clientWidth, window.innerWidth <= 760 ? 760 : wrap.clientWidth);
+  const s = document.body.classList.contains("export") ? 1 : Math.min(1.15, targetWidth / 1440);
   document.getElementById("stage").style.transform = `scale(${s})`;
-  wrap.style.height = 840 * s + "px";
+  const scaledW = Math.round(1440 * s);
+  const scaledH = Math.round(840 * s);
+  if (canvas) {
+    canvas.style.width = scaledW + "px";
+    canvas.style.height = scaledH + "px";
+  }
+  wrap.style.height = (window.innerWidth <= 760 ? scaledH + 10 : scaledH) + "px";
 }
 
 function stateClasses(c) {

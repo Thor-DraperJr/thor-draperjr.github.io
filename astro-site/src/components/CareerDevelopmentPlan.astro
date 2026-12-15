@@ -155,11 +155,9 @@ import { cdp } from '../lib/careerPlan';
 
 <style is:inline>
   .cdp {
-    margin: 2.5rem 0;
+    margin: 0;
     display: grid;
     gap: 0;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
   }
 
   /* ---- Edition banner ---- */
@@ -220,7 +218,7 @@ import { cdp } from '../lib/careerPlan';
   .cdp-org {
     margin: 0.1rem 0 0;
     font-size: 0.7rem;
-    color: color-mix(in srgb, var(--white) 60%, transparent);
+    color: color-mix(in srgb, var(--white) 82%, transparent);
     font-weight: 600;
   }
 
@@ -247,7 +245,7 @@ import { cdp } from '../lib/careerPlan';
   .cdp-meta-key {
     font-size: 0.58rem;
     font-weight: 800;
-    color: color-mix(in srgb, var(--white) 60%, transparent);
+    color: color-mix(in srgb, var(--white) 82%, transparent);
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
@@ -269,14 +267,13 @@ import { cdp } from '../lib/careerPlan';
     border-right: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
     background: color-mix(in srgb, var(--white) 82%, transparent);
     backdrop-filter: blur(18px);
-    overflow: hidden;
   }
 
   .cdp-col {
     border-right: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    min-width: 0;
   }
 
   .cdp-col:last-child {
@@ -312,7 +309,6 @@ import { cdp } from '../lib/careerPlan';
   .cdp-col-content {
     padding: 0.55rem 0.7rem;
     flex: 1;
-    overflow: hidden;
   }
 
   /* ---- Facts ---- */
@@ -424,6 +420,7 @@ import { cdp } from '../lib/careerPlan';
     margin: 0;
     font-family: 'Lora', serif;
     font-size: 0.85rem;
+    color: var(--white);
     letter-spacing: -0.02em;
     line-height: 1.1;
   }
@@ -431,7 +428,8 @@ import { cdp } from '../lib/careerPlan';
   .cdp-progress-period {
     font-size: 0.64rem;
     font-weight: 700;
-    opacity: 0.6;
+    color: #A5DEE4;
+    opacity: 0.95;
     white-space: nowrap;
   }
 
@@ -450,7 +448,7 @@ import { cdp } from '../lib/careerPlan';
     gap: 0.4rem;
     font-size: 0.66rem;
     line-height: 1.4;
-    color: color-mix(in srgb, var(--white) 85%, transparent);
+    color: #EEF6F7;
   }
 
   .cdp-progress-list li::before {

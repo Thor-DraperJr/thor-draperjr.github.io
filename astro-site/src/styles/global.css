@@ -811,8 +811,8 @@ img {
 .section-copy,
 .stream-excerpt,
 .card-copy,
-.prose p,
-.prose li {
+.prose p:not(.article-figure *),
+.prose li:not(.article-figure *) {
   color: var(--ink-soft);
   font-size: 1.02rem;
   line-height: 1.8;
@@ -1478,7 +1478,7 @@ img {
 
 .archive-index-shell {
   display: grid;
-  grid-template-columns: minmax(15rem, 17rem) minmax(0, 1fr);
+  grid-template-columns: minmax(17.5rem, 19rem) minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -1822,97 +1822,87 @@ img {
   font-size: 1.02rem;
 }
 
-.prose p,
-.prose li {
+.prose p:not(.article-figure *),
+.prose li:not(.article-figure *) {
   line-height: 1.7;
 }
 
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4,
-.prose h5,
-.prose h6 {
+.prose :is(h1, h2, h3, h4, h5, h6):not(.article-figure *) {
   margin: 2.25rem 0 0.85rem;
   font-family: 'Lora', serif;
   line-height: 1.18;
   letter-spacing: -0.025em;
+  overflow-wrap: break-word;
 }
 
-.prose h2 {
+.prose h2:not(.article-figure *) {
   margin: 3.25rem 0 1rem;
   font-size: clamp(1.65rem, 2.6vw, 2.05rem);
 }
 
-.prose h2 .decepticon-word {
+.prose h2:not(.article-figure *) .decepticon-word {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   white-space: nowrap;
 }
 
-.prose h2 img[src$="/decepticon-emblem.svg"] {
+.prose h2:not(.article-figure *) img[src$="/decepticon-emblem.svg"] {
   display: block;
   width: 2.25rem;
   height: auto;
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--violet) 28%, transparent));
 }
 
-.prose h3 {
+.prose h3:not(.article-figure *) {
   margin: 2.25rem 0 0.75rem;
   font-size: clamp(1.3rem, 2vw, 1.5rem);
   line-height: 1.24;
 }
 
-.prose p,
-.prose ul,
-.prose ol,
-.prose blockquote,
-.prose pre,
-.prose table {
+.prose :is(p, ul, ol, blockquote, pre, table):not(.article-figure *) {
   margin: 0 0 1.25rem;
 }
 
-.prose ul,
-.prose ol {
+.prose :is(ul, ol):not(.article-figure *) {
   padding-left: 1.25rem;
 }
 
-.prose li+li {
+.prose li:not(.article-figure *) + li {
   margin-top: 0.5rem;
 }
 
-.prose a {
+.prose a:not(.article-figure *) {
   color: var(--accent);
 }
 
-.prose hr {
+.prose hr:not(.article-figure *) {
   border: 0;
   border-top: 1px solid var(--line);
   margin: 2rem 0;
 }
 
-.prose strong {
+.prose strong:not(.article-figure *) {
   color: #0f2540;
 }
 
-.prose h2 {
+.prose h2:not(.article-figure *) {
   color: #0f2540;
   padding-bottom: 0.5rem;
   border-bottom: 2px solid #eae3d2;
 }
 
-.prose h3 {
+.prose h3:not(.article-figure *) {
   color: #173554;
 }
 
-.prose h4 {
+.prose h4:not(.article-figure *) {
   color: #004b66;
   font-size: 1.08rem;
   letter-spacing: -0.01em;
 }
 
-.prose code {
+.prose code:not(.article-figure *) {
   padding: 0.14rem 0.42rem;
   border: 1px solid #d9eff2;
   border-radius: 0.4rem;
@@ -1923,7 +1913,7 @@ img {
   overflow-wrap: anywhere;
 }
 
-.prose pre {
+.prose pre:not(.article-figure *) {
   overflow-x: auto;
   padding: 1.1rem 1.25rem;
   border: 1px solid #173554;
@@ -1933,7 +1923,7 @@ img {
   box-shadow: 0 8px 22px rgba(15, 37, 64, 0.08);
 }
 
-.prose pre code {
+.prose pre:not(.article-figure *) code {
   padding: 0;
   border: 0;
   background: transparent;
@@ -1942,7 +1932,7 @@ img {
   overflow-wrap: normal;
 }
 
-.prose blockquote {
+.prose blockquote:not(.article-figure *) {
   padding: 1rem 1.25rem;
   border: 1px solid #d9eff2;
   border-left: 4px solid #006284;
@@ -1951,12 +1941,12 @@ img {
   color: #0f2540;
 }
 
-.prose blockquote p:last-child {
+.prose blockquote:not(.article-figure *) p:last-child {
   margin-bottom: 0;
 }
 
 /* Site-wide standardized editorial tables */
-.prose table {
+.prose table:not(.article-figure *) {
   width: 100%;
   max-width: 100%;
   border-collapse: separate;
@@ -1970,7 +1960,7 @@ img {
   line-height: 1.55;
 }
 
-.prose table thead th {
+.prose table:not(.article-figure *) thead th {
   padding: 0.85rem 1rem;
   background: #0f2540;
   color: #fcfaf2;
@@ -1982,11 +1972,11 @@ img {
   vertical-align: bottom;
 }
 
-.prose table thead th + th {
+.prose table:not(.article-figure *) thead th + th {
   border-left: 1px solid #173554;
 }
 
-.prose table tbody td {
+.prose table:not(.article-figure *) tbody td {
   padding: 0.85rem 1rem;
   color: #1c1c1c;
   vertical-align: top;
@@ -1995,31 +1985,31 @@ img {
   transition: background-color 0.16s ease;
 }
 
-.prose table tbody td + td {
+.prose table:not(.article-figure *) tbody td + td {
   border-left: 1px solid #f4efe0;
 }
 
-.prose table tbody td:first-child {
+.prose table:not(.article-figure *) tbody td:first-child {
   color: #0f2540;
   font-weight: 700;
   min-width: 10.5rem;
 }
 
-.prose table tbody tr:nth-child(even) td {
+.prose table:not(.article-figure *) tbody tr:nth-child(even) td {
   background: #faf7ee;
 }
 
-.prose table tbody tr:hover td {
+.prose table:not(.article-figure *) tbody tr:hover td {
   background: #eef6f7;
 }
 
-.prose table code {
+.prose table:not(.article-figure *) code {
   font-size: 0.82em;
   padding: 0.1rem 0.35rem;
 }
 
 @media (max-width: 780px) {
-  .prose table {
+  .prose table:not(.article-figure *) {
     display: block;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -2980,7 +2970,7 @@ img {
 .ab-hero-scope {
   max-width: 36rem;
   margin: 0 auto;
-  color: color-mix(in srgb, var(--white) 55%, transparent);
+  color: color-mix(in srgb, var(--paper) 86%, transparent);
   font-size: 0.92rem;
   line-height: 1.5;
 }
@@ -3395,7 +3385,7 @@ img {
 /* ── Archive desk switch ─────────────────────── */
 .archive-desk-switch {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: minmax(3.2rem, auto) minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 0.25rem;
   margin-top: 1rem;
   padding: 0.25rem;
@@ -3421,6 +3411,7 @@ img {
 }
 
 .archive-desk-button { flex-direction: column; gap: 0.15rem; font-size: 0.78rem; }
-.archive-desk-button span { opacity: 0.6; font-size: 0.7rem; font-weight: 600; }
+.archive-desk-button span { opacity: 1; color: var(--ink-muted); font-size: 0.7rem; font-weight: 600; }
 .archive-desk-button.is-active { background: var(--ink); color: var(--paper); }
+.archive-desk-button.is-active span { color: var(--accent-bright); }
 .archive-desk-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

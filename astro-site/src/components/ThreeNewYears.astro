@@ -170,7 +170,7 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
 
     const SLOT_COUNT = markPayload.length;
     const STEP = 360 / SLOT_COUNT;
-    const RX = 210;
+    const MAX_RX = 210;
     const FRONT_SCALE = 1;
     const BACK_SCALE = 0.45;
 
@@ -184,12 +184,19 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
     let dragMoved = false;
     let raf = null;
 
+    function computeRx() {
+      const stageWidth = stage ? stage.clientWidth : 640;
+      const orbWidth = orbs[0] ? orbs[0].offsetWidth : 120;
+      return Math.max(48, Math.min(MAX_RX, (stageWidth - orbWidth * 0.85) / 2 - 12));
+    }
+
     function placeOrbs() {
+      const rx = computeRx();
       orbs.forEach((orb) => {
         const slot = Number(orb.getAttribute('data-slot'));
         const angleDeg = slot * STEP + rotation;
         const angleRad = (angleDeg * Math.PI) / 180;
-        const x = Math.sin(angleRad) * RX;
+        const x = Math.sin(angleRad) * rx;
         const depth = Math.cos(angleRad);
         const y = -depth * 14 - 10;
         const t = (depth + 1) / 2;
@@ -336,6 +343,10 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
     rotation = target;
     placeOrbs();
     updateCard();
+    window.addEventListener('resize', placeOrbs, { passive: true });
+    if ('ResizeObserver' in window && stage) {
+      new ResizeObserver(placeOrbs).observe(stage);
+    }
 
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(
@@ -686,7 +697,7 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
     font-family: 'Manrope', system-ui, sans-serif;
     font-size: 0.78rem;
     font-weight: 600;
-    color: var(--deep);
+    color: color-mix(in srgb, var(--deep) 80%, var(--ink) 20%);
     font-variant-numeric: tabular-nums;
   }
   .tny-card-word {
