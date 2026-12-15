@@ -1,21 +1,24 @@
 ---
 title: "Most SaaS Should Become an MCP Server"
 date: 2026-11-14
+updated: 2026-12-14
 categories: [business]
 tags: [ai, mcp, margins, saas]
 draft: false
-excerpt: "Most SaaS should become an MCP server. Keep the data, the policy, and the system of record, charge the seat, and let the customer pay the lab for the conversation."
+excerpt: "Reselling lab tokens wrecks software gross margins. Keep the data, policy, and system of record, charge the seat, and let the customer pay the lab for the conversation."
 ---
 
-I came to the conclusion that most SaaS should become an MCP server. We are getting the economics of AI software backwards.
+We are getting the economics of AI software backwards. Most SaaS products do not need a built-in assistant. They need to become an MCP server.
 
-The familiar move was to build the chat, the agent, and the workflow, then buy the tokens from a lab. A lot of those companies are reselling tokens at low or negative gross margins. Bessemer surveyed ten of the fastest, the group it calls Supernovas, and found average gross margins of about 25 percent, often negative. It describes them as close enough to the foundation model that a thin-wrapper label fits. A slower group in the same report sat near 60 percent. Bessemer puts the broader AI-product band at 50 to 60 percent, against 80 to 90 percent for classic SaaS, because every query has a compute cost. (Sources: [1], [2])
+The default move is to build the chat, the agent, and the workflow, then buy lab tokens to run them. That turns a software vendor into a low-margin or negative-margin token reseller. Bessemer surveyed ten of the fastest-growing AI companies, its Supernovas group, and found average gross margins around 25 percent, often negative, close enough to the foundation model that the thin-wrapper label fits. A slower group in the same report sat near 60 percent. Across AI products overall, Bessemer puts gross margins at 50 to 60 percent, compared with 80 to 90 percent for classic SaaS, because every query carries a compute bill. (Sources: [1], [2])
 
-TechCrunch reported in April 2026, from people familiar with the numbers, that Cursor ran negative gross margins while it depended on third-party models. A proprietary model got it to slight gross-margin profitability, with enterprise accounts positive and individual accounts still losing money. Those figures are not a filing. Owning the model is a real escape for a company that can fund it. It is a different company from the one that already has a system of record. (Source: [3])
+TechCrunch reported in April 2026, citing people familiar with the numbers, that Cursor ran negative gross margins on third-party models. A proprietary model got it to slight gross-margin profitability, with enterprise accounts positive and individual accounts still losing money. Those are reported figures, not filings. Owning the model is a real escape if you can fund it, and a different business from SaaS that already owns a system of record. (Source: [3])
 
-A SaaS company should do the opposite.
+## Keep the system of record, offload the conversation
 
-Take HR software. Do not build an AI assistant. Become the best MCP server for HR. Expose tools to:
+Run the opposite play.
+
+Take HR software. Skip the built-in AI assistant and become the best MCP server for HR. Expose tools to:
 
 1. Benchmark salaries against proprietary market data.
 2. Run compensation reviews and calculate pay equity.
@@ -24,37 +27,38 @@ Take HR software. Do not build an AI assistant. Become the best MCP server for H
 5. Update employee compensation in the HRIS.
 6. Manage approvals, permissions, and audit trails.
 
-Let ChatGPT, Claude, or Copilot handle the conversation, the reasoning, and the orchestration. Let the customer pay for the tokens.
+Let ChatGPT, Claude, or Copilot handle the conversation, the reasoning, and the orchestration, and let the customer pay for the tokens.
 
-The SaaS company keeps the valuable stuff: proprietary data, integrations, business logic, permissions, compliance, and the system of record. You still charge a subscription. You are no longer paying to generate every answer. You can ship faster, with fewer engineers, and get software-like gross margins back.
+You keep the valuable stuff: proprietary data, integrations, business logic, permissions, compliance, and the system of record. You still charge a subscription, without paying to generate every answer. That lets you ship faster, with fewer engineers, and get software-like gross margins back.
 
-Model Context Protocol is the split that makes the seat possible. The host is the application the person already uses. It coordinates the model and the conversation. The server exposes the tools, the data, and the prompts. If the server needs a completion, the spec lets it ask the host to sample, instead of buying the tokens itself. (Source: [4])
+## How MCP splits the bill, and where the plugs exist
 
-The host does not eat that cost as a gift. The customer already pays for the host. The tool company stops carrying it. OpenAI has said the monetization details for apps in ChatGPT will come later. There is no published revenue share to put in the model yet. A future cut is a risk. It is not today's cost. (Source: [5])
+Model Context Protocol is the split that makes that seat work. The host is the application the person already uses, coordinating the model and the conversation. The server exposes the tools, data, and prompts. When the server needs a completion, the spec lets it ask the host to sample instead of buying the tokens itself. (Source: [4])
 
-The plugs exist, and they are not one product.
+The host is not gifting you compute. The customer already pays for the host, so the tool vendor stops carrying inference. OpenAI has said monetization details for apps in ChatGPT will come later, so there is no published revenue share to model yet. A future cut is a risk, not today's cost. (Source: [5])
 
-Claude documents custom remote MCP connectors from Free through Enterprise, with Free limited to one, and the connection comes from Anthropic's cloud. (Source: [6])
+The host plugs exist, and they are distinct products:
 
-ChatGPT can connect a custom MCP server, and the Apps SDK is built on MCP. Business and Enterprise admins can refresh that server's tools. Enterprise and Edu admins can limit which actions a published app may take. (Sources: [5], [7])
+- **Claude** documents custom remote MCP connectors from Free through Enterprise, with Free limited to one connector and traffic coming from Anthropic's cloud. (Source: [6])
+- **ChatGPT** can connect a custom MCP server, and its Apps SDK is built on MCP. Business and Enterprise admins can refresh that server's tools, while Enterprise and Edu admins can limit which actions a published app may take. (Sources: [5], [7])
+- **VS Code** documents adding an MCP server so Copilot can call a tool the editor does not already have. (Source: [8])
+- **Gemini CLI** documents remote MCP, though I have not seen a matching directory for the consumer Gemini app. (Source: [9])
 
-VS Code documents adding an MCP server so Copilot can call a tool the editor does not already have. (Source: [8]) Gemini CLI documents remote MCP. I have not seen a matching directory for the consumer Gemini app. (Source: [9])
-
-You still build the control plane the seat is for: who can call the tool, what data leaves, which actions need a person, and how you revoke it. I wrote separately about [governing those connections](/tech/managing-mcp-connections/). Two habits will recreate the old margin. A tool that calls a lab on your API key means you bought the tokens again. An action that meters a third-party API you pay for has to be priced, or left out of an unlimited seat.
+You still build the control plane the seat is for: who can call each tool, what data leaves, which actions need a person, and how access gets revoked. I wrote separately about [governing those connections](/tech/managing-mcp-connections/). Two habits will recreate the old margin drag. If a tool calls a lab on your API key, you are buying tokens again. If an action meters a paid third-party API, price it separately or leave it out of an unlimited seat.
 
 ## The same test, applied to residential brokerage
 
-The tempting real estate server exposes the listing feed. Benchmark a price. Draft an offer. Push a status change. That is the HR example with the wrong record.
+The tempting real estate server exposes the listing feed: benchmark a price, draft an offer, push a status change. That is the HR example built on the wrong system of record.
 
-MLS Now's 2026 rules say the service's information is for participants and their affiliated licensees. It may not be transferred to any third party, including software vendors or online AI tools, without a separate license agreement from MLS Now. An IDX or VOW display has to tell the consumer the data is for personal, non-commercial use, and that it may not be used for any purpose other than to identify a property to purchase or lease. A chat host is a third party. Shipping the compilation into it is a license problem before it is a product. (Source: [10])
+MLS Now's 2026 rules state that the service's information is for participants and their affiliated licensees, and may not be transferred to any third party, including software vendors or online AI tools, without a separate license agreement from MLS Now. An IDX or VOW display must also tell the consumer the data is for personal, non-commercial use and may not be used for any purpose other than identifying a property to purchase or lease. A chat host is a third party, so shipping the MLS compilation into one is a licensing problem before it is a product. (Source: [10])
 
-The server worth charging for is the record the firm already holds. The transaction file. The commission plan. The brokerage's own approval rules. The audit trail. Expose tools that check a file against the firm's required documents, model a net sheet against the firm's plan, route a decision to the managing broker, and write the result back to that file. Leave the MLS compilation out unless that MLS has licensed that exact path.
+The server worth charging for sits on the record the firm already owns: the transaction file, the commission plan, the brokerage's approval rules, and the audit trail. Expose tools that check a file against required documents, model a net sheet against the firm's commission plan, route a decision to the managing broker, and write the result back to the file. Leave the MLS compilation out unless that MLS has licensed that exact path.
 
-Property management is the closer match to the HR example. The operator holds the rent roll, the lease, and the work order. Those are not a shared listing compilation. I have not verified a specific vendor's license, so I would not name one.
+Property management matches the HR example more closely because the operator holds the rent roll, lease, and work orders directly, outside any shared listing compilation. I have not verified a specific vendor's license terms, so I will not name one.
 
-A brokerage platform already advertises the shape. Lofty's brokerage page describes an MCP server that connects a customer's own agents to Lofty data and workflows. That is a marketing claim. I have not tested the server. It shows the category is being sold. It is not a recommendation. (Source: [11])
+Lofty's brokerage page already advertises an MCP server connecting a customer's agents to Lofty data and workflows. I have not tested it, so treat that as a marketing claim showing the category is being sold, not a recommendation. (Source: [11])
 
-The next generation of SaaS might not have much of a UI at all. The product is an incredibly good MCP server. Charge for the seat. Let the client the buyer already funds carry the interface and the tokens.
+The next generation of SaaS may not need much of a UI at all. Build the best MCP server for the record you own, charge for the seat, and let the client the buyer already funds carry the interface and the tokens.
 
 ## Sources
 

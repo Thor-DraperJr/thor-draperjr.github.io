@@ -28,11 +28,13 @@ for (const outputPath of criticalOutputs) {
     });
 }
 
-test('presentation workflow article resolves its live visual marker', async () => {
-    const html = await readFile(path.join(distPath, 'tech/presentation-workflow/index.html'), 'utf8');
+test('presentation workflow article resolves its live visual and keeps redirect from legacy slug', async () => {
+    const html = await readFile(path.join(distPath, 'tech/how-my-website-becomes-a-presentation/index.html'), 'utf8');
+    const redirectHtml = await readFile(path.join(distPath, 'tech/presentation-workflow/index.html'), 'utf8');
 
     assert.match(html, /class="pwm-fig"/);
     assert.doesNotMatch(html, /<p>\[\[PRESENTATION_WORKFLOW\]\]<\/p>/);
+    assert.match(redirectHtml, /url=\/tech\/how-my-website-becomes-a-presentation\//);
 });
 
 test('archive keeps full-text search out of the initial HTML payload', async () => {
@@ -149,7 +151,6 @@ test('RSS output identifies the public site', async () => {
 test('website presentation article interleaves scenes and keeps one complete present view', async () => {
     const article = await readFile(path.join(distPath, 'tech/how-my-website-becomes-a-presentation/index.html'), 'utf8');
     const presentation = await readFile(path.join(distPath, 'tech/how-my-website-becomes-a-presentation/present/index.html'), 'utf8');
-    const juneArticle = await readFile(path.join(distPath, 'tech/presentation-workflow/index.html'), 'utf8');
     const sectionPattern = /<section\b(?=[^>]*\bdata-presentation-section\b)[^>]*\bid="([^"]+)"[^>]*>/g;
     const articleSections = [...article.matchAll(sectionPattern)].map(match => match[1]);
     const presentationSections = [...presentation.matchAll(sectionPattern)].map(match => match[1]);
@@ -214,8 +215,6 @@ test('website presentation article interleaves scenes and keeps one complete pre
     assert.doesNotMatch(article, /Clone Repository/);
     assert.doesNotMatch(article, /thor-draperjr\.github\.io\.git/);
     assert.doesNotMatch(article, /cd astro-site/);
-    assert.match(juneArticle, /How I Turn Articles Into Presentations I Can Actually Teach From/);
-    assert.doesNotMatch(juneArticle, /data-exit-href="\/tech\/how-my-website-becomes-a-presentation\//);
     for (const sectionId of expectedSections) {
         const section = article.match(new RegExp(`<section\\b(?=[^>]*\\bid="${sectionId}")[^>]*>`))?.[0];
 
@@ -235,14 +234,14 @@ test('website presentation article interleaves scenes and keeps one complete pre
 });
 
 test('standard articles expose a durable reading layer', async () => {
-    const html = await readFile(path.join(distPath, 'tech/coding/index.html'), 'utf8');
+    const html = await readFile(path.join(distPath, 'tech/entra-agent-id-agent-365-visibility-observability/index.html'), 'utf8');
     const mcpHtml = await readFile(path.join(distPath, 'tech/managing-mcp-connections/index.html'), 'utf8');
 
     assert.match(html, /class="reading-progress"/);
     assert.match(html, /class="reading-map"[^>]*aria-label="On this page"/);
     assert.match(html, /class="reading-map-mobile"/);
-    assert.match(html, /<h2 id="the-short-answer">/);
-    assert.match(html, /class="heading-anchor" href="#the-short-answer"/);
+    assert.match(html, /<h2 id="identity-evidence-and-runtime-evidence-answer-different-questions">/);
+    assert.match(html, /class="heading-anchor" href="#identity-evidence-and-runtime-evidence-answer-different-questions"/);
 
     assert.match(mcpHtml, /class="reading-map"[^>]*aria-label="On this page"/);
     assert.match(mcpHtml, /class="reading-map-mobile"/);
@@ -262,16 +261,16 @@ test('all publication modes self-host their fonts', async () => {
 });
 
 test('articles publish branded social metadata and structured data', async () => {
-    const html = await readFile(path.join(distPath, 'tech/coding/index.html'), 'utf8');
-    const socialCard = await readFile(path.join(distPath, 'social/tech/coding.png'));
+    const html = await readFile(path.join(distPath, 'tech/entra-agent-id-agent-365-visibility-observability/index.html'), 'utf8');
+    const socialCard = await readFile(path.join(distPath, 'social/tech/entra-agent-id-agent-365-visibility-observability.png'));
     const socialCards = (await readdir(path.join(distPath, 'social'), { recursive: true })).filter((file) => file.endsWith('.png'));
 
-    assert.match(html, /<meta property="og:image" content="https:\/\/thordraperjr\.com\/social\/tech\/coding\.png">/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/thordraperjr\.com\/social\/tech\/entra-agent-id-agent-365-visibility-observability\.png">/);
     assert.match(html, /<meta property="og:image:type" content="image\/png">/);
     assert.match(html, /<meta property="og:image:width" content="1200">/);
     assert.match(html, /<meta property="og:image:height" content="630">/);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
-    assert.match(html, /<meta property="article:published_time" content="2021-08-08T12:00:00\.000Z">/);
+    assert.match(html, /<meta property="article:published_time" content="2026-10-09T12:00:00\.000Z">/);
     assert.match(html, /<script type="application\/ld\+json">.*"@type":"BlogPosting".*<\/script>/s);
     assert.deepEqual([...socialCard.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
     const postDirectory = path.resolve('src/content/posts');

@@ -1,11 +1,12 @@
 ---
 title: "Your First Pull Request, No Commands Required"
 date: 2026-06-23
+updated: 2026-12-14
 categories: [tech]
 tags: [technical, software-development, leadership]
 presentation: first-pull-request
 draft: false
-excerpt: "Missed the session? This is the walkthrough version: add your name to a real project, let a coding agent handle the Git mechanics in the open, and practice the part that matters most: understanding the change before you approve it."
+excerpt: "Add your name to a shared project without memorizing Git commands. Let Copilot run the mechanics in the open while you practice the part that lasts: reading the diff before you approve."
 ---
 
 import Figure from '../../components/Figure.astro';
@@ -17,106 +18,106 @@ import DiffPreview from '../../components/DiffPreview.astro';
 import SessionRunOfShow from '../../components/SessionRunOfShow.astro';
 import WorkshopObjectives from '../../components/WorkshopObjectives.astro';
 
+> **You're signed in, your editor is open, and we're looking at the same practice repo. One rule before we touch a file: nothing the agent does is final until you read it. It proposes, you approve. That is why you can drive real Git operations on day one without breaking shared work. Give me an hour and your name will be merged into a shared project, and you'll be able to explain why every step happened.**
 
-> **You're signed in, your editor is open, and we're all looking at the same practice repo. Before we touch anything, one rule: nothing the agent does is final until you've looked at it. It proposes, you approve. That's the whole reason you can drive real Git operations on your first day and not break a thing. Give me the next hour and you'll have your name merged into a shared project, and you'll be able to say why every step happened.**
+You'll spend this hour saying what you want in plain language, watching a coding agent carry it out, and checking what changed before you approve it. You pick up Git along the way because every step is tied to something visible on your screen.
 
-You're not here to memorize commands. You're going to say what you want in plain language, watch a coding agent carry it out, and read what changed before you approve it. Git is the thing you pick up along the way, almost by accident, because every step is attached to something you can see.
-
-There's a classic version of this exercise where you edit one line in a file and open your first pull request. We're going to do exactly that, except you won't be fighting a terminal to get there. Copilot can handle the mechanics, but you still need a clear picture of the room you're standing in and the loop you're about to run.
-
-I want you to see the whole hour first, because Git gets easier when you know where each move fits.
-
+The classic version of this exercise has you add one line to a file and open your first pull request. We'll run that exact exercise, with GitHub Copilot handling the terminal mechanics so your attention stays on the mental model and the review habit.
 
 ## How GitHub tracks shared work
 
-GitHub is where a team keeps shared work and the record of how that work changes. The shared project is called a repository. Inside that repository, `main` is the version the team treats as current.
+GitHub is where a team keeps shared work and the record of how that work changes. The shared project is a repository, and `main` is the version the team treats as current.
 
-When you want to change something, you do not edit `main` directly. You make a branch, which is a temporary path for your change. The pull request is where that branch becomes visible for review: here is what changed, here is why, and here is the diff. If the team approves it, the merge brings that branch back into `main` and records who changed what, when, and why.
+When you want to change something, you leave `main` untouched and open a branch, which is a temporary lane for your edit. A pull request puts that branch up for review so the team can see what changed and why. Once the team approves it, a merge folds the branch back into `main` and records who changed what, when, and why.
 
 <Figure size="wide"><WhatIsGitHub /></Figure>
 
-That is the picture on the slide: the current version, your proposed change off to the side, and the moment that change gets merged back in. When the agent says it made a branch or opened a pull request, don't treat those as magic words. Listen for the job the step is doing: keeping the experiment separate, making the change visible, or recording the team's yes.
+When Copilot says it created a branch or opened a pull request, listen for the job that step is doing: keeping the experiment separate, making the edit visible, or recording the team's agreement. Once those three jobs are clear, the rest of the path from your machine back to `main` falls into place.
 
 ## How a one-line change reaches main
 
-Your first change only adds one line, but it follows the same path professional teams use: get a copy, branch off, edit, save the change, send it back up, ask for review, then merge after approval. Don't try to memorize every stop. Notice why each stop exists.
+Your first edit adds a single line, yet it travels the same eight-stop path engineering teams use for production changes. Every stop exists as a safety check for the team.
 
 <Figure size="wide"><GitHubFlowModernized /></Figure>
 
-None of those steps are there to test you. Forking and cloning get the project into a place where work can happen. Branching keeps your half-finished idea off everyone else's work until it's ready. Editing is the actual change. Committing saves that change with a message. Pushing sends your branch back to GitHub so other people can see it. The pull request gives someone else a clean place to ask, "Does this do what we meant?" The merge turns agreement into history the project can point back to. Once you know why the stops exist, the workflow stops feeling like trivia.
+Think of those eight stops in three phases:
+
+1. **Get a safe workspace.** Fork, clone, and branch give you your own copy of the project on your machine, isolated from everyone else's work.
+2. **Save and share the edit.** Edit, commit, and push make the change, attach a short message explaining why, and send your branch back to GitHub where teammates can inspect it.
+3. **Turn agreement into history.** The pull request gives someone a clean place to ask, "Does this do what we meant?" The merge writes that yes into the project's record.
+
+Once you can group the stops by what they protect, the workflow stops feeling like trivia. Next, we put the two tools that run this path in front of you.
 
 ## What VS Code and Copilot each own
 
-You'll spend the hour in one editor, talking to one assistant, with your judgment in the loop the whole time. The editor is where the work becomes visible. The assistant handles the mechanics out loud. Your job is still the important one: describe the change, inspect what came back, and decide whether it matches what you asked for.
+You'll work in one editor with one assistant, keeping your judgment in the loop from start to finish. Visual Studio Code is where you read files, inspect changes, and talk to the agent. GitHub Copilot is the assistant inside that editor that turns plain-language requests into edits and Git steps, then shows you what it did.
 
 <Figure size="wide"><WorkshopTools /></Figure>
 
-If you've never opened VS Code, don't worry about mastering the whole tool today. Treat it as the room where your request, the file, the diff, and the pull request all sit close enough together that you can keep your bearings. The relationship is simple: you talk to Copilot inside VS Code, and Copilot does the work on GitHub where the project lives. Once that room is open, the checklist is short.
+If you've never opened VS Code before, treat it as one workbench where your request, the file, the line-by-line change, and the pull request sit side by side. You talk to Copilot inside VS Code, and Copilot carries out the work on GitHub where the project lives.
 
 ## Three things to verify before starting
 
-Three things have to be set, and nothing past that. You're signed in to GitHub on the account you're meant to use. Copilot is turned on in your editor. And you've got the practice repo open in front of you.
+Before making the first request, check three items:
 
-A lot of people lose confidence before the work even starts. They hear command line, SSH keys, remotes, branches, and suddenly a first pull request sounds like a certification exam. For this exercise, the setup stays small so your attention can stay on the part you are actually learning: make a change, inspect it, ask for review, approve only what you understand.
+- You're signed in to GitHub on the account you mean to use.
+- Copilot is enabled in VS Code.
+- The practice repo is open in front of you.
 
-With those three things in place, you can make the first request.
+People often stall before writing a single line because they hear command line, SSH keys, remotes, and branches, and assume a first pull request requires a certification exam. Keep the setup to those three checks so your attention stays on the loop you are here to practice: make a change, inspect it, ask for review, and approve only what you understand.
 
 ## Run the agent loop and inspect the diff
 
-Start with a change so small that the workflow has nowhere to hide: add your name to a list in a markdown file. The content is intentionally plain. You should be able to tell immediately whether the agent did the right thing, because today you are practicing how a change moves from your idea to a reviewed update in the shared project.
+Start with an edit so small the workflow has nowhere to hide: add your name to `Contributors.md` in alphabetical order. Plain content lets you tell immediately whether the agent got it right.
 
-Type it the way you'd say it out loud:
+Type the request the way you'd say it out loud:
 
-> In the practice repo, add my name to the contributors list in alphabetical order, on its own branch, with a commit message that says what I changed, then open it for review.
+> In the practice repo, add my name to Contributors.md in alphabetical order, on its own branch, with a commit message that says what I changed, then open it for review.
 
-Now watch your editor. The loop should stay visible: you state the intent, the agent plans the Git steps, it makes the edit, it shows the diff, and you decide whether to approve. The agent can move quickly, but the checkpoints keep you in control.
+Watch your editor as Copilot works. The loop stays in the open: you state the intent, the agent plans the Git steps, makes the edit, and shows its work so you can decide whether to approve. Speed is useful only when the checkpoints stay yours.
 
 <Figure size="wide"><AgentActionLoop /></Figure>
 
-When it stops, slow down and read what just rolled past. There's the branch, separate from main. There's your name, one new line, highlighted green. There's the commit message underneath it. There's the pull request, waiting for review. That is the loop in real life: intent in, work shown back, judgment still yours.
+When Copilot pauses, read what just happened before clicking anything. Check that you are on a new branch separate from `main`, that your name appears as one added line, that the commit message explains the edit, and that the pull request is waiting for review.
 
-Now zoom in on the part you should never skip: the diff.
+Before you approve, inspect the diff, which is the exact before-and-after record of what changed in the file.
 
 <Figure size="wide"><DiffPreview /></Figure>
 
-That green line is the diff, and reading it is the habit worth building today. There's nothing mystical to decode: a plus sign, your name, dropped exactly where you asked. If it matches what you wanted, you have evidence. If it doesn't, you caught it before anyone else saw it.
+That green line with the plus sign is your proof. Verify that your name landed between the right neighbors and that nothing else in `Contributors.md` moved. If it matches what you asked for, you have evidence. If it doesn't, you caught the mistake while it is still private.
 
-Then do the move that makes branching click. Look at the version of the file on main. Your name is not there. It will not be there until the team says yes. That's a branch doing its job: letting you work in public without changing the shared version before the work is ready.
-
-Once that clicks, practice the uncomfortable part while the stakes are still low: the agent making a small mistake.
+Now run the check that makes branching click: open `Contributors.md` on `main`. Your name is missing, and it stays missing until the pull request merges. That is a branch doing its job, letting you work in public without altering the shared version before the team agrees.
 
 ## How to fix a wrong edit without Git commands
 
-Copilot moves fast, and fast is not the same thing as correct. Practice correcting it on purpose. If you ask for something vague, it may give you a confident answer that still misses what you meant. That does not break the exercise. It gives you a chance to stay in control while the mistake is still small.
+Copilot moves fast, and fast is different from correct. Practice steering it back on track while the stakes are low. A vague request often produces a confident edit that misses what you meant.
 
-Say it dropped your name at the top of the list instead of in alphabetical order. Do not reach for a command and do not panic. Tell it what you actually wanted: "That's not where my name goes, put it between the name above and the name below." Watch it move the line. Read the diff again. Now you are checking the work, not just hoping the tool is right.
+Suppose Copilot put your name at the top of `Contributors.md` instead of in alphabetical order. Skip the panic and skip the terminal. State the correction plainly: "That's not where my name goes. Move it between the name above and the name below." Watch it update the file, then read the diff again. You're verifying the work instead of trusting the tool's tone.
 
-The habit is smaller and more durable than the command sequence: make the request narrow, know what right should look like, and read the diff before you approve anything. If the line is in the wrong place, you do not need to know a Git command to fix it. You need to be clear about the outcome and willing to check the work.
+The durable habit is straightforward: keep the request narrow, know what right looks like, and read the diff before approving. When an edit misses, clear intent and a second look at the diff fix it without a single memorized Git command.
 
-Before you approve anything, stop and read it one more time. Does the change match what you asked for? If it does, approve it and merge it. Your name is on main now. Delete the branch, because the branch was a workspace for this change, not a souvenir.
+Read the diff one final time. If it matches what you asked for, approve the pull request and merge it. Your name is on `main` now. Delete the branch afterward, because a branch is a workspace for one change, not a souvenir.
 
-Today you approve your own change so you can watch the whole loop end to end. On a real team, someone else reviews it before it merges, and you'll be the reviewer as often as the author. Same habit either way: read the diff before you say yes.
+Today you approve your own pull request so you can watch the full loop end to end. On a real team, a teammate reviews your change before it merges, and you'll review theirs just as often. Either way, the habit stays identical: read the diff before you say yes.
 
-Before we call the exercise finished, replay the loop in order. You got your bearings, agreed that nothing ships unseen, watched one example, made your own contribution, read the diff, merged it, and said the idea back. If you can point to those stops without help, you understand the workflow, not just the instructions.
+Look back at the whole sequence before wrapping up. The first three stops are shared setup to establish the guardrails; the last three are yours to run on your own.
 
 <Figure size="wide"><SessionRunOfShow /></Figure>
 
-At this point, you have done more than follow along. You have seen main stay clean while work happens on a branch. You have read a diff before approving it. You have watched a pull request turn a proposed edit into a reviewed change. Those are the pieces people talk around for months, and you just used them in one small loop.
+By this point, you've watched `main` stay clean while work happened on a branch, checked a diff before approving, and used a pull request to turn a draft edit into recorded history. Those four pieces are what people talk around for months, and you just ran them in one loop.
 
 ## How to tell the workflow stuck
 
-The finish line is whether you can describe the workflow without copying my words. You should be able to explain what GitHub is for, why each step exists, how to state intent clearly, and how to read a diff before approving. That is the scoreboard: what you can now explain, not just what you clicked.
+The scoreboard for this hour is split into two columns: what you can explain without copying my wording, and the quiet proof that you actually ran the loop.
 
 <Figure size="wide"><WorkshopObjectives /></Figure>
 
-If you walked in today without a GitHub account and you're walking out with a merged pull request that has your name on it, the visible win is your name in the file. The more useful win is being able to explain why the branch existed, what the diff showed you, and why the pull request came before the merge.
+Walking out with your name merged into `Contributors.md` is the visible win. The lasting win is being able to say why the branch existed, what the diff proved, and why the pull request came before the merge.
 
 ## Explain the branch back in your own words
 
-In your own words, what is a branch, and why did we make one before editing anything? If you can answer that without reaching for jargon, the hour worked and Git stopped being a wall.
+In your own words, what is a branch, and why did we make one before editing a file? If you can answer that without reaching for jargon, the hour worked and Git stopped being a wall.
 
-That answer matters because the workflow is no longer a set of clicks. It is a mental model you can reuse.
+Next time, we point the same habit at heavier work: building a demo from scratch, fixing an issue in a shared repo, or untangling a merge conflict when two people edit the same line. The mechanics get bigger, while the move stays the same: state the intent, watch the work, read the diff, approve.
 
-Next time we point the same habit at heavier work: building a demo from scratch, fixing something in a shared repo, or untangling your first merge conflict when two people change the same line. The mechanics get bigger; the move doesn't change. Say the intent, watch the work, read the diff, approve.
-
-Carry the habit past this repo. Say what you want clearly. Keep the first change small enough to inspect. Read the diff like your name is going on the work, because it is. Tools will change, and the commands will keep shifting, but that loop will still matter.
+Carry that habit past this repo. Say what you want clearly. Keep the first edit small enough to inspect. Read the diff like your name is going on the work, because it is. Tools and commands will keep shifting. That loop stays.

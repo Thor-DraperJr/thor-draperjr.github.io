@@ -1,21 +1,23 @@
 ---
 title: "How I Build Presentations in the Browser with GitHub Copilot"
 date: 2026-08-11
+updated: 2026-12-14
 categories: [tech]
 tags: [technical, ai, software-development, leadership]
 draft: false
 presentation: website-presentation
-excerpt: "How I use GitHub Copilot, saved instructions, and browser checks to turn an article into a visual presentation."
+excerpt: "How I use GitHub Copilot, a markdown deck contract, saved instructions, and browser checks to turn one article into a presentation I can teach from."
 ---
 
 import Figure from '../../components/Figure.astro';
 import CopilotVisualWorkflow from '../../components/CopilotVisualWorkflow.astro';
+import PresentationWorkflowMap from '../../components/PresentationWorkflowMap.astro';
 
 <Figure size="wide"><CopilotVisualWorkflow launcherOnly /></Figure>
 
-
-
 I write this blog in VS Code. Lately, I've been using GitHub Copilot to create visual aids for my articles and turn them into full-screen presentations.
+
+I used to think about presentations as separate files: open PowerPoint, build slides, rehearse, export, and end up maintaining two versions of the same story. For the pieces on this site that I may teach live, the deck stays inside the article. Prose teaches the idea when someone reads alone, visuals give the room something to look at, and present mode lets me stand in front of the same material and run it like a talk. Same source, different posture.
 
 I start with an article and ask Copilot to create a visual that helps me tell the story. The files in this repository guide the build, the browser checks the result, and I make the final call.
 
@@ -35,7 +37,9 @@ Three Markdown file types under `.github` set the durable rules, repeatable prom
 - **Prompts** are saved directions for jobs I do more than once, such as revising an article or building a visual.
 - **Agents** are focused roles. One can build the visual while another checks the result.
 
-I split the work on purpose. The same role doesn't build and approve the visual. Here is what that looks like in the files.
+I split the work on purpose. The same role doesn't build and approve the visual. If every agent pass just says "make this better," the process gets noisy fast. Separating the lanes separates the judgments: read-only discovery finds the local code path without editing, **Narrative Strategist** checks structure and memory point before copyediting, **Visual Storytelling** builds and tunes the visual, **Presentation Reviewer** judges rendered screenshots, **Voice & Publish Editor** polishes late so the prose sounds like something I would say out loud, and **Public Claims Researcher** steps in only when public facts or product claims need sourcing.
+
+Here is how that boundary looks in the files.
 
 The root instructions route new visual work to its owner and require an independent acceptance gate:
 
@@ -87,15 +91,17 @@ Copilot uses only the roles needed for the request. My tool and approval setting
 
 ## What happens after I ask
 
-Every visual request moves through six fixed stages: story analysis, visual brief, single-component build, eight-viewport browser audit, independent review, and final human approval.
+Every visual request moves through six fixed stages: story analysis, visual brief and deck contract, single-component build, eight-viewport browser audit, independent review, and final human approval.
 
 ### 1. Copilot reads the article
+
+Before writing code, I decide what I am actually making: a standard article, a visual-heavy article, or something I may teach from live. The article still has to stand on its own even if a reader never opens present mode. Present mode earns a route only when live teaching is real.
 
 Copilot starts by reading the article. It identifies the audience, the main argument, and the idea the visual should make easier to understand or remember.
 
 When the story itself needs work, Copilot can ask the **Narrative Strategist** for help with the structure or framing. Visual Storytelling still handles the visual.
 
-### 2. Visual Storytelling writes the brief
+### 2. Visual Storytelling writes the brief and deck contract
 
 Before writing code, **Visual Storytelling** defines:
 
@@ -108,6 +114,23 @@ Before writing code, **Visual Storytelling** defines:
 
 The brief gives the visual one job: help the reader understand the idea faster.
 
+When the piece also needs a full-screen present route, I write the deck contract before I care about colors or animation. Putting the deal in markdown keeps the build anchored to what the room needs:
+
+```markdown
+## Deck Contract
+
+- Route: /tech/your-slug/present/
+- Audience in the room: who is watching live
+- Promise: what they can do when the talk ends
+- Sections: cover, mental model, workflow, action loop, checkpoint, recap
+- Speaker cues: what I would actually say, not stage directions
+- Motion rule: every animation must clarify the idea on screen
+- Fit rule: no hidden overflow, no unreadable text, no raw markers
+- Validation: build, render, screenshot, inspect
+```
+
+That contract keeps the deck honest. If a slide does not serve the promise, it gets cut or rewritten. If a visual repeats the paragraph before it, one of them has to change.
+
 Visual Storytelling then uses the design rules to choose the colors, type, spacing, motion, keyboard focus, and layout for different screen sizes.
 
 If the right design isn't clear, the **Presentation Reviewer** checks the brief before the build and returns `ACCEPT`, `REVISE`, or `BLOCKED`.
@@ -116,21 +139,23 @@ If the right design isn't clear, the **Presentation Reviewer** checks the brief 
 
 ### 3. The build owner creates one shared visual
 
-The brief becomes one Astro component that both pages reuse. The article contains a marker that tells Astro where to place it:
+The brief becomes one Astro component that both pages reuse. The article stays readable markdown while the component handles the visual work, with a marker telling Astro where to place it:
 
 ```text
 [[PRESENTATION_WORKFLOW]]
 ```
 
-The configuration block at the top of the article also contains:
+The configuration block at the top of the article opts into present mode only when the piece needs it:
 
 ```yaml
 presentation: website-presentation
 ```
 
-The article places the component between sections of prose. The presentation page loads the same component full screen. I only have one visual to maintain.
+The article places the component between sections of prose, where the prose sets up why the visual exists and pays off what it showed. The presentation page loads the same component full screen and hides the article chrome. I only have one visual to maintain.
 
 A shared controller adds the section counter, arrow buttons, keyboard navigation, speaker cues, and Exit button.
+
+Building visuals in HTML and CSS keeps them editable instead of locking them inside a static slide export. If the motion is confusing, I change the motion. If a label does the wrong job, I rewrite the label. If a layout collapses at laptop-chrome, I tune that exact viewport. During visual review, I test each scene with four practical questions: what is moving, what is stable, what should the viewer understand after five seconds, and which labels help versus decorate.
 
 ### 4. The browser supplies evidence
 
@@ -149,7 +174,7 @@ Each medium asks a different question. Desktop reveals weak hierarchy and strand
 
 The checks look for clipped content, unreadable labels, broken controls, keyboard focus problems, and motion that gets in the way. Interactive scenes must work with a mouse, keyboard, touch, and reduced motion.
 
-The screenshots and audit reports show what happened in the browser. Reading the source code can't prove that the visual works.
+The screenshots and audit reports show what happened in the browser. Reading the source code can't prove that the visual works. The screenshot is where the work stops negotiating with me: either the slide reads or it does not, either the animation helps or it distracts, and either the controls are usable or they are in the way.
 
 <Figure size="wide"><CopilotVisualWorkflow scene={3} /></Figure>
 
@@ -181,7 +206,7 @@ With the required tools available and approved, the repository boundaries let Co
 - whether changes can be committed or pushed;
 - whether the article can be published.
 
-I let Copilot handle the repeatable work while I stay responsible for what goes public.
+Keeping those gates plain makes them easier to honor under pressure. The agent proposes, I inspect, and I approve. I let Copilot handle the repeatable work while I stay responsible for what goes public.
 
 <Figure size="wide"><CopilotVisualWorkflow scene={4} /></Figure>
 
@@ -203,7 +228,7 @@ Because the instructions, prompts, agents, and audit scripts are reusable across
     `-- presentation-reviewer.agent.md
 
 astro-site/
-|-- src/content/posts/2026-08-11-how-my-website-becomes-a-presentation.md
+|-- src/content/posts/2026-08-11-how-my-website-becomes-a-presentation.mdx
 |-- src/components/CopilotVisualWorkflow.astro
 |-- src/pages/[category]/[slug].astro
 |-- src/pages/[category]/[slug]/present.astro
@@ -213,6 +238,45 @@ astro-site/
 ```
 
 This setup lets me stay focused on the story. Before I publish, I can see what Copilot built, how it worked in the browser, and what the reviewer found.
+
+## A copyable workflow template
+
+If someone wanted to adopt this workflow on their own site, I would start with the checkpoints rather than copying my components. The map below compresses the full loop into five lanes, from brief to browser proof, along with the six gates that keep present mode optional and verified.
+
+<Figure size="wide"><PresentationWorkflowMap /></Figure>
+
+When I start a new presentation-ready article, this short markdown block gives the session its working agreement:
+
+```markdown
+## Presentation-Ready Article Workflow
+
+### Brief
+- Artifact:
+- Audience:
+- Reader outcome:
+- Live use: yes/no
+- Presentation mode: optional route only if live use is real
+- Visual need:
+- Validation:
+- Human gates: do not commit, push, publish, or spend money without approval
+
+### Agent Lanes
+1. Discovery (read-only): find the local implementation surface, no edits.
+2. Narrative Strategist: shape the arc and memory point, no copyedit.
+3. Visual Storytelling: write the brief, build the component, tune HTML/CSS from screenshots.
+4. Presentation Reviewer: judge rendered screenshots and present mode, no edits.
+5. Voice & Publish Editor: polish after the structure works.
+6. Public Claims Researcher: only when public claims need sourcing.
+
+### Build Rules
+- Markdown must still read without the visual.
+- Present mode is opt-in frontmatter, not a default.
+- Motion must explain something.
+- Visuals are HTML/CSS components so they can be tuned after screenshots.
+- Build, render, screenshot, inspect.
+```
+
+Name what you are making, separate the judgments, and make the work visible. Then look at the thing people will actually see before you put your name on it.
 
 ## Sources
 

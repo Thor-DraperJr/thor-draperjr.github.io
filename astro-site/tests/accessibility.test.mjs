@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import matter from 'gray-matter';
+import astroConfig from '../astro.config.mjs';
 
 const dist = path.resolve('dist');
 
@@ -36,8 +37,11 @@ test('the static route manifest remains complete', async () => {
     'tech/how-my-website-becomes-a-presentation/present/index.html',
     'visuals/m365-zta-map.html',
   ];
+  const redirectRoutes = Object.keys(astroConfig.redirects ?? {}).map(
+    (route) => `${route.replace(/^\/|\/$/g, '')}/index.html`,
+  );
   const actual = (await htmlFiles(dist)).map((file) => path.relative(dist, file).split(path.sep).join('/')).sort();
-  assert.deepEqual(actual, [...staticRoutes, ...postRoutes.filter(Boolean)].sort());
+  assert.deepEqual(actual, [...staticRoutes, ...postRoutes.filter(Boolean), ...redirectRoutes].sort());
 });
 
 test('the shared shell exposes keyboard-first navigation', async () => {

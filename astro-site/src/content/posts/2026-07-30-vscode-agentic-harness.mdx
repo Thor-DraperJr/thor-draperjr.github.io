@@ -1,63 +1,63 @@
 ---
 title: "I Audited My VS Code Agent Setup"
 date: 2026-07-30
+updated: 2026-12-14
 categories: [tech]
 tags: [technical, ai, software-development, leadership]
 draft: false
-excerpt: "A review of VS Code's newer agent features changed how I think about instructions, portable skills, Agent Host sessions, subagents, hooks, and approval boundaries."
+excerpt: "My repo-level agent setups were solid, but every new project started from scratch. Auditing VS Code's agent workbench gave me portable defaults, reusable skills, isolated review, and tighter approval boundaries."
 ---
 
 import Figure from '../../components/Figure.astro';
 import AgentHarnessLayers from '../../components/AgentHarnessLayers.astro';
 
+I had strong agent workflows inside individual repositories. Each `.github` folder held its own team: instructions, prompts, and specialists tuned for that codebase. This site has editorial, visual, and claims roles that belong right here.
 
-I had strong agent workflows inside individual repositories. Each `.github` folder held its own team: instructions, prompts, and specialists tuned for that codebase. This site has editorial, visual, and claims roles that belong here.
+What I was missing was the workbench around those repositories. Whenever I opened a new project, the agent didn't inherit how I want assumptions stated, changes scoped, evidence gathered, or consequential actions approved. My global setup had tools, Model Context Protocol (MCP) servers, and a few personal skills, but no portable operating model tying them together.
 
-The missing piece was the workbench around those repositories. A new project did not inherit how I wanted assumptions handled, changes scoped, evidence gathered, or consequential actions approved. My global setup had reach: tools, MCP servers, and personal skills. It did not yet have a portable operating model.
-
-Modernizing the coding workbench means building that model around the chat surface. The model still matters. So do the guidance it inherits, the workflows it can reuse, the context it keeps separate, the checks it runs, and the decisions it returns to me.
+Upgrading the workbench meant building that model around the chat box. The model still matters, yet consistency across projects comes from the six layers sitting around it: defaults, reusable workflows, role boundaries, deterministic checks, isolated workspaces, and explicit approvals.
 
 <Figure size="feature"><AgentHarnessLayers /></Figure>
 
-The layers answer different workbench questions. Instructions establish defaults. Skills make a good workflow reusable. Agents and subagents separate roles and context. Hooks can make a check deterministic. Sessions and worktrees isolate changes. Approvals preserve a visible owner for consequential actions.
+Notice where every layer in that stack ends. Agent output sits on one side, and an operator decision sits on the other. You don't hand the agent broader reach until the defaults, isolation, and checks beneath it are doing real work. Auditing my own VS Code setup against that stack led to four concrete changes.
 
 ## Four changes that modernized my workbench
 
 ### 1. I made operating defaults portable
 
-Separate profile instructions from workspace instructions so your operating defaults travel across repositories. My user-level file travels with me: read the repository rules first, state uncertain assumptions, preserve unrelated changes, make a scoped edit, run the narrowest meaningful validation, and report remaining uncertainty. Workspace instructions describe the codebase in front of the agent: architecture, framework conventions, commands, domain boundaries, and specialist roles.
+I split my user-level profile instructions from workspace instructions so my baseline habits travel across repositories. My profile file sets the ground rules everywhere: read the repository instructions first, call out uncertain assumptions, leave unrelated changes alone, keep edits scoped, run the narrowest meaningful validation, and report what wasn't verified. Workspace instructions stay focused on the codebase in front of the agent: architecture, framework conventions, commands, domain boundaries, and specialist roles.
 
-The two layers reinforce each other. Every new repository starts with a baseline for evidence and scope. The repository can then be specific without trying to restate how I work in every `.github` folder. That gives the agent both continuity across projects and the local context required to make a correct change.
+Each new repository now starts with my bar for scope and evidence, without forcing me to copy the same personal rules into every `.github` folder.
 
 ### 2. I turned successful work into portable skills
 
-[Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills) load on demand and travel across VS Code, Copilot CLI, and Copilot cloud agent. I migrated `/close-loop` and `/graph-loop` into personal skills. One completes a change with focused validation. The other adds bounded research, implementation, and review handoffs only when a task earns the coordination cost.
+[Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills) load on demand and travel across VS Code, Copilot CLI, and the Copilot cloud agent. I moved two workflows I rely on, `/close-loop` and `/graph-loop`, into personal skills. The first finishes a change with focused validation; the second brings in bounded research, implementation, and review steps only when a task is big enough to justify the coordination cost.
 
-I also added `session-to-playbook`, a manual skill for preserving a hard-won command or repeated correction in the right durable place. The benefit is less prompt recreation and fewer good practices trapped in one chat transcript.
+I also added `session-to-playbook`, a manual skill that captures a hard-won command or repeated correction in the right durable file. Instead of rewriting the same prompt from scratch or leaving a good practice buried in an old chat transcript, I save it once and reuse it anywhere.
 
 ### 3. I separated discovery, implementation, and review
 
-[Subagents](https://code.visualstudio.com/docs/agents/subagents) keep broad investigation out of the active implementation context. My global reviewer is read-only, while this repository keeps its editorial and visual specialists where their domain knowledge belongs.
+[Subagents](https://code.visualstudio.com/docs/agents/subagents) keep wide exploration out of the active implementation thread. My global reviewer runs read-only, while this repository keeps its editorial and visual specialists local where their domain rules live.
 
-I also enabled Agent Host sessions and its docked review surface. For independent substantial work, I can use a dedicated session or worktree, inspect its changes, and keep the main thread focused. One agent still owns the write path; extra agents earn their place through better research, independent judgment, or safer isolation.
+I also turned on the Agent Host and its docked review surface. For larger, independent tasks, I can spin up a separate session or Git worktree, inspect the diff in one place, and keep my main thread uncluttered. One agent still owns the write path; extra agents earn their keep through better research, independent judgment, or cleaner isolation.
 
 ### 4. I treated context and authority as workbench resources
 
-Prompt caching rewards stable instructions, model choices, tools, and MCP servers. I start only the MCP tools a task needs, keep the working configuration steady during a session, and use isolated exploration for broad research. That keeps the active conversation quicker and easier to reason about.
+Prompt caching rewards stability across instructions, model choices, tools, and MCP servers. I load only the MCP tools a task actually needs, keep the session configuration steady once work starts, and push broad research into isolated exploration. The active conversation stays faster and easier to track.
 
-I also turned off blanket tool auto-approval. Worktree isolation separates changes; it does not make an action safe. On native Windows, where agent and MCP sandboxing are unavailable, approvals are part of the operating design. I want the agent to move quickly through understood work and pause at publishing, deployment, deletion, cloud changes, and paid actions.
+I also turned off blanket tool auto-approval. Worktree isolation separates file changes; it doesn't make an external action safe. On native Windows, where agent and MCP sandboxing aren't available, explicit approvals are part of the security boundary. I want the agent moving quickly through routine edits and stopping cold at publishing, deployment, deletion, cloud changes, and paid actions.
 
 ## Five checks for your own coding workbench
 
-If your agent feels capable but inconsistent, check the layer around the model before changing models again:
+If your agent feels capable in one repo and inconsistent in the next, audit the harness around the model before swapping models again:
 
 1. Do new repositories inherit your operating defaults?
 2. Does each workspace provide the architecture, commands, and boundaries that only it can know?
-3. Can a good workflow become a portable skill instead of another long prompt?
+3. Can a repeatable workflow become a portable skill instead of another long prompt?
 4. Can research and review stay out of the implementation thread?
 5. Are checks and approvals clear enough to support speed without hiding risk?
 
-That is the workbench upgrade I was overlooking. VS Code already had much of the capability. The work was connecting it into a system that travels, keeps evidence close to the edit, and makes the operator more effective across projects.
+VS Code already had most of these pieces. The real upgrade was wiring them into a system that travels from repo to repo, keeps proof close to every edit, and leaves every consequential decision in my hands.
 
 ## Sources
 

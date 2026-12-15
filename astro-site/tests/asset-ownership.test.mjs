@@ -11,7 +11,7 @@ function linkedCss(route) {
 }
 
 test('ordinary articles do not load specialist experience styles', () => {
-  const css = linkedCss(path.join('tech', 'coding'));
+  const css = linkedCss(path.join('tech', 'entra-agent-id-agent-365-visibility-observability'));
   assert.ok(css.bytes < 90_000, `ordinary article CSS is ${css.bytes} bytes`);
   assert.doesNotMatch(css.content, /\.wd-slide/);
   assert.doesNotMatch(css.content, /\.arts-map-shell/);

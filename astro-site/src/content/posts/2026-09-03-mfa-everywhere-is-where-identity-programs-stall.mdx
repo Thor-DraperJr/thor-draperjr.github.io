@@ -1,10 +1,11 @@
 ---
 title: "MFA Everywhere Is Where Identity Programs Stall"
 date: 2026-09-03
+updated: 2026-12-14
 draft: false
 categories: [tech]
 tags: [technical, security, identity, zero-trust]
-excerpt: "A year ago I wrote a nine-layer identity maturity framework. The part that still holds up is the ordering, and the four gates that tell you whether you have earned the next layer."
+excerpt: "Identity programs stall after 'MFA everywhere' because deployment counts hide blast radius. Here is the nine-layer sequence that holds up, and the four measurable gates that prove you earned the next layer."
 ---
 
 import Figure from '../../components/Figure.astro';
@@ -12,25 +13,27 @@ import IdentityMaturityLadder from '../../components/IdentityMaturityLadder.astr
 
 Programs announce "MFA everywhere" and then stop moving.
 
-Not because anyone quit. The dashboard says 98% enrolled, the control is deployed, the compliance box is green. Meanwhile legacy protocols still accept a password, tokens issued this morning are good for eight hours no matter what happens to the device, and the admin accounts that were standing last year are still standing.
+Not because anyone quit. The dashboard says 98% enrolled, the control is deployed, and the compliance box is green. Meanwhile, legacy protocols still accept a password, tokens issued this morning stay valid for eight hours no matter what happens to the device, and the admin accounts that were standing last year are still standing.
 
-I wrote a framework about this in September 2025. Nine capability layers, a maturity ladder from L0 to L5, four pivot gates, and a list of the stall patterns I kept watching programs walk into. I am retiring the repository, so here is the part worth keeping.
+I wrote a framework about this in September 2025: nine capability layers, a maturity ladder from L0 to L5, four pivot gates, and the stall patterns I kept watching programs walk into. I'm retiring that repository, so here is the part worth keeping.
+
+The ladder below compresses that progression into four stages. Step through each rung or animate the climb, and watch the gap between what a dashboard counts as deployed and what an attacker can still route around until the gate closes.
 
 <Figure size="wide"><IdentityMaturityLadder /></Figure>
 
 ## Why control deployment counts hide blast radius
 
-Fragmented, control-by-control deployment leaves seams between credential, session, privilege, and workload identity because those layers were never engineered as one stack. Basic MFA here, a few conditional access rules there, an access review every quarter: each one is real work, and together they still leave gaps attackers walk right through.
+The gap on that first rung comes from deploying identity controls one project at a time. Fragmented rollouts leave seams between credential, session, privilege, and workload identity because those layers were never engineered as one stack. Basic MFA here, a few conditional access rules there, an access review every quarter: each piece is real work, and together they still leave paths attackers walk right through.
 
-The tell is what gets reported. Teams report control deployment counts. Coverage percentages, rules configured, reviews completed. Those numbers can all go up while revocation latency, resistant factor mix, privilege decay, and secret burn-down stay flat.
+The tell is what gets reported. Teams report deployment counts: coverage percentages, rules configured, reviews completed. Those numbers can all climb while revocation latency, phishing-resistant factor mix, standing privilege reduction, and static secret burn-down stay flat.
 
-Deployment counts describe activity. The four numbers above describe blast radius.
+Deployment counts measure activity. Those four numbers measure blast radius.
 
 ## Why layer sequence determines whether later controls work
 
-Token binding and continuous access evaluation do not pay off until legacy suppression and device posture are already covered. If a legacy protocol still accepts a password, an attacker downgrades to it and never encounters your bound token. You bought a control that the attack path routes around.
+Measuring blast radius also exposes why order matters. Token binding and continuous access evaluation don't pay off until legacy suppression and device posture are already covered. If a legacy protocol still accepts a password, an attacker downgrades to it and never hits your bound token. You bought a control that the attack path routes around.
 
-The taxonomy starts at the credential core, human and workload, and works outward:
+The nine layers start at the credential core, for both people and workloads, and work outward:
 
 1. Credential core
 2. Context and signals
@@ -42,18 +45,18 @@ The taxonomy starts at the credential core, human and workload, and works outwar
 8. Workload and automation identity
 9. Telemetry and posture
 
-Anyone can produce a list of identity controls. Sequence is falsifiable, and the interplay runs in both directions:
+Anyone can list identity controls. Ordering them is a claim you can test, and the dependencies run both ways:
 
-- Phishing-resistant authentication without continuous session validation still leaves replay and hijacked-token dwell time.
-- Continuous session validation without least privilege means one compromised session still carries excessive standing entitlements.
-- Least privilege without privileged and non-human identity management leaves static secrets and standing admin pathways intact.
-- Telemetry-driven detection without the hardening layers beneath it produces noisy alerts and weak containment.
+- Phishing-resistant authentication without continuous session validation still leaves room for token replay and long dwell time.
+- Continuous session validation without least privilege means one compromised session still carries too much standing access.
+- Least privilege without privileged and workload identity management leaves static secrets and standing admin paths open.
+- Telemetry-driven detection without the hardening layers underneath it produces noisy alerts and slow containment.
 
-Sequencing does not mean you work one layer at a time. You advance several in parallel. It means prerequisites exist so later controls act on signal you can trust.
+Sequencing doesn't mean you build one layer at a time. Most teams advance several in parallel. It means prerequisites matter, because later controls only work when the signal underneath them is clean.
 
 ## Four measurable gates that prove you earned the next layer
 
-Gates replace maturity narratives with four checkable numbers that each shrink a different blast-radius vector. The ladder runs L0 legacy and static, L1 basic MFA, L2 contextual and conditional, L3 phishing-resistant and adaptive, L4 passwordless and continuous, L5 autonomous and integrated.
+Gates turn that sequence into four checkable numbers that each cut a different piece of blast radius. The maturity ladder runs from L0 (legacy and static) through L1 (basic MFA), L2 (contextual and conditional), L3 (phishing-resistant and adaptive), L4 (passwordless and continuous), and L5 (autonomous and integrated). Without gates, those labels stay subjective.
 
 | Gate | Threshold | What it buys |
 | --- | --- | --- |
@@ -62,36 +65,34 @@ Gates replace maturity narratives with four checkable numbers that each shrink a
 | Standing admin | Zero standing privileged accounts | Compromise stops inheriting permanent rights |
 | Containment | Under 2 minutes to revoke | Session hijack stops being an all-day event |
 
-Gates are the honest version of a maturity model. "We are at L3" is a narrative. "Legacy auth is at 1.4%" is a fact somebody can check.
+Gates are the honest version of a maturity model. "We're at L3" is a story. "Legacy auth is at 1.4%" is a fact anyone can verify.
 
-Reaching a gate is also what makes the next investment worth funding. Once resistant coverage is past 70%, reducing friction elsewhere is a defensible decision rather than a gamble.
+Hitting a gate also tells you when the next investment is worth funding. Once phishing-resistant coverage clears 70%, reducing sign-in friction elsewhere is a defensible call instead of a gamble.
 
 ## Four stall patterns and how to break them
 
-Every identity program stall fails the same way: the metric that is easy to move goes up while the metric that describes exposure stays flat.
+Programs stall in four predictable ways, and every one shares the same tell: the easy metric climbs while actual exposure stays flat.
 
-**MFA plateau.** Broad OTP and TOTP enrollment masks low phishing-resistant adoption. The enrollment number looks finished. Track resistant success rate separately and set per-persona targets, because a developer and a call-center agent do not have the same achievable ceiling.
+**MFA plateau.** Broad OTP and TOTP enrollment masks low phishing-resistant adoption, so the enrollment dashboard looks finished. Track phishing-resistant sign-ins separately and set targets by role, because a developer and a call-center agent don't have the same realistic ceiling.
 
-**Legacy protocol bypass.** Modern auth is deployed and legacy is still listening. Everything above it is theater until that path closes.
+**Legacy protocol bypass.** Modern auth is live, yet legacy protocols are still listening. Everything built on top of modern auth is theater until that downgrade path closes.
 
-**Governance theater.** Quarterly bulk access reviews that produce very little entitlement reduction. Reviewers approve in batches because the volume makes real evaluation impossible. Shift to drift detection and delta-focused attestation so a human only sees what changed.
+**Governance theater.** Quarterly bulk access reviews rarely shrink actual permissions. Reviewers rubber-stamp in batches because the volume makes real evaluation impossible. Move to drift detection and delta-focused attestation so reviewers only look at what changed.
 
-**Secret sprawl and standing admin.** Hard-coded and pipeline secrets accumulate faster than anyone retires them, and long-lived privileged accounts persist because removing them is disruptive. Central inventory plus managed identity issuance with a burn-down commitment for the first. Just-in-time elevation with time-bound break-glass and peer approval for the second.
+**Secret sprawl and standing admin.** Hard-coded and pipeline secrets pile up faster than anyone retires them, and long-lived privileged accounts persist because removing them is disruptive. Fix secret sprawl with a central inventory, managed identities for new workloads, and a hard burn-down target for the rest. Fix standing admin with just-in-time elevation, peer approval, and time-bound break-glass accounts.
 
 ## Why I retired the repository and kept the argument
 
-The layer ordering holds up. So do the gates, because they are checkable.
+The layer ordering holds up, and so do the four gates because anyone can check them.
 
-What I would cut is the deep-dive documentation I planned and never wrote. Five placeholder files sat in that repository for a year. The framework was complete as an argument and permanently incomplete as a product, and I left it public-adjacent anyway.
+What I'd cut is the long-form documentation I planned and never wrote. Five placeholder files sat in that repository for a year. The framework worked as an argument and stalled as a product, yet I left it sitting there anyway.
 
-That is the actual reason it is being retired. A repository is a claim that something is maintained. This one made a claim I stopped backing in September 2025.
-
-The argument does not need the repository. It needed a page like this one.
+A public repository is a claim that something is maintained. This one made a claim I stopped backing in September 2025. The argument doesn't need a repo; it needs a page like this one.
 
 ## Start by pulling all four gate numbers this week
 
-If you are running an identity program right now, pick the gate you are closest to and get the number. Not the maturity level. The number.
+If you're running an identity program right now, pick the gate you're closest to and pull the number. Not the maturity label. The number.
 
-Legacy auth percentage, phishing-resistant primary coverage, count of standing admin accounts, minutes to revoke a session. If you cannot produce all four this week, that gap is the finding, and it is a more useful place to start than any framework someone hands you.
+Legacy auth percentage, phishing-resistant primary coverage, standing admin count, and minutes to revoke a session. If your team can't produce all four this week, that blind spot is the finding, and it's a better place to start than any framework someone hands you.
 
 Thanks for reading.
