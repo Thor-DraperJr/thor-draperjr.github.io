@@ -464,7 +464,7 @@ function slideLabel(id: string) {
       <div class="security-stage">
         <div class="security-copilot">
           <img src={productIcons.securityCopilot} alt="" loading="eager" />
-          <strong>Microsoft<br />Security Copilot</strong>
+          <strong>Microsoft <br />Security Copilot</strong>
         </div>
         <div class="security-frame">
           <div class="network-map">
@@ -1966,9 +1966,11 @@ function slideLabel(id: string) {
   }
 
   .aa-slide .aas .security-copilot img {
-    width: 2.85em;
-    height: 2.25em;
+    width: 3.1em;
+    height: auto;
     object-fit: contain;
+    clip-path: inset(0 0 28% 0);
+    margin-bottom: -0.35em;
   }
 
   .aa-slide .aas .security-copilot strong {
@@ -2361,12 +2363,20 @@ function slideLabel(id: string) {
       align-self: center;
     }
 
+    .aa-slide .aas .security-copilot img {
+      margin-bottom: 0;
+    }
+
     .aa-slide .aas .security-copilot strong br {
       display: none;
     }
 
     .aa-slide .aas .network-map {
-      min-height: 9rem;
+      min-height: 11.5rem;
+    }
+
+    .aa-slide .aas .network-node {
+      font-size: 0.62em;
     }
 
     .aa-slide .aas .foundation-nodes,
