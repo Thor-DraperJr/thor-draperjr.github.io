@@ -1,36 +1,134 @@
 ---
 const agents = [
-  { number: '0', name: 'First-party agents', builder: 'Microsoft', color: '#CC543A',
-    focus: 'Microsoft-managed lifecycle & experiences',
+  {
+    number: '0',
+    name: 'First-party agents',
+    shortName: 'First-party',
+    builder: 'Microsoft',
+    authoring: 'No code',
+    riskLevel: 1,
+    color: '#A5DEE4',
+    focus: 'Microsoft-managed lifecycle and built-in experiences.',
     examples: ['Researcher', 'Analyst', 'Sales', 'Cowork', 'PowerPoint', 'Excel'],
-    controls: ['Microsoft-managed experience', 'Microsoft-managed lifecycle', 'Built-in security & compliance', 'Limited extensibility'],
-    audience: 'End user', purpose: 'Personal productivity', identity: 'Typically no separate Agent ID' },
-  { number: '1', name: 'Agent Builder', builder: 'User / team', color: '#A5DEE4',
-    focus: 'Knowledge & retrieval agents (primarily knowledge retrieval)',
+    controls: [
+      'Microsoft-managed experience',
+      'Microsoft-managed lifecycle',
+      'Built-in security & compliance',
+      'Limited extensibility',
+    ],
+    audience: 'End user',
+    purpose: 'Personal productivity',
+    identity: 'Typically no separate Agent ID',
+  },
+  {
+    number: '1',
+    name: 'Agent Builder',
+    shortName: 'Agent Builder',
+    builder: 'User / team',
+    authoring: 'No code',
+    riskLevel: 2,
+    color: '#A5DEE4',
+    focus: 'Knowledge and retrieval agents scoped to user or team workflows.',
     examples: ['On-behalf user agents', 'Team / shared agents', 'Workflow agents'],
-    controls: ['Agent sharing controls', 'Creator-managed lifecycle', 'Connector controls', 'Agent ownership', 'User-delegated permissions'],
-    audience: 'User / team', purpose: 'Personal productivity', identity: 'No separate Agent ID currently required' },
-  { number: '2', name: 'Copilot Studio', builder: 'Maker / IT', color: '#EAE3D2',
-    focus: 'Enterprise agents & process automation',
+    controls: [
+      'Agent sharing controls',
+      'Creator-managed lifecycle',
+      'Connector controls',
+      'Agent ownership',
+      'User-delegated permissions',
+    ],
+    audience: 'User / team',
+    purpose: 'Personal productivity',
+    identity: 'No separate Agent ID currently required',
+  },
+  {
+    number: '2',
+    name: 'Copilot Studio',
+    shortName: 'Copilot Studio',
+    builder: 'Maker / IT',
+    authoring: 'Low code',
+    riskLevel: 3,
+    color: '#EAE3D2',
+    focus: 'Enterprise agents and multi-step business process automation.',
     examples: ['Enterprise agents', 'Team agents', 'Workflow agents', 'Business process', 'Connected systems'],
-    controls: ['Power Platform governance', 'Managed Environments', 'Connector policies', 'Agent publishing controls', 'ALM: development / test / production'],
-    audience: 'Enterprise organization', purpose: 'Personal / business', identity: 'Agent ID / legacy app registration' },
-  { number: '3', name: 'Autopilots', builder: 'Individual user', color: '#EAE3D2',
-    focus: 'Personal AI assistant that learns preferences and acts proactively on your behalf',
+    controls: [
+      'Power Platform governance',
+      'Managed Environments',
+      'Connector policies',
+      'Agent publishing controls',
+      'ALM: development / test / production',
+    ],
+    audience: 'Enterprise organization',
+    purpose: 'Personal / business',
+    identity: 'Agent ID / legacy app registration',
+  },
+  {
+    number: '3',
+    name: 'Autopilots',
+    shortName: 'Autopilots',
+    builder: 'Individual user',
+    authoring: 'Low code',
+    riskLevel: 4,
+    color: '#EAE3D2',
+    focus: 'Personal AI assistants that learn preferences and act proactively on your behalf.',
     examples: ['Local agents', 'Proactive assistance & automation', 'Contextual understanding'],
-    controls: ['User consent & approvals', 'Device compliance', 'Conditional Access', 'Local capability controls', 'Enterprise policy controls'],
-    audience: 'Individual user', purpose: 'Personal / business', identity: 'Own agent identity where supported' },
-  { number: '4', name: 'Foundry agents', builder: 'Developer', color: '#CC543A',
-    focus: 'Custom AI solutions & multi-agent systems',
+    controls: [
+      'User consent & approvals',
+      'Device compliance',
+      'Conditional Access',
+      'Local capability controls',
+      'Enterprise policy controls',
+    ],
+    audience: 'Individual user',
+    purpose: 'Personal / business',
+    identity: 'Own agent identity where supported',
+  },
+  {
+    number: '4',
+    name: 'Foundry agents',
+    shortName: 'Foundry',
+    builder: 'Developer',
+    authoring: 'Pro code',
+    riskLevel: 5,
+    color: '#CC543A',
+    focus: 'Custom AI solutions and orchestrated multi-agent systems.',
     examples: ['Multi-agent systems', 'Industry solutions', 'Custom AI applications'],
-    controls: ['Azure RBAC', 'Azure policies', 'Network isolation', 'Agent orchestration controls', 'Content safety controls'],
-    audience: 'Enterprise organization', purpose: 'Extensibility', identity: 'Agent identity depends on runtime' },
-  { number: '5', name: 'External agents', builder: 'Partner / ISV', color: '#A5DEE4',
-    focus: 'Third-party, partner & SaaS agents; ecosystem integration',
+    controls: [
+      'Azure RBAC',
+      'Azure policies',
+      'Network isolation',
+      'Agent orchestration controls',
+      'Content safety controls',
+    ],
+    audience: 'Enterprise organization',
+    purpose: 'Extensibility',
+    identity: 'Agent identity depends on runtime',
+  },
+  {
+    number: '5',
+    name: 'External agents',
+    shortName: 'External',
+    builder: 'Partner / ISV',
+    authoring: 'Pro code',
+    riskLevel: 6,
+    color: '#CC543A',
+    focus: 'Third-party, partner, and SaaS agents brought into enterprise oversight.',
     examples: ['Partner ecosystem agents', 'SaaS / third-party agents', 'Custom external agents'],
-    controls: ['Agent 365 SDK onboarding', 'Registry sync & discovery', 'Agent inventory & visibility', 'Entra Agent ID when onboarded', 'Policy evaluation & audit'],
-    audience: 'Enterprise organization', purpose: 'Extensibility', identity: 'Agent identity when onboarded / supported' },
+    controls: [
+      'Agent 365 SDK onboarding',
+      'Registry sync & discovery',
+      'Agent inventory & visibility',
+      'Entra Agent ID when onboarded',
+      'Policy evaluation & audit',
+    ],
+    audience: 'Enterprise organization',
+    purpose: 'Extensibility',
+    identity: 'Agent identity when onboarded / supported',
+  },
 ];
+
+const lifecycleSteps = ['Discover', 'Inventory', 'Approve', 'Monitor', 'Govern', 'Lifecycle', 'Report'];
+
 const foundations = [
   { name: 'Identity & access', items: ['Entra ID', 'Conditional Access', 'Authentication (MFA)', 'Agent identity where supported'] },
   { name: 'Security', items: ['Microsoft Purview', 'DLP policies', 'Sensitivity labels', 'Information protection'] },
@@ -39,71 +137,188 @@ const foundations = [
 ];
 ---
 
-<figure class="agent-ecosystem" aria-labelledby="agent-ecosystem-title">
-  <header class="ecosystem-heading">
-    <p class="kicker">Thor's framework / Microsoft agent solutions</p>
-    <h2 id="agent-ecosystem-title">One ecosystem. Different control boundaries.</h2>
-    <p>How I organize the builders, experiences, governance, and risk progression.</p>
+<figure class="aeg-shell" aria-labelledby="agent-ecosystem-title" data-agent-ecosystem>
+  <header class="aeg-header">
+    <div class="aeg-header-copy">
+      <p class="aeg-kicker">Thor's framework / Microsoft agent solutions</p>
+      <h2 id="agent-ecosystem-title" class="aeg-title">One ecosystem. Different control boundaries.</h2>
+      <p class="aeg-subtitle">Select any category along the spectrum to inspect its authority, identity boundary, and platform controls.</p>
+    </div>
+    <div class="aeg-mode-switch" role="group" aria-label="View mode">
+      <button type="button" class="aeg-mode-btn is-active" data-aeg-mode="explore" aria-pressed="true">Step through</button>
+      <button type="button" class="aeg-mode-btn" data-aeg-mode="compare" aria-pressed="false">Compare all 6</button>
+    </div>
   </header>
 
-  <p class="scroll-hint">Scroll across to compare all six categories.</p>
-  <div class="map-scroll" role="region" aria-label="Six agent solution categories; scroll horizontally on smaller laptops" tabindex="0">
-    <div class="ecosystem-canvas" data-agent-ecosystem>
-      <div class="oversight">
-        <ol aria-label="Agent governance lifecycle">
-          {['Discover', 'Inventory', 'Approve', 'Monitor', 'Govern', 'Lifecycle', 'Report'].map((step) => <li>{step}</li>)}
-        </ol>
-        <p><strong>Microsoft Agent 365</strong> monitors and governs registered / onboarded agents across supported platforms. <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option" aria-label="Agent 365 integration guidance">[3]</a></p>
+  <div class="aeg-oversight">
+    <ol class="aeg-lifecycle" aria-label="Agent governance lifecycle">
+      {lifecycleSteps.map((step) => <li>{step}</li>)}
+    </ol>
+    <p class="aeg-oversight-note">
+      <strong>Microsoft Agent 365</strong> monitors and governs registered and onboarded agents across supported platforms.
+      <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option" aria-label="Agent 365 integration guidance">[3]</a>
+    </p>
+  </div>
+
+  <!-- EXPLORE VIEW (default: zero horizontal scroll, interactive scorecard) -->
+  <div class="aeg-explore" data-aeg-view="explore">
+    <div class="aeg-spectrum-wrap">
+      <div class="aeg-axis-labels" aria-hidden="true">
+        <span>No code</span>
+        <span>Low code</span>
+        <span>Pro code</span>
       </div>
-      <div class="authoring-axis" aria-label="Authoring spectrum: no code through low code to pro code">
-        <span>No code</span><span>Low code</span><span>Pro code</span>
-      </div>
-      <div class="agent-columns">
-        {agents.map((agent) => (
-          <section class="agent-column" style={`--column-color:${agent.color}`} data-agent-category={agent.number}>
-            <header class="column-heading">
-              <span class="category-number">{agent.number}</span>
-              <h3>{agent.name}</h3>
-              <p class="builder"><span>Builder</span>{agent.builder}</p>
-            </header>
-            <div class="focus"><span>Focus</span><p>{agent.focus}</p></div>
-            <ul class="examples">{agent.examples.map((example) => <li>{example}</li>)}</ul>
-            <div class="platform-controls">
-              <h4>Governance controls</h4>
-              <p class="platform-note">Platform-specific</p>
-              <ul>{agent.controls.map((control) => <li>{control}</li>)}</ul>
-            </div>
-            <div class="audience"><span>Primary audience</span><strong>{agent.audience}</strong></div>
-            <dl class="mobile-boundaries"><div><dt>Purpose</dt><dd>{agent.purpose}</dd></div><div><dt>Identity</dt><dd>{agent.identity}</dd></div></dl>
-          </section>
+
+      <div class="aeg-tabs" role="tablist" aria-label="Six Microsoft agent categories">
+        {agents.map((agent, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`aeg-tab-${agent.number}`}
+            aria-controls={`aeg-panel-${agent.number}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            class:list={['aeg-tab', idx === 0 && 'is-active']}
+            style={`--cat-accent:${agent.color}`}
+            data-aeg-tab={agent.number}
+          >
+            <span class="aeg-tab-num">{agent.number}</span>
+            <span class="aeg-tab-name">{agent.shortName}</span>
+            <span class="aeg-tab-builder">{agent.builder}</span>
+          </button>
         ))}
       </div>
-      <div class="purpose-bands" aria-label="Purpose groupings">
-        <span>Personal productivity</span><span>Personal / business</span><span>Extensibility</span>
+
+      <div class="aeg-risk-bar" aria-hidden="true">
+        <span class="aeg-risk-end">Lower risk</span>
+        <span class="aeg-risk-track"><span class="aeg-risk-fill" data-aeg-risk-fill style="width: 16.66%"></span></span>
+        <span class="aeg-risk-end is-high">Higher risk</span>
       </div>
-      <div class="identity-bands" aria-label="Identity boundary">
-        <span>Typically no separate Agent ID</span><span>Agent ID / agent identity where supported</span>
-      </div>
-      <div class="risk-progression">
-        <div class="risk-arrow" aria-hidden="true"></div>
-        <p><strong>Lower risk</strong><span>My directional view: expanding capability, integration, and authority</span><strong>Higher risk</strong></p>
-      </div>
-      <section class="foundation" aria-labelledby="foundation-title">
-        <h3 id="foundation-title">Shared governance foundation <span>Across all six categories</span></h3>
-        <div class="foundation-columns">
-          {foundations.map((foundation) => <div><h4>{foundation.name}</h4><ul>{foundation.items.map((item) => <li>{item}</li>)}</ul></div>)}
+    </div>
+
+    <div class="aeg-stage">
+      {agents.map((agent, idx) => (
+        <div
+          role="tabpanel"
+          id={`aeg-panel-${agent.number}`}
+          aria-labelledby={`aeg-tab-${agent.number}`}
+          class="aeg-panel"
+          style={`--cat-accent:${agent.color}`}
+          data-aeg-panel={agent.number}
+          hidden={idx !== 0}
+        >
+          <div class="aeg-panel-left">
+            <div class="aeg-panel-head">
+              <span class="aeg-panel-badge">{agent.number}</span>
+              <div>
+                <h3 class="aeg-panel-title">{agent.name}</h3>
+                <p class="aeg-panel-meta">{agent.authoring} &middot; Built by {agent.builder}</p>
+              </div>
+            </div>
+
+            <p class="aeg-panel-focus">{agent.focus}</p>
+
+            <dl class="aeg-facts">
+              <div>
+                <dt>Primary audience</dt>
+                <dd>{agent.audience}</dd>
+              </div>
+              <div>
+                <dt>Purpose band</dt>
+                <dd>{agent.purpose}</dd>
+              </div>
+              <div class="aeg-fact-wide">
+                <dt>Identity boundary</dt>
+                <dd>{agent.identity}</dd>
+              </div>
+            </dl>
+
+            <div class="aeg-examples">
+              <span class="aeg-section-label">Typical examples</span>
+              <ul class="aeg-chip-list">
+                {agent.examples.map((example) => <li>{example}</li>)}
+              </ul>
+            </div>
+          </div>
+
+          <div class="aeg-panel-right">
+            <div class="aeg-controls-box">
+              <div class="aeg-controls-head">
+                <h4>Governance controls</h4>
+                <span>Platform-specific</span>
+              </div>
+              <ul class="aeg-controls-list">
+                {agent.controls.map((control) => <li>{control}</li>)}
+              </ul>
+            </div>
+
+            <div class="aeg-step-nav">
+              <button type="button" class="aeg-step-btn" data-aeg-step="prev" disabled={idx === 0}>
+                &larr; Previous
+              </button>
+              <span class="aeg-step-counter">Category {agent.number} of 5</span>
+              <button type="button" class="aeg-step-btn" data-aeg-step="next" disabled={idx === agents.length - 1}>
+                Next &rarr;
+              </button>
+            </div>
+          </div>
         </div>
-      </section>
-      <p class="support-note">Shared responsibilities, not identical feature coverage. Apply controls where supported. MFA concerns human authentication where applicable; agent and workload identities use their supported authentication controls.</p>
+      ))}
     </div>
   </div>
-  <figcaption>
-    My framework and directional risk judgment, recreated from my original diagram. Categories 0–5 are reference labels, not Microsoft's official risk scores. Authoring methods overlap; actual risk depends on permissions, data, actions, and audience. Agent 365 capabilities vary by platform, onboarding, licensing, and configuration.
+
+  <!-- COMPARE VIEW (responsive 3x2 grid, zero horizontal scroll) -->
+  <div class="aeg-compare" data-aeg-view="compare" hidden>
+    <div class="aeg-compare-grid">
+      {agents.map((agent) => (
+        <section class="aeg-compare-card" style={`--cat-accent:${agent.color}`}>
+          <header class="aeg-compare-head">
+            <span class="aeg-tab-num">{agent.number}</span>
+            <div>
+              <h3>{agent.name}</h3>
+              <p>{agent.authoring} &middot; {agent.builder}</p>
+            </div>
+          </header>
+          <p class="aeg-compare-focus">{agent.focus}</p>
+          <div class="aeg-compare-meta">
+            <span><strong>Audience:</strong> {agent.audience}</span>
+            <span><strong>Identity:</strong> {agent.identity}</span>
+          </div>
+          <ul class="aeg-compare-controls">
+            {agent.controls.map((control) => <li>{control}</li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="aeg-foundation" aria-labelledby="foundation-title">
+    <div class="aeg-foundation-head">
+      <h3 id="foundation-title">Shared governance foundation</h3>
+      <span>Across all six categories</span>
+    </div>
+    <div class="aeg-foundation-grid">
+      {foundations.map((foundation) => (
+        <div class="aeg-foundation-col">
+          <h4>{foundation.name}</h4>
+          <ul>
+            {foundation.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class="aeg-support-note">
+      Shared responsibilities, not identical feature coverage. Apply controls where supported. MFA concerns human authentication where applicable; agent and workload identities use their supported authentication controls.
+    </p>
+  </section>
+
+  <figcaption class="aeg-caption">
+    My framework and directional risk judgment, recreated from my original diagram. Categories 0 to 5 are reference labels, not Microsoft's official risk scores. Authoring methods overlap; actual risk depends on permissions, data, actions, and audience. Agent 365 capabilities vary by platform, onboarding, licensing, and configuration.
   </figcaption>
-  <details class="implementation-notes">
+
+  <details class="aeg-notes">
     <summary>Platform and identity notes</summary>
     <ul>
-      <li>Agent Builder currently doesn't require its own Entra Agent ID. That does not mean identity or access controls are absent. Connector and workflow entries describe governance boundaries to consider; external-service actions require Copilot Studio. <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/govern-agents-identities-overview">Identity guidance [5]</a> · <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder">Agent Builder guidance [6]</a></li>
+      <li>Agent Builder currently doesn't require its own Entra Agent ID. That does not mean identity or access controls are absent. Connector and workflow entries describe governance boundaries to consider; external-service actions require Copilot Studio. <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/govern-agents-identities-overview">Identity guidance [5]</a> &middot; <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder">Agent Builder guidance [6]</a></li>
       <li>Autopilots is a useful operating-pattern category in my map, not a mutually exclusive builder platform. Microsoft's documented autopilot integration uses a Foundry hosted agent. Local-agent examples reflect the broader personal-assistant pattern; the controls must be checked for the actual runtime. <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-365-integration">Foundry integration [7]</a></li>
       <li>Foundry supports configuration-driven and code-based agents. Placement toward the pro-code end reflects how I use this map, rather than a platform restriction. <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview?view=foundry">Foundry guidance [4]</a></li>
       <li>Agent 365 onboarding paths include built-in integration, registry sync in preview, and SDK integration. SDK onboarding is one path for external agents, not a requirement for every integration. <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option">Integration guidance [3]</a></li>
@@ -111,100 +326,782 @@ const foundations = [
   </details>
 </figure>
 
+<script>
+  document.querySelectorAll<HTMLElement>('[data-agent-ecosystem]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-aeg-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-aeg-panel]'));
+    const riskFill = root.querySelector<HTMLElement>('[data-aeg-risk-fill]');
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-aeg-mode]'));
+    const views = Array.from(root.querySelectorAll<HTMLElement>('[data-aeg-view]'));
+
+    let currentIdx = 0;
+
+    function selectCategory(idx: number) {
+      const clamped = Math.max(0, Math.min(tabs.length - 1, idx));
+      currentIdx = clamped;
+      const targetId = tabs[clamped]?.dataset.aegTab;
+
+      tabs.forEach((tab, i) => {
+        const active = i === clamped;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.aegPanel !== targetId;
+      });
+
+      if (riskFill) {
+        const pct = ((clamped + 1) / tabs.length) * 100;
+        riskFill.style.width = `${pct.toFixed(2)}%`;
+      }
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => selectCategory(idx));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        const next = event.key === 'ArrowRight'
+          ? (idx + 1) % tabs.length
+          : (idx - 1 + tabs.length) % tabs.length;
+        selectCategory(next);
+        tabs[next]?.focus();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-aeg-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dir = btn.dataset.aegStep === 'next' ? 1 : -1;
+        selectCategory(currentIdx + dir);
+      });
+    });
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.aegMode;
+        modeBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        views.forEach((v) => {
+          v.hidden = v.dataset.aegView !== mode;
+        });
+      });
+    });
+  });
+</script>
+
 <style>
-  .agent-ecosystem { --canvas:#0F2540; --text:#FFFDF4; --muted:#A5DEE4; position:relative; isolation:isolate; max-width:108rem; margin:1.5rem auto 2.5rem; font-family:var(--font-sans,'Manrope Variable',sans-serif); color:var(--text); background:var(--canvas); border:1px solid #2B5F75; border-radius:1rem; overflow:hidden; }
-  .ecosystem-heading { padding:2rem 2rem 1.2rem; }
-  .agent-ecosystem .kicker { margin:0 0 .6rem; color:#A5DEE4; font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; font-weight:800; }
-  .agent-ecosystem h2 { margin:0; color:var(--text); font-size:clamp(1.8rem,3vw,2.9rem); letter-spacing:-.025em; line-height:1.1; }
-  .agent-ecosystem .ecosystem-heading > p:last-child { margin:.8rem 0 0; color:var(--muted); font-size:1rem; }
-  .agent-ecosystem .scroll-hint { display:none; }
-  @media (min-width:701px) and (max-width:1535px) { .agent-ecosystem .scroll-hint { display:block; color:#A5DEE4; margin:0 2rem .8rem; font-size:.875rem; } }
-  .map-scroll { overflow-x:auto; padding:0 2rem; scrollbar-color:#A5DEE4 #0F2540; scrollbar-width:thin; }
-  .ecosystem-canvas { min-width:88rem; padding-bottom:1.4rem; }
-  .oversight { border-top:1px solid #2B5F75; border-bottom:1px solid #2B5F75; padding:1rem 0; text-align:center; }
-  .oversight ol { display:flex; justify-content:space-around; gap:1rem; list-style:none; margin:0; padding:0; }
-  .agent-ecosystem .oversight li { margin:0; font-size:1.05rem; color:var(--text); font-weight:700; }
-  .agent-ecosystem .oversight p { margin:.8rem 0 0; color:var(--muted); font-size:.9rem; }
-  .authoring-axis { display:grid; grid-template-columns:repeat(3,1fr); position:relative; border-bottom:2px solid #CC543A; padding:.9rem 0 .5rem; margin:0 0 1.25rem; color:#CC543A; font-size:.85rem; font-weight:750; text-transform:uppercase; letter-spacing:.12em; }
-  .authoring-axis span { text-align:center; }
-  .authoring-axis::after { content:''; width:.5rem; height:.5rem; border-top:2px solid #CC543A; border-right:2px solid #CC543A; transform:rotate(45deg); position:absolute; right:0; bottom:-.32rem; }
-  .agent-columns { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.8rem; }
-  .agent-column { display:flex; flex-direction:column; min-width:0; border:1px solid color-mix(in srgb,var(--column-color) 65%,transparent); border-top:3px solid var(--column-color); border-radius:.4rem; padding:1rem .85rem; background:#0F2540; }
-  .column-heading { display:grid; grid-template-columns:1.7rem minmax(0,1fr); gap:.5rem; align-items:start; min-height:4.6rem; }
-  .category-number { display:grid; place-items:center; width:1.7rem; height:1.7rem; border-radius:50%; background:var(--column-color); color:#0F2540; font-size:1rem; font-weight:850; }
-  .agent-ecosystem h3 { margin:0; color:var(--column-color,var(--text)); font-size:1.05rem; line-height:1.2; letter-spacing:-.02em; }
-  .agent-ecosystem .builder { grid-column:2; margin:.2rem 0 0; color:var(--text); font-size:.85rem; line-height:1.5; }
-  .builder span { display:block; color:var(--muted); text-transform:uppercase; font-size:.65rem; letter-spacing:.1em; }
-  .focus { min-height:7.7rem; padding:.9rem 0; border-bottom:1px solid #2B5F75; margin-top:.8rem; }
-  .focus > span, .audience > span { text-transform:uppercase; font-size:.65rem; letter-spacing:.1em; color:var(--column-color); font-weight:800; }
-  .agent-ecosystem .focus p { margin:.3rem 0 0; color:var(--text); font-size:.92rem; line-height:1.45; }
-  .agent-ecosystem ul { list-style:none; padding:0; margin:0; }
-  .agent-ecosystem li { color:var(--text); }
-  .agent-ecosystem .examples { min-height:11.5rem; padding:1rem 0; }
-  .agent-column:first-child .examples { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; column-gap:.5rem; }
-  .agent-ecosystem .examples li, .agent-ecosystem .platform-controls li { margin:0 0 .4rem; font-size:.875rem; line-height:1.45; padding-left:.7rem; position:relative; }
-  .examples li::before, .platform-controls li::before { content:''; width:3px; height:3px; background:var(--column-color); position:absolute; top:.55em; left:0; }
-  .platform-controls { border:1px solid color-mix(in srgb,var(--column-color) 55%,transparent); border-radius:.35rem; padding:.9rem .7rem; flex:1; }
-  .agent-ecosystem h4 { margin:0; color:var(--column-color,var(--text)); font-size:.78rem; line-height:1.3; text-transform:uppercase; letter-spacing:.02em; }
-  .agent-ecosystem .platform-note { margin:.2rem 0 .85rem; color:var(--muted); font-size:.72rem; }
-  .audience { text-align:center; margin-top:1rem; }
-  .audience > span { display:block; margin-bottom:.4rem; }
-  .audience strong { display:block; color:#0F2540; background:var(--column-color); border-radius:.2rem; padding:.4rem .25rem; font-size:.8rem; }
-  .mobile-boundaries { display:none; }
-  .purpose-bands { display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; margin:1rem 0 .7rem; }
-  .purpose-bands span { border-top:1px solid #A5DEE4; padding-top:.5rem; text-align:center; color:#A5DEE4; font-size:.875rem; font-weight:700; }
-  .identity-bands { display:grid; grid-template-columns:2fr 4fr; gap:1rem; margin-bottom:1rem; }
-  .identity-bands span { text-align:center; font-size:.8rem; color:var(--muted); }
-  .risk-arrow { height:.65rem; background:linear-gradient(90deg,#CC543A,#CC543A); clip-path:polygon(0 15%,98.5% 15%,98.5% 0,100% 50%,98.5% 100%,98.5% 85%,0 85%); }
-  .agent-ecosystem .risk-progression p { display:flex; justify-content:space-between; gap:1rem; align-items:baseline; margin:.5rem 0 1.4rem; color:var(--text); font-size:.85rem; }
-  .risk-progression p > span { color:var(--muted); font-size:.8rem; }
-  .foundation { border:1px solid #2B5F75; border-radius:.4rem; padding:1.1rem 1.25rem; }
-  .agent-ecosystem .foundation h3 { color:var(--text); font-size:1rem; margin-bottom:1rem; }
-  .foundation h3 > span { color:var(--muted); font-weight:400; font-size:.85rem; margin-left:.5rem; }
-  .foundation-columns { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; }
-  .foundation-columns > div + div { border-left:1px solid #2B5F75; padding-left:1.5rem; }
-  .agent-ecosystem .foundation h4 { color:#A5DEE4; margin-bottom:.5rem; font-size:.85rem; }
-  .agent-ecosystem .foundation li { font-size:.85rem; margin:0 0 .25rem; line-height:1.45; }
-  .agent-ecosystem .support-note { color:var(--muted); margin:.8rem 0 0; font-size:.75rem; line-height:1.5; }
-  .agent-ecosystem figcaption { padding:1rem 2rem; color:var(--muted); font-size:.875rem; line-height:1.6; border-top:1px solid #2B5F75; }
-  .agent-ecosystem a { color:#A5DEE4; text-decoration:underline; text-underline-offset:.2em; }
-  .implementation-notes { border-top:1px solid #2B5F75; padding:0 2rem; }
-  .implementation-notes summary { padding:1rem 0; min-height:48px; cursor:pointer; color:var(--text); font-size:1rem; font-weight:700; }
-  .agent-ecosystem .implementation-notes ul { padding:0 0 1rem 1rem; list-style:disc; }
-  .agent-ecosystem .implementation-notes li { margin:0 0 .8rem; font-size:1rem; line-height:1.6; color:var(--muted); }
-  .agent-ecosystem :is(a,summary):focus-visible, .map-scroll:focus-visible { outline:3px solid #A5DEE4; outline-offset:-3px; }
-  @media (max-width:700px) {
-    .ecosystem-heading { padding:1.5rem 1.25rem 1rem; }
-    .map-scroll { padding:0 1.25rem; }
-    .ecosystem-canvas { min-width:0; }
-    .oversight ol { flex-wrap:wrap; justify-content:center; gap:.5rem 1rem; }
-    .agent-ecosystem .oversight li { font-size:.9rem; }
-    .authoring-axis { font-size:.7rem; letter-spacing:.04em; }
-    .agent-columns { grid-template-columns:minmax(0,1fr); gap:1rem; }
-    .agent-column { padding:1.25rem; }
-    .column-heading { grid-template-columns:2rem minmax(0,1fr); min-height:0; }
-    .agent-ecosystem h3 { font-size:1.3rem; }
-    .agent-ecosystem .builder { grid-column:2; font-size:1rem; }
-    .focus { min-height:0; padding:.85rem 0; }
-    .agent-ecosystem .focus p { font-size:1.05rem; }
-    .agent-ecosystem .examples { min-height:0; padding:1rem 0 .6rem; }
-    .agent-ecosystem .examples li, .agent-ecosystem .platform-controls li { font-size:1rem; }
-    .agent-ecosystem .platform-controls h4 { font-size:.9rem; }
-    .agent-ecosystem .platform-note { font-size:.8rem; }
-    .audience strong { font-size:1rem; }
-    .mobile-boundaries { display:grid; gap:.65rem; font-size:.875rem; margin:1rem 0 0; }
-    .mobile-boundaries dt { color:var(--column-color); font-weight:750; }
-    .mobile-boundaries dd { color:var(--muted); margin:.15rem 0 0; }
-    .purpose-bands, .identity-bands { display:none; }
-    .risk-progression { margin-top:1.5rem; }
-    .agent-ecosystem .risk-progression p { flex-wrap:wrap; }
-    .risk-progression p > span { order:3; flex-basis:100%; }
-    .foundation { padding:1rem; }
-    .foundation h3 > span { display:block; margin:.4rem 0 0; }
-    .foundation-columns { grid-template-columns:minmax(0,1fr); gap:1.2rem; }
-    .foundation-columns > div + div { border-left:0; border-top:1px solid #2B5F75; padding:1rem 0 0; }
-    .agent-ecosystem .foundation li { font-size:1rem; }
-    .agent-ecosystem figcaption { padding:1rem 1.25rem; }
-    .implementation-notes { padding:0 1.25rem; }
+  .aeg-shell {
+    position: relative;
+    isolation: isolate;
+    margin: 1.5rem 0 2.25rem;
+    font-family: var(--font-sans, 'Manrope Variable', sans-serif);
+    color: #FFFDF4;
+    background: #0F2540;
+    border: 1px solid #2B5F75;
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+
+  .aeg-shell a {
+    color: #A5DEE4;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .aeg-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    padding: 1.75rem 1.75rem 1.25rem;
+  }
+
+  .aeg-kicker {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #A5DEE4;
+    font-weight: 700;
+  }
+
+  .aeg-title {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.4vw, 2.05rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #FFFDF4;
+  }
+
+  .aeg-subtitle {
+    margin: 0.5rem 0 0;
+    color: #A5DEE4;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    max-width: 58ch;
+  }
+
+  .aeg-mode-switch {
+    display: inline-flex;
+    background: #0B1B30;
+    border: 1px solid #2B5F75;
+    border-radius: 999px;
+    padding: 0.2rem;
+    gap: 0.2rem;
+  }
+
+  .aeg-mode-btn {
+    min-height: 36px;
+    padding: 0.35rem 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #A5DEE4;
+    font-family: var(--font-sans, 'Manrope Variable', sans-serif);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .aeg-mode-btn.is-active {
+    background: #FCFAF2;
+    color: #0F2540;
+  }
+
+  .aeg-oversight {
+    padding: 0.9rem 1.75rem;
+    background: #0B1B30;
+    border-top: 1px solid #2B5F75;
+    border-bottom: 1px solid #2B5F75;
+  }
+
+  .aeg-lifecycle {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .aeg-lifecycle li {
+    margin: 0;
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #FFFDF4;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: #173554;
+    border: 1px solid #2B5F75;
+  }
+
+  .aeg-oversight-note {
+    margin: 0.65rem 0 0;
+    font-size: 0.84rem;
+    color: #A5DEE4;
+  }
+
+  .aeg-oversight-note strong {
+    color: #FFFDF4;
+  }
+
+  /* Explore view */
+  .aeg-explore {
+    padding: 1.35rem 1.75rem 1.5rem;
+  }
+
+  .aeg-axis-labels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #CC543A;
+    margin-bottom: 0.45rem;
+  }
+
+  .aeg-axis-labels span {
+    text-align: center;
+  }
+
+  .aeg-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .aeg-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    min-height: 44px;
+    padding: 0.65rem 0.7rem;
+    border-radius: 0.5rem;
+    border: 1px solid #2B5F75;
+    border-top: 3px solid var(--cat-accent);
+    background: #0B1B30;
+    color: #FFFDF4;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+  }
+
+  .aeg-tab:hover,
+  .aeg-tab:focus-visible {
+    background: #173554;
+    border-color: var(--cat-accent);
+    outline: none;
+  }
+
+  .aeg-tab.is-active {
+    background: #173554;
+    border-color: var(--cat-accent);
+    box-shadow: 0 0 0 1px var(--cat-accent);
+  }
+
+  .aeg-tab-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 50%;
+    background: var(--cat-accent);
+    color: #0F2540;
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.78rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .aeg-tab-name {
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #FFFDF4;
+  }
+
+  .aeg-tab-builder {
+    font-size: 0.72rem;
+    color: #A5DEE4;
+    line-height: 1.2;
+  }
+
+  .aeg-risk-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.9rem 0 1.25rem;
+  }
+
+  .aeg-risk-end {
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #A5DEE4;
+    white-space: nowrap;
+  }
+
+  .aeg-risk-end.is-high {
+    color: #CC543A;
+  }
+
+  .aeg-risk-track {
+    position: relative;
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: #0B1B30;
+    overflow: hidden;
+  }
+
+  .aeg-risk-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #A5DEE4, #CC543A);
+    transition: width 220ms ease;
+  }
+
+  /* Detail stage */
+  .aeg-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.35rem;
+    border-radius: 0.75rem;
+    background: #0B1B30;
+    border: 1px solid #2B5F75;
+    border-left: 4px solid var(--cat-accent);
+  }
+
+  .aeg-panel[hidden] {
+    display: none;
+  }
+
+  .aeg-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .aeg-panel-badge {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    background: var(--cat-accent);
+    color: #0F2540;
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 1.05rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .aeg-panel-title {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: #FFFDF4;
+  }
+
+  .aeg-panel-meta {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.76rem;
+    color: #A5DEE4;
+  }
+
+  .aeg-panel-focus {
+    margin: 0.9rem 0 1rem;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    color: #FCFAF2;
+  }
+
+  .aeg-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin: 0 0 1rem;
+  }
+
+  .aeg-facts > div {
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.45rem;
+    background: #173554;
+    border: 1px solid #2B5F75;
+  }
+
+  .aeg-fact-wide {
+    grid-column: 1 / -1;
+  }
+
+  .aeg-facts dt {
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #A5DEE4;
+  }
+
+  .aeg-facts dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #FFFDF4;
+  }
+
+  .aeg-section-label {
+    display: block;
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #A5DEE4;
+    margin-bottom: 0.45rem;
+  }
+
+  .aeg-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .aeg-chip-list li {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #FCFAF2;
+    background: #0F2540;
+    border: 1px solid #2B5F75;
+    border-radius: 999px;
+    padding: 0.22rem 0.65rem;
+  }
+
+  .aeg-panel-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .aeg-controls-box {
+    flex: 1;
+    padding: 1rem 1.1rem;
+    border-radius: 0.55rem;
+    background: #0F2540;
+    border: 1px solid #2B5F75;
+  }
+
+  .aeg-controls-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid #2B5F75;
+  }
+
+  .aeg-controls-head h4 {
+    margin: 0;
+    font-size: 0.86rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cat-accent);
+  }
+
+  .aeg-controls-head span {
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.7rem;
+    color: #A5DEE4;
+  }
+
+  .aeg-controls-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .aeg-controls-list li {
+    position: relative;
+    margin: 0;
+    padding-left: 1.05rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #FFFDF4;
+  }
+
+  .aeg-controls-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.52em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cat-accent);
+  }
+
+  .aeg-step-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .aeg-step-btn {
+    min-height: 40px;
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.45rem;
+    border: 1px solid #2B5F75;
+    background: #173554;
+    color: #FFFDF4;
+    font-family: var(--font-sans, 'Manrope Variable', sans-serif);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .aeg-step-btn:hover:not(:disabled),
+  .aeg-step-btn:focus-visible:not(:disabled) {
+    border-color: #A5DEE4;
+    background: #2B5F75;
+    outline: none;
+  }
+
+  .aeg-step-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .aeg-step-counter {
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.76rem;
+    color: #A5DEE4;
+  }
+
+  /* Compare all 6 view (3x2 responsive grid, zero horizontal scroll) */
+  .aeg-compare {
+    padding: 1.35rem 1.75rem 1.5rem;
+  }
+
+  .aeg-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .aeg-compare-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1rem;
+    border-radius: 0.6rem;
+    background: #0B1B30;
+    border: 1px solid #2B5F75;
+    border-top: 3px solid var(--cat-accent);
+  }
+
+  .aeg-compare-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .aeg-compare-head h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.2;
+    color: #FFFDF4;
+  }
+
+  .aeg-compare-head p {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.7rem;
+    color: #A5DEE4;
+  }
+
+  .aeg-compare-focus {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: #FCFAF2;
+  }
+
+  .aeg-compare-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.4rem;
+    background: #173554;
+    font-size: 0.76rem;
+    color: #A5DEE4;
+  }
+
+  .aeg-compare-meta strong {
+    color: #FFFDF4;
+  }
+
+  .aeg-compare-controls {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .aeg-compare-controls li {
+    position: relative;
+    margin: 0;
+    padding-left: 0.85rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: #EAE3D2;
+  }
+
+  .aeg-compare-controls li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.52em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--cat-accent);
+  }
+
+  /* Shared foundation */
+  .aeg-foundation {
+    margin: 0 1.75rem 1.5rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 0.65rem;
+    background: #0B1B30;
+    border: 1px solid #2B5F75;
+  }
+
+  .aeg-foundation-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .aeg-foundation-head h3 {
+    margin: 0;
+    font-size: 0.96rem;
+    color: #FFFDF4;
+  }
+
+  .aeg-foundation-head span {
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.72rem;
+    color: #A5DEE4;
+  }
+
+  .aeg-foundation-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .aeg-foundation-col h4 {
+    margin: 0 0 0.4rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #A5DEE4;
+  }
+
+  .aeg-foundation-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .aeg-foundation-col li {
+    margin: 0 0 0.25rem;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: #FCFAF2;
+  }
+
+  .aeg-support-note {
+    margin: 0.85rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid #173554;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: #91989F;
+  }
+
+  .aeg-caption {
+    padding: 0.95rem 1.75rem;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #A5DEE4;
+    border-top: 1px solid #2B5F75;
+  }
+
+  .aeg-notes {
+    border-top: 1px solid #2B5F75;
+    padding: 0 1.75rem;
+  }
+
+  .aeg-notes summary {
+    padding: 0.9rem 0;
+    min-height: 44px;
+    cursor: pointer;
+    color: #FFFDF4;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .aeg-notes ul {
+    padding: 0 0 1rem 1.1rem;
+    margin: 0;
+    list-style: disc;
+  }
+
+  .aeg-notes li {
+    margin: 0 0 0.65rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: #A5DEE4;
+  }
+
+  @media (max-width: 960px) {
+    .aeg-tabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .aeg-panel {
+      grid-template-columns: 1fr;
+    }
+    .aeg-compare-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .aeg-foundation-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .aeg-header,
+    .aeg-oversight,
+    .aeg-explore,
+    .aeg-compare,
+    .aeg-caption,
+    .aeg-notes {
+      padding-left: 1.15rem;
+      padding-right: 1.15rem;
+    }
+    .aeg-foundation {
+      margin-left: 1.15rem;
+      margin-right: 1.15rem;
+    }
+    .aeg-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .aeg-facts,
+    .aeg-compare-grid,
+    .aeg-foundation-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aeg-mode-btn,
+    .aeg-tab,
+    .aeg-risk-fill {
+      transition: none;
+    }
   }
 </style>
