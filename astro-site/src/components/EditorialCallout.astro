@@ -1,0 +1,90 @@
+---
+interface Props {
+  label: string;
+  tone?: 'insight' | 'boundary' | 'warning' | 'rule';
+}
+const { label, tone = 'insight' } = Astro.props;
+---
+<aside class={`editorial-callout editorial-callout--${tone}`} role="note">
+  <span class="editorial-callout__label">{label}</span>
+  <div class="editorial-callout__body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .editorial-callout {
+    position: relative;
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem 1.05rem;
+    border-radius: 0 10px 10px 0;
+    border: 1px solid #eae3d2;
+    border-left-width: 4px;
+    background: #fffdf4;
+    color: #1c1c1c;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .editorial-callout:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(15, 37, 64, 0.07);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .editorial-callout { transition: none; }
+    .editorial-callout:hover { transform: none; }
+  }
+  .editorial-callout--insight {
+    border-left-color: #006284;
+    background: #eef6f7;
+    border-color: #d9eff2;
+  }
+  .editorial-callout--boundary {
+    border-left-color: #5b4b8a;
+    background: #faf7ee;
+    border-color: #eae3d2;
+  }
+  .editorial-callout--warning {
+    border-left-color: #cc543a;
+    background: #f7f3e6;
+    border-color: #eae3d2;
+  }
+  .editorial-callout--rule {
+    border-left-color: #0f2540;
+    background: #f4efe0;
+    border-color: #eae3d2;
+  }
+  .editorial-callout__label {
+    display: inline-block;
+    margin-bottom: 0.45rem;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .editorial-callout--insight .editorial-callout__label {
+    background: #006284;
+    color: #fcfaf2;
+  }
+  .editorial-callout--boundary .editorial-callout__label {
+    background: #5b4b8a;
+    color: #fcfaf2;
+  }
+  .editorial-callout--warning .editorial-callout__label {
+    background: #cc543a;
+    color: #fcfaf2;
+  }
+  .editorial-callout--rule .editorial-callout__label {
+    background: #0f2540;
+    color: #a5dee4;
+  }
+  .editorial-callout__body :global(p) {
+    margin: 0;
+    color: #0f2540;
+    font-size: 0.96rem;
+    line-height: 1.62;
+  }
+  .editorial-callout__body :global(p + p) {
+    margin-top: 0.65rem;
+  }
+</style>

@@ -9,6 +9,7 @@ excerpt: "A logical and service-oriented architecture for governing non-Microsof
 ---
 
 import Figure from '../../components/Figure.astro';
+import EditorialCallout from '../../components/EditorialCallout.astro';
 import ThirdPartyAgentGovernance from '../../components/ThirdPartyAgentGovernance.astro';
 import Agent365ByoOnboardingFlow from '../../components/Agent365ByoOnboardingFlow.astro';
 import Agent365GraphPrimitives from '../../components/Agent365GraphPrimitives.astro';
@@ -169,7 +170,9 @@ Microsoft 365 Admin Center reads `inheritablePermissions` from the parent bluepr
 | Agent 365 Observability API | `9b975845-388f-4429-889e-eab1ef63949c` | `Agent365.Observability.OtelWrite` | Permits child agent tokens to export OpenTelemetry spans to `agent365.svc.cloud.microsoft`.[11][19] |
 | Power Platform API | `8578e004-a5c6-46e7-913e-12f58912df43` | `Connectivity.Connections.Read` | Enables connector health and connection inspection across Agent 365 admin experiences.[19] |
 
-Graph applies each `inheritablePermissions` write as a read-modify-write across the collection. Issuing parallel `POST` calls can return `201 Created` on every request while overwriting an earlier entry. Send one resource write at a time and read back `GET /beta/applications/microsoft.graph.agentIdentityBlueprint/{blueprintObjectId}/inheritablePermissions` until every `resourceAppId` persists.[19]
+<EditorialCallout label="Graph concurrency warning" tone="warning">
+Graph applies each `inheritablePermissions` write as a read-modify-write across the collection. Issuing parallel `POST` calls can return `201 Created` on every request while silently overwriting an earlier entry. Send one resource write at a time and read back `GET /beta/applications/microsoft.graph.agentIdentityBlueprint/{blueprintObjectId}/inheritablePermissions` until every `resourceAppId` persists.[19]
+</EditorialCallout>
 
 #### Instantiate the agent identity, grant scopes, and register the instance
 
@@ -349,7 +352,9 @@ service:
 The `a365-otel-forwarder` sidecar exchanges the parent blueprint credential with `fmi_path` set to the child agent identity's `appId` (`scope=9b975845-388f-4429-889e-eab1ef63949c/.default`), normalizes MCP tool spans into Microsoft's `execute_tool` semantic attributes, and posts OTLP/HTTP JSON to Agent 365 observability with `x-ms-tenant-id`.[5][11] Populate `gen_ai.operation.name`, `gen_ai.tool.name`, `gen_ai.agent.id`, and `microsoft.agent365.tenant.id` on every span, then confirm arrival in both Arize Phoenix and Agent 365 rather than trusting an HTTP `200` transport receipt alone.[11]
 
 
-Two operational boundaries govern how you run this onboarding pattern: Microsoft 365 Admin Center approves or rejects a BYO MCP server at the server level, so per-tool or per-argument rules belong in LiteLLM `pre_mcp_call` guardrails or on the MCP origin itself.[17][24] And Global Secure Access inspects remote HTTP and Streamable-HTTP MCP traffic only from endpoints running the GSA client with TLS inspection enabled; local `stdio` subprocess tools never cross the network firewall.[23]
+<EditorialCallout label="Operational boundaries" tone="boundary">
+Microsoft 365 Admin Center approves or rejects a BYO MCP server at the **server level**, so per-tool or per-argument rules belong in inline gateway `pre_mcp_call` guardrails or on the MCP origin itself.[17][24] Global Secure Access inspects remote HTTP and Streamable-HTTP MCP traffic only from endpoints running the GSA client with TLS inspection enabled; local `stdio` subprocess tools never cross the network firewall.[23]
+</EditorialCallout>
 
 ## Part 3: Service-Oriented Reference Architecture
 
@@ -361,7 +366,9 @@ You onboard any Python, Node, or Go agent as a first-class enterprise workload b
 
 <Figure size="wide"><Agent365GraphPrimitives /></Figure>
 
-One prerequisite trips up early pilots: identity hygiene. Global Secure Access clients and On-Behalf-Of (OBO) app registrations reject personal Microsoft accounts and external B2B guests. Licensing active native organizational members keeps token flows clean while upstream SaaS accounts (email, CRM, design tools) stay decoupled at the gateway layer.
+<EditorialCallout label="Identity prerequisite" tone="rule">
+Global Secure Access clients and On-Behalf-Of (OBO) app registrations reject personal Microsoft accounts and external B2B guests. Licensing active native organizational members keeps token flows clean while upstream SaaS accounts (email, CRM, design tools) stay decoupled at the gateway layer.
+</EditorialCallout>
 
 The interactive architecture below maps the logical service boundaries across three swappable enterprise stacks: cloud-native Azure (**AKS + Key Vault + APIM + Azure Monitor**), hybrid on-premises (**Docker + HashiCorp Vault + LiteLLM**), and open-source self-hosted (**Docker + OpenBao + LiteLLM + Arize Phoenix**). Switch between **Container + Browser Sidecar** and **Managed Endpoint (GSA Wire)** to see how the Layer 1 egress boundary shifts by operating system while the Entra Agent ID, MCP, and OpenTelemetry contracts stay constant.
 
@@ -465,6 +472,8 @@ Governing code-first AI agents does not require abandoning open-source runtimes 
 
 ## Sources
 
+<div class="sources-columns">
+
 [1] [Choose an Agent 365 integration option](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option)
 
 [2] [Connected platforms in Agent 365](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
@@ -516,3 +525,5 @@ Governing code-first AI agents does not require abandoning open-source runtimes 
 [25] [OpenTelemetry Collector configuration and multiple pipelines](https://opentelemetry.io/docs/collector/configuration/)
 
 [26] [Arize Phoenix OpenTelemetry tracing and LiteLLM integration](https://arize.com/docs/phoenix/tracing/integrations-tracing/litellm)
+
+</div>

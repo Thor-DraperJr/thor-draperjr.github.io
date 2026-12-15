@@ -1912,32 +1912,221 @@ img {
   margin: 2rem 0;
 }
 
+.prose strong {
+  color: #0f2540;
+}
+
+.prose h2 {
+  color: #0f2540;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #eae3d2;
+}
+
+.prose h3 {
+  color: #173554;
+}
+
+.prose h4 {
+  color: #004b66;
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+}
+
 .prose code {
-  padding: 0.18rem 0.45rem;
-  border-radius: 0.45rem;
-  background: color-mix(in srgb, var(--ink-code) 8%, transparent);
+  padding: 0.14rem 0.42rem;
+  border: 1px solid #d9eff2;
+  border-radius: 0.4rem;
+  background: #eef6f7;
+  color: #004b66;
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-  font-size: 0.92em;
+  font-size: 0.87em;
+  overflow-wrap: anywhere;
 }
 
 .prose pre {
   overflow-x: auto;
-  padding: 1rem;
-  border: 1px solid var(--line);
+  padding: 1.1rem 1.25rem;
+  border: 1px solid #173554;
+  border-left: 4px solid #006284;
   border-radius: var(--radius-md);
   background: var(--code-bg);
+  box-shadow: 0 8px 22px rgba(15, 37, 64, 0.08);
 }
 
 .prose pre code {
   padding: 0;
+  border: 0;
   background: transparent;
   color: var(--code-ink);
+  font-size: 0.86rem;
+  overflow-wrap: normal;
 }
 
 .prose blockquote {
-  padding-left: 1rem;
-  border-left: 3px solid var(--accent);
-  color: var(--ink-soft);
+  padding: 1rem 1.25rem;
+  border: 1px solid #d9eff2;
+  border-left: 4px solid #006284;
+  border-radius: 0 10px 10px 0;
+  background: #eef6f7;
+  color: #0f2540;
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Site-wide standardized editorial tables */
+.prose table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #eae3d2;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(15, 37, 64, 0.06);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.prose table thead th {
+  padding: 0.85rem 1rem;
+  background: #0f2540;
+  color: #fcfaf2;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.prose table thead th + th {
+  border-left: 1px solid #173554;
+}
+
+.prose table tbody td {
+  padding: 0.85rem 1rem;
+  color: #1c1c1c;
+  vertical-align: top;
+  border-top: 1px solid #eae3d2;
+  overflow-wrap: anywhere;
+  transition: background-color 0.16s ease;
+}
+
+.prose table tbody td + td {
+  border-left: 1px solid #f4efe0;
+}
+
+.prose table tbody td:first-child {
+  color: #0f2540;
+  font-weight: 700;
+  min-width: 10.5rem;
+}
+
+.prose table tbody tr:nth-child(even) td {
+  background: #faf7ee;
+}
+
+.prose table tbody tr:hover td {
+  background: #eef6f7;
+}
+
+.prose table code {
+  font-size: 0.82em;
+  padding: 0.1rem 0.35rem;
+}
+
+@media (max-width: 780px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Site-wide standardized inline highlights and semantic badges */
+.prose .hl-teal {
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  background: #d9eff2;
+  color: #004b66;
+  font-weight: 600;
+}
+
+.prose .hl-warm {
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  background: #f4efe0;
+  color: #0f2540;
+  font-weight: 600;
+}
+
+.prose .hl-alert {
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  background: #f7f3e6;
+  color: #cc543a;
+  font-weight: 700;
+}
+
+.prose .badge {
+  display: inline-block;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.prose .badge--allow {
+  background: #eef6f7;
+  color: #004b66;
+  border: 1px solid #a5dee4;
+}
+
+.prose .badge--block {
+  background: #cc543a;
+  color: #fcfaf2;
+}
+
+.prose .badge--plane {
+  background: #0f2540;
+  color: #a5dee4;
+}
+
+.prose .badge--boundary {
+  background: #5b4b8a;
+  color: #fcfaf2;
+}
+
+/* Compact multi-column Sources bibliography when wrapped in .sources-columns */
+.prose .sources-columns {
+  column-count: 2;
+  column-gap: 1.75rem;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: #434343;
+}
+
+.prose .sources-columns p {
+  break-inside: avoid;
+  margin-bottom: 0.55rem;
+}
+
+@media (max-width: 780px) {
+  .prose .sources-columns {
+    column-count: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose table tbody td {
+    transition: none;
+  }
 }
 
 .post-pagination {
