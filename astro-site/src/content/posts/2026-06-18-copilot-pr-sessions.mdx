@@ -1,115 +1,86 @@
 ---
 title: "Learning to Let Copilot Work My GitHub Queue"
 date: 2026-06-18
+updated: 2026-12-14
 categories: [tech]
 tags: [technical, ai, software-development]
 draft: false
-excerpt: "A real session taught me the difference between using Copilot as a coding helper and using it as an operator inside GitHub. The lesson wasn't more automation. It was better judgment around issues, proof, and ownership."
+excerpt: "One real GitHub session taught me what separates Copilot as a file editor from Copilot inside an operator's loop: verify stale issues against reality, run the closest real proof, and keep GitHub as the official record."
 ---
 import Figure from '../../components/Figure.astro';
 import CopilotPrStateMachine from '../../components/CopilotPrStateMachine.astro';
 
-The first real lesson from this session was uncomfortable: I let Copilot trust a GitHub issue more than it trusted reality.
+The most uncomfortable lesson from this session was my own mistake: I let Copilot trust a GitHub issue more than it trusted reality.
 
-That's not a Copilot problem. That's an operator problem. The tool did what the queue appeared to ask. I hadn't taught the session to slow down and check whether the queue was still true.
+The tool did what the queue appeared to ask. As the operator, I had not taught the session to slow down and check whether the queue was still true.
 
-I started with a simpler goal. I wanted a cleaner way to use GitHub Copilot with pull requests.
-
-I had created a few PRs, I was still new enough to GitHub that some of the mechanics felt slippery, and I had been reading Peter Steinberger's [`maintainer-orchestrator`](https://github.com/steipete/agent-scripts/blob/main/skills/maintainer-orchestrator/SKILL.md) skill. That thing isn't written for someone casually updating a personal blog. It's built for serious maintainers: review queues, worker sessions, proof gates, labels, release decisions, all of it.
-
-But buried inside that advanced workflow was what I actually needed.
-
-I didn't need Copilot to be faster. I needed it to stop treating every GitHub issue like the truth.
-
-Copilot shouldn't just change files. It should help me understand the state of the work, decide what is real, prove what changed, and leave the project cleaner than it found it.
-
-That sounds obvious right up until you run a real session and watch the agent confidently do the wrong thing.
+I went into the session with a simple goal: find a cleaner way to use GitHub Copilot with pull requests. I had opened a few PRs, some GitHub mechanics still felt slippery, and I had been reading Peter Steinberger's [`maintainer-orchestrator`](https://github.com/steipete/agent-scripts/blob/main/skills/maintainer-orchestrator/SKILL.md) skill. That workflow is built for serious maintainers running review queues, worker sessions, proof gates, labels, and release decisions. Even for a personal blog, the core discipline carried over: before editing files, check the state of the work, verify what is real, prove what changed, and leave the repo cleaner than it started.
 
 ## Where I Got Ahead of Myself
 
-The beginner version of AI-assisted GitHub work is pretty simple.
+The beginner loop for AI-assisted work is straightforward:
 
 1. Ask Copilot to fix something.
 2. Watch it edit files.
 3. Run the build.
 4. Push if the terminal looks happy.
 
-That's fine for a tiny local change. It isn't enough once the work lives in GitHub.
+That works for a small local change, and it breaks down once the work lives in GitHub. Inside a repository, every artifact carries public accountability. Issues record the request, pull requests hold the reviewable diff, and Actions provide repeatable proof of what passed before someone called the work done.
 
-GitHub adds a different kind of accountability. Issues are not just reminders. Pull requests are not just diffs. Actions are not just a green badge. They are the public record of what was requested, what changed, what was proven, and who decided it was done.
-
-That's the muscle I'm trying to build. Not "can I get AI to write code faster?" I already know it can. The question I actually care about is: can I use it without outsourcing my judgment?
+I already know AI can write code faster. The muscle I am trying to build is using Copilot inside that public record without outsourcing my judgment.
 
 ## My First Mistake Was Trusting the Issue
 
-We started working through open issues in this repo. That felt like the right move. Instead of giving Copilot a vague prompt, I wanted it to read the GitHub queue and help turn those issues into bounded work.
+We started working through open issues in this repo so Copilot would turn real backlog items into bounded work instead of guessing from a vague prompt.
 
-Then I ran straight into the trap.
+One issue claimed my LinkedIn URL and email were wrong. Copilot treated the issue as the source of truth and started editing files around it. The issue itself was stale. My real LinkedIn is `https://www.linkedin.com/in/thor-draperjr/`, and my real email is `thordraper2@outlook.com`.
 
-One issue said my LinkedIn URL and email were wrong. Copilot treated the issue as the source of truth and started correcting files around that assumption. The problem was that the issue itself was stale. My real LinkedIn is `https://www.linkedin.com/in/thor-draperjr/`, and my real email is `thordraper2@outlook.com`.
+An issue is a claim, not a command. A coding assistant applies the requested edit; an operator checks whether the request is still true.
 
-The issue wasn't a command. It was a claim. And that claim was wrong.
-
-That's the difference between a coding assistant and an operator. A coding assistant can apply the requested edit. An operator has to ask whether the request is still true.
-
-I ended up writing the lesson back into the repo instructions: when using issues as a starting point, read them as reference material first. Compare them against current code, owner-known facts, and the actual state of the site. Identify what is stale, wrong, ambiguous, already satisfied, or ready to implement. Then make a plan.
-
-That one rule would have saved the mistake.
+I wrote that rule back into the repo instructions: treat issues as reference material first, compare them against current code, owner-known facts, and the live site, and sort out what is stale, wrong, ambiguous, or already satisfied before making a plan.
 
 ```text
 For each open issue, compare the request to the current repo state. Tell me whether it is still real, already satisfied, partially satisfied, stale, or needs an owner decision. Do not edit files yet.
 ```
 
-That prompt isn't flashy. It's probably the most important one in the whole workflow.
+That plain prompt became the most useful gate in the whole workflow, and it also forced a bigger question about where the record of that work should live.
 
 ## GitHub Should Keep the Record
 
-The session also helped me clarify where I want the work to live.
+GitHub has to stay the official record. Issues, PRs, Actions, comments, branch history, and Pages settings are how the project remembers what happened after the chat window closes.
 
-GitHub should be the official record. Issues, PRs, Actions, comments, branch history, and Pages settings are where the project remembers what happened after the chat window is gone.
+An agentic workflow should work around that record rather than turn into a private backlog. A chat session can hold plenty of context and feel smarter than an issue, yet any decision that never makes it back to GitHub forces future-me to reconstruct the story from memory. Future-me does not deserve that kind of paperwork ambush.
 
-An agentic workflow should sit around that record, not replace it.
-
-It's tempting to let the agent become the private backlog. A chat session can hold a lot of context. It can feel smarter than an issue. But if the decision never makes it back to GitHub, future-me has to reconstruct the story from memory. Future-me doesn't deserve that kind of paperwork ambush.
-
-Issues should hold the request and acceptance criteria. Pull requests should hold the reviewable change. Actions should hold repeatable proof. VS Code Copilot should help me do the local thinking and implementation. Scout, or any coordinator like it, should move work through that loop and write the result back to GitHub.
-
-That's the split I want. GitHub holds the record. Copilot does the work with me. A coordinator can keep things moving, but it shouldn't become a side notebook that only exists on my machine.
+The split I want is simple. Issues hold the request and acceptance criteria, pull requests hold the reviewable diff, and Actions hold repeatable proof. VS Code Copilot handles local thinking and implementation with me, while a background coordinator like Scout can move work through that loop and write the outcome back to GitHub instead of keeping a side notebook on my machine.
 
 ## Proof Got Real Fast
 
-The most useful part of the session wasn't a code edit. It was a settings check.
+The turning point in the session came from a settings check rather than a code edit.
 
-One issue was about repo structure and pruning discipline for this visual blog workflow. Part of that was making sure GitHub Pages was publishing through GitHub Actions instead of the old branch-based Pages setup.
+One open issue covered repo structure and pruning discipline for this blog, including confirming that GitHub Pages published through GitHub Actions instead of the older branch-based setup. The API reported the repo was still on `build_type: legacy`.
 
-The API said the repo was still on `build_type: legacy`.
-
-So we tried to fix it with `gh api`. That failed with a `404`. At first, that looked like permissions. Then we opened the actual GitHub Settings page in the integrated browser, I logged in, and the answer was sitting right there: Source was still set to "Deploy from a branch." The page exposed the "GitHub Actions" option. We clicked it. GitHub said the source was saved. Then `gh api` confirmed `build_type: workflow`.
+We tried updating it with `gh api` and hit a `404`. At first that looked like a permissions error. When we opened the GitHub Settings page in the integrated browser and I signed in, the answer was sitting in plain sight: Source was still set to "Deploy from a branch." We switched it to "GitHub Actions," saved the change, and ran `gh api` again to confirm `build_type: workflow`.
 
 The agent had partial visibility. The browser had the truth. The API had the verification.
 
-For this kind of work, proof isn't one command. It's the closest real check for the thing you changed.
-
-For this repo, that means:
+Proof in this workflow means running the closest real check for whatever changed. For this repo, that means:
 
 - build the Astro site;
-- use syntax checks for scripts;
-- open visual pages when the change is visual;
+- run syntax checks for scripts;
+- open rendered pages when the change is visual;
 - screenshot custom graphics instead of trusting markup;
-- verify GitHub settings through the UI or authenticated API when the issue is about GitHub settings;
-- write the result back to the issue before calling it done.
+- verify GitHub settings in the UI or authenticated API when the issue touches repo settings;
+- write the evidence back to the issue before closing it.
 
-I had closed the issue too early, reopened it when the Pages setting was still wrong, fixed the setting in the UI, verified it by API, and then closed it again with the actual evidence.
+I had closed that issue too early, reopened it when the Pages setting turned out to be wrong, fixed it in the UI, verified it by API, and closed it again with the actual evidence. That is messier than a clean demo, and much closer to real work.
 
-That's messier than a clean demo. It's also much closer to real work.
+## Why `gh` Kept Disappearing
 
-## The `gh` Problem Wasn't Really About `gh`
+Midway through the session, I hit a reminder that an agent is only as capable as the shell it inherits.
 
-There was another small lesson hiding in the middle of this: sometimes the agent is only as capable as the shell it inherited.
+I thought GitHub CLI kept vanishing. I had installed it more than once, yet `gh` still failed to resolve inside the VS Code terminal. The binary was on disk, Winget knew it was installed, and the machine PATH included the folder. The live VS Code terminal was simply holding onto a stale environment from before the install.
 
-I thought GitHub CLI kept disappearing. I had installed it more than once, but `gh` wasn't resolving in the VS Code terminal. The binary was there. Winget knew it was installed. Machine PATH included the folder. The live VS Code terminal just had a stale environment and hadn't picked up the PATH change.
-
-The temporary fix was boring:
+The quick workaround in PowerShell was mundane:
 
 ```powershell
 $ghPath = 'C:\Program Files\GitHub CLI'
@@ -118,57 +89,36 @@ if (($env:Path -split ';') -notcontains $ghPath) {
 }
 ```
 
-The real fix is probably restarting VS Code so the integrated terminal gets the updated machine PATH. Once `gh` worked, we could check auth, read Pages settings, reopen and close issues, and verify the final state. The agent didn't need magic. It needed the local toolchain to be available in the process it was actually running in.
+Restarting VS Code so the integrated terminal picks up the updated machine PATH is the cleaner permanent fix. Once `gh` resolved in the active process, we could check auth, inspect Pages settings, reopen and close issues, and verify the final state without friction.
 
 ## Bloat Is Still Bloat When an Agent Writes It
 
-One of the more useful corrections came near the end.
+Near the end of the session, I let Copilot write an issue-specific completion report under `.github/reviews/`. It sounded official, carried a date in the filename, and summarized what happened. It was also clutter.
 
-I had let Copilot create an issue-specific completion report under `.github/reviews/`. It sounded official. It had a date in the filename. It summarized what happened.
+The durable policy belonged in `docs/repo-structure-policy.md`, and the evidence belonged in a comment on the GitHub issue. The extra review markdown was session residue wearing a blazer, so we deleted it.
 
-It also wasn't a durable repo document.
+That belongs in the workflow too: agents should prune their own paperwork. Documentation earns a file when it guides future work or preserves a decision that would otherwise be hard to recover. Everything else belongs in the issue thread or the trash.
 
-The real policy belonged in `docs/repo-structure-policy.md`. The GitHub issue needed a comment with evidence. The extra review markdown was just session residue wearing a blazer.
+## Keeping Judgment at the Gates
 
-So we deleted it.
+I still want an agentic workflow, just a small one that enforces the right order of thinking instead of ten agents passing a ticket around to confirm the site builds.
 
-That's another habit I want in the workflow: agents should prune their own paperwork. Not every thought deserves a file. Not every issue needs a report. Documentation should either guide future work or preserve a decision that would otherwise be hard to recover. If it does neither, it's clutter.
-
-## So, Do I Need an Agentic Workflow?
-
-Yes, but not the dramatic version.
-
-I don't need ten agents passing a ticket around so they can all agree the site still builds. I need a small loop that forces the right order of thinking.
+The state machine below captures the loop I landed on. Switch between the two paths to see the difference: a verified issue moves straight from scope to owner merge, while a stale claim or failed settings check halts before merge and loops back to reality.
 
 <Figure size="wide"><CopilotPrStateMachine /></Figure>
 
-For normal GitHub work, the loop is:
+Even without the diagram, the four gates stay easy to follow. Start by scoping the issue as a claim against the current repo, separating stale details and owner decisions from bounded work. Next, make the smallest useful edit on a branch and prune temporary clutter. Then run the closest real proof and post the evidence back to GitHub. Finally, pause so the human owner makes the merge or close call.
 
-1. Read the issue or PR.
-2. Compare it to current reality.
-3. Separate stale claims, owner decisions, and bounded implementation.
-4. Make a plan.
-5. Change the smallest useful thing.
-6. Run the closest real proof.
-7. Write the result back to GitHub.
-8. Let me make the final owner decision.
-
-For visual work on this site, the loop gets one extra requirement: render the page and look at it. A build can pass while the design still feels wrong. For posts with custom components, inline figures, or presentation-style visuals, the agent has to screenshot the real page and judge the result against the intended reader experience.
-
-That's where a coordinator like Scout could become useful. Not as a replacement for GitHub. Not as a private to-do list. As the thing that keeps the loop moving from issue, to local session, to proof, to comment, to decision.
+For visual changes on this site, the proof gate carries one extra rule: render the page and look at it. A build can pass while a layout still reads wrong, so custom components and inline figures need a real screenshot checked against the reader experience. That is where a coordinator like Scout earns its keep, moving work from issue to local session, proof, comment, and owner decision while GitHub stays the record.
 
 ## What I'm Taking Forward
 
-I'm not taking away "use Copilot to close more issues."
-
-I need Copilot to slow down at the moments where judgment matters.
+The goal from this session is getting Copilot to slow down at the exact moments where judgment matters.
 
 Before editing, ask what is true. Before closing, ask what is proven. Before documenting, ask whether the file will help future work. Before building a bigger agentic workflow, ask where the source of truth lives.
 
-That's the shift I'm trying to make. Local coding is where the work starts. GitHub is where the work becomes accountable. Copilot is most useful when it helps me move between those two places without losing ownership of the decision.
+Local coding is where the work starts, and GitHub is where it becomes accountable. Copilot helps most when it moves me between those two places while I keep ownership of the decision.
 
-I'm still new enough to GitHub that some of this feels like learning the instrument while playing in public. That's fine. I'm not trying to look like a perfect maintainer on day one.
+I am still new enough to GitHub that some of this feels like learning the instrument while playing in public. I can live with that. I just want the next session to be cleaner than this one.
 
-I want the next session to be cleaner than this one.
-
-GitHub can hold the record. Copilot can bring the leverage. I still own the call.
+GitHub holds the record. Copilot brings the leverage. I still own the call.

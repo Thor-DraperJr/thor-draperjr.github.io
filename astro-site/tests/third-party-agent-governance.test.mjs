@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { integrationPaths, authenticationPaths, delegationSteps, delegationActors, activityDestinations, attributionTypes } from '../src/lib/third-party-agent-governance.ts';
 
-const post = '2026-11-03-third-party-agents-agent-365.mdx';
-const slug = 'third-party-agents-agent-365';
+const post = '2026-11-29-governing-code-first-agents-agent-365.mdx';
+const slug = 'governing-code-first-agents-agent-365';
 
 test('external-agent visual preserves the three integration routes with local limits', () => {
   assert.equal(integrationPaths.length, 3);

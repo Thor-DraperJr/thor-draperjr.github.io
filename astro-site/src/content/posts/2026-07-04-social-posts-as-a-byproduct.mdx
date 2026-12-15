@@ -1,66 +1,113 @@
 ---
 title: "Let the Session Write the Post"
 date: 2026-07-04
+updated: 2026-12-14
 categories: [tech]
 tags: [technical, ai, leadership]
 draft: false
-excerpt: "Staying present on social media usually dies as a separate chore. If the drafting capability lives inside the same agent session that ships the work, and the risky parts are deterministic guardrails, the post becomes a byproduct instead of a second job."
+excerpt: "Staying present on social media dies as a separate chore, and most personal agent tools die trapped inside one repo. Separating portable context from deterministic MCP capability lets the work session draft, lint, price, and gate the post as a byproduct."
 ---
 
 import Figure from '../../components/Figure.astro';
+import PortableSkillAnatomy from '../../components/PortableSkillAnatomy.astro';
 import AgenticSocialLoop from '../../components/AgenticSocialLoop.astro';
 
+I finished a real piece of work, redesigned the visual system on this site, closed the issue that tracked it, and pushed it live. Right after that, in the same session, I asked the agent to turn the most interesting thing I had done into a social post. A few minutes later a text-only post was on X, in my voice, priced before it sent, and approved by me on the exact words.
 
-I finished a real piece of work today. I redesigned the visual system on this site, closed the issue that tracked it, and pushed it live. Right after that, in the same session, I asked the agent to turn the most interesting thing I had done into a social post. A few minutes later a text-only post was on X, in my voice, priced before it sent, and approved by me on the exact words.
+That second part used to be the part that never happened. The work would ship and the post would not, because promoting it was a separate workflow I had to go start on purpose. Most people who fall off social media do not run out of ideas. They hit a context switch: close the editor, open a different tab, try to remember what they built, try to make it sound like them, worry about posting too much, and decide to do it later. Later does not come.
 
-That second part used to be the part that never happened. The work would ship and the post would not, because promoting it was a separate workflow I had to go start on purpose.
+The session that produced the work already holds everything a good post needs: what I built, why it mattered, and what I would tell someone about it. Turning that session into a reliable publishing loop took two engineering lessons: putting the capability in a container the agent can carry across repos, and separating creative drafting from deterministic guardrails.
 
-## Why separate promotion workflows kill consistency
+## Why the first version worked and still failed
 
-Most people who fall off social media do not fall off because they run out of ideas. They fall off because sharing is a context switch. You close the editor, open a different tab, try to remember what you did, try to make it sound like you, worry about whether you are posting too much, and then decide to do it later. Later does not come.
+I wanted one thing when I started building the social-promoter helper: finishing a post or shipping a change should carry its own social draft without spinning up a second workflow. So I built a VS Code extension that read my latest post, sampled my writing voice from older posts, generated launch, insight, conversation, and follow-up drafts, and placed a confirmation checkpoint in front of anything that spent money on the X API.
 
-The fix I care about removes the context switch instead of asking me to try harder. The session that produced the work already holds everything a good post needs: what I built, why it mattered, and what I would tell someone about it. If the drafting capability lives inside that session, the post can be a byproduct of the work instead of a second job.
+It did everything I asked, and it still failed the moment I tested it against two operator questions.
 
-That is what the social-promoter tool is for. I wrote about [where that capability should live](/tech/agentic-tool-the-agent-can-carry/) when I first built it. This piece is about the workflow it makes possible once it is in place.
+Could I use it in my next project, in a different repo, without reinstalling and reconfiguring it? Not really. Could I tell another person "do this in your own editor" in one step? Also no. The publish path lived as a script inside one blog repository. To share the capability, I would have to share the repo.
 
-## Split the creative part from the risky part
+That is why most personal agent projects quietly stall out. The capability was locked inside a single content project, useful to me in one place on one machine, and shaped wrong for anything I wanted to carry from session to session or hand to a teammate.
 
-The model does the creative work, and a small deterministic server owns everything a model should not do alone.
+## Separate context that grounds from capability that acts
 
-Drafting in my voice is a creative job, so the agent owns it. Finding the right source post, checking a draft against my hard rules, pricing the post, and standing in front of the publish button are jobs that need to be deterministic, so a Model Context Protocol server owns those. The agent proposes. The server enforces. I decide.
+The flaw in the extension was collapsing two different jobs into one tool.
 
-Because the capability is an MCP server and not a script buried in one repo, it is available in every workspace and session, and anyone can adopt it with one config snippet. Portability is what turns a clever demo into something I actually use, and something I can hand to someone else.
+One job is context: the voice rules, the posting cadence, and the playbook for how a good post should read. Context is knowledge. It grounds an answer.
+
+The other job is capability: finding the source post, linting a draft against hard rules, pricing the API call, and publishing it. Capability is action. It does something in the world.
+
+| Layer | What it is | How it travels | Can it act |
+|---|---|---|---|
+| Context | Voice rules, cadence, playbook | Skill files, shared context | No, it grounds answers |
+| Capability | Discover, lint, price, publish | A server the agent calls | Yes, it executes |
+
+Splitting those two layers gave each piece a clear home:
+
+- **Capability moved into a small MCP server.** Speaking the Model Context Protocol, the server exposes four deterministic tools: find the latest post and sample tone, lint a draft against voice rules, estimate posting cost, and publish behind an approval gate. Configure it once and any agent session in any repo can call it. Another person adopts it by adding one config snippet.
+- **Behavior moved into a portable skill.** The skill holds the voice rules and workflow order, telling the agent how to sequence those tools across every workspace with no repo required.
+- **Distribution moved into GitHub Copilot Spaces.** Spaces groups repositories, files, and notes into shared context that can be published to a team or the public. The useful discovery was learning its boundary: Spaces grounds answers and distributes the playbook plus setup snippet, while the MCP server owns execution. Knowing where context stops kept me from building execution logic on the wrong primitive.
+
+The original VS Code extension did not go in the trash. It became an optional graphical front end over the same MCP capability instead of carrying the whole design.
+
+Before we walk through a live run, inspect the four-layer split below. Notice how the top two layers carry context and never execute against external systems, while the bottom two layers hold every deterministic check and API action. Use the trace button to step through how a single request crosses that boundary.
+
+<Figure size="wide"><PortableSkillAnatomy /></Figure>
+
+Once context and capability live in separate layers, portability stops being an afterthought. The agent carries the behavior, the server carries the actions, and any workspace gets the same workflow on demand.
 
 ## How the session-to-post loop runs
 
-When I say "post the most interesting thing we did," the agent runs a fixed sequence. It starts by loading my voice profile and sampling the full text of recent posts, so the drafts calibrate on how I actually write instead of a generic tone. From there the run is the same every time. Watch where the work changes hands.
+With the portable skill and MCP server wired in, saying "post the most interesting thing we did" runs a fixed sequence inside the same work session. The agent loads my voice profile and samples the full text of recent posts so the drafts calibrate on how I actually write instead of generic tone.
+
+Watch where ownership changes hands across the six stages below. The model owns only the first step, drafting four variants; the server owns every deterministic check in the middle plus the final publish call, and the human approval gate sits directly in front of spending money or speaking in public.
 
 <Figure size="wide"><AgenticSocialLoop /></Figure>
 
-The handoff is the point. The model owns the words. The server owns the rules, the cost, and the publish button. Generating options is free. Spending money and speaking in public is gated, and the gate is me.
+The handoff is the architecture. The agent proposes. The server enforces. I decide. Generating options locally is free, while speaking in public and spending API credits remain gated behind an explicit sign-off on the exact words.
 
 ## Three deterministic guardrails that keep the loop safe
 
-Running this inside a normal work session only feels safe because of three checks that do not depend on the model remembering to behave.
+Running a publishing loop inside an everyday work session only feels safe because three checks run in code and never depend on the model remembering to behave.
 
-The voice lint is code. It rejects em-dashes used as punctuation, rejects emoji, enforces the character limit, flags the tidy-contrast construction that gives away a machine, and blocks stock AI-accent hype phrases, transformation verbs, and throat-clearing openers. I learned to encode these the hard way, when an early run of my own tool produced a draft with an em-dash and a tidy little flourish about being human-approved. Both broke my own rules. Hoping the model remembers your rules only works until it doesn't. A deterministic check runs every time.
+**The voice lint is code.** The least glamorous tool in the server is the most valuable. It rejects em-dashes used as punctuation, rejects emoji, enforces the character limit, flags tidy binary contrast templates that give away a machine, and blocks stock hype phrases, transformation verbs, and throat-clearing openers. I learned to encode these the hard way when an early run of my own tool produced a draft with an em-dash and a neat little flourish about being human-approved. Both broke my own rules. Hoping a model remembers your style guide works until it misses once. A deterministic check runs every time and keeps the output sounding like me instead of a competent stranger.
 
-The cost sits at the moment of decision. Text-only posts are cheap and posts with a link cost more, so the estimate is shown before I approve, every time. Drafting never costs anything. Publishing is the only step that spends money, and it will not fire without a confirmed go-ahead on the exact words.
+**The cost sits at the moment of decision.** API posting looks cheap until links and scale show up, so the server surfaces explicit pricing before any publish call can fire:
 
-Credentials never travel through the model. In this prototype, I connect my X account once with a terminal command, the keys stay in a local user-level store outside the repo, and they are read in every workspace without a per-project secrets file. That is good enough to prove the workflow and much better than pasting secrets into chat, but the right hardening path is OS-backed credential storage such as Windows Credential Manager, macOS Keychain, or Linux Secret Service. The agent can ask to post. It never sees the keys.
+- Text-only estimate: `$0.015`
+- Post with a link: `$0.200`
+- Default behavior: draft standalone text without a link unless I explicitly ask for one, and whenever a link is included, the copy still has to read as a complete standalone message before the URL.
+
+Drafting never costs anything. Publishing is the only step that spends money, and it will not fire without a confirmed go-ahead on the exact text.
+
+**Credentials never travel through the model.** In this prototype, I connect my X account once with a terminal command. The keys stay in a local user-level store outside the repo and are read across every workspace without per-project secrets files, falling back to dry-run mode when credentials are absent. That proves the workflow and beats pasting secrets into chat, and the right hardening path is OS-backed credential storage such as Windows Credential Manager, macOS Keychain, or Linux Secret Service. The agent can ask to post. It never sees the keys.
 
 ## What the first live run proved
 
-The first two times I called the tool in this session, the server failed to start, and that failure proved the boundary worked. If the whole thing had been creative guesswork, I might not have noticed something was wrong. Because the workflow has deterministic steps, the failure was obvious and contained. Nothing drafted, nothing priced, nothing posted.
+The first two times I called the tool in that redesign session, the server failed to start, and that failure proved the boundary worked. If the whole workflow had been creative guesswork, I might have missed that something broke. Because the risky steps are deterministic, the failure was obvious and contained: nothing drafted, nothing priced, nothing posted.
 
-Then the server came up, and the full loop ran the way it should. Voice profile loaded, real posts sampled, four drafts written, each linted clean, each scored, the cost shown at a penny and a half for text only. I picked one, approved the exact text, and it posted. One approval, one post, one known cost.
+Then the server came up, and the full loop ran clean. Voice profile loaded, real posts sampled, four drafts written, each linted clean, each scored, and the cost shown at a penny and a half for text only. I picked one, approved the exact text, and it posted. One approval, one post, one known cost.
+
+I like scorecards that force honest trade-offs, so here is where the second version lands after live validation:
+
+| Stat | Score | Notes |
+|---|---:|---|
+| Portability | 9/10 | Configure the server once, use it in any repo and session. |
+| Teachability | 9/10 | One config snippet to adopt. Real "do this in your editor" story. |
+| Safety | 9/10 | Approval gate, explicit cost at decision time, dry run when credentials are absent. |
+| Separation of concerns | 8/10 | Capability, behavior, and distribution each live in the right layer. |
+| Operator UX | 7/10 | Tools are clean. A one-call end-to-end flow is the next polish. |
+| Business readiness | 8/10 | Server builds and runs, and live text-only publishing was validated. API credits and limits still matter at scale. |
+
+**Overall Score:** 50 / 60
+
+At that score, the helper stops being a clever single-repo script and becomes a portable capability with a clear distribution path.
 
 ## Why portable, gated byproducts matter beyond social posts
 
-An agentic session should produce more than the primary artifact. When I ship work, the session already knows enough to draft the changelog, the standup note, the internal update, and yes, the public post. The model can obviously write all of those. The question a leader should ask is which of those actions are safe to let it take, and how you build the guardrails so the answer can be yes more often.
+An agentic session should produce more than the primary artifact. When work ships, the session already holds enough context to draft the changelog, the standup note, the internal update, and the public post. The hard part was never the API or getting a model to write. The hard part is deciding where each piece lives so the tool can move, and building deterministic guardrails so a leader can say yes to more of those actions.
 
-The tools that will matter are the ones that are portable, teachable, and safe by default. Portable, so the capability follows you instead of living in one repo. Teachable, so a teammate adopts it in one step instead of cloning your setup. Safe by default, so the risky actions are gated by code and not by a prompt you hope the model honors.
+The tools that will matter are portable, teachable, and safe by default. Portable, so the capability follows you instead of living in one repo. Teachable, so a teammate adopts it in one step instead of cloning your setup. Safe by default, so risky actions are gated by code rather than a prompt you hope the model honors.
 
-Get those three right and presence stops being a chore you keep failing to start. It becomes a byproduct of the work you were already doing.
+Before you write code for your next agent helper, start with one question: when this works, who can use it, and where? If the honest answer is "only me, only here," you have a demo instead of a tool. Get the container and the guardrails right, and staying present stops being a chore you keep failing to start. It becomes a byproduct of the work you were already doing.
 
-What is the next thing you do by hand right after you finish real work, only because kicking off the separate workflow feels heavier than the task itself?
+What is the next thing you still do by hand right after shipping real work, only because kicking off a separate workflow feels heavier than the task itself?

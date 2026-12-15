@@ -1,10 +1,11 @@
 ---
 title: "Digital Sovereignty: A Three-Level Rubric"
 date: 2026-09-22
+updated: 2026-12-14
 categories: [tech]
 tags: [ai, automation, ownership, home-assistant, open-source]
 draft: false
-excerpt: "A three-level rubric for taking more control of the technology I own, with Reolink as a stepping stone and AI helping with the work."
+excerpt: "A three-level rubric for scoring home technology by required subscriptions and open source code, with a Level 2 Reolink camera as the stepping stone and AI handling the setup grind."
 ---
 
 import Figure from '../../components/Figure.astro';
@@ -12,11 +13,11 @@ import DigitalIndependenceMatrix from '../../components/DigitalIndependenceMatri
 
 My Reolink camera is a Level 2 resource. I'm good with that.
 
-Moving away from Blink is part of a bigger effort to take more ownership of the technology in my house. I want fewer required subscriptions, more local control, and a way to keep things working without depending entirely on the company that sold them.
+Moving away from Blink is part of a broader push to own more of the technology in my house. I want fewer required subscriptions, more local control, and a setup that keeps running without depending on the vendor that sold it.
 
-**Digital sovereignty** is the direction I'm working toward: practical control over how my technology runs, where my data lives, and what happens when I want to leave a vendor.
+**Digital sovereignty** is what I'm aiming for: practical control over how my tools run, where my data lives, and what happens when I decide to leave a vendor.
 
-AI makes the work more approachable. Reading documentation, configuring Home Assistant, and troubleshooting an integration take effort. Having help with that work makes alternatives worth considering that I might have passed over before.
+AI lowers the effort barrier. Reading documentation, configuring Home Assistant, and troubleshooting integrations still take work, but having an assistant handle the lookup and config grind makes local alternatives realistic when I would have skipped them before.
 
 ## How the three-level sovereignty rubric scores each layer
 
@@ -32,76 +33,78 @@ At **Level 1**, I have to keep paying for the features I need, and the vendor co
 
 **Required** matters. Choosing to pay for support, hosting, or development shouldn't lower a product's standing when I can still operate it independently. Hardware, power, backups, and my time still cost something.
 
-These levels measure payment dependence and software freedom. A subscription-free product can still depend on a cloud service that disappears. Alongside each level, I want two short notes:
+The two tests cover billing lock-in and code rights, not every operational risk. A subscription-free device can still rely on a vendor cloud that shuts down. To keep the score honest, I pair every level with two short notes:
 
 - **Remaining dependency:** What still requires the vendor?
 - **Exit path:** What can I keep using, export, or replace?
 
-Level 2 is legitimate progress. Level 3 is the preferred direction when it meets my needs and I can sustain it.
+Level 2 is legitimate progress; Level 3 is the preferred direction when it meets my household's needs and I can maintain it. The matrix below maps my current stack and next upgrades across those three levels so you can filter by tier and see how the remaining dependency and exit path shift at each step.
 
 <Figure size="wide"><DigitalIndependenceMatrix /></Figure>
 
+Notice that moving from Level 2 to Level 3 isn't about dropping another monthly fee. Both tiers remove the required subscription. What changes at Level 3 is who holds the legal right to keep the software alive.
+
 ## Why FOSS measures software freedom, not price
 
-**FOSS means Free and Open Source Software.** The movement is about giving people the freedom to use, understand, change, and share the software they rely on.
+**FOSS stands for Free and Open Source Software.** The Free Software Foundation's [definition](https://www.gnu.org/philosophy/free-sw.html) anchors it in four essential freedoms: run the program for any purpose, study and change how it works, redistribute copies, and share modified versions.
 
-The Free Software Foundation's [definition](https://www.gnu.org/philosophy/free-sw.html) describes four essential freedoms: run the program for any purpose, study and change it, redistribute copies, and share modified versions.
+Here, *free* refers to freedom, not price. FOSS can be sold, and a zero-dollar download can still be proprietary. The free-software and open-source traditions emphasize different priorities, yet they overlap heavily in practice; the Open Source Initiative's [definition](https://opensource.org/osd) likewise requires rights to modify and redistribute, not merely view the source.
 
-Here, *free* refers to freedom. FOSS can be sold. A free download can still be proprietary. The free-software and open-source traditions have different emphases, but overlap heavily; the Open Source Initiative's [definition](https://opensource.org/osd) also requires rights beyond simply viewing the code.
-
-That's what makes Level 3 valuable. Someone besides the original company can legally maintain and improve the software. Those rights give me options, even when I hire someone else to do the work.
+That legal right is what makes Level 3 durable. Someone outside the original vendor can maintain and patch the software if the company moves on or shuts down. Those rights give me real options, even when I pay someone else to do the engineering.
 
 ## Why a Level 2 Reolink camera is a practical stepping stone
 
-Home Assistant documents a [local Reolink integration without a required cloud account or subscription](https://www.home-assistant.io/integrations/reolink/). That fits the Level 2 direction I want. The camera's proprietary firmware remains a limitation.
+Home Assistant documents a [local Reolink integration without a required cloud account or subscription](https://www.home-assistant.io/integrations/reolink/). That puts the camera at Level 2, even though its firmware stays proprietary.
 
 - **Remaining dependency:** Vendor firmware and future security updates.
 - **Exit path:** Supported local recording, viewing, and alternative clients, verified against the exact model and the features I use.
 
-Connecting it to Home Assistant doesn't make the camera open source. A Level 3 controller and a Level 2 camera can be a perfectly reasonable combination.
+Pairing it with Home Assistant doesn't make the camera open source, and it doesn't have to. A Level 3 controller managing a Level 2 camera is a reasonable split.
 
-If Reolink disappeared, keeping a local video feed would be useful. Fixing a future firmware vulnerability would be a different challenge. I'm accepting that limit while improving on the arrangement I had before.
+If Reolink disappeared tomorrow, my local video feed would keep working, though patching a future firmware vulnerability would be another problem. I'm willing to accept that trade-off because it's a clear step up from where I started.
 
-The integration still needs testing in my setup. Two-way audio isn't supported through the Home Assistant integration, and battery models and hub requirements need checking. **Feature parity means preserving the jobs my household needs**, rather than declaring success because the new dashboard looks good.
+I still need to test the integration in my own setup. Home Assistant doesn't support two-way audio on Reolink, and battery models or hub requirements need to be verified up front. **Feature parity means keeping the jobs my household actually relies on**, not declaring victory because a new dashboard looks clean.
 
 One qualification: [compatible Blink setups already offer subscription-free local storage](https://support.blinkforhome.com/using-your-camera/blink-storage-options). Score the configuration, not the brand. Someone else may reach Level 2 without buying another camera.
 
 ## Where my current home stack lands on the rubric
 
-**Home Assistant: Level 3 at the controller layer.** I already run this [open-source controller](https://www.home-assistant.io/). It gives me a common place to manage devices without a required controller subscription. The connected equipment keeps its own dependencies.
+Applying the same layer-by-layer test to the rest of my house turns up a mix of all three levels.
 
-**LIFX and Lutron: keep the useful hardware.** My lights and fan controls have documented local paths through [LIFX](https://www.home-assistant.io/integrations/lifx/) and [Lutron Caséta](https://www.home-assistant.io/integrations/lutron_caseta/). That's worth using before replacing working equipment. Local control alone doesn't establish open-source firmware.
+**Home Assistant: Level 3 at the controller layer.** I already run this [open-source controller](https://www.home-assistant.io/) to manage devices in one place without a required subscription. Every connected device still carries its own hardware and firmware dependencies.
 
-**Obsidian: Level 2 for local notes.** The editor is [free to use](https://obsidian.md/license) under a [proprietary license](https://obsidian.md/terms). My [Markdown files stay local](https://help.obsidian.md/Files+and+folders/How+Obsidian+stores+data) and can open in another editor. The remaining dependency is the app; the exit path is ordinary files. Optional paid services and plugin-specific features need separate consideration.
+**LIFX and Lutron: keep the useful hardware.** My lights and fan controls have documented local paths through [LIFX](https://www.home-assistant.io/integrations/lifx/) and [Lutron Caséta](https://www.home-assistant.io/integrations/lutron_caseta/). Using those local integrations beats ripping out working hardware, even though local control doesn't make the device firmware open source.
 
-**Ecobee and Google: cloud dependencies remain.** My [ecobee integration](https://www.home-assistant.io/integrations/ecobee/) uses cloud polling. My manual [Google Assistant connection](https://www.home-assistant.io/integrations/google_assistant/) still uses Google's cloud. Putting everything in one dashboard doesn't remove those dependencies. I haven't completed an offline and recovery test for every device.
+**Obsidian: Level 2 for local notes.** The editor is [free to use](https://obsidian.md/license) under a [proprietary license](https://obsidian.md/terms), while my [Markdown files stay local](https://help.obsidian.md/Files+and+folders/How+Obsidian+stores+data) and open cleanly in any text editor. The remaining dependency is the app; the exit path is plain files. Optional paid sync and plugin-specific features are scored separately.
+
+**Ecobee and Google: cloud dependencies remain.** My [ecobee integration](https://www.home-assistant.io/integrations/ecobee/) relies on cloud polling, and my manual [Google Assistant connection](https://www.home-assistant.io/integrations/google_assistant/) still routes through Google's cloud. Pulling both into one dashboard doesn't erase those cloud links, and I haven't yet run an offline and recovery test across every device.
 
 ## Why simpler hardware like an OTA antenna also counts
 
-A compatible TV and antenna can receive [free over-the-air broadcasts](https://www.fcc.gov/consumers/guides/antennas-and-digital-television) without a streaming subscription or internet connection. Sometimes the useful improvement is simpler hardware.
+Not every sovereignty upgrade needs a server or an integration. A compatible TV and antenna can pull in [free over-the-air broadcasts](https://www.fcc.gov/consumers/guides/antennas-and-digital-television) with no streaming subscription and no internet connection.
 
-The antenna itself has no software to classify. Apply that question to the tuner or recorder, where relevant. Check reception and the channels you actually watch before canceling anything. A network tuner or DVR can introduce new app or guide-data dependencies.
+The antenna itself has no software layer to score; apply the rubric to the tuner or recorder if you add one. Check local reception and the channels your household actually watches before canceling a streaming plan, because a network tuner or DVR can quietly reintroduce app and guide-data dependencies.
 
-It belongs in the same conversation: what job am I paying for, and can something I own do it?
+It still answers the same question: what job am I paying for, and can hardware I already own handle it?
 
-## Two Level 3 additions I am considering next
+## Two Level 3 additions I'm considering next
 
-Frigate for local recording and ESPHome for a low-voltage sensor are the next two Level 3 moves on my list, neither installed yet.
+Once the current setup settles, I have two Level 3 additions queued up, neither installed yet.
 
-**Frigate for the recording layer.** [Frigate](https://docs.frigate.video/) offers local recording and object detection under an [MIT license](https://github.com/blakeblackshear/frigate/blob/dev/LICENSE). Its core self-hosted software could be a Level 3 addition if I need more than the camera provides. It would also add storage, compute, and maintenance work. The camera firmware would remain separate.
+**Frigate for the recording layer.** [Frigate](https://docs.frigate.video/) handles local recording and object detection under an [MIT license](https://github.com/blakeblackshear/frigate/blob/dev/LICENSE). Running it would put the recording software at Level 3 if I outgrow what the camera does on its own, though it adds storage, compute, and upkeep while leaving the camera firmware untouched.
 
-**An ESPHome-based sensor.** [ESPHome](https://esphome.io/) supports locally controlled devices with its own code under [GPLv3 and MIT licenses](https://github.com/esphome/esphome/blob/dev/LICENSE). I'd start with a supported, low-voltage temperature sensor and verify that I can rebuild and reinstall its firmware. The board and any proprietary dependencies still need checking. Heating and locks can wait.
+**An ESPHome-based sensor.** [ESPHome](https://esphome.io/) runs locally controlled device firmware under [GPLv3 and MIT licenses](https://github.com/esphome/esphome/blob/dev/LICENSE). I'd start small with a supported, low-voltage temperature sensor and prove I can rebuild and reflash its firmware myself, checking the board and any proprietary dependencies first. Heating and locks can wait.
 
 ## How to use AI on one reversible sovereignty upgrade
 
-I'd start with one subscription or device and give AI a bounded assignment:
+If you want to try this without tearing your house apart, pick one subscription or device and give AI a bounded assignment:
 
 > Identify its level, remaining dependency, and exit path. List the features I use. Propose one reversible improvement, help me configure it, and test the result. Ask before buying equipment, flashing firmware, deleting data, or canceling a subscription.
 
-Keep the old arrangement until the replacement survives normal use, a restart, and a recovery test. Someone else in the household should be able to use it without opening my AI conversation.
+Keep the old setup running until the replacement survives normal daily use, a full restart, and a recovery test. Another person in the household should be able to use it without reading my AI chat log.
 
-Count hardware, power, storage, backups, AI fees, and maintenance time before claiming savings. More control may be worth an extra cost, but I want to make that decision deliberately.
+Price in hardware, power, storage, backups, AI fees, and maintenance time before claiming savings. Extra control can be worth paying for, as long as I make that trade-off on purpose.
 
-I'm building this gradually. Reolink can be Level 2. Home Assistant can be Level 3. Useful equipment can stay while I improve how I control it.
+I'm building this one layer at a time. Reolink can sit at Level 2, Home Assistant can anchor Level 3, and working gear can stay put while I improve how I run it.
 
-Pick one thing you depend on, identify its level, and work out the next reasonable step. That's how I'm approaching digital sovereignty.
+Pick one tool you depend on, score its level, and map the next reversible step.

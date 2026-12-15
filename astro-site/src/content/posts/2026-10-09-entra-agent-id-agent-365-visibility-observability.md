@@ -1,32 +1,33 @@
 ---
 title: "Entra Agent ID and Agent 365: Seeing an Agent Isn't Understanding It"
 date: 2026-10-09
+updated: 2026-12-14
 categories: [tech]
 tags: [technical, ai, cybersecurity, entra, microsoft-365, observability]
 draft: false
-excerpt: "Entra Agent ID establishes identity and access accountability. Agent 365 connects broader agent oversight and runtime evidence. Seeing an agent in a registry still doesn't explain why its workflow failed."
+excerpt: "Entra Agent ID establishes who owns an agent and what it can access. Agent 365 connects broader oversight and runtime telemetry. A registry entry still won't explain why a workflow failed."
 ---
 
 An agent signs in successfully, calls a tool, and produces the wrong answer.
 
 What would you need to investigate?
 
-The sign-in matters. So does knowing who owns the agent and what it was allowed to access. But those facts leave the failure unexplained. You still need to follow the work from the request to the result.
+The sign-in matters. So does knowing who owns the agent and what it was allowed to access. Those facts still leave the failure unexplained. You have to follow the work from the request to the result.
 
-That's the distinction I want to make when comparing Microsoft Entra Agent ID and Microsoft Agent 365:
+That gap is the practical line between visibility and observability when you put Microsoft Entra Agent ID next to Microsoft Agent 365:
 
 - **Visibility = "Can I see what's happening?"**
 - **Observability = "Can I understand why it's happening?"**
 
-I'm using these as working definitions for the operator. They describe the questions your evidence should answer, rather than two clean product categories.
+Treat those as working definitions for an operating team, not clean product buckets. They describe the questions your evidence has to answer when a run goes sideways.
 
 ## Identity evidence and runtime evidence answer different questions
 
 In [my earlier post on agent control boundaries](/tech/when-ai-app-becomes-an-agent/), I separated identity evidence from runtime evidence. This comparison picks up at that seam.
 
-Entra Agent ID establishes identity and access accountability. Agent 365 brings broader oversight and supported runtime telemetry, with Entra as its identity foundation.[5][1][10]
+Entra Agent ID establishes identity and access accountability. Agent 365 brings broader oversight and supported runtime telemetry, with Entra as its identity foundation.[1][4][8]
 
-Microsoft Entra Agent ID provides purpose-built agent identities and blueprints, along with the framework for identity security and governance. Microsoft documents it as covering identity management, access protection, governance, and compliance. Calling it just an identity card leaves out much of its job.[5]
+Microsoft Entra Agent ID gives agents purpose-built identities and blueprints, backed by identity management, access protection, governance, and compliance controls.[4] Calling it an identity card leaves out most of its job.
 
 The questions I put on the identity side are:
 
@@ -36,9 +37,9 @@ The questions I put on the identity side are:
 - What access has it been granted?
 - What happened when it authenticated, or when its directory identity changed?
 
-Entra has evidence here. Its agent sign-in logs identify agent-related authentication, and its audit logs record directory operations involving agent identities, blueprints, and agent user accounts.[2]
+Entra already captures the evidence for those questions. Its agent sign-in logs track agent authentication, and its audit logs record directory changes across agent identities, blueprints, and agent user accounts.[2]
 
-Agent 365 provides the broader control plane for observing, governing, and securing the agent estate. It brings together administration and capabilities across Entra, Defender, and Purview. Entra remains the identity foundation.[1][10]
+Agent 365 sits above that identity layer as the broader control plane for observing, governing, and securing the agent estate across Entra, Defender, and Purview.[1][8]
 
 The runtime questions go further:
 
@@ -47,65 +48,65 @@ The runtime questions go further:
 - Which step failed or took too long?
 - What did the tool return, and what answer reached the user?
 
-For Agent 365 observability, Microsoft describes a run as a tree of OpenTelemetry spans. A span represents a step such as the agent invocation, a model call, a tool call, or the final reply.[3]
+For Agent 365 observability, Microsoft models a run as a tree of OpenTelemetry spans, where each span captures a step such as the agent invocation, a model call, a tool call, or the final reply.[3]
 
-Those are complementary evidence layers. A successful authentication doesn't establish that the work was correct.
+Both layers matter, and neither replaces the other. A clean sign-in never proves the work was right.
 
 ## Logs, metrics, and traces give you different angles
 
-The usual observability signals are a useful starting point. OpenTelemetry describes logs as records of events, metrics as runtime measurements, and traces as the path of a request through an application.[8]
+Once you move past sign-in logs, standard observability breaks runtime evidence into three signals. OpenTelemetry defines logs as event records, metrics as runtime measurements, and traces as the path a request takes through an application.[7]
 
 I translate those into three questions:
 
-- **Logs: What happened?** A tool returned an error. A retrieval completed. An approval was recorded. These are events you would want the relevant system to capture.
-- **Metrics: How much/how often?** Failure rate, request volume, latency, or token consumption. These help you notice a pattern and judge its size.
+- **Logs: What happened?** A tool returned an error, a retrieval completed, or an approval was recorded. These are discrete events the relevant system should capture.
+- **Metrics: How much, and how often?** Failure rate, request volume, latency, or token consumption. These help you spot a pattern and measure its scope.
 - **Traces: Where did the request go?** The request entered the agent, reached a model, called a tool, and returned through the workflow. Connected spans let you inspect that path.
 
-Having all three doesn't automatically explain a failure. They become useful when you can correlate them to the same agent, run, and relevant context.
+Collecting all three still doesn't explain a failure on its own. They pay off only when you can tie them back to the same agent, the same run, and the context that drove the decision.
 
-Also, these are general observability signals, not a promise that every Agent 365 screen exposes every log or metric. Microsoft's current Agent 365 ingestion model is described in terms of trace spans. Its recommended Microsoft OpenTelemetry Distro supports collecting traces, metrics, and logs across multiple destinations.[3][6]
+Keep the boundary between general telemetry and product UI straight, too. Microsoft's current Agent 365 ingestion model is built around trace spans, while its recommended Microsoft OpenTelemetry Distro can collect traces, metrics, and logs across multiple destinations.[3][5] Do not assume every Agent 365 screen surfaces every log or metric by default.
 
 ## Follow one failed run
 
-Take a hypothetical agent asked to summarize the current travel policy. It returns an outdated reimbursement rule.
+Take a simple failure: an employee asks an internal agent to summarize the current travel policy, and it returns an outdated reimbursement rule.
 
-**Visibility** might tell you the agent exists, has an owner, ran recently, and authenticated successfully. An activity view might also show that it called a document-search tool.
+**Visibility** tells you the agent exists, has an owner, ran recently, and signed in cleanly. An activity view may also show that it called a document-search tool.
 
-**Observability** should help you investigate why the answer was wrong.
+**Observability** is what lets your team isolate why the answer came back wrong. A correlated trace links that specific run to the retrieval call. Logs from the retrieval system identify which document version came back. Metrics, if you track answer freshness, show whether stale responses spiked right after an index update.
 
-A correlated trace could show which retrieval call participated in that run. The retrieval system's logs could identify the document version it returned. If you measure answer freshness, metrics could show whether stale answers became more common after an index update.
+That evidence lets you test three different root causes instead of guessing: stale retrieval, a tool failure, or a model that ignored the text it was handed.
 
-Those findings would let you test competing explanations: stale retrieval, a tool failure, or a model response that didn't follow the returned evidence.
+Each root cause demands its own proof. A trace only exposes the document version if someone instrumented that field, and an identity log will never fill in missing retrieval context.
 
-Each explanation requires different evidence. The trace only tells you the document version if that information was captured. An identity log cannot fill in missing retrieval context.
-
-My practical test is whether I can move from the bad outcome back to the relevant execution steps and evidence. A dashboard showing successful sign-ins answers a narrower question.
+My practical bar is whether an operator can work backward from a bad outcome to the exact step that produced it. A dashboard full of green sign-ins answers a much smaller question.
 
 ## A registry entry doesn't prove telemetry coverage
 
-Microsoft's registry guidance distinguishes the two views: Entra focuses on agents with Entra agent identities; Agent 365 provides a broader inventory that can include agents without an Entra agent identity. Viewing that inventory doesn't require a specific license.[10]
+One of the fastest ways an agent governance program fools itself is treating an inventory row as proof of monitoring.
 
-Agent ID is available to all Entra customers, but Microsoft states that extending Entra security features to agents requires Agent 365. Having an identity, licensing its controls, and collecting runtime evidence are separate things to check.[5]
+Microsoft's registry guidance separates the two views. Entra focuses on agents with Entra agent identities, while Agent 365 provides a broader inventory that can include agents without one. Viewing that inventory doesn't require a specific license.[8]
 
-Copilot Studio automatically emits Agent 365 telemetry without manual SDK instrumentation, but its documented coverage has limits: authenticated sessions only, multi-tenant agents excluded, and some content redacted or truncated.[7]
+Licensing and control coverage split the same way. Agent ID is available to all Entra customers, but Microsoft states that extending Entra security features to agents requires Agent 365.[4] Registering an identity, licensing its controls, and capturing runtime telemetry are three separate checks.
 
-For custom agents, Microsoft recommends the OpenTelemetry Distro for new integrations. The older Agent 365 Observability SDK is deprecated.[3]
+Coverage also depends on how the agent was built. Copilot Studio emits Agent 365 telemetry automatically without manual SDK work, but Microsoft documents clear limits: authenticated sessions only, no multi-tenant agents, and some content redacted or truncated.[6]
 
-And the ingestion documentation makes an unusually useful warning explicit: **"A 200 OK isn't proof of ingestion."** Verify that the data actually lands in the investigation view you intend to use.[3]
+For custom agents, Microsoft recommends the OpenTelemetry Distro for new integrations because the older Agent 365 Observability SDK is deprecated.[3]
 
-Seeing an agent, emitting telemetry, accepting telemetry, and displaying that telemetry are distinct things to verify.
+Even after you instrument an agent, the ingestion docs put a blunt warning in front of operators: **"A 200 OK isn't proof of ingestion."** Confirm that events actually land in the investigation view your team plans to use.[3]
+
+Seeing an agent in a registry, emitting telemetry, accepting it at the endpoint, and querying it during an incident are four separate gates. Verify each one.
 
 ## "Why" needs evidence, too
 
-For this comparison, "understand why" means building a supported explanation from captured evidence. I would not treat an execution trace as proof of a model's internal reasoning. An explanation from the agent is another output to evaluate against the request, available context, tool results, approvals, and resulting action.
+In an investigation, "understanding why" means building a defensible explanation from captured evidence. An execution trace doesn't prove a model's internal reasoning, and an agent's own explanation is just another output to check against the original request, retrieved context, tool results, approvals, and resulting action.
 
-My decision rule is straightforward:
+My decision rule for leaders deploying agents is straightforward:
 
-**Use Entra Agent ID to establish identity and access accountability. Use Agent 365 to connect broader oversight and supported runtime telemetry. Verify that the evidence reaches far enough into the workflow to explain the outcomes you care about.**
+**Use Entra Agent ID for identity and access accountability. Use Agent 365 to connect broader oversight and supported runtime telemetry. Then verify that your evidence reaches far enough into the workflow to explain the outcomes your business actually cares about.**
 
-Before you give an agent more authority, pick one failed run and try that investigation. Can you see what happened? Can you explain the failure? Where does the evidence stop?
+Before you expand an agent's authority, pull one failed run and walk the investigation end to end. Can your team see what ran? Can they prove why it failed? Where does the trail go cold?
 
-That last answer tells you what to instrument next.
+Where the trail goes cold is what you instrument next.
 
 Thanks for reading!
 
@@ -117,12 +118,12 @@ Thanks for reading!
 
 [3] <https://learn.microsoft.com/en-us/microsoft-agent-365/developer/observability-concepts>
 
-[5] <https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id>
+[4] <https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id>
 
-[6] <https://learn.microsoft.com/en-us/microsoft-agent-365/developer/microsoft-opentelemetry>
+[5] <https://learn.microsoft.com/en-us/microsoft-agent-365/developer/microsoft-opentelemetry>
 
-[7] <https://learn.microsoft.com/en-us/microsoft-agent-365/builder/observability>
+[6] <https://learn.microsoft.com/en-us/microsoft-agent-365/builder/observability>
 
-[8] <https://opentelemetry.io/docs/concepts/signals>
+[7] <https://opentelemetry.io/docs/concepts/signals>
 
-[10] <https://learn.microsoft.com/en-us/entra/agent-id/identity-platform/agent-registry-convergence>
+[8] <https://learn.microsoft.com/en-us/entra/agent-id/identity-platform/agent-registry-convergence>

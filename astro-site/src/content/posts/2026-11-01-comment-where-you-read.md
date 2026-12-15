@@ -1,31 +1,30 @@
 ---
 title: "I Want to Comment Where I'm Reading"
 date: 2026-11-01
+updated: 2026-12-14
 categories: [tech]
 tags: [technical, ai, writing, documentation, workflow]
 draft: false
-excerpt: "I want a repeatable way to co-write articles and maintain documentation: leave feedback in context, let an agent make a scoped change, and review the result."
+excerpt: "When I review an article or a doc with an AI agent, I want to comment on the rendered page, get a scoped edit, and verify the result in place."
 ---
 
 I asked an AI agent to prune the small sections in an article. I meant the little review numbers inserted between paragraphs. The agent shortened the article instead.
 
-We clarified the request and restored the text. But that exchange showed me how much work I was doing to describe the thing I was already looking at.
+We sorted it out and restored the text, but that exchange showed how much effort I was spending just describing what I was already looking at.
 
-I'd rather select the offending text and say, “Remove these review labels. Keep the paragraphs.”
+I'd rather select the text and say, "Remove these review labels. Keep the paragraphs."
 
-That's what I like about the feedback interaction on my documentation site. I can read a page, leave a comment in context, and have an agent act on it. I want that same interaction when we're co-writing an article, reviewing a diagram, or maintaining a guide.
-
-It's something I want to standardize across the places where I write and manage documentation.
+That's what works on my documentation site: I read a page, leave a comment in context, and let an agent act on it. I want that same workflow everywhere I write, whether I'm co-writing an article, reviewing a diagram, or updating a guide.
 
 ## Keep the feedback with the work
 
-Co-writing with an agent gives me more ways to work through an idea. I can start with a goal and have the agent research it, propose a structure and write a complete draft. Then we can work through the argument, examples and wording together. I still own what I mean and what I'm willing to put my name on.
+When I co-write with an agent, I can start with a goal and have it research the topic, propose a structure, and write a full draft. From there, we work through the argument, examples, and wording together, while I still own what I mean and what carries my name.
 
-Reviewing that draft as raw text only gets me so far. A chart might be difficult to read even when its labels look fine in Markdown. A qualification might be too far from the claim it limits. A heading might make sense in isolation and interrupt the page when I scroll through it.
+Reviewing that draft as raw text only gets me so far. A chart can be hard to read even when its labels look fine in Markdown. A qualification can sit too far from the claim it limits. A heading can make sense in isolation and still break the flow when I scroll the rendered page.
 
-I want to review the article as someone will actually read it, with the diagrams, tables and layout in place. When something needs work, that page should be where I leave the request.
+I want to review the article the way a reader will see it, with diagrams, tables, and layout in place. When something needs work, that page is where I should leave the note.
 
-Inline review is already a familiar pattern. GitHub supports comments on particular lines or files, suggested changes an author can apply, and conversations marked as resolved.[2] I want that same closeness between feedback and the work, with an agent able to carry out an appropriate edit.
+Inline review is nothing new. GitHub already supports comments on specific lines or files, suggested changes an author can apply, and review threads marked as resolved.[1] I want that same closeness between feedback and the work, with an agent able to make the edit.
 
 For example, I should be able to select a sentence and write:
 
@@ -35,7 +34,7 @@ Or point at a diagram:
 
 > Keep these categories. Improve the spacing without replacing the framework.
 
-Those are illustrative requests. What matters is that the agent receives the sentence or figure I was reviewing, along with my instruction. I shouldn't have to reconstruct the location in another conversation before we can discuss the change.
+Either way, the agent gets the exact sentence or figure I was looking at along with my instruction. I shouldn't have to explain where it sits in a separate chat before we can make the change.
 
 ## A comment needs a visible outcome
 
@@ -43,56 +42,54 @@ The interaction I want is short:
 
 **Read the page → leave feedback → make a scoped edit → verify it → review the result.**
 
-Behind that interaction, I'd standardize the information that travels with each request:
+Behind that loop, every request should carry the same five pieces of context:
 
-- **The target:** the document and exact passage, section or figure.
-- **The version:** what the author was looking at when the comment was written.
+- **The target:** the document and exact passage, section, or figure.
+- **The version:** the draft revision on screen when the comment was written.
 - **The request:** what should change, and anything that must stay intact.
 - **The owner:** the agent or person responsible for handling it.
 - **The outcome:** what changed, what was checked, or what decision is still needed.
 
-The W3C Web Annotation Data Model provides useful concepts here. It describes text-quote selectors that retain the selected text and surrounding context, and states that describe a particular representation of a resource.[1] I don't need every tool to implement that specification to benefit from the underlying discipline: preserve what the feedback refers to.
+The W3C Web Annotation Data Model already lays out the right primitives: text-quote selectors that capture the selected text with its surrounding context, and states that record the specific representation of a resource.[2] Every tool doesn't need to implement the full spec to borrow the habit of preserving what a comment points to.
 
-A page address alone is weak context once the page changes. “The second paragraph” becomes unreliable after somebody inserts a new introduction. A selected quote plus its surrounding passage and document version gives the agent more to check before editing.
+A URL alone breaks down as soon as the page moves. "The second paragraph" stops meaning anything after someone adds a new intro. A selected quote, its surrounding text, and the document version give the agent something concrete to match before it touches the file.
 
-I'd also want the agent to stop when it can't confidently match the request to the current draft. Context helps interpretation; it doesn't eliminate ambiguity.
+If the agent can't reliably match the request to the current draft, it should stop and ask. Context narrows the guesswork; it doesn't remove ambiguity.
 
-The outcome needs equal attention. “Sent” confirms that the comment left the form. It doesn't tell me whether the agent received it, understood it or changed the document.
+The outcome matters just as much. "Sent" only means the form submitted. It doesn't tell me whether the agent received the note, understood it, or changed the file.
 
-I'd want to see a small set of useful results: queued, changed and verified, needs my decision, or not applied with a reason. If the agent says it clarified a diagram, I should be able to open the revised diagram and judge that claim.
+I'd want to see a small set of clear states: queued, changed and verified, needs my decision, or not applied with a reason. If the agent says it cleaned up a diagram, I want to open the updated diagram and judge that for myself.
 
 ## Editing and publishing are separate decisions
 
-I want agents to do substantive work. That includes researching a claim, writing prose, improving a visual and checking whether the result still builds and reads correctly.
+I want agents to do real work: researching claims, drafting prose, tightening visuals, and verifying that the result still builds and reads cleanly.
 
-I also want those actions to stay within the request. Asking for an acronym to be expanded shouldn't trigger a rewrite of the argument. Asking for cleaner spacing shouldn't replace my categories with a different framework.
+I also want that work to stay inside the request. Asking to expand an acronym shouldn't trigger a rewrite of the argument. Asking for better spacing shouldn't swap my categories for a different framework.
 
-An agent should be able to explain the scope it changed and the evidence it checked. For factual edits, that includes the sources it actually used. For layout edits, it includes the rendered page, rather than a claim that the source code looks right.
+The agent should report what it changed and what it checked. For factual edits, that means the sources it actually read. For layout edits, that means checking the rendered page instead of assuming the source looks right.
 
-Publication is another decision. A comment on a private draft should not silently authorize a push to the live site. The ability to submit feedback also shouldn't establish authority to change credentials, infrastructure or unrelated documents.
+Publishing is a separate call. A comment on a private draft shouldn't silently authorize a push to the live site, and permission to leave feedback shouldn't grant authority to touch credentials, infrastructure, or unrelated files.
 
-That separation matters for documentation too. A note that a procedure is unclear can justify clarifying its wording. Changing the system described by the procedure requires its own authority and verification.
+The same boundary holds for documentation. Flagging an unclear procedure justifies tightening the wording. Changing the system behind that procedure takes its own approval and verification.
 
-I want the review process to preserve those boundaries without making every sentence edit feel like a production release.
+A good review workflow keeps those boundaries intact without turning every sentence fix into a production release.
 
-## Standardize the handoff across the tools
+## Standardize the review pattern across tools
 
-Articles and documentation have different review needs. An article needs to sound like me and teach the point I'm trying to make. A procedure needs to reflect how the system actually works. A diagram needs to preserve its relationships and remain readable on the screen where it's used.
+Articles and documentation have different review needs. An article needs to sound like me and teach the point I'm trying to make. A procedure needs to reflect how the system actually works. A diagram needs to preserve its relationships and stay readable on the screen where it's used.
 
-The handoff can still be consistent: feedback stays attached to the work, an owner handles it, the change is checked, and I can see the outcome.
+The review loop can still work the same way: feedback stays attached to the work, a clear owner picks it up, the edit gets checked, and the outcome is visible.
 
-I'd apply that pattern wherever I maintain written material, without requiring every surface to become the same editor. The reusable part is the agreement about context, scope, ownership and completion.
+I'd apply that pattern wherever I maintain written material, without forcing every tool to become the same editor. What carries over is the agreement on context, scope, responsibility, and completion.
 
-The documentation workflow gave me a starting point. Extending it to article previews is still a rollout, and I haven't standardized it everywhere. Even getting a preview open from the reader's device is a separate check from seeing it work on the server. Collecting a comment, delivering it to the agent and showing a verified result each need to work too.
+My documentation workflow gave me a starting point. Extending it to article previews is still in progress, and it isn't standardized everywhere yet. Opening a preview from a reader's device is its own check, separate from seeing it run on the server. Capturing a comment, delivering it to the agent, and showing a verified result each have to hold up on their own.
 
-That's the standard I want to build toward. I want to spend the review thinking about the argument and whether the document is useful, rather than moving passages between windows so I can explain which sentence I mean.
+That's the bar I'm building toward. Review time should go into the argument and whether the document is actually useful, instead of copying passages between windows to explain which sentence I mean.
 
 If I can read it, I should be able to comment on it, see what happened, and review the change.
 
-Thanks for reading!
-
 ## Sources
 
-[1] [W3C: Web Annotation Data Model](https://www.w3.org/TR/annotation-model)
+[1] [GitHub: Comments, suggestions and resolved review conversations](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/commenting-on-a-pull-request)
 
-[2] [GitHub: Comments, suggestions and resolved review conversations](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/commenting-on-a-pull-request)
+[2] [W3C: Web Annotation Data Model](https://www.w3.org/TR/annotation-model)

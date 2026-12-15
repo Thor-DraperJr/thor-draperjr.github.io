@@ -1,26 +1,29 @@
 ---
 title: "AI in the Enterprise Is Crossing a Control Boundary"
 date: 2026-03-15
+updated: 2026-12-14
 categories: [tech]
-tags: [technical, ai, cybersecurity]
-excerpt: "The current enterprise AI conversation is full of category mistakes. This post starts a series on how to tell the difference between an AI-enhanced app, an assistive agent, an autonomous runtime, and the security controls that should change as authority increases."
+tags: [technical, ai, cybersecurity, governance, microsoft-365]
+excerpt: "Enterprise AI governance breaks down when teams treat prompt books, assistive tools, and autonomous runtimes as the same risk. Here is how to map agent authority, platform control boundaries, identity models, and governance rigor as autonomy grows."
 draft: false
 ---
 
 import Figure from '../../components/Figure.astro';
 import RuntimeControlChart from '../../components/RuntimeControlChart.astro';
+import AgentEcosystemGovernance from '../../components/AgentEcosystemGovernance.astro';
 
+I almost wish we'd kept calling some of these things bots.
 
-Enterprise AI security conversations keep making the same category mistake.
-
-Teams keep lumping four different architectures into one bucket:
+Enterprise AI security and governance conversations keep making the same category mistake. The word "agent" covers a lot of ground, and teams keep lumping four different architectures into one bucket:
 
 - an application with an LLM feature
 - a bounded assistant helping a user
 - a runtime that can retrieve, decide, and act with real authority autonomously
 - a user-like agent operating across collaboration systems
 
-Those are not the same problem. They should not get the same identity model, the same permission model, or the same security controls.
+Those are not the same problem. They should not get the same release process, the same identity model, the same permission model, or the same security controls.
+
+My first three questions for any agent are: whose permissions does it use, what can it change, and does a person approve the action? Those answers tell me more than the agent label does.
 
 ## When an AI workload becomes an agent
 
@@ -28,29 +31,17 @@ An AI workload becomes an agent when it stops being a feature inside an applicat
 
 It becomes an autonomous agent when it acts with less direct human steering and takes actions with meaningful authority across systems.
 
-It becomes an agent user when it needs a user-like persistent identity boundary because it authenticates into collaboration or productivity systems in ways that resemble a human worker, such as email, Teams, meetings, files, or calendars.
+It becomes an agent user when it needs a user-like persistent identity boundary because it authenticates into collaboration or productivity systems in ways that resemble a human worker, such as email, Teams, meetings, files, or calendars [11].
 
-That distinction drives every downstream decision on identity, permissions, Conditional Access, and audit evidence.
-
-## Why agent workloads need agent-specific identities
-
-Service principals answer whether a non-human application can authenticate; agent identities govern what an autonomous runtime is allowed to do across its lifecycle.
-
-Typically, applications run under a workload identity (a service principal or managed identity) with standing permissions attached to the host app or compute resource. That model answers one question:
-
-- what non-human application can authenticate?
-
-Agent identities answer a different set of questions:
-
-- how is the runtime governed across its lifecycle?
-- how does it authenticate, and how is privilege escalation handled?
-- what audit logs are generated when it acts?
+That distinction drives every downstream decision on governance rigor, identity, permissions, Conditional Access, and audit evidence.
 
 ## The four-level agent control ladder
 
-Controls scale cleanly when you map AI workloads onto a four-level ladder:
+Controls scale cleanly when you map AI workloads onto a four-level ladder based on runtime authority rather than product marketing. Watch two inflection points as you read across the chart: Level 1 splits into Narrow Assistive and Rich Assistive because multi-source retrieval and proposed actions already demand tighter ownership, and the jump from Level 1 to Level 2 is where human steering drops out of the execution loop.
 
-<Figure size="feature"><RuntimeControlChart /></Figure>
+<Figure size="wide"><RuntimeControlChart /></Figure>
+
+Reading the ladder left to right tells you where host-application security stops being enough and where runtime-level governance has to take over.
 
 ### Level 0: AI-enhanced application
 
@@ -74,15 +65,59 @@ When an agent receives a signal, it may act under default permissions for routin
 
 The workload either operates like a worker identity across mail, Teams, meetings, calendars, and documents, or coordinates across systems with other higher-authority runtimes. The closer an agent gets to a human user, the more of your full security estate controls it requires.
 
+## Mapping authority across the Microsoft agent ecosystem
+
+Once you have the four-level ladder, the next operational problem is mapping it onto the builders and runtimes teams are actually deploying. Some agent-builder experiences look to me like large prompt books: reusable instructions, selected knowledge, and a consistent way to ask for something.
+
+Useful, absolutely. But if it still works within your permissions, answers when you ask, and leaves you responsible for taking action, how much new authority did we introduce?
+
+Microsoft describes Agent Builder as respecting existing Microsoft 365 permissions, without granting new privileges [8]. Its current external-service action boundary also matters: adding those actions means moving to Copilot Studio [6].
+
+For that bounded pattern, I expect relatively little net-new authority, and I want the governance process to reflect that. A reusable prompt book should not inherit the release process for an autonomous worker just because both are called agents.
+
+There is still risk in what people do with the answer. Microsoft's middle risk tier explicitly includes wrong answers that mislead people or disrupt operations [1]. Existing permissions also remain something to examine; preserving access does not tell you whether that access was appropriate in the first place.
+
+This map is how I keep the different solutions and control boundaries straight. Notice two structural lines across the diagram: the identity boundary shifts from no separate Agent ID on the left to dedicated agent identities where supported on the right, while the shared governance foundation of identity, security, compliance, and operations stays underneath all six categories.
+
+<Figure size="wide"><AgentEcosystemGovernance /></Figure>
+
+The six categories and risk progression are my framework, not Microsoft's official risk scores. Moving right, I am thinking about expanding capability, connected systems, and authority, with platform-specific governance controls stacking on top of the shared foundation.
+
+The product name is still only a starting point. Microsoft Foundry supports both configuration-driven and code-based agents [4]. Evaluate the actual deployment, its permissions, and its action surface before assigning risk.
+
+## How governance tiers scale with agent authority
+
+Governance rigor should scale across Microsoft's three Center of Excellence risk tiers as an agent crosses the assist-to-execute line from answering questions to modifying systems or facing external users [1]:
+
+- **Individual productivity:** named owner, basic monitoring, release checklist, and self-service guardrails.
+- **Expert knowledge and internal services:** domain validation, knowledge-quality monitoring, formal release review, and accuracy feedback.
+- **Business-critical and external-facing:** process ownership, SLA monitoring, security and responsible AI review, decision rights, incident response, and quarterly maturity review.
+
+Microsoft's citizen, partnered, and professional development zones add practical guidance on how teams build and manage agents across those tiers [2]. The platform notes under the map cover the separate identity, onboarding, and Autopilot implementation details [3][5][7].
+
+## Why agent workloads need agent-specific identities
+
+Once an agent moves beyond user-delegated assistance into managed runtime territory, generic application identity starts to break down. Service principals answer whether a non-human application can authenticate; agent identities govern what an autonomous runtime is allowed to do across its lifecycle [9][11].
+
+Typically, applications run under a workload identity (a service principal or managed identity) with standing permissions attached to the host app or compute resource. That model answers one question:
+
+- what non-human application can authenticate?
+
+Agent identities answer a different set of questions:
+
+- how is the runtime governed across its lifecycle?
+- how does it authenticate, and how is privilege escalation handled?
+- what audit logs are generated when it acts?
+
 ## Whose permissions are in play: delegated vs. app-only
 
-Delegated or On-Behalf-Of (OBO) access is the lower-concern pattern for assistive flows because effective permission is bounded by both app consent and user rights.
+Delegated or On-Behalf-Of (OBO) access is the lower-concern pattern for assistive flows because effective permission is bounded by both app consent and user rights [13][14].
 
 It is not harmless: a high-privilege user paired with high-privilege delegated scopes still creates meaningful risk, but the boundary stays clear.
 
 ### App-only or workload-identity access
 
-App-only access is the higher-concern pattern because no signed-in user sits in the access decision. The runtime acts under its own standing authority through application permissions, app roles, RBAC, or another workload identity path.
+App-only access is the higher-concern pattern because no signed-in user sits in the access decision. The runtime acts under its own standing authority through application permissions, app roles, RBAC, or another workload identity path [13].
 
 That model fits some scenarios, and it is also where blast radius expands. Once a system can act with no user present, the control model has to tighten.
 
@@ -95,14 +130,14 @@ RBAC answers what a workload is allowed to do; Conditional Access answers under 
 
 Microsoft documentation draws a sharp line between the two policy surfaces:
 
-- Conditional Access for workload identities applies to service principals requesting tokens.
-- Conditional Access for Agent ID applies to agent identities and agent users requesting tokens for resources.
+- Conditional Access for workload identities applies to service principals requesting tokens [15].
+- Conditional Access for Agent ID applies to agent identities and agent users requesting tokens for resources [16].
 
 Service principal policies and agent policies are not the same control surface. For lower-authority assistive scenarios, delegated or OBO access with user-scoped controls is usually the cleaner design. For higher-authority runtimes acting as themselves, plan for runtime-identity Conditional Access, tighter lifecycle review, and faster disable paths.
 
 ## What Agent ID adds to governance
 
-Service principal governance covers generic application plumbing; Agent ID adds lifecycle, sponsorship, and entitlement controls built specifically for agents.
+Service principal governance covers generic application plumbing; Agent ID adds lifecycle, sponsorship, and entitlement controls built specifically for agents [12].
 
 Generic service principal governance tracks app permissions, RBAC assignments, credentials, ownership, and reviews. That leaves critical operational questions unanswered. Does an identity represent:
 
@@ -112,7 +147,7 @@ Generic service principal governance tracks app permissions, RBAC assignments, c
 - a user-like agent identity?
 - a generic application that happens to call an LLM?
 
-Agent ID answers those questions directly. Its governance model applies sponsorship, entitlement management, access packages, lifecycle decisions, and accountability models designed for agents as agents, not apps as apps. Agent ID exists to solve agent governance, not just authentication.
+Agent ID answers those questions directly. Its governance model applies sponsorship, entitlement management, access packages, lifecycle decisions, and accountability models designed for agents as agents, not apps as apps [12]. Agent ID exists to solve agent governance, not just authentication.
 
 ## Four layers of agent audit evidence
 
@@ -145,7 +180,7 @@ Keeping a service principal or managed identity makes sense when:
 - managed identity already solves the real problem cleanly
 - there is no meaningful need for agent-aware lifecycle governance yet
 
-Modernization becomes compelling when the workload operates as a managed runtime:
+Modernization becomes compelling when the workload operates as a managed runtime [9][10]:
 
 - it has a distinct, purpose-built agent role
 - it retrieves from governed sources across systems
@@ -157,7 +192,7 @@ Modernization becomes compelling when the workload operates as a managed runtime
 
 At that point, Agent ID stops looking like plumbing and starts working as a governance boundary.
 
-### A Practical Decision Rule
+### A practical decision rule
 
 - Keep a service principal or managed identity when the workload is an application feature with generic workload identity needs.
 - Move to Agent ID when the workload is a managed agent runtime with distinct authority, lifecycle, and estate-governance needs.
@@ -177,7 +212,7 @@ Follow this order:
 5. separate the agent runtime from the host app where that boundary is now meaningful
 6. introduce blueprints and distinct agent identities when the workload is ready to be managed as a class of agents
 
-In the current Foundry and Agent ID model, a blueprint is more than metadata: it serves as the governing template and identity creation authority for a class of agents. Introduce it once a workload crosses from "host app with LLM calls" into "managed runtime with its own lifecycle and control requirements."
+In the current Foundry and Agent ID model, a blueprint is more than metadata: it serves as the governing template and identity creation authority for a class of agents [9][10]. Introduce it once a workload crosses from "host app with LLM calls" into "managed runtime with its own lifecycle and control requirements."
 
 ## What needs to mature next
 
@@ -189,13 +224,36 @@ Three capabilities I want to see in the next iterations:
 2. **Environment tags for production vs. development.** Separating dev noise from production risk acceptance makes it far easier to see which identities carry real organizational exposure.
 3. **Unified identity representation.** A single logical agent should map to a single identity, keeping runtime identity lists separate from the templates and blueprints that onboard them (much like an HR system of record separates job role templates from individual worker accounts).
 
-## References
+## Sources
 
-- [Agent identity concepts in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-identity)
-- [Publish and share agents in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-agent)
-- [Security for AI agents with Microsoft Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/identity-professional/security-for-ai#types-of-ai-agents)
-- [Governing Agent Identities (Preview)](https://learn.microsoft.com/en-us/entra/id-governance/agent-id-governance-overview)
-- [Overview of permissions and consent in the Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/permissions-consent-overview)
-- [Microsoft identity platform and OAuth 2.0 On-Behalf-Of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow)
-- [Conditional Access for workload identities](https://learn.microsoft.com/en-us/entra/identity/conditional-access/workload-identity)
-- [Conditional Access for Agent ID (Preview)](https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id)
+[1] [Govern agents by risk (Microsoft Agents Center of Excellence)](https://learn.microsoft.com/en-us/agents/center-of-excellence/govern-agents-risk)
+
+[2] [Security and governance guidance for Copilot Studio (Phase 2)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/sec-gov-phase2)
+
+[3] [Choose an integration option for Microsoft Agent 365](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option)
+
+[4] [Microsoft Foundry Agent Service overview](https://learn.microsoft.com/en-us/azure/foundry/agents/overview?view=foundry)
+
+[5] [Govern agent identities in Microsoft Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/govern-agents-identities-overview)
+
+[6] [Agent Builder in Microsoft 365 Copilot](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder)
+
+[7] [Microsoft Agent 365 integration with Foundry agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-365-integration)
+
+[8] [Copilot Studio experience for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/copilot-studio-experience)
+
+[9] [Agent identity concepts in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-identity)
+
+[10] [Publish and share agents in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-agent)
+
+[11] [Security for AI agents with Microsoft Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/identity-professional/security-for-ai#types-of-ai-agents)
+
+[12] [Governing Agent Identities (Preview)](https://learn.microsoft.com/en-us/entra/id-governance/agent-id-governance-overview)
+
+[13] [Overview of permissions and consent in the Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/permissions-consent-overview)
+
+[14] [Microsoft identity platform and OAuth 2.0 On-Behalf-Of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow)
+
+[15] [Conditional Access for workload identities](https://learn.microsoft.com/en-us/entra/identity/conditional-access/workload-identity)
+
+[16] [Conditional Access for Agent ID (Preview)](https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id)
