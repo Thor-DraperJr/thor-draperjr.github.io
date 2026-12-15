@@ -1,11 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import InteractiveShowcase from '../components/InteractiveShowcase.astro';
+import LivingGuidesTracks from '../components/LivingGuidesTracks.astro';
 import { getPosts } from '../lib/content';
 
 // The homepage is the professional front door: personal notebook posts live in the archive.
 const professionalPosts = getPosts().filter((post) => post.professional);
 const heroPost = professionalPosts.find((post) => post.featured) ?? professionalPosts[0];
-const recentPosts = professionalPosts.filter((post) => post !== heroPost).slice(0, 6);
+const heroUpdated = Boolean(heroPost?.updated && heroPost.updated.getTime() !== heroPost.date.getTime());
 ---
 
 <Layout pageTitle="Home" currentPath="/" wide>
@@ -14,23 +16,36 @@ const recentPosts = professionalPosts.filter((post) => post !== heroPost).slice(
 		<div class="shell-container shell-container-wide">
 		<div class="home-grid home-signal-grid">
 			<div>
-				<span class="eyebrow" data-reveal>Operator's notebook</span>
+				<span class="eyebrow" data-reveal>Security, Cloud &amp; AI Operator</span>
 				<h1 id="home-title" class="home-headline" data-reveal data-reveal-delay="1">What holds up after the meeting.</h1>
 				<p class="home-copy" data-reveal data-reveal-delay="2">
-					I use this site to think in public, make sense of what I am learning, and keep a record of the ideas I want to come back to.
-					It is a working library built from the work itself: security, cloud, AI, leadership, and the long game of execution.
+					I work where enterprise security architecture meets commercial execution: advising healthcare and regulated-industry leaders on cloud security, Microsoft platforms, and governing an agent workforce without breaking the business.
 				</p>
 
+				<ul class="home-cred-strip" aria-label="Background highlights" data-reveal data-reveal-delay="2">
+					<li>Senior Security Solution Engineer, Microsoft (HLS)</li>
+					<li>Former Founder &amp; P&amp;L Leader</li>
+					<li>Army National Guard Veteran</li>
+				</ul>
+
 				<div class="button-row" data-reveal data-reveal-delay="3">
-					<a class="button" href="/archive/">Browse the archive</a>
-					{heroPost && <a class="button-ghost" href={heroPost.permalink}>Read the featured article</a>}
+					{heroPost && <a class="button" href={heroPost.permalink}>Start with the flagship</a>}
+					<a class="button-ghost" href="/career/walking-deck/present/">Open 5-slide Walking Deck</a>
+					<a class="button-ghost" href="/archive/">Browse the archive</a>
 				</div>
 			</div>
 
 			<div class="home-rail">
 				{heroPost && (
 					<article class="feature-panel home-latest-card" data-reveal data-reveal-delay="4">
-						<span class="eyebrow">Latest professional article</span>
+						<div class="hero-card-topline">
+							<span class="eyebrow">{heroPost.featured ? 'Featured flagship' : 'Latest professional article'}</span>
+							{heroUpdated && heroPost.updated && (
+								<span class="hero-updated-pill">
+									Updated {heroPost.updated.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
+								</span>
+							)}
+						</div>
 						<h2 class="feature-panel-title"><a href={heroPost.permalink}>{heroPost.title}</a></h2>
 						<p class="card-copy">{heroPost.excerpt}</p>
 						<div class="meta-row">
@@ -47,66 +62,85 @@ const recentPosts = professionalPosts.filter((post) => post !== heroPost).slice(
 
 	<section class="home-body" aria-label="Homepage body">
 		<div class="home-body-field" aria-hidden="true"></div>
-		<section class="shell-container shell-container-wide section-block home-writing-section" data-reveal>
-			<div class="section-header">
-				<div>
-					<span class="eyebrow">Recent writing</span>
-					<h2 class="section-title">Latest professional writing.</h2>
-				</div>
-				<p class="section-copy">Security, AI, cloud, and commercial leadership. Personal essays live in the <a href="/archive/?desk=notebook">notebook archive</a>.</p>
-			</div>
 
-			<div class="home-post-grid">
-				{recentPosts.map((post, index) => (
-					<article class="home-post-card" data-reveal data-reveal-delay={String(Math.min(index + 1, 4))}>
-						<div class="card-topline">
-							<span class="eyebrow">{post.categories[0]}</span>
-							<span class="stream-date">{post.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</span>
-						</div>
-						<h3 class="stream-title"><a href={post.permalink}>{post.title}</a></h3>
-						<p class="stream-excerpt">{post.excerpt}</p>
-						<div class="stream-meta">{post.readingTime} min read</div>
-					</article>
-				))}
-			</div>
+		<InteractiveShowcase />
 
-			<div class="button-row" style="margin-top: 1.5rem;">
-				<a class="button-ghost" href="/archive/">View the full archive</a>
-			</div>
-		</section>
+		<LivingGuidesTracks posts={professionalPosts} />
 
 		<section class="home-about-band" data-reveal>
 			<div class="shell-container shell-container-wide home-about-inner">
 			<div class="section-header">
 				<div>
 					<span class="eyebrow">About Thor</span>
-					<h2 class="section-title">What keeps showing up in the work.</h2>
+					<h2 class="section-title">Commercial fluency and technical depth in the same room.</h2>
 				</div>
 				<p class="section-copy">Trust, translation, and a longer view than the room usually wants to take.</p>
 			</div>
 
 			<article class="home-about-panel" data-reveal data-reveal-delay="1">
-				<p class="section-copy">The roles changed over time, but the pattern did not. I keep getting pulled toward work that rewards clarity, trust, and the ability to make complicated things usable for someone else.</p>
+				<p class="section-copy">I spent the first decade of my career running P&amp;Ls, leading sales teams, and building a business, then spent five years earning deep security engineering credentials so I never have to hand off either half of the conversation.</p>
 				<div class="note-grid" style="margin-top: 1.25rem;">
 					<div class="home-about-note">
-						<h3>Technology without theater</h3>
-						<p class="section-copy">Architecture, platforms, and new tools explained in ways people can actually use.</p>
+						<h3>Architecture without theater</h3>
+						<p class="section-copy">Cloud security, identity, and agent governance mapped to real decisions, blast radius, and cost.</p>
 					</div>
 					<div class="home-about-note">
-						<h3>Career advice without fluff</h3>
-						<p class="section-copy">Momentum, feedback, habits, and positioning without pretending a title solves the problem.</p>
+						<h3>Living playbooks</h3>
+						<p class="section-copy">Fewer articles, revised in place as platforms and enterprise realities shift.</p>
 					</div>
 					<div class="home-about-note">
-						<h3>Experiments worth keeping</h3>
-						<p class="section-copy">Drafts, operating principles, and technology experiments captured before they disappear into a notes app.</p>
+						<h3>Built to teach and present</h3>
+						<p class="section-copy">Interactive matrices, reference deployments, and single-source executive decks ready for the room.</p>
 					</div>
 				</div>
 				<div class="button-row" style="margin-top: 1rem;">
 					<a class="button-ghost" href="/about/">Read the full story</a>
 					<a class="button-ghost" href="/resume/">View the resume</a>
+					<a class="button-ghost" href="/career/walking-deck/present/">Launch Walking Deck</a>
 				</div>
 			</article>
 			</div>
 		</section>
 	</section>
 </Layout>
+
+<style>
+	.home-cred-strip {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem 0.6rem;
+		list-style: none;
+		padding: 0;
+		margin: 1.1rem 0 1.45rem;
+	}
+
+	.home-cred-strip li {
+		font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+		font-size: 0.74rem;
+		letter-spacing: 0.02em;
+		color: #A5DEE4;
+		background: rgba(23, 53, 84, 0.78);
+		border: 1px solid rgba(165, 222, 228, 0.28);
+		border-radius: 999px;
+		padding: 0.28rem 0.7rem;
+	}
+
+	.hero-card-topline {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+	}
+
+	.hero-updated-pill {
+		font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+		font-size: 0.7rem;
+		font-weight: 600;
+		color: #0F2540;
+		background: #A5DEE4;
+		border-radius: 999px;
+		padding: 0.16rem 0.55rem;
+		letter-spacing: 0.02em;
+	}
+</style>

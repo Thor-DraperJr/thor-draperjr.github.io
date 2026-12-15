@@ -1,0 +1,256 @@
+---
+interface ShowcaseItem {
+  kicker: string;
+  title: string;
+  summary: string;
+  href: string;
+  cta: string;
+  kind: 'matrix' | 'agents' | 'deck' | 'mcp';
+}
+
+const items: ShowcaseItem[] = [
+  {
+    kicker: 'Interactive Matrix + ZTA Map',
+    title: 'M365 E3, E5, and E7 Security Coverage',
+    summary: 'Step through both the Cyber Defense Matrix and Microsoft Zero Trust Architecture to see what each license tier actually adds.',
+    href: '/tech/m365-e3-e5-e7-security-coverage/',
+    cta: 'Explore both maps',
+    kind: 'matrix',
+  },
+  {
+    kicker: '13-Figure Reference Handbook',
+    title: 'Governing Non-Microsoft & Code-First Agents',
+    summary: 'Integration boundaries, Entra Agent ID blueprints, BYO MCP onboarding, and a live containerized Agent 365 deployment.',
+    href: '/tech/governing-code-first-agents-agent-365/',
+    cta: 'Open the handbook',
+    kind: 'agents',
+  },
+  {
+    kicker: '5-Slide Live Presentation',
+    title: 'Executive Walking Deck',
+    summary: 'A full-screen, keyboard-driven 5-slide brief on how I bridge commercial execution and enterprise security architecture.',
+    href: '/career/walking-deck/present/',
+    cta: 'Launch deck',
+    kind: 'deck',
+  },
+  {
+    kicker: '3-Layer Architecture Guide',
+    title: 'Managing MCP Connections by Request Path',
+    summary: 'Where Entra, API Management, and Global Secure Access divide governance when agents call external tools.',
+    href: '/tech/managing-mcp-connections/',
+    cta: 'Inspect the paths',
+    kind: 'mcp',
+  },
+];
+---
+
+<section class="shell-container shell-container-wide section-block showcase-band" aria-labelledby="showcase-heading" data-reveal>
+  <div class="section-header">
+    <div>
+      <span class="eyebrow">Interactive proof</span>
+      <h2 id="showcase-heading" class="section-title">Tools, maps, and live decks.</h2>
+    </div>
+    <p class="section-copy">The best ideas here are built to be explored, stepped through, or presented directly from the browser.</p>
+  </div>
+
+  <div class="showcase-grid">
+    {items.map((item, idx) => (
+      <a class="showcase-card" href={item.href} data-reveal data-reveal-delay={String(idx + 1)}>
+        <div class="showcase-thumb" aria-hidden="true">
+          {item.kind === 'matrix' && (
+            <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="240" height="112" rx="8" fill="#0F2540" />
+              <g class="sc-grid">
+                <rect x="16" y="18" width="30" height="14" rx="2" fill="#2B5F75" />
+                <rect x="52" y="18" width="30" height="14" rx="2" fill="#2B5F75" />
+                <rect x="88" y="18" width="30" height="14" rx="2" fill="#006284" />
+                <rect x="124" y="18" width="30" height="14" rx="2" fill="#006284" />
+                <rect x="160" y="18" width="30" height="14" rx="2" fill="#2B5F75" />
+                <rect x="196" y="18" width="28" height="14" rx="2" fill="#173554" />
+
+                <rect x="16" y="38" width="30" height="14" rx="2" fill="#006284" />
+                <rect x="52" y="38" width="30" height="14" rx="2" fill="#006284" />
+                <rect x="88" y="38" width="30" height="14" rx="2" fill="#A5DEE4" />
+                <rect x="124" y="38" width="30" height="14" rx="2" fill="#006284" />
+                <rect x="160" y="38" width="30" height="14" rx="2" fill="#2B5F75" />
+                <rect x="196" y="38" width="28" height="14" rx="2" fill="#2B5F75" />
+
+                <rect x="16" y="58" width="30" height="14" rx="2" fill="#2B5F75" />
+                <rect x="52" y="58" width="30" height="14" rx="2" fill="#A5DEE4" />
+                <rect x="88" y="58" width="30" height="14" rx="2" fill="#006284" />
+                <rect x="124" y="58" width="30" height="14" rx="2" fill="#A5DEE4" />
+                <rect x="160" y="58" width="30" height="14" rx="2" fill="#006284" />
+                <rect x="196" y="58" width="28" height="14" rx="2" fill="#2B5F75" />
+
+                <rect x="16" y="78" width="30" height="14" rx="2" fill="#173554" />
+                <rect x="52" y="78" width="30" height="14" rx="2" fill="#2B5F75" />
+                <rect x="88" y="78" width="30" height="14" rx="2" fill="#CC543A" />
+                <rect x="124" y="78" width="30" height="14" rx="2" fill="#CC543A" />
+                <rect x="160" y="78" width="30" height="14" rx="2" fill="#A5DEE4" />
+                <rect x="196" y="78" width="28" height="14" rx="2" fill="#CC543A" />
+              </g>
+            </svg>
+          )}
+          {item.kind === 'agents' && (
+            <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="240" height="112" rx="8" fill="#0F2540" />
+              <rect x="16" y="34" width="48" height="44" rx="6" fill="#173554" stroke="#A5DEE4" stroke-width="1.5" />
+              <rect x="96" y="22" width="48" height="28" rx="5" fill="#2B5F75" stroke="#FCFAF2" stroke-width="1.2" />
+              <rect x="96" y="62" width="48" height="28" rx="5" fill="#006284" stroke="#A5DEE4" stroke-width="1.2" />
+              <rect x="176" y="34" width="48" height="44" rx="6" fill="#173554" stroke="#CC543A" stroke-width="1.5" />
+              <path d="M64 48 L96 36" stroke="#A5DEE4" stroke-width="1.6" stroke-dasharray="3 3" />
+              <path d="M64 64 L96 76" stroke="#A5DEE4" stroke-width="1.6" />
+              <path d="M144 36 L176 48" stroke="#FCFAF2" stroke-width="1.6" />
+              <path d="M144 76 L176 64" stroke="#CC543A" stroke-width="1.6" />
+              <circle cx="40" cy="56" r="6" fill="#A5DEE4" />
+              <circle cx="200" cy="56" r="6" fill="#CC543A" />
+            </svg>
+          )}
+          {item.kind === 'deck' && (
+            <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="240" height="112" rx="8" fill="#0F2540" />
+              <rect x="20" y="16" width="200" height="68" rx="5" fill="#0B1B30" stroke="#2B5F75" stroke-width="1.2" />
+              <rect x="34" y="28" width="52" height="5" rx="2" fill="#CC543A" />
+              <rect x="34" y="40" width="128" height="9" rx="2" fill="#FCFAF2" />
+              <rect x="34" y="55" width="96" height="5" rx="2" fill="#A5DEE4" />
+              <rect x="34" y="65" width="76" height="5" rx="2" fill="#91989F" />
+              <rect x="20" y="92" width="34" height="4" rx="2" fill="#CC543A" />
+              <rect x="61" y="92" width="34" height="4" rx="2" fill="#2B5F75" />
+              <rect x="102" y="92" width="34" height="4" rx="2" fill="#2B5F75" />
+              <rect x="143" y="92" width="34" height="4" rx="2" fill="#2B5F75" />
+              <rect x="184" y="92" width="36" height="4" rx="2" fill="#2B5F75" />
+            </svg>
+          )}
+          {item.kind === 'mcp' && (
+            <svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="240" height="112" rx="8" fill="#0F2540" />
+              <rect x="18" y="18" width="204" height="20" rx="4" fill="#173554" stroke="#A5DEE4" stroke-width="1.2" />
+              <rect x="18" y="46" width="204" height="20" rx="4" fill="#2B5F75" stroke="#FCFAF2" stroke-width="1.2" />
+              <rect x="18" y="74" width="204" height="20" rx="4" fill="#004B66" stroke="#CC543A" stroke-width="1.2" />
+              <circle cx="34" cy="28" r="4" fill="#A5DEE4" />
+              <circle cx="34" cy="56" r="4" fill="#FCFAF2" />
+              <circle cx="34" cy="84" r="4" fill="#CC543A" />
+              <rect x="48" y="25" width="74" height="6" rx="2" fill="#A5DEE4" />
+              <rect x="48" y="53" width="98" height="6" rx="2" fill="#FCFAF2" />
+              <rect x="48" y="81" width="118" height="6" rx="2" fill="#EAE3D2" />
+            </svg>
+          )}
+        </div>
+        <div class="showcase-body">
+          <span class="showcase-kicker">{item.kicker}</span>
+          <h3 class="showcase-title">{item.title}</h3>
+          <p class="showcase-summary">{item.summary}</p>
+          <span class="showcase-cta">{item.cta} &rarr;</span>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .showcase-band {
+    padding-top: 2.75rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .showcase-card {
+    display: flex;
+    flex-direction: column;
+    background: #FFFDF4;
+    border: 1px solid #EAE3D2;
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    color: #1C1C1C;
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .showcase-card:hover,
+  .showcase-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: #006284;
+    box-shadow: 0 12px 26px rgba(15, 37, 64, 0.08);
+    outline: none;
+  }
+
+  .showcase-thumb {
+    padding: 0.75rem 0.75rem 0;
+  }
+
+  .showcase-thumb svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .showcase-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1rem 1.05rem 1.1rem;
+    gap: 0.45rem;
+  }
+
+  .showcase-kicker {
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #006284;
+    font-weight: 600;
+  }
+
+  .showcase-title {
+    margin: 0;
+    font-family: var(--font-sans, 'Manrope Variable', sans-serif);
+    font-size: 1.02rem;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #0F2540;
+  }
+
+  .showcase-summary {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.52;
+    color: #434343;
+    flex: 1;
+  }
+
+  .showcase-cta {
+    margin-top: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #CC543A;
+    letter-spacing: 0.01em;
+  }
+
+  @media (max-width: 1080px) {
+    .showcase-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .showcase-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .showcase-card {
+      transition: none;
+    }
+    .showcase-card:hover,
+    .showcase-card:focus-visible {
+      transform: none;
+    }
+  }
+</style>

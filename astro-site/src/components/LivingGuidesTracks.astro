@@ -1,0 +1,280 @@
+---
+import type { Post } from '../lib/content';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+const bySlug = new Map(posts.map((post) => [post.slug, post]));
+
+const pick = (slugs: string[]) =>
+  slugs.map((slug) => bySlug.get(slug)).filter((post): post is Post => Boolean(post));
+
+const tracks = [
+  {
+    id: 'ai-agents',
+    label: 'AI & Agent Governance',
+    note: 'Control boundaries, identity vs. telemetry, MCP request paths, and programmatic evaluation.',
+    posts: pick([
+      'when-ai-app-becomes-an-agent',
+      'governing-code-first-agents-agent-365',
+      'managing-mcp-connections',
+      'entra-agent-id-agent-365-visibility-observability',
+      'all-aboard',
+      'proving-agent-365-use-cases-programmatically',
+    ]),
+  },
+  {
+    id: 'security-cloud',
+    label: 'Security & Architecture',
+    note: 'Suite coverage maps, identity maturity gates, digital sovereignty, and AI engineering lessons.',
+    posts: pick([
+      'm365-e3-e5-e7-security-coverage',
+      'mfa-everywhere-is-where-identity-programs-stall',
+      'digital-independence-rubric',
+      'four-repos-that-taught-me-ai',
+    ]),
+  },
+  {
+    id: 'executive-strategy',
+    label: 'Executive & Commercial',
+    note: 'Sequencing AI spend, SaaS margin shifts, augmentation vs. replacement, and career positioning.',
+    posts: pick([
+      'ai-transformation-is-not-a-second-stack',
+      'nobody-stopped-training-radiologists',
+      'most-saas-should-become-an-mcp-server',
+      'walking-deck',
+      'my-resume-forgot-i-could-sell',
+      'performance-narrative-oct-apr',
+    ]),
+  },
+  {
+    id: 'craft-career',
+    label: 'Operator Craft & Career',
+    note: 'Agentic workflows, presentation pipelines, cybersecurity career entry, and learning systems.',
+    posts: pick([
+      'how-my-website-becomes-a-presentation',
+      'social-posts-as-a-byproduct',
+      'copilot-pr-sessions',
+      'vscode-agentic-harness',
+      'cyberpath',
+      'goal-methodology',
+      'learning',
+    ]),
+  },
+];
+
+function formatMonthYear(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+function formatShortDate(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+---
+
+<section class="shell-container shell-container-wide section-block home-writing-section" aria-labelledby="living-guides-heading" data-reveal>
+  <div class="section-header">
+    <div>
+      <span class="eyebrow">Living library</span>
+      <h2 id="living-guides-heading" class="section-title">Fewer articles, kept current.</h2>
+    </div>
+    <p class="section-copy">Organized by pillar instead of a chronological feed. Personal essays live in the <a href="/archive/?desk=notebook">notebook archive</a>.</p>
+  </div>
+
+  <div class="track-tabs" role="tablist" aria-label="Curated article pillars">
+    {tracks.map((track, idx) => (
+      <button
+        type="button"
+        role="tab"
+        id={`tab-${track.id}`}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        aria-controls={`panel-${track.id}`}
+        class:list={['track-tab', idx === 0 && 'is-active']}
+        data-track-tab={track.id}
+      >
+        <span class="track-tab-label">{track.label}</span>
+        <span class="track-tab-count">{track.posts.length}</span>
+      </button>
+    ))}
+  </div>
+
+  {tracks.map((track, idx) => (
+    <div
+      role="tabpanel"
+      id={`panel-${track.id}`}
+      aria-labelledby={`tab-${track.id}`}
+      class="track-panel"
+      data-track-panel={track.id}
+      hidden={idx !== 0}
+    >
+      <p class="track-note">{track.note}</p>
+      <div class="home-post-grid">
+        {track.posts.map((post) => {
+          const isUpdated = Boolean(post.updated && post.updated.getTime() !== post.date.getTime());
+          return (
+            <article class="home-post-card">
+              <div class="card-topline">
+                <span class="eyebrow">{post.categories[0]}</span>
+                <div class="card-badges">
+                  {post.presentHref && <span class="badge-deck">Deck</span>}
+                  {isUpdated && post.updated ? (
+                    <span class="badge-updated">Updated {formatMonthYear(post.updated)}</span>
+                  ) : (
+                    <span class="stream-date">{formatShortDate(post.date)}</span>
+                  )}
+                </div>
+              </div>
+              <h3 class="stream-title"><a href={post.permalink}>{post.title}</a></h3>
+              <p class="stream-excerpt">{post.excerpt}</p>
+              <div class="stream-meta">
+                <span>{post.readingTime} min read</span>
+                {isUpdated && <span class="stream-origin">Published {formatMonthYear(post.date)}</span>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+
+  <div class="button-row" style="margin-top: 1.5rem;">
+    <a class="button-ghost" href="/archive/">Browse the full searchable archive ({posts.length} professional guides)</a>
+  </div>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-track-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-track-panel]'));
+
+  function activate(id: string) {
+    tabs.forEach((tab) => {
+      const active = tab.dataset.trackTab === id;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.trackPanel !== id;
+    });
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.trackTab) activate(tab.dataset.trackTab);
+    });
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const next = event.key === 'ArrowRight'
+        ? (index + 1) % tabs.length
+        : (index - 1 + tabs.length) % tabs.length;
+      tabs[next]?.focus();
+      const targetId = tabs[next]?.dataset.trackTab;
+      if (targetId) activate(targetId);
+    });
+  });
+</script>
+
+<style>
+  .track-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .track-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid #EAE3D2;
+    background: #FFFDF4;
+    color: #1C1C1C;
+    font-family: var(--font-sans, 'Manrope Variable', sans-serif);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .track-tab:hover,
+  .track-tab:focus-visible {
+    border-color: #006284;
+    color: #0F2540;
+    outline: none;
+  }
+
+  .track-tab.is-active {
+    background: #0F2540;
+    border-color: #0F2540;
+    color: #FCFAF2;
+  }
+
+  .track-tab-count {
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.74rem;
+    padding: 0.08rem 0.42rem;
+    border-radius: 999px;
+    background: #F4EFE0;
+    color: #434343;
+  }
+
+  .track-tab.is-active .track-tab-count {
+    background: #2B5F75;
+    color: #FCFAF2;
+  }
+
+  .track-note {
+    margin: 0 0 1.15rem;
+    font-size: 0.94rem;
+    color: #434343;
+  }
+
+  .card-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .badge-updated,
+  .badge-deck {
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.16rem 0.48rem;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+
+  .badge-updated {
+    background: #EEF6F7;
+    color: #004B66;
+    border: 1px solid #A5DEE4;
+  }
+
+  .badge-deck {
+    background: #0F2540;
+    color: #FCFAF2;
+  }
+
+  .stream-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .stream-origin {
+    color: #5A626A;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track-tab {
+      transition: none;
+    }
+  }
+</style>

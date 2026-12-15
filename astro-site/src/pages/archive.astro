@@ -112,6 +112,9 @@ const archiveVolumes = [...archivePosts.reduce((map, post) => {
                   <div class="archive-record-main">
                     <div class="archive-record-topline">
                       <span class="archive-record-desk">{post.categories[0] ?? post.category}</span>
+                      {post.updated && post.updated.getTime() !== post.date.getTime() && (
+                        <span class="archive-record-updated">Updated {post.updated.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span>
+                      )}
                       <span class="archive-record-time">{post.readingTime} min read</span>
                     </div>
 
@@ -277,4 +280,18 @@ const archiveVolumes = [...archivePosts.reduce((map, post) => {
     deskButtons.forEach((button) => button.addEventListener('click', () => setDesk(button.getAttribute('data-archive-desk') ?? '')));
     setDesk(activeDesk);
   </script>
+
+  <style>
+    .archive-record-updated {
+      font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: #EEF6F7;
+      color: #004B66;
+      border: 1px solid #A5DEE4;
+      letter-spacing: 0.02em;
+    }
+  </style>
 </Layout>
