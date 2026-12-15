@@ -51,8 +51,8 @@ const lifecycle = [
   { num: '01', label: 'Build', ms: ['Microsoft Foundry', 'Copilot Studio'], logos: ['foundry', 'copilotStudio'], accent: '#2B5F75' },
   { num: '02', label: 'Identify', ms: ['Entra Agent ID'], logos: ['entra'], accent: '#006284' },
   { num: '03', label: 'Entitle', ms: ['Entra ID Governance', 'Conditional Access'], logos: ['entraGovernance', 'conditionalAccess'], accent: '#1D4557' },
-  { num: '04', label: 'Run', ms: ['Agent 365'], logos: ['agent365'], accent: '#5B4B8A' },
-  { num: '05', label: 'Observe', ms: ['Agent 365 Observability'], logos: ['agent365'], accent: '#CC543A' },
+  { num: '04', label: 'Run', ms: ['Agent 365'], logos: ['agent365'], accent: '#173554' },
+  { num: '05', label: 'Observe', ms: ['Agent 365 Observability'], logos: ['agent365'], accent: '#004B66' },
   { num: '06', label: 'Govern', ms: ['Defender', 'Purview'], logos: ['defender', 'purview'], accent: '#CC543A' },
 ];
 
@@ -77,13 +77,13 @@ const lifecycleDetails = [
   },
   {
     num: '04', label: 'Run', products: ['Agent 365'], logos: ['agent365'],
-    accent: '#5B4B8A',
+    accent: '#173554',
     body: 'It does the work. Calls APIs. Hands off to other agents. Maybe runs for days. Maybe spawns helpers you did not plan for.',
     good: 'Every action is traceable back to one agent, one prompt, one decision.',
   },
   {
     num: '05', label: 'Observe', products: ['Agent 365 Observability'], logos: ['agent365'],
-    accent: '#CC543A',
+    accent: '#004B66',
     body: 'Someone has to know what it did, what it tried to do, what it cost, and when it started behaving differently.',
     good: 'One signal graph. Drift, cost, and risk on the same screen.',
   },
@@ -99,8 +99,8 @@ const localStops = [
   { label: 'Build', accent: '#2B5F75', tools: [{ name: 'OpenAI', logo: 'openai' }, { name: 'Anthropic', logo: 'anthropic' }, { name: 'Vertex AI', logo: 'gcp' }, { name: 'Bedrock', logo: 'aws' }, { name: 'LangChain', logo: 'langchain' }] },
   { label: 'Identify', accent: '#006284', tools: [{ name: 'Okta', logo: 'okta' }, { name: 'Auth0', logo: 'auth0' }, { name: 'Ping' }, { name: 'CyberArk' }] },
   { label: 'Entitle', accent: '#1D4557', tools: [{ name: 'SailPoint' }, { name: 'Saviynt' }, { name: 'ServiceNow', logo: 'servicenow' }] },
-  { label: 'Run', accent: '#5B4B8A', tools: [{ name: 'ServiceNow AICT', logo: 'servicenow' }, { name: 'Agentforce', logo: 'salesforce' }, { name: 'Custom orchestrators' }] },
-  { label: 'Observe', accent: '#CC543A', tools: [{ name: 'Datadog', logo: 'datadog' }, { name: 'Splunk', logo: 'splunk' }, { name: 'Arize' }, { name: 'LangSmith' }] },
+  { label: 'Run', accent: '#173554', tools: [{ name: 'ServiceNow AICT', logo: 'servicenow' }, { name: 'Agentforce', logo: 'salesforce' }, { name: 'Custom orchestrators' }] },
+  { label: 'Observe', accent: '#004B66', tools: [{ name: 'Datadog', logo: 'datadog' }, { name: 'Splunk', logo: 'splunk' }, { name: 'Arize' }, { name: 'LangSmith' }] },
   { label: 'Govern', accent: '#CC543A', tools: [{ name: 'OneTrust' }, { name: 'BigID' }, { name: 'Credo AI' }, { name: 'Zenity' }] },
 ];
 
@@ -159,11 +159,22 @@ const foundationProducts = [
   { label: 'Microsoft Sentinel', image: '/assets/images/posts/all-aboard/native-assets/ms-sentinel.png?v=2' },
 ];
 
+const sharedCapabilities = [
+  'Registry & Identity',
+  'Access Control & Policies',
+  'Observability',
+  'Tools Gateway',
+  'Run-time Protection',
+  'Security',
+];
+
+const populationStages = ['Sponsor', 'Provision', 'Review', 'Reassign', 'Retire', 'Audit'];
+
 const securityNodes = [
-  { type: 'lock', x: 9, y: 26 }, { type: 'lock', x: 15, y: 44 }, { type: 'lock', x: 23, y: 26 }, { type: 'lock', x: 31, y: 46 },
-  { type: 'cloud', x: 39, y: 59 }, { type: 'data', x: 52, y: 14 }, { type: 'cloud', x: 52, y: 55 }, { type: 'data', x: 61, y: 27 },
-  { type: 'data', x: 68, y: 14 }, { type: 'gear', x: 73, y: 34 }, { type: 'gear', x: 78, y: 62 }, { type: 'gear', x: 82, y: 49 },
-  { type: 'laptop', x: 93, y: 28 }, { type: 'laptop', x: 93, y: 55 }, { type: 'laptop', x: 99, y: 42 },
+  { type: 'lock', x: 9, y: 26 }, { type: 'lock', x: 16, y: 52 }, { type: 'lock', x: 24, y: 26 }, { type: 'lock', x: 32, y: 54 },
+  { type: 'cloud', x: 40, y: 68 }, { type: 'data', x: 52, y: 18 }, { type: 'cloud', x: 52, y: 62 }, { type: 'data', x: 61, y: 32 },
+  { type: 'data', x: 68, y: 18 }, { type: 'gear', x: 73, y: 40 }, { type: 'gear', x: 78, y: 68 }, { type: 'gear', x: 82, y: 54 },
+  { type: 'laptop', x: 90, y: 28 }, { type: 'laptop', x: 90, y: 62 }, { type: 'laptop', x: 94, y: 45 },
 ];
 
 const securityEdges = [
@@ -171,7 +182,7 @@ const securityEdges = [
 ];
 
 function slideLabel(id: string) {
-  return `PowerPoint slide ${id}`;
+  return `All Aboard slide ${id}`;
 }
 ---
 
@@ -181,30 +192,30 @@ function slideLabel(id: string) {
       <header class="aas-title center">
         <h3>Microsoft 365 E7</h3>
         <p>The Frontier Suite</p>
+        <div class="ga-pill">Generally Available</div>
       </header>
-      <div class="ga-pill">Generally Available</div>
       <div class="suite-frame">
         <div class="suite-card">
-          <span class="brand-text microsoft-mark">Microsoft 365</span>
-          <strong>Microsoft 365 E5<br /><small>+<br />Entra Suite</small></strong>
+          <div class="suite-visual"><span class="brand-text microsoft-mark">Microsoft 365</span></div>
+          <strong>Microsoft 365 E5<br /><small>+ Entra Suite</small></strong>
           <hr />
-          <span>Secure productive work</span>
+          <span class="suite-tag">Secure productive work</span>
         </div>
-        <span class="suite-plus">+</span>
+        <span class="suite-plus" aria-hidden="true">+</span>
         <div class="suite-card">
-          <img class="product-image" src={productIcons.m365Copilot} alt="Microsoft 365 Copilot" loading="eager" />
+          <div class="suite-visual"><img class="product-image" src={productIcons.m365Copilot} alt="Microsoft 365 Copilot" loading="eager" /></div>
           <strong>Microsoft 365<br />Copilot</strong>
           <hr />
-          <span>AI built for work</span>
+          <span class="suite-tag">AI built for work</span>
         </div>
-        <span class="suite-plus">+</span>
+        <span class="suite-plus" aria-hidden="true">+</span>
         <div class="suite-card">
-          <span class="product-logo" set:html={msLogos.agent365}></span>
+          <div class="suite-visual"><span class="product-logo" set:html={msLogos.agent365}></span></div>
           <strong>Microsoft<br />Agent 365</strong>
           <hr />
-          <span>Control plane for agents</span>
+          <span class="suite-tag">Control plane for agents</span>
         </div>
-        <div class="workiq-bar">Work IQ</div>
+        <div class="workiq-bar">Powered by Work IQ</div>
       </div>
       <p class="slide-foot">Available with or without Teams</p>
     </>
@@ -216,17 +227,29 @@ function slideLabel(id: string) {
         <h3>AI adoption is accelerating and<br />agents are at the forefront</h3>
       </header>
       <div class="stats-row">
-        <article class="stat-card hero-stat"><strong>1.3B</strong><span>AI agents</span><em>by 2028</em><b>IDC</b></article>
-        <article class="stat-card"><strong>82%</strong><span>of organizations intend to integrate them within 1-3 years</span><b>Capgemini</b></article>
-        <article class="stat-card"><strong>40%</strong><span>of enterprise apps will be integrated with task-specific AI agents by 2026</span><b>Gartner</b></article>
+        <article class="stat-card hero-stat">
+          <strong>1.3B</strong>
+          <span>AI agents deployed across enterprise workflows</span>
+          <div class="stat-foot"><em>by 2028</em><b>IDC</b></div>
+        </article>
+        <article class="stat-card">
+          <strong>82%</strong>
+          <span>of organizations intend to integrate them within 1 to 3 years</span>
+          <div class="stat-foot"><span></span><b>Capgemini</b></div>
+        </article>
+        <article class="stat-card">
+          <strong>40%</strong>
+          <span>of enterprise apps will be integrated with task-specific AI agents by 2026</span>
+          <div class="stat-foot"><span></span><b>Gartner</b></div>
+        </article>
       </div>
     </>
   )}
 
   {n === '05' && (
     <>
-      <header class="aas-title center iq-heading"><h3>Microsoft IQ Platform</h3></header>
-      <div class="iq-trust-line"><span></span><strong>Intelligence + Trust</strong><span></span></div>
+      <header class="aas-title center"><h3>Microsoft IQ Platform</h3></header>
+      <div class="iq-trust-line"><span aria-hidden="true"></span><strong>Intelligence + Trust</strong><span aria-hidden="true"></span></div>
       <div class="iq-frame">
         {iqTiles.map((tile) => (
           <article class={`iq-tile iq-${tile.area}`}>
@@ -234,27 +257,58 @@ function slideLabel(id: string) {
             <strong set:html={tile.name.replace('\n', '<br />')}></strong>
           </article>
         ))}
-        <div class="iq-orb"><strong>Microsoft IQ</strong><span>Work IQ<br />Fabric IQ<br />Foundry IQ</span></div>
+        <div class="iq-spine">
+          <strong>Microsoft IQ</strong>
+          <div class="iq-spine-pills">
+            <span>Work IQ</span>
+            <span>Fabric IQ</span>
+            <span>Foundry IQ</span>
+          </div>
+        </div>
       </div>
       <div class="iq-foundation-products">
-        {foundationProducts.map((item) => <span><img src={item.image} alt="" loading="eager" />{item.label}</span>)}
+        {foundationProducts.map((item) => <span><img src={item.image} alt="" loading="eager" /><em>{item.label}</em></span>)}
       </div>
     </>
   )}
 
   {n === '06' && (
     <>
-      <header class="aas-title left"><h3>Same lifecycle, two populations</h3></header>
-      <div class="lane-label">Humans, since 1992</div>
-      <div class="life-lane muted">{['Sponsor', 'Provision', 'Review', 'Reassign', 'Retire', 'Audit'].map((label) => <span>{label}</span>)}</div>
-      <div class="life-lane agent">{['Sponsor', 'Provision', 'Review', 'Reassign', 'Retire', 'Audit'].map((label) => <span>{label}</span>)}</div>
-      <div class="lane-label bottom">Agents, starting now</div>
+      <header class="aas-title left">
+        <h3>Same lifecycle, two populations</h3>
+        <p>Every stage IT built for human accounts now applies to autonomous agents.</p>
+      </header>
+      <div class="life-lanes-wrap">
+        <div class="life-group">
+          <div class="lane-label">Humans, since 1992</div>
+          <div class="life-lane humans">
+            {populationStages.map((label, idx) => (
+              <div class="life-step">
+                <small>{String(idx + 1).padStart(2, '0')}</small>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="life-group">
+          <div class="lane-label agents-label"><i class="shu-dot" aria-hidden="true"></i>Agents, starting now</div>
+          <div class="life-lane agent">
+            {populationStages.map((label, idx) => (
+              <div class="life-step">
+                <small>{String(idx + 1).padStart(2, '0')}</small>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </>
   )}
 
   {n === '07' && (
     <div class="trust-slide">
       <h3>To unlock the potential of agentic AI, we need to start with trust.</h3>
+      <div class="trust-rule" aria-hidden="true"></div>
       <p>And trust starts with <span>security</span></p>
     </div>
   )}
@@ -264,7 +318,11 @@ function slideLabel(id: string) {
       <header class="aas-title center"><h3>Recognized as a leader across the threat surface</h3></header>
       <div class="mq-grid">
         {gartnerCards.map((mq) => (
-          <article><img src={mq.image} alt={`Gartner Magic Quadrant for ${mq.title}`} loading="eager" /><span>Gartner® Magic Quadrant™ for</span><strong>{mq.title}</strong></article>
+          <article>
+            <img src={mq.image} alt={`Gartner Magic Quadrant for ${mq.title}`} loading="eager" />
+            <span>Gartner® Magic Quadrant™ for</span>
+            <strong>{mq.title}</strong>
+          </article>
         ))}
       </div>
       <p class="gartner-note">Gartner and Magic Quadrant are trademarks of Gartner, Inc. and/or its affiliates. Gartner does not endorse any company, vendor, product or service depicted in its publications.</p>
@@ -273,28 +331,39 @@ function slideLabel(id: string) {
 
   {n === '09' && (
     <>
-      <header class="aas-title center"><h3>Microsoft Agent 365</h3><p>The control plane for agents</p></header>
+      <header class="aas-title agent365-pill">
+        <img class="agent365-badge-icon" src={productIcons.agent365} alt="" loading="eager" />
+        <div class="agent365-pill-copy">
+          <h3>Microsoft Agent 365</h3>
+          <p>The control plane for agents</p>
+        </div>
+      </header>
       <div class="agent-dashboard-strip">
-        {agentPanels.map((panel) => (
-          <article>
-            <img src={panel.image} alt="" loading="eager" />
-            <div><strong>{panel.persona}</strong><small>“{panel.quote}“</small></div>
-            <b>{panel.product}</b>
-          </article>
-        ))}
-      </div>
-      <div class="shared-foundation">
-        {['Registry & Identity', 'Access Control & Policies', 'Observability', 'Tools Gateway', 'Run-time Protection', 'Security'].map((item) => <span>{item}</span>)}
+        <div class="agent-panels-row">
+          {agentPanels.map((panel) => (
+            <article>
+              <img src={panel.image} alt="" loading="eager" />
+              <div class="panel-copy"><strong>{panel.persona}</strong><small>“{panel.quote}”</small></div>
+              <b>{panel.product}</b>
+            </article>
+          ))}
+        </div>
+        <div class="shared-foundation">
+          <div class="sf-label">Shared Foundation</div>
+          <div class="sf-grid">
+            {sharedCapabilities.map((item) => <span>{item}</span>)}
+          </div>
+        </div>
       </div>
     </>
   )}
 
   {n === '10' && (
     <>
-      <header class="aas-title center"><h3>All Aboard</h3><p>Six Pillars - One Control Plane</p></header>
+      <header class="aas-title center"><h3>All Aboard</h3><p>Six Pillars · One Control Plane</p></header>
       <div class="ticket-layout">
         <div class="ticket-copy">
-          <p>Every agent you bring into the enterprise makes the same six-step trip - Build, Identify, Entitle, Run, Observe, Govern.</p>
+          <p>Every agent you bring into the enterprise makes the same six-step trip: Build, Identify, Entitle, Run, Observe, Govern.</p>
           <ul>
             <li><strong>Trust before control.</strong> There is nothing to secure if the customer does not trust you in the room.</li>
             <li><strong>Control plane, not IDP.</strong> The control plane can bridge.</li>
@@ -302,8 +371,11 @@ function slideLabel(id: string) {
           </ul>
         </div>
         <div class="ticket-stops">
-          <strong>One Ticket - Six Stops</strong>
-          {['Build', 'Identify', 'Entitle', 'Run', 'Observe', 'Govern'].map((stop, index) => <span><b>{String(index + 1).padStart(2, '0')}</b>{stop}</span>)}
+          <strong>One Ticket · Six Stops</strong>
+          <div class="ticket-divider" aria-hidden="true"></div>
+          {lifecycle.map((stop) => (
+            <span style={`--stop-accent:${stop.accent}`}><b>{stop.num}</b><em>{stop.label}</em></span>
+          ))}
         </div>
       </div>
     </>
@@ -316,14 +388,21 @@ function slideLabel(id: string) {
         {lifecycleDetails.map((step) => (
           <article class="step-card" style={`--accent:${step.accent}`}>
             <header><span>{step.num}</span><strong>{step.label}</strong></header>
-            <div class="mini-products">{step.products.map((name, i) => <span><i set:html={msLogos[step.logos[i]]}></i>{name}</span>)}</div>
+            <div class="mini-products">{step.products.map((name, i) => <span><i set:html={msLogos[step.logos[i]]}></i><em>{name}</em></span>)}</div>
             <p>{step.body}</p>
-            <b>What good looks like</b>
-            <small>{step.good}</small>
+            <div class="step-good">
+              <b>What good looks like</b>
+              <small>{step.good}</small>
+            </div>
           </article>
         ))}
       </div>
-      <div class="step-explainer"><strong>Same six steps every time.</strong><span>The differences between vendors and platforms only become visible once you draw the trip end to end.</span><strong>Why this matters.</strong><span>Most agent conversations skip straight to a tool in one of these steps. Executives need to see the whole trip before they can pick where to spend.</span></div>
+      <div class="step-explainer">
+        <strong>Same six steps every time.</strong>
+        <span>The differences between vendors and platforms only become visible once you draw the trip end to end.</span>
+        <strong>Why this matters.</strong>
+        <span>Most agent conversations skip straight to a tool in one of these steps. Executives need to see the whole trip before they can pick where to spend.</span>
+      </div>
     </>
   )}
 
@@ -334,14 +413,23 @@ function slideLabel(id: string) {
         {localStops.map((stop, index) => (
           <article class="step-card local-card" style={`--accent:${stop.accent}`}>
             <header><span>{String(index + 1).padStart(2, '0')}</span><strong>{stop.label}</strong></header>
-            <div class="mini-products">{stop.tools.map((tool) => <span>{tool.logo && <i set:html={vendorLogos[tool.logo]}></i>}{tool.name}</span>)}</div>
+            <div class="mini-products">
+              {stop.tools.map((tool) => (
+                <span>
+                  {tool.logo ? <i set:html={vendorLogos[tool.logo]}></i> : <i class="tool-dot" aria-hidden="true"></i>}
+                  <em>{tool.name}</em>
+                </span>
+              ))}
+            </div>
           </article>
         ))}
       </div>
       <div class="route-band local-route">
-        <strong>LOCAL · stops 1 of 6</strong>
-        <div class="local-car" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b></div>
-        <div class="rail-line" aria-hidden="true">{Array.from({ length: 24 }).map(() => <span></span>)}</div>
+        <div class="route-head"><strong>LOCAL · stops 1 of 6</strong></div>
+        <div class="route-track" aria-hidden="true">
+          <div class="local-car"><i></i><i></i><i></i><i></i><b></b><b></b><b></b></div>
+          <div class="rail-line">{Array.from({ length: 24 }).map(() => <span></span>)}</div>
+        </div>
         <p>Six stops. Six budget owners. Six different operators on one trip.</p>
       </div>
     </>
@@ -349,20 +437,22 @@ function slideLabel(id: string) {
 
   {n === '13' && (
     <>
-      <header class="aas-title left"><h3>Six steps. Every agent. From the whiteboard to the day it gets turned off.</h3></header>
+      <header class="aas-title left"><h3>All-Aboard Express</h3><p>Six steps. Every agent. One control plane end to end.</p></header>
       <div class="step-grid express-grid">
         {lifecycle.map((step) => (
           <article class="step-card express-card" style="--accent:#006284">
             <header><span>{step.num}</span><strong>{step.label}</strong></header>
-            <div class="mini-products">{step.ms.map((name, i) => <span><i set:html={msLogos[step.logos[i]]}></i>{name}</span>)}</div>
+            <div class="mini-products">{step.ms.map((name, i) => <span><i set:html={msLogos[step.logos[i]]}></i><em>{name}</em></span>)}</div>
           </article>
         ))}
       </div>
       <div class="route-band express-route">
-        <strong>ALL-ABOARD EXPRESS · one route · one operator</strong>
-        <div class="speed-lines" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="bullet-train" aria-hidden="true">{Array.from({ length: 8 }).map(() => <i></i>)}<b></b></div>
-        <div class="glow-rail" aria-hidden="true"></div>
+        <div class="route-head"><strong>ALL-ABOARD EXPRESS · one route · one operator</strong></div>
+        <div class="route-track express-track" aria-hidden="true">
+          <div class="speed-lines"><span></span><span></span><span></span></div>
+          <div class="bullet-train">{Array.from({ length: 7 }).map(() => <i></i>)}<b></b></div>
+          <div class="glow-rail"></div>
+        </div>
         <p>Same six pillars. One platform underneath. One ticket end to end.</p>
       </div>
     </>
@@ -371,255 +461,1692 @@ function slideLabel(id: string) {
   {n === '14' && (
     <>
       <header class="aas-title center"><h3>Secure foundations</h3></header>
-      <div class="security-frame">
-        <div class="security-copilot"><img src={productIcons.securityCopilot} alt="" loading="eager" /><strong>Microsoft<br />Security Copilot</strong></div>
-        <div class="network-map">
-          <svg class="security-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            {securityEdges.map(([from, to]) => {
-              const start = securityNodes[from];
-              const end = securityNodes[to];
-              return <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} />;
-            })}
-          </svg>
-          {securityNodes.map((node) => <span class={`network-node node-${node.type}`} style={`--x:${node.x};--y:${node.y}`}></span>)}
+      <div class="security-stage">
+        <div class="security-copilot">
+          <img src={productIcons.securityCopilot} alt="" loading="eager" />
+          <strong>Microsoft<br />Security Copilot</strong>
         </div>
-        <div class="foundation-nodes">{foundations.map((item) => <div><span class={`domain-icon icon-${item.icon}`}></span><strong>{item.label}</strong></div>)}</div>
-        <div class="foundation-product-row">{foundationProducts.map((item) => <span><img src={item.image} alt="" loading="eager" />{item.label}</span>)}</div>
+        <div class="security-frame">
+          <div class="network-map">
+            <svg class="security-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              {securityEdges.map(([from, to]) => {
+                const start = securityNodes[from];
+                const end = securityNodes[to];
+                return <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} />;
+              })}
+            </svg>
+            {securityNodes.map((node) => <span class={`network-node node-${node.type}`} style={`--x:${node.x};--y:${node.y}`}></span>)}
+          </div>
+          <div class="foundation-nodes">
+            {foundations.map((item) => (
+              <div><span class={`domain-icon icon-${item.icon}`}></span><strong>{item.label}</strong></div>
+            ))}
+          </div>
+          <div class="foundation-product-row">
+            {foundationProducts.map((item) => <span><img src={item.image} alt="" loading="eager" /><em>{item.label}</em></span>)}
+          </div>
+        </div>
       </div>
-      <div class="shared-foundation bottom-foundation">{['Registry & Identity', 'Access Control & Policies', 'Observability', 'Tools Gateway', 'Run-time Protection', 'Security'].map((item) => <span>{item}</span>)}</div>
+      <div class="shared-foundation bottom-foundation">
+        <div class="sf-label">Shared Foundation</div>
+        <div class="sf-grid">
+          {sharedCapabilities.map((item) => <span>{item}</span>)}
+        </div>
+      </div>
     </>
   )}
 </section>
 
 {includeStyles && (
 <style is:inline>
-  .aa-slide {
-  .aas {
+  /* Isolate All Aboard slide figures from .prose article typography cascade */
+  .aa-slide .aas :is(h3, p, ul, ol, li, strong, b, small, em, hr) {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: normal;
+  }
+
+  .aa-slide .aas {
+    --aas-pad-y: clamp(1.35em, 0.9em + 1.8cqw, 2.5em);
+    --aas-pad-x: clamp(1.5em, 1em + 2cqw, 3em);
     aspect-ratio: 16 / 9;
     width: 100%;
     box-sizing: border-box;
     position: relative;
     overflow: hidden;
-    padding: clamp(1.5em, 1em + 2.1cqw, 3.6em);
+    display: flex;
+    flex-direction: column;
+    gap: 0.95em;
+    padding: var(--aas-pad-y) var(--aas-pad-x);
     background:
-      radial-gradient(130% 95% at 12% -10%, color-mix(in srgb, var(--viz-blue) 32%, transparent), transparent 54%),
-      radial-gradient(120% 95% at 92% 115%, color-mix(in srgb, var(--signal-yellow) 16%, transparent), transparent 58%),
-      linear-gradient(150deg, var(--viz-navy) 0%, var(--viz-navy-2) 55%, var(--viz-night) 100%);
-    color: var(--white);
-    font-family: inherit;
-    font-size: clamp(6px, 1.2cqw, 15px);
+      radial-gradient(120% 90% at 10% -10%, color-mix(in srgb, #A5DEE4 16%, transparent), transparent 52%),
+      radial-gradient(110% 90% at 95% 110%, color-mix(in srgb, #EAE3D2 50%, transparent), transparent 55%),
+      linear-gradient(165deg, #FCFAF2 0%, #F7F3E6 100%);
+    color: #0F2540;
+    font-family: var(--font-sans, 'Manrope', sans-serif);
+    font-size: clamp(8px, 1.15cqw, 14.5px);
+    line-height: 1.3;
     container-type: inline-size;
   }
 
-  .aas-title h3 { margin: 0; font-size: clamp(1.8em, 1.1em + 3cqw, 3em); line-height: 1.12; font-weight: 800; }
-  .aas-title p { margin: 0.25em 0 0; color: #A5DEE4; font-size: clamp(1em, 0.7em + 1.35cqw, 1.75em); font-weight: 700; }
-  .aas .center { text-align: center; }
-  .aas .left { text-align: left; }
-
-  .ga-pill { position: absolute; top: 26.2%; left: 50%; transform: translateX(-50%); z-index: 3; padding: 0.45em 4.8em; border-radius: 11px; background: #D9EFF2; color: var(--black); font-size: clamp(0.9em, 0.7em + 0.8cqw, 1.25em); font-weight: 800; }
-  .suite-frame { position: absolute; left: 4.7%; right: 4.7%; top: 29%; bottom: 13%; display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 1.1em; align-items: start; padding: 2.6em 1.8em 4.8em; border: 2px solid #006284; border-radius: 38px; }
-  .suite-card { height: calc(100% - 3.6em); min-height: 0; border-radius: 27px; background: #FCFAF2; color: var(--black); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 0.62em; padding: 0.9em 1em; box-sizing: border-box; }
-  .suite-card strong { font-size: clamp(1.2em, 0.9em + 1.25cqw, 1.8em); line-height: 1.2; }
-  .suite-card small { font-size: 0.78em; line-height: 0.95; }
-  .suite-card hr { width: 45%; border: 0; border-top: 1px solid #ddd; }
-  .microsoft-mark { color: #777; font-size: clamp(0.9em, 0.7em + 0.75cqw, 1.25em); font-weight: 800; }
-  .suite-plus { color: var(--white); font-size: 2.2em; font-weight: 900; }
-  .workiq-bar { position: absolute; left: 2.4%; right: 2.4%; bottom: 1.45em; padding: 0.3em; border-radius: 999px; background: #FCFAF2; color: var(--black); text-align: center; font-size: clamp(1.15em, 0.85em + 1.2cqw, 1.75em); font-weight: 800; box-shadow: 0 0 0 1px color-mix(in srgb, var(--black) 4%, transparent); }
-  .slide-foot { position: absolute; bottom: 6.5%; left: 0; right: 0; text-align: center; font-size: 0.72em; font-style: italic; }
-
-  .product-logo, .product-glyph { width: clamp(2em, 1.3em + 2.4cqw, 3.4em); height: clamp(2em, 1.3em + 2.4cqw, 3.4em); display: inline-grid; place-items: center; border-radius: 10px; background: var(--white); padding: 0.25em; box-sizing: border-box; }
-  .product-logo svg, .mini-products i svg { width: 100%; height: 100%; display: block; }
-  .product-image { width: clamp(2.4em, 1.6em + 2.5cqw, 4em); height: clamp(2.4em, 1.6em + 2.5cqw, 4em); object-fit: contain; display: block; }
-
-  .copilot-glyph { background: conic-gradient(from 210deg, #006284, #A5DEE4, #CC543A, #CC543A, #006284); border-radius: 18px; }
-
-  .stats-row { position: absolute; left: 5%; right: 5%; top: 31%; bottom: 10%; display: grid; grid-template-columns: 1.05fr 1fr; grid-template-rows: 1fr 1fr; gap: 1em; align-items: stretch; }
-  .stat-card { position: relative; border-radius: 8px; background: var(--white); color: var(--viz-night-3); border: 1px solid color-mix(in srgb, var(--white) 18%, transparent); padding: 1.2em; text-align: left; display: flex; flex-direction: column; justify-content: center; }
-  .hero-stat { grid-row: 1 / span 2; }
-  .stat-card strong { color: #006284; font-size: clamp(3.2em, 2.2em + 4cqw, 5.4em); line-height: 0.9; }
-  .stat-card span { margin-top: 0.35em; max-width: 18em; font-size: clamp(0.92em, 0.72em + 0.9cqw, 1.4em); font-weight: 700; color: var(--viz-night-3); }
-  .stat-card em { margin-top: auto; font-size: 1.85em; color: #111; font-style: normal; }
-  .stat-card b { position: absolute; right: 1.2em; bottom: 1em; color: #111; font-size: 1em; }
-
-  .iq-heading { margin-top: 0.65em; }
-  .iq-trust-line { position: absolute; left: 13%; right: 13%; top: 18.2%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.2em; color: var(--white); font-size: 1.15em; font-weight: 800; }
-  .iq-trust-line span { height: 1px; background: color-mix(in srgb, var(--white) 72%, transparent); position: relative; }
-  .iq-trust-line span:first-child::before, .iq-trust-line span:last-child::after { content: ''; position: absolute; top: 50%; width: 0; height: 0; border-top: 0.35em solid transparent; border-bottom: 0.35em solid transparent; transform: translateY(-50%); }
-  .iq-trust-line span:first-child::before { left: -0.5em; border-right: 0.62em solid color-mix(in srgb, var(--white) 72%, transparent); }
-  .iq-trust-line span:last-child::after { right: -0.5em; border-left: 0.62em solid color-mix(in srgb, var(--white) 72%, transparent); }
-  .iq-frame { position: absolute; left: 12%; right: 12%; top: 23%; bottom: 8.7%; display: grid; grid-template-columns: 1.05fr 1.35fr 1.35fr 1.05fr; grid-template-rows: 1fr 1fr 0.68fr; gap: 0.75em; padding: 1em 1.35em 3.7em; border: 1px solid #006284; border-radius: 0.9em; background: rgba(7,33,45,0.45); }
-  .iq-tile { background: var(--white); color: var(--viz-night-3); border-radius: 0.8em; display: grid; place-items: center; align-content: center; gap: 0.55em; text-align: center; font-weight: 900; line-height: 1.12; padding: 0.7em; }
-  .iq-tile img { width: 3em; height: 3em; object-fit: contain; }
-  .iq-studio, .iq-github { align-content: start; padding-top: 1.45em; }
-  .iq-fabric, .iq-foundry { align-content: end; padding-bottom: 1.45em; }
-  .iq-m365 { grid-column: 1; grid-row: 1; }
-  .iq-dragon { grid-column: 1; grid-row: 2; }
-  .iq-studio { grid-column: 2; grid-row: 1; }
-  .iq-github { grid-column: 3; grid-row: 1; }
-  .iq-fabric { grid-column: 2; grid-row: 2; }
-  .iq-foundry { grid-column: 3; grid-row: 2; }
-  .iq-agent { grid-column: 4; grid-row: 1 / span 2; }
-  .iq-azure { grid-column: 1 / -1; grid-row: 3; }
-  .iq-orb { position: absolute; left: 50%; top: 44%; width: 9.25em; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: linear-gradient(135deg, #EEF6F7 0%, #FCFAF2 100%); border: 1px solid #EAE3D2; color: var(--viz-night-3); display: grid; place-content: center; text-align: center; gap: 0.42em; box-shadow: 0 0.2em 1.2em color-mix(in srgb, var(--black) 12%, transparent); }
-  .iq-orb strong { font-size: 1.2em; }
-  .iq-orb span { font-size: 0.78em; line-height: 1.35; }
-  .iq-foundation-products { position: absolute; left: 17.6%; right: 17.6%; bottom: 1.15%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; padding: 0.65em 1.2em; border: 0.16em solid #006284; border-radius: 999px; background: var(--white); color: #111; text-align: center; }
-  .iq-foundation-products span { min-width: 0; display: grid; place-items: center; gap: 0.25em; border-right: 1px dashed #006284; font-size: 0.72em; font-weight: 800; }
-  .iq-foundation-products span:last-child { border-right: 0; }
-  .iq-foundation-products img { width: 2em; height: 2em; object-fit: contain; }
-
-  .lane-label { margin-top: 7.8%; font-size: clamp(1em, 0.75em + 1.1cqw, 1.65em); }
-  .lane-label.bottom { margin-top: 0.3em; }
-  .life-lane { margin-top: 0.5em; padding: 1.7em 2.6em; border-radius: 7px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.4em; background: #1D4557; }
-  .life-lane.agent { margin-top: 1.8em; background: #004B66; }
-  .life-lane span { background: var(--white); color: var(--black); border-radius: 8px; text-align: center; padding: 0.8em 0.45em; font-size: clamp(0.86em, 0.65em + 1cqw, 1.55em); }
-
-  .trust-slide { height: 100%; display: grid; place-content: center; text-align: center; gap: 1.2em; }
-  .trust-slide h3 { margin: 0; font-size: clamp(1.7em, 1.1em + 2.1cqw, 2.55em); line-height: 1.2; max-width: 31em; font-weight: 500; }
-  .trust-slide p { margin: 0; font-size: clamp(1.45em, 0.9em + 1.7cqw, 2.4em); color: var(--white); font-weight: 400; }
-  .trust-slide p span { display: inline-block; padding: 0.08em 0.35em 0.13em; border-radius: 6px; background: #D9EFF2; color: var(--viz-night-3); }
-
-  .aas-08 .aas-title h3 { font-size: clamp(1.7em, 1em + 2.3cqw, 2.35em); }
-  .mq-grid { margin-top: 5.2%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75em; }
-  .mq-grid article { min-height: 18.6em; display: flex; flex-direction: column; justify-content: space-between; gap: 0.6em; padding: 0.68em; border-radius: 7px; background: linear-gradient(180deg, var(--white) 0%, #FFFDF4 100%); color: var(--viz-night-3); text-align: center; border: 1px solid color-mix(in srgb, var(--signal-periwinkle) 90%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--white) 24%, transparent), 0 12px 24px color-mix(in srgb, var(--black) 18%, transparent); }
-  .mq-grid article img { width: 100%; aspect-ratio: 1.02; object-fit: cover; display: block; border-radius: 3px; border: 1px solid #D9EFF2; background: var(--white); }
-  .mq-grid article span { font-size: 0.58em; color: #173554; font-weight: 800; text-transform: uppercase; }
-  .mq-grid article strong { font-size: clamp(0.78em, 0.58em + 0.52cqw, 0.98em); line-height: 1.12; }
-  .gartner-note { position: absolute; left: 6%; right: 6%; bottom: 4%; font-size: 0.45em; line-height: 1.25; color: color-mix(in srgb, var(--white) 66%, transparent); }
-
-  .aas-09 .aas-title { position: relative; z-index: 3; width: max-content; max-width: 62%; margin: 0 auto; padding: 0.65em 2.4em; border-radius: 999px; background: #006284; }
-  .aas-09 .aas-title::before { content: ''; position: absolute; left: 2em; top: 50%; width: 3em; height: 3em; transform: translateY(-50%); border-radius: 50%; background: var(--white) url('/assets/images/posts/all-aboard/native-assets/agent-365.png') center / 72% no-repeat; box-shadow: 0 0 0 1px color-mix(in srgb, var(--black) 12%, transparent); }
-  .aas-09 .aas-title h3, .aas-09 .aas-title p { margin-left: 2.3em; }
-  .aas-09 .aas-title p { color: #EEF6F7; }
-  .agent-dashboard-strip { position: absolute; left: 4.5%; right: 4.5%; top: 25%; bottom: 17.8%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1em; padding: 4.6em 1.25em 8.6em; border-radius: 0.9em; background: linear-gradient(180deg, #D9EFF2 0%, #A5DEE4 100%); color: var(--viz-night-3); }
-  .agent-dashboard-strip::before { content: ''; position: absolute; left: 9%; right: 9%; top: 3.55em; height: 1px; background: #006284; }
-  .agent-dashboard-strip::after { content: ''; position: absolute; left: 2%; right: 2%; bottom: 1.15em; height: 5.55em; border-radius: 0.55em; background: #D9EFF2; border: 1px solid var(--white); }
-  .agent-dashboard-strip article { position: relative; z-index: 1; display: grid; grid-template-rows: 1fr auto auto; gap: 0.55em; min-width: 0; }
-  .agent-dashboard-strip article::before { content: ''; position: absolute; top: -1.72em; left: 50%; width: 1px; height: 1.4em; background: #006284; }
-  .agent-dashboard-strip article::after { content: ''; position: absolute; top: -1.9em; left: 50%; width: 0.55em; height: 0.55em; border-left: 1px solid #006284; border-bottom: 1px solid #006284; transform: translateX(-50%) rotate(-45deg); }
-  .agent-dashboard-strip article img { width: 100%; aspect-ratio: 1.86; object-fit: cover; display: block; border-radius: 0.25em; border: 1px solid var(--white); background: var(--white); box-shadow: 0 0.35em 1em color-mix(in srgb, var(--black) 8%, transparent); }
-  .agent-dashboard-strip article div { min-height: 4.5em; border-radius: 0.35em; background: #D9EFF2; border: 1px solid var(--white); padding: 0.55em; text-align: center; display: grid; align-content: center; gap: 0.2em; }
-  .agent-dashboard-strip article strong { font-size: 0.78em; line-height: 1.05; }
-  .agent-dashboard-strip article small { font-size: 0.55em; line-height: 1.18; }
-  .agent-dashboard-strip article b { min-height: 2.35em; display: grid; place-items: center; border: 1px solid #A5DEE4; border-radius: 0.25em; background: var(--white); color: #006284; font-size: 0.66em; text-align: center; padding: 0.3em; }
-  .stakeholders { display: grid; gap: 0.8em; }
-  .stakeholders span { padding: 0.7em; border-radius: 12px; background: color-mix(in srgb, var(--white) 8%, transparent); border: 1px solid color-mix(in srgb, var(--white) 18%, transparent); text-align: center; font-weight: 800; }
-  .agent-center { border-radius: 24px; background: var(--white); color: var(--viz-night-3); min-height: 14em; display: grid; place-items: center; text-align: center; padding: 1em; }
-  .agent-center strong { font-size: 1.65em; }
-  .shared-foundation { position: absolute; left: 7%; right: 7%; bottom: 10%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5em; }
-  .aas-09 .shared-foundation { left: 7.1%; right: 7.1%; bottom: 20.2%; grid-template-columns: repeat(6, 1fr); gap: 0.9em; background: transparent; padding: 2.05em 1.15em 0.75em; border: 0; border-radius: 0.55em; z-index: 2; }
-  .aas-09 .shared-foundation::before { content: 'Shared Foundation'; position: absolute; left: 0; right: 0; top: 0.28em; color: #006284; text-align: center; font-weight: 900; font-size: 0.95em; }
-  .shared-foundation span { background: var(--white); color: var(--viz-night-3); border-radius: 7px; padding: 0.55em; text-align: center; font-weight: 800; font-size: 0.7em; }
-  .bottom-foundation { grid-template-columns: repeat(6, 1fr); bottom: 3%; }
-  .platform-row { position: absolute; left: 12%; right: 12%; bottom: 3%; }
-  .aas-09 .platform-row { left: 8%; right: 8%; bottom: 4%; }
-
-  .ticket-layout { margin-top: 2.5em; display: grid; grid-template-columns: 1fr 0.82fr; gap: 2em; }
-  .ticket-copy { border-radius: 22px; background: color-mix(in srgb, var(--white) 8%, transparent); padding: 1.4em; font-size: clamp(0.8em, 0.64em + 0.65cqw, 1em); }
-  .ticket-copy ul { margin: 1em 0 0; padding-left: 1.1em; }
-  .ticket-stops { border-radius: 22px; background: var(--white); color: var(--viz-night-3); padding: 1.4em; display: grid; gap: 0.48em; }
-  .ticket-stops strong { text-align: center; font-size: 1.3em; }
-  .ticket-stops span { display: grid; grid-template-columns: auto 1fr; gap: 0.8em; align-items: center; padding: 0.42em 0.7em; border-radius: 999px; background: #EEF6F7; font-weight: 850; }
-
-  .step-grid { margin-top: 4em; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.7em; }
-  .step-card { background: var(--white); color: var(--viz-night-3); border-radius: 10px; overflow: hidden; min-height: 13em; }
-  .step-card header { display: flex; align-items: center; gap: 0.55em; background: var(--accent, #006284); color: var(--white); padding: 0.45em 0.65em; text-transform: uppercase; }
-  .step-card header span { font-size: 0.7em; background: color-mix(in srgb, var(--white) 16%, transparent); padding: 0.1em 0.35em; border-radius: 999px; }
-  .step-card header strong { font-size: clamp(0.72em, 0.55em + 0.6cqw, 1em); }
-  .detailed { margin-top: 2.6em; }
-  .detailed .step-card { min-height: 20.8em; display: flex; flex-direction: column; }
-  .detailed .step-card header { background: var(--accent); }
-  .detailed .step-card p { margin: 0; padding: 0.55em 0.7em; font-size: clamp(0.54em, 0.45em + 0.24cqw, 0.69em); line-height: 1.25; }
-  .detailed .step-card b { padding: 0.35em 0.7em 0; font-size: 0.64em; }
-  .detailed .step-card small { padding: 0.25em 0.7em 0.55em; font-size: 0.58em; line-height: 1.2; }
-  .mini-products { padding: 0.75em 0.7em; display: grid; gap: 0.45em; }
-  .mini-products span { display: flex; align-items: center; gap: 0.45em; padding: 0.35em; background: #FFFDF4; border-radius: 5px; font-size: clamp(0.52em, 0.45em + 0.24cqw, 0.72em); font-weight: 800; }
-  .mini-products i { width: 1.25em; height: 1.25em; display: inline-flex; flex: none; }
-  .step-explainer { position: absolute; left: 1%; right: 1%; bottom: 2.4%; display: grid; grid-template-columns: auto 1fr; gap: 0.3em 0.75em; padding: 0.8em 1em; border-radius: 2px; background: #D9EFF2; color: var(--viz-night-3); font-size: 0.9em; line-height: 1.25; }
-  .step-explainer strong { color: #004B66; }
-
-  .local-grid, .express-grid { margin-top: 4em; }
-  .local-card header { background: var(--accent); }
-  .local-card .mini-products span { border-left: 0.28em solid var(--accent); }
-  .express-card header { background: #006284; }
-  .express-card .mini-products span { border-left: 0.28em solid #006284; }
-  .route-band { position: absolute; left: 4.8%; right: 4.8%; bottom: 9%; height: 21.5%; overflow: hidden; }
-  .route-band strong { position: absolute; top: 14%; left: 16%; z-index: 2; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.7em; }
-  .route-band p { position: absolute; left: 0; right: 0; bottom: 8%; margin: 0; text-align: center; color: #1D4557; font-style: italic; font-weight: 800; font-size: 0.74em; }
-  .local-route { background: linear-gradient(180deg, #EAE3D2 0%, #CC543A 100%); color: #0F2540; }
-  .rail-line { position: absolute; left: 12%; right: 12%; top: 57%; height: 0.16em; background: rgba(47,35,25,0.7); display: flex; justify-content: space-between; align-items: flex-end; }
-  .rail-line span { width: 0.09em; height: 0.95em; background: rgba(47,35,25,0.34); transform: translateY(0.42em); }
-  .local-car { position: absolute; left: 16%; top: 38%; width: 11.2em; height: 4em; border-radius: 0.4em 0.9em 0.8em 0.4em; background: linear-gradient(180deg, #CC543A 0%, #CC543A 100%); border: 0.22em solid #CC543A; box-shadow: 0 0.25em 0 color-mix(in srgb, var(--black) 18%, transparent); }
-  .local-car::after { content: ''; position: absolute; right: -0.78em; top: 0.55em; border-left: 0.95em solid #CC543A; border-top: 1.55em solid transparent; border-bottom: 1.55em solid transparent; }
-  .local-car i { position: relative; z-index: 1; display: inline-block; width: 1.55em; height: 1.15em; margin: 0.7em 0 0 0.55em; background: #EAE3D2; border: 0.12em solid rgba(91,47,27,0.7); }
-  .local-car b { position: absolute; bottom: -0.85em; width: 1.15em; height: 1.15em; border-radius: 50%; background: #111; box-shadow: inset 0 0 0 0.18em var(--black); }
-  .local-car b:nth-of-type(1) { left: 1.15em; }
-  .local-car b:nth-of-type(2) { left: 4.75em; }
-  .local-car b:nth-of-type(3) { left: 8.45em; }
-  .express-route { left: 0; right: 0; bottom: 0; height: 29%; background: linear-gradient(180deg, #006284 0%, #0F2540 100%); color: var(--signal-yellow); }
-  .express-route strong { left: 0; right: 0; top: 14%; text-align: center; letter-spacing: 0.16em; }
-  .express-route p { bottom: 8%; color: color-mix(in srgb, var(--white) 35%, transparent); letter-spacing: 0.16em; text-transform: uppercase; font-style: normal; }
-  .glow-rail { position: absolute; left: 12%; right: 11%; bottom: 33%; height: 0.26em; border-radius: 999px; background: var(--signal-yellow); box-shadow: 0 0 1em color-mix(in srgb, var(--signal-yellow) 90%, transparent); }
-  .speed-lines { position: absolute; left: 23%; top: 42%; display: grid; gap: 0.55em; }
-  .speed-lines span { display: block; height: 0.16em; border-radius: 999px; background: var(--signal-yellow); box-shadow: 0 0 0.55em color-mix(in srgb, var(--signal-yellow) 60%, transparent); }
-  .speed-lines span:nth-child(1) { width: 5.5em; }
-  .speed-lines span:nth-child(2) { width: 7.2em; transform: translateX(-1.7em); }
-  .speed-lines span:nth-child(3) { width: 4.8em; transform: translateX(0.7em); }
-  .bullet-train { position: absolute; left: 31%; right: 16%; top: 41%; height: 3.4em; border-radius: 1.4em 55% 55% 1.4em; background: linear-gradient(180deg, #FFFDF4 0%, #D9EFF2 48%, var(--viz-blue) 100%); border: 0.16em solid #006284; box-shadow: 0 0.45em 1.3em color-mix(in srgb, var(--viz-blue) 50%, transparent); display: flex; align-items: flex-start; gap: 1em; padding-left: 2.4em; }
-  .bullet-train::before { content: ''; position: absolute; left: 0; right: 6%; top: 61%; height: 0.18em; background: var(--signal-yellow); box-shadow: 0 0 0.45em color-mix(in srgb, var(--signal-yellow) 80%, transparent); }
-  .bullet-train::after { content: ''; position: absolute; right: 4%; top: 18%; width: 6.4em; height: 0.8em; transform: skewX(-20deg); background: #0F2540; border-radius: 0.1em 1em 0 0; }
-  .bullet-train i { width: 3.2em; height: 0.75em; margin-top: 0.65em; border-radius: 0.12em; background: #0F2540; }
-  .bullet-train b { position: absolute; right: 1.15em; top: 2.1em; width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--signal-yellow); box-shadow: 0 0 0.8em color-mix(in srgb, var(--signal-yellow) 90%, transparent); }
-
-  .security-frame { position: absolute; left: 9.5%; right: 4.8%; top: 21%; bottom: 15%; border: 2px solid #006284; border-radius: 0.65em; background: var(--white); color: var(--viz-night-3); }
-  .security-copilot { position: absolute; left: -5.2%; top: 47%; transform: translateY(-50%); width: 8em; aspect-ratio: 1; border-radius: 50%; background: var(--white); border: 2px solid var(--viz-night-3); display: grid; place-items: center; text-align: center; font-size: 0.68em; z-index: 3; box-shadow: 0 0.25em 0.8em color-mix(in srgb, var(--black) 12%, transparent); }
-  .security-copilot img { width: 4.6em; height: 3.55em; object-fit: contain; margin-top: 0.35em; }
-  .security-copilot strong { line-height: 1.05; margin-top: -0.25em; }
-  .network-map { position: absolute; inset: 6% 5.5% 32% 10%; }
-  .security-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .security-lines line { stroke: #91989F; stroke-width: 0.34; vector-effect: non-scaling-stroke; }
-  .network-node { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 2.45em; height: 2.45em; transform: translate(-50%, -50%); border-radius: 0.45em; background: #FFFDF4; border: 1px solid #EEF6F7; box-shadow: 0 0 0 1px color-mix(in srgb, var(--viz-blue) 14%, transparent), 0 0.25em 0.7em rgba(50,70,110,0.12); }
-  .network-node::before, .network-node::after, .domain-icon::before, .domain-icon::after { content: ''; position: absolute; box-sizing: border-box; }
-  .node-lock::before, .icon-lock::before { left: 32%; top: 18%; width: 36%; height: 32%; border: 0.22em solid #A5DEE4; border-bottom: 0; border-radius: 0.6em 0.6em 0 0; }
-  .node-lock::after, .icon-lock::after { left: 25%; top: 42%; width: 50%; height: 42%; border-radius: 0.2em; background: linear-gradient(135deg, #5B4B8A, #006284); }
-  .node-data::before, .icon-data::before { left: 24%; top: 20%; width: 52%; height: 56%; border-radius: 50% / 18%; background: linear-gradient(180deg, #006284, #006284); }
-  .node-data::after, .icon-data::after { left: 28%; top: 22%; width: 44%; height: 15%; border-radius: 50%; background: color-mix(in srgb, var(--white) 55%, transparent); }
-  .node-laptop::before, .icon-laptop::before { left: 22%; top: 26%; width: 56%; height: 42%; border-radius: 0.18em; background: linear-gradient(180deg, #006284, #006284); }
-  .node-laptop::after, .icon-laptop::after { left: 14%; top: 72%; width: 72%; height: 0.28em; border-radius: 999px; background: #A5DEE4; }
-  .node-cloud::before, .icon-cloud::before { left: 18%; top: 42%; width: 64%; height: 34%; border-radius: 999px; background: linear-gradient(135deg, #A5DEE4, #A5DEE4); }
-  .node-cloud::after, .icon-cloud::after { left: 33%; top: 27%; width: 34%; height: 34%; border-radius: 50%; background: #A5DEE4; box-shadow: 0.9em 0.45em 0 -0.14em #A5DEE4; }
-  .node-gear::before, .icon-gear::before { left: 25%; top: 25%; width: 50%; height: 50%; border-radius: 28%; background: linear-gradient(135deg, #006284, #5B4B8A); transform: rotate(45deg); }
-  .node-gear::after, .icon-gear::after { left: 39%; top: 39%; width: 22%; height: 22%; border-radius: 50%; background: var(--white); }
-  .foundation-nodes { position: absolute; left: 8.8%; right: 4.8%; bottom: 16.5%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.1em; }
-  .foundation-nodes div { display: flex; align-items: center; gap: 0.55em; background: #006284; color: var(--white); border-radius: 0.42em; padding: 0.45em; font-weight: 850; }
-  .domain-icon { position: relative; flex: none; width: 2.5em; height: 2.5em; border-radius: 0.35em; background: #EEF6F7; }
-  .foundation-product-row { position: absolute; left: 2%; right: 2%; bottom: -7.2%; background: var(--white); border: 2px solid #006284; border-radius: 999px; padding: 0.75em 1em; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; text-align: center; font-size: 1em; z-index: 2; }
-  .foundation-product-row span { display: grid; place-items: center; gap: 0.25em; border-right: 1px dashed #006284; }
-  .foundation-product-row span:last-child { border-right: 0; }
-  .foundation-product-row img { width: 2.15em; height: 2.15em; object-fit: contain; }
-  .bottom-foundation { left: 20%; right: 15%; bottom: 1.7%; background: #006284; padding: 1.6em 0.75em 0.6em; border-radius: 0.35em; grid-template-columns: repeat(6, 1fr); gap: 0.65em; }
-  .bottom-foundation::before { content: 'Shared Foundation'; position: absolute; left: 0; right: 0; top: 0.18em; text-align: center; color: var(--white); font-weight: 900; font-size: 0.95em; }
+  .aa-slide .aas-07 {
+    background:
+      radial-gradient(120% 90% at 15% 0%, color-mix(in srgb, #006284 26%, transparent), transparent 55%),
+      linear-gradient(150deg, #0F2540 0%, #0B1B30 100%);
+    color: #FCFAF2;
   }
 
+  .aa-slide .aas .aas-title {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+  }
+
+  .aa-slide .aas .aas-title.center {
+    text-align: center;
+    align-items: center;
+  }
+
+  .aa-slide .aas .aas-title.left {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .aa-slide .aas .aas-title h3 {
+    font-family: var(--font-serif, 'Lora', serif);
+    color: #0F2540;
+    font-size: clamp(1.65em, 1.1em + 2.35cqw, 2.55em);
+    line-height: 1.14;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .aa-slide .aas .aas-title p {
+    color: #006284;
+    font-size: clamp(0.95em, 0.7em + 0.95cqw, 1.35em);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  /* Slide 03: Microsoft 365 E7 */
+  .aa-slide .aas-03 {
+    gap: 0.75em;
+  }
+
+  .aa-slide .aas .ga-pill {
+    display: inline-block;
+    margin-top: 0.25em;
+    padding: 0.32em 1.4em;
+    border-radius: 999px;
+    background: #0F2540;
+    color: #FCFAF2;
+    border: 1px solid #006284;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.8em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .aa-slide .aas .suite-frame {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 0.95em 0.9em;
+    align-items: stretch;
+    padding: 1.15em 1.3em;
+    border: 1.5px solid #006284;
+    border-radius: 18px;
+    background: #FAF7EE;
+  }
+
+  .aa-slide .aas .suite-card {
+    min-height: 0;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #0F2540;
+    border: 1px solid #EAE3D2;
+    box-shadow: 0 4px 14px color-mix(in srgb, #0F2540 6%, transparent);
+    display: grid;
+    grid-template-rows: 3.1em 1fr auto auto;
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+    gap: 0.45em;
+    padding: 1em 0.9em;
+    box-sizing: border-box;
+  }
+
+  .aa-slide .aas .suite-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.1em;
+  }
+
+  .aa-slide .aas .suite-card strong {
+    font-size: clamp(1.05em, 0.85em + 0.85cqw, 1.45em);
+    line-height: 1.2;
+    font-weight: 800;
+    color: #0F2540;
+  }
+
+  .aa-slide .aas .suite-card small {
+    font-size: 0.78em;
+    line-height: 1.2;
+    font-weight: 600;
+    color: #434343;
+  }
+
+  .aa-slide .aas .suite-card hr {
+    width: 42%;
+    border: 0;
+    border-top: 1px solid #EAE3D2;
+    margin: 0.15em auto;
+  }
+
+  .aa-slide .aas .suite-tag {
+    font-size: 0.86em;
+    font-weight: 600;
+    color: #434343;
+    line-height: 1.25;
+  }
+
+  .aa-slide .aas .microsoft-mark {
+    color: #5A626A;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.88em;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .aa-slide .aas .suite-plus {
+    align-self: center;
+    justify-self: center;
+    color: #006284;
+    font-size: 2em;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .aa-slide .aas .workiq-bar {
+    grid-column: 1 / -1;
+    padding: 0.45em 1.2em;
+    border-radius: 999px;
+    background: #0F2540;
+    color: #FCFAF2;
+    text-align: center;
+    font-size: clamp(1em, 0.82em + 0.75cqw, 1.35em);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+
+  .aa-slide .aas .slide-foot {
+    flex: 0 0 auto;
+    text-align: center;
+    font-size: 0.82em;
+    font-style: italic;
+    color: #5A626A;
+  }
+
+  .aa-slide .aas .product-logo,
+  .aa-slide .aas .product-glyph {
+    width: 2.8em;
+    height: 2.8em;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #FFFFFF;
+    padding: 0.2em;
+    box-sizing: border-box;
+  }
+
+  .aa-slide .aas .product-logo svg,
+  .aa-slide .aas .mini-products i svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .aa-slide .aas .product-image {
+    width: 2.9em;
+    height: 2.9em;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Slide 04: Stats */
+  .aa-slide .aas-04 {
+    gap: 1.2em;
+  }
+
+  .aa-slide .aas .stats-row {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1em;
+    align-items: stretch;
+  }
+
+  .aa-slide .aas .stat-card {
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #0F2540;
+    border: 1px solid #EAE3D2;
+    border-top: 3px solid #006284;
+    box-shadow: 0 6px 18px color-mix(in srgb, #0F2540 6%, transparent);
+    padding: 1.25em 1.4em;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.45em;
+  }
+
+  .aa-slide .aas .hero-stat {
+    grid-row: 1 / span 2;
+    background: linear-gradient(155deg, #0F2540 0%, #173554 100%);
+    color: #FCFAF2;
+    border-color: #0F2540;
+    border-top-color: #A5DEE4;
+  }
+
+  .aa-slide .aas .stat-card strong {
+    font-family: var(--font-serif, 'Lora', serif);
+    font-variant-numeric: tabular-nums;
+    color: #006284;
+    font-size: clamp(2.8em, 2em + 3.2cqw, 4.6em);
+    line-height: 0.95;
+    font-weight: 700;
+  }
+
+  .aa-slide .aas .hero-stat strong {
+    color: #A5DEE4;
+  }
+
+  .aa-slide .aas .stat-card > span {
+    max-width: 24em;
+    font-size: clamp(0.92em, 0.72em + 0.65cqw, 1.25em);
+    font-weight: 700;
+    line-height: 1.3;
+    color: #1C1C1C;
+  }
+
+  .aa-slide .aas .hero-stat > span {
+    color: #FCFAF2;
+  }
+
+  .aa-slide .aas .stat-foot {
+    margin-top: auto;
+    padding-top: 0.65em;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75em;
+  }
+
+  .aa-slide .aas .stat-card em {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #D9EFF2;
+    font-style: normal;
+  }
+
+  .aa-slide .aas .stat-card b {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    color: #5A626A;
+    font-size: 0.86em;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .aa-slide .aas .hero-stat b {
+    color: #A5DEE4;
+  }
+
+  /* Slide 05: Microsoft IQ Platform (zero-overlap spine architecture) */
+  .aa-slide .aas-05 {
+    gap: 0.65em;
+  }
+
+  .aa-slide .aas .iq-trust-line {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1em;
+    color: #0F2540;
+    font-size: 0.96em;
+    font-weight: 800;
+  }
+
+  .aa-slide .aas .iq-trust-line strong {
+    color: #0F2540;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-size: 0.92em;
+  }
+
+  .aa-slide .aas .iq-trust-line span {
+    height: 1.5px;
+    background: #006284;
+    position: relative;
+  }
+
+  .aa-slide .aas .iq-trust-line span:first-child::before,
+  .aa-slide .aas .iq-trust-line span:last-child::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 0;
+    height: 0;
+    border-top: 0.3em solid transparent;
+    border-bottom: 0.3em solid transparent;
+    transform: translateY(-50%);
+  }
+
+  .aa-slide .aas .iq-trust-line span:first-child::before {
+    left: -0.35em;
+    border-right: 0.55em solid #006284;
+  }
+
+  .aa-slide .aas .iq-trust-line span:last-child::after {
+    right: -0.35em;
+    border-left: 0.55em solid #006284;
+  }
+
+  .aa-slide .aas .iq-frame {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.05fr 1.2fr 1.2fr 1.05fr;
+    grid-template-rows: 1fr auto 1fr auto;
+    gap: 0.6em;
+    padding: 0.85em;
+    border: 1.5px solid #006284;
+    border-radius: 14px;
+    background: #EEF6F7;
+  }
+
+  .aa-slide .aas .iq-tile {
+    background: #FFFFFF;
+    color: #0F2540;
+    border: 1px solid #D9EFF2;
+    box-shadow: 0 2px 8px color-mix(in srgb, #0F2540 5%, transparent);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    text-align: center;
+    font-weight: 800;
+    line-height: 1.15;
+    padding: 0.55em 0.65em;
+  }
+
+  .aa-slide .aas .iq-tile img {
+    width: 2.35em;
+    height: 2.35em;
+    object-fit: contain;
+    flex: none;
+  }
+
+  .aa-slide .aas .iq-tile strong {
+    font-size: 0.88em;
+    color: #0F2540;
+  }
+
+  .aa-slide .aas .iq-m365 { grid-column: 1; grid-row: 1; }
+  .aa-slide .aas .iq-studio { grid-column: 2; grid-row: 1; }
+  .aa-slide .aas .iq-github { grid-column: 3; grid-row: 1; }
+  .aa-slide .aas .iq-agent {
+    grid-column: 4;
+    grid-row: 1 / span 3;
+    border-color: #006284;
+    background: #FFFDF4;
+  }
+  .aa-slide .aas .iq-spine {
+    grid-column: 1 / span 3;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.55em 1.1em;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0F2540 0%, #173554 100%);
+    border: 1px solid #006284;
+    color: #FCFAF2;
+  }
+
+  .aa-slide .aas .iq-spine strong {
+    color: #A5DEE4;
+    font-size: 1.02em;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .aa-slide .aas .iq-spine-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+  }
+
+  .aa-slide .aas .iq-spine-pills span {
+    padding: 0.22em 0.72em;
+    border-radius: 999px;
+    background: #1D4557;
+    border: 1px solid #2B5F75;
+    color: #FCFAF2;
+    font-size: 0.8em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .aa-slide .aas .iq-dragon { grid-column: 1; grid-row: 3; }
+  .aa-slide .aas .iq-fabric { grid-column: 2; grid-row: 3; }
+  .aa-slide .aas .iq-foundry { grid-column: 3; grid-row: 3; }
+  .aa-slide .aas .iq-azure {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    flex-direction: row;
+    padding: 0.45em 1em;
+    gap: 0.65em;
+  }
+
+  .aa-slide .aas .iq-azure img {
+    width: 1.75em;
+    height: 1.75em;
+  }
+
+  .aa-slide .aas .iq-foundation-products {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 0.55em 0.75em;
+    border: 1.5px solid #006284;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #0F2540;
+    text-align: center;
+  }
+
+  .aa-slide .aas .iq-foundation-products span {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    padding: 0.1em 0.4em;
+    border-right: 1px dashed #91989F;
+    font-size: 0.76em;
+    font-weight: 800;
+  }
+
+  .aa-slide .aas .iq-foundation-products span:last-child {
+    border-right: 0;
+  }
+
+  .aa-slide .aas .iq-foundation-products img {
+    width: 1.8em;
+    height: 1.8em;
+    object-fit: contain;
+    flex: none;
+  }
+
+  .aa-slide .aas .iq-foundation-products em {
+    font-style: normal;
+    color: #0F2540;
+  }
+
+  /* Slide 06: Two populations */
+  .aa-slide .aas .life-lanes-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.55em;
+  }
+
+  .aa-slide .aas .life-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55em;
+  }
+
+  .aa-slide .aas .lane-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    color: #0F2540;
+    font-weight: 800;
+    font-size: 1.05em;
+    letter-spacing: 0.01em;
+  }
+
+  .aa-slide .aas .shu-dot {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: #CC543A;
+    display: inline-block;
+  }
+
+  .aa-slide .aas .life-lane {
+    padding: 1.15em 1.25em;
+    border-radius: 12px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.85em;
+  }
+
+  .aa-slide .aas .life-lane.humans {
+    background: #F4EFE0;
+    border: 1px solid #EAE3D2;
+  }
+
+  .aa-slide .aas .life-lane.agent {
+    background: linear-gradient(135deg, #0F2540 0%, #173554 100%);
+    border: 1.5px solid #006284;
+  }
+
+  .aa-slide .aas .life-step {
+    background: #FFFFFF;
+    color: #0F2540;
+    border: 1px solid #EAE3D2;
+    border-radius: 8px;
+    padding: 0.85em 0.5em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
+    text-align: center;
+  }
+
+  .aa-slide .aas .life-lane.agent .life-step {
+    background: #FCFAF2;
+    border-color: #A5DEE4;
+  }
+
+  .aa-slide .aas .life-step small {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.7em;
+    font-weight: 700;
+    color: #5A626A;
+  }
+
+  .aa-slide .aas .life-lane.agent .life-step small {
+    color: #006284;
+  }
+
+  .aa-slide .aas .life-step span {
+    font-weight: 800;
+    font-size: clamp(0.86em, 0.7em + 0.55cqw, 1.18em);
+    color: #0F2540;
+  }
+
+  /* Slide 07: Dark-stage editorial pause */
+  .aa-slide .aas .trust-slide {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1.25em;
+    padding: 1em 2em;
+  }
+
+  .aa-slide .aas .trust-slide h3 {
+    font-family: var(--font-serif, 'Lora', serif);
+    color: #FCFAF2;
+    font-size: clamp(1.65em, 1.1em + 2.05cqw, 2.55em);
+    line-height: 1.24;
+    max-width: 24ch;
+    text-wrap: balance;
+    font-weight: 600;
+  }
+
+  .aa-slide .aas .trust-rule {
+    width: 3.5em;
+    height: 2px;
+    border-radius: 999px;
+    background: #CC543A;
+  }
+
+  .aa-slide .aas .trust-slide p {
+    font-size: clamp(1.3em, 0.9em + 1.45cqw, 2.1em);
+    color: #FCFAF2;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .aa-slide .aas .trust-slide p span {
+    display: inline-block;
+    padding: 0.12em 0.48em 0.16em;
+    border-radius: 6px;
+    background: #006284;
+    color: #FCFAF2;
+    border: 1px solid #A5DEE4;
+    font-weight: 700;
+  }
+
+  /* Slide 08: Gartner Magic Quadrant */
+  .aa-slide .aas-08 {
+    gap: 1em;
+  }
+
+  .aa-slide .aas .mq-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75em;
+    align-items: stretch;
+  }
+
+  .aa-slide .aas .mq-grid article {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: 0.45em;
+    padding: 0.65em;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #0F2540;
+    text-align: center;
+    border: 1px solid #EAE3D2;
+    border-top: 3px solid #006284;
+    box-shadow: 0 4px 14px color-mix(in srgb, #0F2540 6%, transparent);
+  }
+
+  .aa-slide .aas .mq-grid article img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    display: block;
+    padding: 0.2em;
+    box-sizing: border-box;
+    border-radius: 4px;
+    border: 1px solid #EAE3D2;
+    background: #FFFFFF;
+  }
+
+  .aa-slide .aas .mq-grid article span {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.56em;
+    color: #006284;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+  }
+
+  .aa-slide .aas .mq-grid article strong {
+    font-size: clamp(0.78em, 0.62em + 0.42cqw, 0.94em);
+    line-height: 1.18;
+    font-weight: 800;
+    color: #0F2540;
+  }
+
+  .aa-slide .aas .gartner-note {
+    flex: 0 0 auto;
+    font-size: clamp(9.5px, 0.66em, 11px);
+    line-height: 1.35;
+    color: #5A626A;
+  }
+
+  /* Slide 09: Microsoft Agent 365 */
+  .aa-slide .aas-09 {
+    gap: 0.85em;
+  }
+
+  .aa-slide .aas-09 .agent365-pill {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85em;
+    align-self: center;
+    padding: 0.45em 1.75em 0.45em 0.65em;
+    border-radius: 999px;
+    background: #0F2540;
+    border: 1.5px solid #006284;
+    box-shadow: 0 6px 16px color-mix(in srgb, #0F2540 14%, transparent);
+  }
+
+  .aa-slide .aas-09 .agent365-badge-icon {
+    width: 2.75em;
+    height: 2.75em;
+    padding: 0.35em;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #FFFFFF;
+    object-fit: contain;
+    flex: none;
+  }
+
+  .aa-slide .aas-09 .agent365-pill-copy {
+    text-align: left;
+  }
+
+  .aa-slide .aas-09 .agent365-pill h3 {
+    color: #FCFAF2;
+    font-size: clamp(1.25em, 0.95em + 1.3cqw, 1.85em);
+    white-space: nowrap;
+  }
+
+  .aa-slide .aas-09 .agent365-pill p {
+    color: #A5DEE4;
+    font-size: clamp(0.8em, 0.65em + 0.65cqw, 1.08em);
+    white-space: nowrap;
+  }
+
+  .aa-slide .aas .agent-dashboard-strip {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85em;
+    padding: 1.65em 1em 0.9em;
+    border-radius: 14px;
+    background: #F1F6F7;
+    border: 1.5px solid #006284;
+    color: #0F2540;
+  }
+
+  .aa-slide .aas .agent-panels-row {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.8em;
+    align-items: stretch;
+  }
+
+  .aa-slide .aas .agent-panels-row::before {
+    content: '';
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: -1em;
+    height: 1.5px;
+    background: #006284;
+  }
+
+  .aa-slide .aas .agent-panels-row article {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.45em;
+    min-width: 0;
+  }
+
+  .aa-slide .aas .agent-panels-row article::before {
+    content: '';
+    position: absolute;
+    top: -1em;
+    left: 50%;
+    width: 1.5px;
+    height: 0.75em;
+    background: #006284;
+    transform: translateX(-50%);
+  }
+
+  .aa-slide .aas .agent-panels-row article::after {
+    content: '';
+    position: absolute;
+    top: -0.42em;
+    left: 50%;
+    width: 0.42em;
+    height: 0.42em;
+    border-right: 1.5px solid #006284;
+    border-bottom: 1.5px solid #006284;
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .aa-slide .aas .agent-panels-row article img {
+    width: 100%;
+    aspect-ratio: 1.86;
+    object-fit: cover;
+    display: block;
+    border-radius: 5px;
+    border: 1px solid #EAE3D2;
+    background: #FFFFFF;
+    box-shadow: 0 3px 10px color-mix(in srgb, #0F2540 8%, transparent);
+  }
+
+  .aa-slide .aas .agent-panels-row .panel-copy {
+    border-radius: 6px;
+    background: #FFFFFF;
+    border: 1px solid #EAE3D2;
+    padding: 0.5em 0.55em;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25em;
+    color: #0F2540;
+  }
+
+  .aa-slide .aas .agent-panels-row article strong {
+    font-size: 0.78em;
+    line-height: 1.15;
+    font-weight: 800;
+    color: #0F2540;
+  }
+
+  .aa-slide .aas .agent-panels-row article small {
+    font-size: 0.62em;
+    line-height: 1.25;
+    color: #434343;
+  }
+
+  .aa-slide .aas .agent-panels-row article b {
+    min-height: 2.35em;
+    display: grid;
+    place-items: center;
+    border: 1px solid #006284;
+    border-radius: 6px;
+    background: #EEF6F7;
+    color: #004B66;
+    font-size: 0.68em;
+    font-weight: 800;
+    text-align: center;
+    padding: 0.28em 0.35em;
+    line-height: 1.15;
+  }
+
+  /* Shared Foundation band (Slides 09 & 14) */
+  .aa-slide .aas .shared-foundation {
+    flex: 0 0 auto;
+    border-radius: 10px;
+    background: #0F2540;
+    border: 1px solid #173554;
+    padding: 0.6em 0.85em 0.75em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45em;
+  }
+
+  .aa-slide .aas .sf-label {
+    text-align: center;
+    color: #A5DEE4;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-weight: 700;
+    font-size: 0.76em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .aa-slide .aas .sf-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.6em;
+  }
+
+  .aa-slide .aas .sf-grid span {
+    background: #FCFAF2;
+    color: #0F2540;
+    border: 1px solid #EAE3D2;
+    border-radius: 6px;
+    padding: 0.48em 0.4em;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.7em;
+    line-height: 1.15;
+  }
+
+  /* Slide 10: Ticket layout */
+  .aa-slide .aas-10 {
+    gap: 1.2em;
+  }
+
+  .aa-slide .aas .ticket-layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1.5em;
+    align-items: stretch;
+  }
+
+  .aa-slide .aas .ticket-copy {
+    border-radius: 16px;
+    background: linear-gradient(155deg, #0F2540 0%, #173554 100%);
+    color: #FCFAF2;
+    border: 1px solid #006284;
+    padding: 1.65em 1.85em;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.15em;
+  }
+
+  .aa-slide .aas .ticket-copy p {
+    color: #FCFAF2;
+    font-size: clamp(0.95em, 0.78em + 0.55cqw, 1.2em);
+    line-height: 1.48;
+    font-weight: 600;
+  }
+
+  .aa-slide .aas .ticket-copy ul {
+    list-style: none;
+    display: grid;
+    gap: 0.8em;
+  }
+
+  .aa-slide .aas .ticket-copy li {
+    color: #D9EFF2;
+    font-size: clamp(0.86em, 0.72em + 0.42cqw, 1.05em);
+    line-height: 1.42;
+    padding-left: 0.9em;
+    border-left: 2.5px solid #A5DEE4;
+  }
+
+  .aa-slide .aas .ticket-copy strong {
+    color: #A5DEE4;
+    font-weight: 800;
+  }
+
+  .aa-slide .aas .ticket-stops {
+    border-radius: 16px;
+    background: #FFFFFF;
+    color: #0F2540;
+    border: 1px solid #EAE3D2;
+    border-top: 3px solid #006284;
+    box-shadow: 0 6px 18px color-mix(in srgb, #0F2540 6%, transparent);
+    padding: 1.3em 1.4em;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.52em;
+  }
+
+  .aa-slide .aas .ticket-stops strong {
+    text-align: center;
+    font-family: var(--font-serif, 'Lora', serif);
+    font-size: 1.28em;
+    font-weight: 700;
+    color: #0F2540;
+  }
+
+  .aa-slide .aas .ticket-divider {
+    border-top: 1px dashed #91989F;
+    margin: 0.15em 0 0.25em;
+  }
+
+  .aa-slide .aas .ticket-stops span {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75em;
+    align-items: center;
+    padding: 0.36em 0.65em 0.36em 0.42em;
+    border-radius: 999px;
+    background: #F1F6F7;
+    border: 1px solid #D9EFF2;
+    color: #0F2540;
+    font-weight: 800;
+    font-size: 0.95em;
+  }
+
+  .aa-slide .aas .ticket-stops span b {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.1em;
+    padding: 0.16em 0.48em;
+    border-radius: 999px;
+    background: var(--stop-accent, #0F2540);
+    color: #FCFAF2;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.76em;
+    font-weight: 700;
+  }
+
+  .aa-slide .aas .ticket-stops span em {
+    font-style: normal;
+    color: #0F2540;
+  }
+
+  /* Slides 11, 12, 13: Six-Step Grids */
+  .aa-slide .aas .step-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.7em;
+    align-items: stretch;
+  }
+
+  .aa-slide .aas .step-card {
+    background: #FFFFFF;
+    color: #0F2540;
+    border: 1px solid #EAE3D2;
+    box-shadow: 0 4px 12px color-mix(in srgb, #0F2540 5%, transparent);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .aa-slide .aas .step-card header {
+    display: flex;
+    align-items: center;
+    gap: 0.48em;
+    background: var(--accent, #006284);
+    color: #FCFAF2;
+    padding: 0.5em 0.65em;
+    text-transform: uppercase;
+  }
+
+  .aa-slide .aas .step-card header span {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.68em;
+    font-weight: 700;
+    color: #FCFAF2;
+    background: color-mix(in srgb, #FFFFFF 18%, transparent);
+    padding: 0.12em 0.4em;
+    border-radius: 999px;
+  }
+
+  .aa-slide .aas .step-card header strong {
+    font-size: clamp(0.74em, 0.58em + 0.45cqw, 0.96em);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #FCFAF2;
+  }
+
+  .aa-slide .aas .mini-products {
+    padding: 0.6em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42em;
+  }
+
+  .aa-slide .aas .mini-products span {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.36em 0.5em;
+    background: #FAF7EE;
+    border: 1px solid #EAE3D2;
+    color: #1C1C1C;
+    border-radius: 6px;
+    font-size: clamp(0.62em, 0.52em + 0.25cqw, 0.76em);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .aa-slide .aas .mini-products span em {
+    font-style: normal;
+    color: #1C1C1C;
+  }
+
+  .aa-slide .aas .mini-products i {
+    width: 1.25em;
+    height: 1.25em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  .aa-slide .aas .mini-products i.tool-dot::before {
+    content: '';
+    width: 0.45em;
+    height: 0.45em;
+    border-radius: 50%;
+    background: var(--accent, #006284);
+  }
+
+  .aa-slide .aas .detailed .step-card p {
+    padding: 0.2em 0.68em 0.55em;
+    font-size: clamp(0.65em, 0.55em + 0.22cqw, 0.76em);
+    line-height: 1.35;
+    color: #1C1C1C;
+  }
+
+  .aa-slide .aas .detailed .step-good {
+    margin-top: auto;
+    padding: 0.55em 0.68em 0.65em;
+    border-top: 1px solid #EAE3D2;
+    background: #FFFDF4;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+  }
+
+  .aa-slide .aas .detailed .step-good b {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.58em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #006284;
+  }
+
+  .aa-slide .aas .detailed .step-good small {
+    font-size: clamp(0.62em, 0.52em + 0.2cqw, 0.73em);
+    line-height: 1.28;
+    color: #434343;
+  }
+
+  .aa-slide .aas .step-explainer {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35em 0.85em;
+    padding: 0.75em 1.05em;
+    border-radius: 10px;
+    background: #EEF6F7;
+    border: 1px solid #006284;
+    color: #0F2540;
+    font-size: 0.84em;
+    line-height: 1.32;
+  }
+
+  .aa-slide .aas .step-explainer strong {
+    color: #004B66;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  /* Slides 12 & 13: Local & Express Train Route Bands */
+  .aa-slide .aas .local-card .mini-products span {
+    box-shadow: inset 0.24em 0 0 var(--accent);
+    padding-left: 0.68em;
+  }
+
+  .aa-slide .aas .express-card header {
+    background: #006284;
+  }
+
+  .aa-slide .aas .express-card .mini-products span {
+    box-shadow: inset 0.24em 0 0 #006284;
+    padding-left: 0.68em;
+  }
+
+  .aa-slide .aas .route-band {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.35em;
+    overflow: hidden;
+    border-radius: 12px;
+    padding: 0.7em 1.35em 0.75em;
+  }
+
+  .aa-slide .aas .route-head {
+    display: flex;
+    align-items: center;
+  }
+
+  .aa-slide .aas .route-band strong {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.72em;
+    font-weight: 800;
+  }
+
+  .aa-slide .aas .route-band p {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.8em;
+    line-height: 1.25;
+  }
+
+  .aa-slide .aas .local-route {
+    background: #FAF7EE;
+    border: 1.5px solid #CC543A;
+    border-left: 0.45em solid #CC543A;
+    color: #0F2540;
+    box-shadow: 0 4px 14px color-mix(in srgb, #0F2540 6%, transparent);
+  }
+
+  .aa-slide .aas .local-route strong {
+    color: #0F2540;
+    background: #F4EFE0;
+    border: 1px solid #CC543A;
+    padding: 0.2em 0.7em;
+    border-radius: 999px;
+  }
+
+  .aa-slide .aas .local-route p {
+    color: #1C1C1C;
+    font-style: italic;
+  }
+
+  .aa-slide .aas .route-track {
+    position: relative;
+    height: 4.35em;
+    width: 100%;
+  }
+
+  .aa-slide .aas .rail-line {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: 0.55em;
+    height: 0.16em;
+    background: #5A626A;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .aa-slide .aas .rail-line span {
+    width: 0.1em;
+    height: 0.55em;
+    background: #91989F;
+    transform: translateY(0.28em);
+  }
+
+  .aa-slide .aas .local-car {
+    position: absolute;
+    left: 12%;
+    bottom: 1.05em;
+    width: 10.4em;
+    height: 2.95em;
+    border-radius: 0.4em 0.85em 0.75em 0.4em;
+    background: #CC543A;
+    border: 0.16em solid #0F2540;
+    box-shadow: 0 0.2em 0 color-mix(in srgb, #0F2540 16%, transparent);
+    z-index: 2;
+  }
+
+  .aa-slide .aas .local-car::after {
+    content: '';
+    position: absolute;
+    right: -0.68em;
+    top: 0.4em;
+    border-left: 0.82em solid #CC543A;
+    border-top: 1.08em solid transparent;
+    border-bottom: 1.08em solid transparent;
+  }
+
+  .aa-slide .aas .local-car i {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    width: 1.38em;
+    height: 0.95em;
+    margin: 0.52em 0 0 0.5em;
+    background: #FCFAF2;
+    border: 0.12em solid #0F2540;
+  }
+
+  .aa-slide .aas .local-car b {
+    position: absolute;
+    bottom: -0.58em;
+    width: 0.92em;
+    height: 0.92em;
+    border-radius: 50%;
+    background: #0F2540;
+    box-shadow: inset 0 0 0 0.16em #1C1C1C;
+  }
+
+  .aa-slide .aas .local-car b:nth-of-type(1) { left: 1.1em; }
+  .aa-slide .aas .local-car b:nth-of-type(2) { left: 4.5em; }
+  .aa-slide .aas .local-car b:nth-of-type(3) { left: 7.9em; }
+
+  .aa-slide .aas-13 .express-grid {
+    flex: 0 1 auto;
+  }
+
+  .aa-slide .aas .express-route {
+    margin: auto calc(-1 * var(--aas-pad-x)) calc(-1 * var(--aas-pad-y));
+    border-radius: 0;
+    padding: 0.9em var(--aas-pad-x) 1em;
+    background: linear-gradient(135deg, #0F2540 0%, #173554 60%, #004B66 100%);
+    border-top: 2px solid #006284;
+    color: #FCFAF2;
+  }
+
+  .aa-slide .aas .express-route .route-head {
+    justify-content: center;
+  }
+
+  .aa-slide .aas .express-route strong {
+    color: #A5DEE4;
+    text-align: center;
+  }
+
+  .aa-slide .aas .express-route p {
+    color: #D9EFF2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.74em;
+  }
+
+  .aa-slide .aas .express-track {
+    height: 4.6em;
+  }
+
+  .aa-slide .aas .glow-rail {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 0.65em;
+    height: 0.24em;
+    border-radius: 999px;
+    background: #A5DEE4;
+    box-shadow: 0 0 0.8em color-mix(in srgb, #A5DEE4 65%, transparent);
+  }
+
+  .aa-slide .aas .speed-lines {
+    position: absolute;
+    left: 14%;
+    bottom: 1.45em;
+    display: grid;
+    gap: 0.45em;
+  }
+
+  .aa-slide .aas .speed-lines span {
+    display: block;
+    height: 0.15em;
+    border-radius: 999px;
+    background: #A5DEE4;
+    box-shadow: 0 0 0.45em color-mix(in srgb, #A5DEE4 50%, transparent);
+  }
+
+  .aa-slide .aas .speed-lines span:nth-child(1) { width: 5.2em; }
+  .aa-slide .aas .speed-lines span:nth-child(2) { width: 6.8em; transform: translateX(-1.4em); }
+  .aa-slide .aas .speed-lines span:nth-child(3) { width: 4.5em; transform: translateX(0.6em); }
+
+  .aa-slide .aas .bullet-train {
+    position: absolute;
+    left: 26%;
+    right: 14%;
+    bottom: 0.92em;
+    height: 3.15em;
+    border-radius: 1.3em 55% 55% 1.3em;
+    background: linear-gradient(180deg, #FFFFFF 0%, #EEF6F7 55%, #A5DEE4 100%);
+    border: 0.15em solid #006284;
+    box-shadow: 0 0.4em 1.1em color-mix(in srgb, #006284 42%, transparent);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65em;
+    padding: 0 5.5em 0 1.6em;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .aa-slide .aas .bullet-train::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 4%;
+    top: 62%;
+    height: 0.18em;
+    background: #CC543A;
+  }
+
+  .aa-slide .aas .bullet-train::after {
+    content: '';
+    position: absolute;
+    right: 4%;
+    top: 19%;
+    width: 3.9em;
+    height: 0.68em;
+    transform: skewX(-22deg);
+    background: #0F2540;
+    border-radius: 0.15em 0.85em 0.15em 0.15em;
+  }
+
+  .aa-slide .aas .bullet-train i {
+    flex: 1 1 0;
+    max-width: 2.35em;
+    height: 0.68em;
+    margin-top: 0.6em;
+    border-radius: 0.12em;
+    background: #0F2540;
+  }
+
+  .aa-slide .aas .bullet-train b {
+    position: absolute;
+    right: 1.1em;
+    top: 1.95em;
+    width: 0.42em;
+    height: 0.42em;
+    border-radius: 50%;
+    background: #FCFAF2;
+    box-shadow: 0 0 0.55em color-mix(in srgb, #A5DEE4 90%, transparent);
+  }
+
+  /* Slide 14: Secure Foundations (zero-overlap flex stack) */
+  .aa-slide .aas-14 {
+    gap: 0.7em;
+  }
+
+  .aa-slide .aas .security-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 1em;
+  }
+
+  .aa-slide .aas .security-copilot {
+    flex: 0 0 auto;
+    width: 8em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid #0F2540;
+    color: #0F2540;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
+    text-align: center;
+    padding: 0.6em;
+    box-sizing: border-box;
+    box-shadow: 0 4px 14px color-mix(in srgb, #0F2540 12%, transparent);
+  }
+
+  .aa-slide .aas .security-copilot img {
+    width: 2.85em;
+    height: 2.25em;
+    object-fit: contain;
+  }
+
+  .aa-slide .aas .security-copilot strong {
+    font-size: 0.72em;
+    line-height: 1.12;
+    font-weight: 800;
+    color: #0F2540;
+  }
+
+  .aa-slide .aas .security-frame {
+    flex: 1;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    border: 1.5px solid #006284;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #0F2540;
+    box-shadow: 0 6px 18px color-mix(in srgb, #0F2540 6%, transparent);
+    padding: 0.75em 1em 0.85em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65em;
+  }
+
+  .aa-slide .aas .network-map {
+    flex: 1;
+    min-height: 6.5em;
+    position: relative;
+  }
+
+  .aa-slide .aas .security-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .aa-slide .aas .security-lines line {
+    stroke: #2B5F75;
+    stroke-opacity: 0.45;
+    stroke-width: 1.25;
+    stroke-dasharray: 4 5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .aa-slide .aas .network-node {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+    width: 2.2em;
+    height: 2.2em;
+    transform: translate(-50%, -50%);
+    border-radius: 0.45em;
+    background: #FAF7EE;
+    border: 1px solid #EAE3D2;
+    box-shadow: 0 2px 6px color-mix(in srgb, #0F2540 8%, transparent);
+  }
+
+  .aa-slide .aas .network-node::before,
+  .aa-slide .aas .network-node::after,
+  .aa-slide .aas .domain-icon::before,
+  .aa-slide .aas .domain-icon::after {
+    content: '';
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  .aa-slide .aas .node-lock::before,
+  .aa-slide .aas .icon-lock::before { left: 32%; top: 18%; width: 36%; height: 32%; border: 0.2em solid #006284; border-bottom: 0; border-radius: 0.6em 0.6em 0 0; }
+  .aa-slide .aas .node-lock::after,
+  .aa-slide .aas .icon-lock::after { left: 25%; top: 42%; width: 50%; height: 42%; border-radius: 0.2em; background: linear-gradient(135deg, #5B4B8A, #006284); }
+  .aa-slide .aas .node-data::before,
+  .aa-slide .aas .icon-data::before { left: 24%; top: 20%; width: 52%; height: 56%; border-radius: 50% / 18%; background: #006284; }
+  .aa-slide .aas .node-data::after,
+  .aa-slide .aas .icon-data::after { left: 28%; top: 22%; width: 44%; height: 15%; border-radius: 50%; background: color-mix(in srgb, #FFFFFF 55%, transparent); }
+  .aa-slide .aas .node-laptop::before,
+  .aa-slide .aas .icon-laptop::before { left: 22%; top: 26%; width: 56%; height: 42%; border-radius: 0.18em; background: #006284; }
+  .aa-slide .aas .node-laptop::after,
+  .aa-slide .aas .icon-laptop::after { left: 14%; top: 72%; width: 72%; height: 0.26em; border-radius: 999px; background: #0F2540; }
+  .aa-slide .aas .node-cloud::before,
+  .aa-slide .aas .icon-cloud::before { left: 18%; top: 42%; width: 64%; height: 34%; border-radius: 999px; background: #006284; }
+  .aa-slide .aas .node-cloud::after,
+  .aa-slide .aas .icon-cloud::after { left: 33%; top: 27%; width: 34%; height: 34%; border-radius: 50%; background: #006284; box-shadow: 0.8em 0.4em 0 -0.14em #006284; }
+  .aa-slide .aas .node-gear::before,
+  .aa-slide .aas .icon-gear::before { left: 25%; top: 25%; width: 50%; height: 50%; border-radius: 28%; background: linear-gradient(135deg, #006284, #5B4B8A); transform: rotate(45deg); }
+  .aa-slide .aas .node-gear::after,
+  .aa-slide .aas .icon-gear::after { left: 39%; top: 39%; width: 22%; height: 22%; border-radius: 50%; background: #FFFFFF; }
+
+  .aa-slide .aas .foundation-nodes {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.65em;
+  }
+
+  .aa-slide .aas .foundation-nodes div {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    background: #0F2540;
+    color: #FCFAF2;
+    border-radius: 7px;
+    padding: 0.42em 0.5em;
+    font-weight: 800;
+    font-size: 0.8em;
+    line-height: 1.15;
+  }
+
+  .aa-slide .aas .foundation-nodes div strong {
+    color: #FCFAF2;
+  }
+
+  .aa-slide .aas .domain-icon {
+    position: relative;
+    flex: none;
+    width: 2.05em;
+    height: 2.05em;
+    border-radius: 5px;
+    background: #EEF6F7;
+  }
+
+  .aa-slide .aas .foundation-product-row {
+    flex: 0 0 auto;
+    background: #FAF7EE;
+    border: 1px solid #006284;
+    color: #0F2540;
+    border-radius: 10px;
+    padding: 0.5em 0.4em;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    text-align: center;
+    font-size: 0.76em;
+    font-weight: 800;
+  }
+
+  .aa-slide .aas .foundation-product-row span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    padding: 0.1em 0.35em;
+    border-right: 1px dashed #91989F;
+    color: #0F2540;
+  }
+
+  .aa-slide .aas .foundation-product-row span:last-child {
+    border-right: 0;
+  }
+
+  .aa-slide .aas .foundation-product-row img {
+    width: 1.75em;
+    height: 1.75em;
+    object-fit: contain;
+    flex: none;
+  }
+
+  .aa-slide .aas .foundation-product-row em {
+    font-style: normal;
+    color: #0F2540;
+  }
+
+  /* Animations */
   @keyframes local-chug {
-    0%, 100% { transform: translateX(-0.4em) translateY(0); }
-    24% { transform: translateX(0.8em) translateY(-0.05em); }
-    52% { transform: translateX(2.1em) translateY(0.06em); }
-    76% { transform: translateX(3em) translateY(-0.04em); }
+    0%, 100% { transform: translateX(0); }
+    35% { transform: translateX(1.6em); }
+    65% { transform: translateX(3.2em); }
   }
 
   @keyframes bullet-pass {
-    0% { transform: translateX(-19%); opacity: 0.08; }
-    16% { opacity: 1; }
-    48% { transform: translateX(8%); opacity: 1; }
-    58% { transform: translateX(18%); opacity: 0.12; }
-    100% { transform: translateX(18%); opacity: 0.12; }
+    0%, 100% { transform: translateX(-3%); opacity: 0.96; }
+    50% { transform: translateX(4%); opacity: 1; }
   }
 
   @keyframes speed-pulse {
-    0%, 100% { transform: translateX(0); opacity: 0.3; }
-    28% { transform: translateX(-1.2em); opacity: 1; }
-    56% { transform: translateX(1.4em); opacity: 0.55; }
+    0%, 100% { transform: translateX(0); opacity: 0.45; }
+    50% { transform: translateX(-0.9em); opacity: 1; }
   }
 
   @keyframes signal-flow {
@@ -629,29 +2156,242 @@ function slideLabel(id: string) {
 
   @keyframes node-float {
     0%, 100% { transform: translate(-50%, -50%) translateY(0); }
-    50% { transform: translate(-50%, -50%) translateY(-0.36em); }
+    50% { transform: translate(-50%, -50%) translateY(-0.28em); }
   }
 
-  .aa-slide {
-  .local-car { animation: local-chug 8s ease-in-out infinite; }
-  .bullet-train { animation: bullet-pass 4.6s cubic-bezier(0.2, 0.8, 0.24, 1) infinite; }
-  .speed-lines span { animation: speed-pulse 1.7s ease-in-out infinite; }
-  .speed-lines span:nth-child(2) { animation-delay: 0.2s; }
-  .speed-lines span:nth-child(3) { animation-delay: 0.38s; }
-  .security-lines line { stroke-dasharray: 3 6; animation: signal-flow 5.5s linear infinite; }
-  .network-node { animation: node-float 7.2s ease-in-out infinite; }
-  .network-node:nth-of-type(3n) { animation-delay: -1.4s; }
-  .network-node:nth-of-type(4n) { animation-delay: -2.6s; }
-  .network-node:nth-of-type(5n) { animation-delay: -3.4s; }
+  .aa-slide .aas .local-car { animation: local-chug 8s ease-in-out infinite; }
+  .aa-slide .aas .bullet-train { animation: bullet-pass 4.2s ease-in-out infinite; }
+  .aa-slide .aas .speed-lines span { animation: speed-pulse 1.7s ease-in-out infinite; }
+  .aa-slide .aas .speed-lines span:nth-child(2) { animation-delay: 0.2s; }
+  .aa-slide .aas .speed-lines span:nth-child(3) { animation-delay: 0.38s; }
+  .aa-slide .aas .security-lines line { animation: signal-flow 5.5s linear infinite; }
+  .aa-slide .aas .network-node { animation: node-float 7.2s ease-in-out infinite; }
+  .aa-slide .aas .network-node:nth-of-type(3n) { animation-delay: -1.4s; }
+  .aa-slide .aas .network-node:nth-of-type(4n) { animation-delay: -2.6s; }
+  .aa-slide .aas .network-node:nth-of-type(5n) { animation-delay: -3.4s; }
+
+  /* Responsive mobile editorial reflow (zero horizontal clipping or overflow) */
+  @media (max-width: 680px) {
+    .aa-slide .aas {
+      --aas-pad-y: 1.25rem;
+      --aas-pad-x: 1rem;
+      gap: 0.9rem;
+    }
+
+    .aa-slide .aas .aas-title h3 {
+      font-size: 1.35rem;
+    }
+
+    .aa-slide .aas .aas-title p {
+      font-size: 0.95rem;
+    }
+
+    .aa-slide .aas .suite-frame {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      gap: 0.6rem;
+      padding: 0.85rem;
+    }
+
+    .aa-slide .aas .suite-card {
+      grid-template-rows: auto auto auto auto;
+      padding: 0.85rem;
+    }
+
+    .aa-slide .aas .suite-plus {
+      font-size: 1.4rem;
+    }
+
+    .aa-slide .aas .stats-row {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+    }
+
+    .aa-slide .aas .hero-stat {
+      grid-row: auto;
+    }
+
+    .aa-slide .aas .stat-card strong {
+      font-size: 2.5rem;
+    }
+
+    .aa-slide .aas .iq-frame {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto;
+      padding: 0.7rem;
+    }
+
+    .aa-slide .aas .iq-m365,
+    .aa-slide .aas .iq-studio,
+    .aa-slide .aas .iq-github,
+    .aa-slide .aas .iq-dragon,
+    .aa-slide .aas .iq-fabric,
+    .aa-slide .aas .iq-foundry,
+    .aa-slide .aas .iq-agent,
+    .aa-slide .aas .iq-spine,
+    .aa-slide .aas .iq-azure {
+      grid-column: auto;
+      grid-row: auto;
+    }
+
+    .aa-slide .aas .iq-spine {
+      grid-column: 1 / -1;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .aa-slide .aas .iq-agent,
+    .aa-slide .aas .iq-azure {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: center;
+    }
+
+    .aa-slide .aas .iq-foundation-products {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .aa-slide .aas .iq-foundation-products span {
+      border-right: 0;
+      justify-content: flex-start;
+      background: #FAF7EE;
+      border-radius: 6px;
+      padding: 0.4rem 0.55rem;
+    }
+
+    .aa-slide .aas .life-lane {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 0.75rem;
+      gap: 0.55rem;
+    }
+
+    .aa-slide .aas .trust-slide {
+      padding: 2rem 0.5rem;
+    }
+
+    .aa-slide .aas .trust-slide h3 {
+      font-size: 1.4rem;
+    }
+
+    .aa-slide .aas .trust-slide p {
+      font-size: 1.15rem;
+    }
+
+    .aa-slide .aas .mq-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .aa-slide .aas-09 .agent365-pill {
+      max-width: 100%;
+      padding: 0.5rem 1rem 0.5rem 0.6rem;
+    }
+
+    .aa-slide .aas-09 .agent365-pill h3,
+    .aa-slide .aas-09 .agent365-pill p {
+      white-space: normal;
+    }
+
+    .aa-slide .aas .agent-dashboard-strip {
+      padding: 0.85rem;
+    }
+
+    .aa-slide .aas .agent-panels-row {
+      grid-template-columns: 1fr;
+    }
+
+    .aa-slide .aas .agent-panels-row::before,
+    .aa-slide .aas .agent-panels-row article::before,
+    .aa-slide .aas .agent-panels-row article::after {
+      display: none;
+    }
+
+    .aa-slide .aas .sf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .aa-slide .aas .ticket-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .aa-slide .aas .ticket-copy {
+      padding: 1.15rem;
+    }
+
+    .aa-slide .aas .step-grid.detailed {
+      grid-template-columns: 1fr;
+    }
+
+    .aa-slide .aas .step-explainer {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+
+    .aa-slide .aas .step-explainer strong {
+      white-space: normal;
+    }
+
+    .aa-slide .aas .local-grid,
+    .aa-slide .aas .express-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .aa-slide .aas .bullet-train {
+      left: 16%;
+      right: 8%;
+      padding: 0 3.2em 0 1em;
+    }
+
+    .aa-slide .aas .speed-lines {
+      left: 4%;
+    }
+
+    .aa-slide .aas .security-stage {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .aa-slide .aas .security-copilot {
+      width: auto;
+      aspect-ratio: auto;
+      border-radius: 999px;
+      flex-direction: row;
+      padding: 0.45rem 1rem;
+      align-self: center;
+    }
+
+    .aa-slide .aas .security-copilot strong br {
+      display: none;
+    }
+
+    .aa-slide .aas .network-map {
+      min-height: 9rem;
+    }
+
+    .aa-slide .aas .foundation-nodes,
+    .aa-slide .aas .foundation-product-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .aa-slide .aas .foundation-product-row span {
+      border-right: 0;
+      justify-content: flex-start;
+      background: #FFFFFF;
+      border: 1px solid #EAE3D2;
+      border-radius: 6px;
+      padding: 0.35rem 0.5rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .aa-slide {
-    .local-car,
-    .bullet-train,
-    .speed-lines span,
-    .security-lines line,
-    .network-node { animation: none; }
+    .aa-slide .aas .local-car,
+    .aa-slide .aas .bullet-train,
+    .aa-slide .aas .speed-lines span,
+    .aa-slide .aas .security-lines line,
+    .aa-slide .aas .network-node {
+      animation: none;
     }
   }
 </style>

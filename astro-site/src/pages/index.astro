@@ -30,7 +30,6 @@ const heroUpdated = Boolean(heroPost?.updated && heroPost.updated.getTime() !== 
 
 				<div class="button-row" data-reveal data-reveal-delay="3">
 					{heroPost && <a class="button" href={heroPost.permalink}>Start with the flagship</a>}
-					<a class="button-ghost" href="/career/walking-deck/present/">Open 5-slide Walking Deck</a>
 					<a class="button-ghost" href="/archive/">Browse the archive</a>
 				</div>
 			</div>
@@ -96,7 +95,6 @@ const heroUpdated = Boolean(heroPost?.updated && heroPost.updated.getTime() !== 
 				<div class="button-row" style="margin-top: 1rem;">
 					<a class="button-ghost" href="/about/">Read the full story</a>
 					<a class="button-ghost" href="/resume/">View the resume</a>
-					<a class="button-ghost" href="/career/walking-deck/present/">Launch Walking Deck</a>
 				</div>
 			</article>
 			</div>
@@ -115,7 +113,7 @@ const heroUpdated = Boolean(heroPost?.updated && heroPost.updated.getTime() !== 
 	}
 
 	.home-cred-strip li {
-		font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+		font-family: var(--font-mono, 'JetBrains Mono', monospace);
 		font-size: 0.74rem;
 		letter-spacing: 0.02em;
 		color: #A5DEE4;
@@ -134,8 +132,8 @@ const heroUpdated = Boolean(heroPost?.updated && heroPost.updated.getTime() !== 
 	}
 
 	.hero-updated-pill {
-		font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
-		font-size: 0.7rem;
+		font-family: var(--font-mono, 'JetBrains Mono', monospace);
+		font-size: 0.74rem;
 		font-weight: 600;
 		color: #0F2540;
 		background: #A5DEE4;
