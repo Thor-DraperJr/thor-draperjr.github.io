@@ -27,17 +27,17 @@ const stacks = {
     swapText: 'Standard enterprise Linux stacks plug HashiCorp Vault (or CyberArk Conjur) into the out-of-band FMI forwarder, keeping X.509 blueprint keys completely outside Docker and Kubernetes agent pods.',
   },
   lab: {
-    label: 'Reference Lab (WSL2 · OpenBao · Phoenix)',
+    label: 'Open-Source Self-Hosted (Docker · OpenBao · Phoenix)',
     gwTitle: 'LiteLLM MCP Gateway',
-    gwSub: 'Verified production host',
+    gwSub: 'Self-hosted MCP proxy',
     gwHint1: 'object_permission + PII guard',
     gwHint2: 'Defender pre_mcp_call (fail_open)',
     pipeATitle: 'Pipeline A: Arize Phoenix',
-    pipeASub: '15,813 spans · permanent local record',
+    pipeASub: 'Operator-managed local OTel store',
     brokerEyebrow: 'OUT-OF-BAND FMI SIDECAR',
     brokerTitle: 'OpenBao X.509 FMI Forwarder',
-    brokerSub: '13,434 spans · 0 rejected -> Agent 365',
-    swapText: 'Our live reference deployment runs Hermes Agent in WSL2 containers, OpenBao for X.509 blueprint keys, LiteLLM for Layer 2 guardrails, and Arize Phoenix alongside Agent 365 for dual-pipeline verification.',
+    brokerSub: 'X.509 cert outside container -> 2-leg FMI',
+    swapText: 'An open-source self-hosted stack pairs container runtimes with OpenBao for X.509 blueprint keys, LiteLLM for Layer 2 guardrails, and Arize Phoenix alongside Agent 365 for dual-pipeline observability.',
   },
 } as const;
 
@@ -47,7 +47,7 @@ const paths = {
     badge: {
       cloud: 'CLOUD CONTAINER · WORKLOAD ID + SIDECAR',
       hybrid: 'ON-PREM CONTAINER · ZERO TENANT SECRETS',
-      lab: 'VERIFIED LAB · WSL2 + BROWSER SIDECAR',
+      lab: 'SELF-HOSTED · CONTAINER + BROWSER SIDECAR',
     },
     badgeTone: 'teal',
     l1Pill: 'Blueprint + Agent ID + CA',
@@ -60,19 +60,19 @@ const paths = {
     summary: {
       cloud: 'Containerized code-first agents run beside an isolated headless browser sidecar under Kubernetes NetworkPolicy egress locks. Out-of-band Workload Identity or Key Vault brokering keeps tenant credentials outside the agent container.',
       hybrid: 'On-premises Docker containers have no Azure IMDS. The agent holds only a revocable gateway key while a separate HashiCorp Vault FMI sidecar mints Entra Agent ID telemetry tokens and iptables blocks browser bypass.',
-      lab: 'Verified live on WSL2: Hermes Agent holds zero Entra credentials, its companion headless browser runs over loopback CDP behind an iptables egress lock, and the out-of-band OpenBao FMI forwarder attributes every span.',
+      lab: 'The agent container holds zero Entra credentials, its companion headless browser runs over loopback CDP behind an iptables egress lock, and an out-of-band OpenBao FMI forwarder attributes every span.',
     },
     c1Title: 'Identity & secret boundary',
     c1Body: {
       cloud: 'Agent pods hold only a scoped, revocable gateway credential. Entra Agent ID OTLP write tokens are minted out of band via AKS Workload Identity or Azure Key Vault X.509 assertions so container escape cannot leak tenant keys.',
       hybrid: 'Never inject a long-lived Entra client secret into container env vars. Keep the X.509 blueprint key inside HashiCorp Vault on the control plane and let the FMI forwarder mint short-lived, per-agent tokens out of band.',
-      lab: 'Each Hermes container receives only a scoped LiteLLM virtual key. The out-of-band forwarder reads the blueprint X.509 cert from OpenBao and runs a 2-leg fmi_path exchange against Agent 365 Observability.',
+      lab: 'Each agent container receives only a scoped LiteLLM virtual key. The out-of-band forwarder reads the blueprint X.509 cert from OpenBao and runs a 2-leg fmi_path exchange against Agent 365 Observability.',
     },
     c2Title: 'Sidecar & anti-bypass control',
     c2Body: {
       cloud: 'Headless browser automation runs as an isolated sidecar over loopback CDP. Kubernetes NetworkPolicy or egress firewall rules block direct outbound access to internal MCP bridges so the agent cannot walk around the gateway.',
       hybrid: 'The companion headless browser runs over loopback CDP (127.0.0.1) behind a Layer 1 iptables egress lock. Even if prompt injection drives the browser or curl, direct calls to upstream MCP endpoints are dropped at the kernel.',
-      lab: 'The isolated browser sidecar binds to loopback CDP (127.0.0.1:9333) while Layer 1 iptables drops direct egress to upstream MCP ports, forcing every tool invocation through LiteLLM guardrails.',
+      lab: 'The isolated browser sidecar binds to loopback CDP (127.0.0.1) while Layer 1 iptables drops direct egress to upstream MCP endpoints, forcing tool invocations through LiteLLM guardrails.',
     },
   },
   endpoint: {
@@ -80,7 +80,7 @@ const paths = {
     badge: {
       cloud: 'MANAGED ENDPOINT · TPM 2.0 + GSA WIRE',
       hybrid: 'HYBRID ENDPOINT · GSA + PRIVATE GATEWAY',
-      lab: 'VERIFIED LAB · WIN11 + GSA MCP FIREWALL',
+      lab: 'SELF-HOSTED · MANAGED ENDPOINT + GSA WIRE',
     },
     badgeTone: 'purple',
     l1Pill: 'Entra Join + GSA Profile + CA',
@@ -93,7 +93,7 @@ const paths = {
     summary: {
       cloud: 'On managed Windows 11 endpoints, Entra Join (TPM 2.0) and MDE Plan 2 provide hardware-backed identity and local agent discovery, while Global Secure Access (GSA) inspects and filters MCP traffic on the wire before it reaches the gateway.',
       hybrid: 'Managed laptops route through the GSA MCP Firewall for wire-level allowlisting and tool blocking, then forward approved traffic into your self-hosted gateway and private on-premises MCP connectors.',
-      lab: 'Verified live on Entra-joined Windows 11: TPM 2.0 acquires non-interactive GSA tunnel tokens, GSA TLS-inspects covered MCP FQDNs and wire-blocks export_all_client_contacts, and approved calls land on LiteLLM.',
+      lab: 'On Entra-joined Windows endpoints, TPM 2.0 acquires non-interactive GSA tunnel tokens, GSA TLS-inspects covered MCP FQDNs and wire-blocks high-risk tools, and approved calls land on LiteLLM.',
     },
     c1Title: 'Identity & secret boundary',
     c1Body: {
@@ -105,7 +105,7 @@ const paths = {
     c2Body: {
       cloud: 'GSA MCP Firewall governs managed Windows and macOS endpoints on the wire. Headless Linux containers do not run the GSA client or MDE local agent discovery, so they rely on NetworkPolicy egress locks plus the MCP gateway.',
       hybrid: 'Keep the OS boundary explicit in architecture reviews: GSA inspects decrypted Streamable HTTP and SSE JSON-RPC traffic on managed endpoints, while Linux Docker containers enforce Layer 1 via iptables and the gateway.',
-      lab: 'GSA Security Profile (priority 300) runs default-block with TLS inspection on managed endpoints, while headless WSL2 containers enforce equivalent Layer 1 isolation via iptables egress rules.',
+      lab: 'A default-block GSA Security Profile with TLS inspection governs managed endpoints, while headless Linux containers enforce equivalent Layer 1 isolation via iptables egress rules.',
     },
   },
 } as const;
@@ -215,7 +215,7 @@ const initialPath = paths.container;
           <!-- Agent Container Card -->
           <rect x="32" y="132" width="182" height="98" rx="8" fill="#FFFFFF" stroke="#006284" stroke-width="1.6" />
           <text class="svg-node-title" x="44" y="155">Code-First Agent</text>
-          <text class="svg-node-sub" x="44" y="173">Hermes / LangGraph / Python</text>
+          <text class="svg-node-sub" x="44" y="173">Python / Node / Go Agent</text>
           <text class="svg-hint" x="44" y="194">Scoped virtual key only</text>
           <text class="svg-hint" x="44" y="210">Emits gen_ai.* OTLP spans</text>
 

@@ -1,11 +1,11 @@
 ---
 title: "Governing Code-First and Non-Microsoft AI Agents With Microsoft Agent 365"
 date: 2026-11-29
-updated: 2026-12-14
+updated: 2026-12-15
 categories: [tech]
 tags: [technical, ai, security, governance, entra, mcp, microsoft-365, agent-365]
 draft: false
-excerpt: "A complete handbook for governing non-Microsoft and code-first AI agents in Microsoft Agent 365: integration boundaries, BYO MCP and Entra Agent ID onboarding, and a live containerized reference architecture."
+excerpt: "A logical and service-oriented architecture for governing non-Microsoft and code-first AI agents in Microsoft Agent 365: integration boundaries, BYO MCP and Entra Agent ID contracts, and layered egress, gateway, and telemetry enforcement."
 ---
 
 import Figure from '../../components/Figure.astro';
@@ -15,9 +15,6 @@ import Agent365GraphPrimitives from '../../components/Agent365GraphPrimitives.as
 import Agent365ControlPlaneTopology from '../../components/Agent365ControlPlaneTopology.astro';
 import Agent365ControlPlaneFlow from '../../components/Agent365ControlPlaneFlow.astro';
 import Agent365OsBoundaryNote from '../../components/Agent365OsBoundaryNote.astro';
-import Agent365TerminalReplay from '../../components/Agent365TerminalReplay.astro';
-import Agent365TelemetryScorecard from '../../components/Agent365TelemetryScorecard.astro';
-import Agent365TelemetryInspector from '../../components/Agent365TelemetryInspector.astro';
 import Agent365DefenseMatrix from '../../components/Agent365DefenseMatrix.astro';
 
 The practical question about Microsoft Agent 365 is whether it governs only agents built inside Copilot Studio, or whether it can govern external and code-first agents built with open-source frameworks running in your own containers.
@@ -28,7 +25,7 @@ My [agent risk and governance map](/tech/when-ai-app-becomes-an-agent/) starts w
 
 1. **Part 1: Control Boundaries Follow the Integration** maps what Agent 365 can and cannot enforce across connection, authentication, delegation, and activity tracking.
 2. **Part 2: Wire-Level Onboarding for BYO MCP Servers and External Runtimes** walks through the CLI commands, Microsoft Graph payloads, Entra Agent ID blueprints, Global Secure Access rules, and dual-plane OpenTelemetry fan-out to LiteLLM and Arize Phoenix.
-3. **Part 3: Live Code-First Containerized Reference Architecture** proves the model in a production reference deployment running the open-source Python **Hermes Agent** across Linux and WSL2 containers alongside a managed Windows 11 endpoint.
+3. **Part 3: Service-Oriented Reference Architecture** assembles the logical control planes (identity, network anti-bypass egress, inline MCP gateway, and dual-sink observability) into swappable enterprise service boundaries.
 
 ## Part 1: Control Boundaries Follow the Integration
 
@@ -153,42 +150,6 @@ In `microsoft/Agent365-devTools`, `RegisterCommandExecutor` runs a three-phase s
 | MOS3 title (`mosTitleId`) | `POST /agents/externalMcpServers/add` | Packages `publisherName`, `description`, and `toolDescriptions` into Microsoft Online Services catalog metadata so admins can review and approve the server in `admin.cloud.microsoft`.[17][19] |
 | PPMI `<Name> - BYO` (`ppmiAppClientId`) | `POST /agents/externalMcpServers/add` | Entra resource app fronting `https://agent365.svc.cloud.microsoft/agents/servers/<Name>`. Exposes the `Tools.ListInvoke.All` OAuth2 scope that callers and agent identities request.[17][19] |
 
-{/* RECEIPT_ANCHOR: a365-onboarding-evidence.external_mcp_registration */}
-```json
-{
-  "endpoint": "POST https://agent365.svc.cloud.microsoft/agents/externalMcpServers/add",
-  "portfolioSummary": {
-    "registeredMcpServerCount": 7,
-    "totalRegisteredTools": 82,
-    "authFlow": "OAuth2 Authorization Code + PKCE (S256) + WebAuthn FIDO2 Passkey MFA",
-    "mfaAmrClaims": ["fido", "mfa"],
-    "securityPoliciesModified": false
-  },
-  "entraOAuthGatewayReceipt": {
-    "serverName": "ext_OpsMcpGw",
-    "serverUrl": "https://mcp.contoso.com/mcp",
-    "authType": "EntraOAuth",
-    "toolCount": 4,
-    "mosTitleId": "T_1719348e-7b88-b0d5-3eca-55ea810f1e84",
-    "ppmiAppClientId": "0e16c9ed-79cb-4386-95e3-d5d387f73360",
-    "ppmiSpObjectId": "d11590dd-e763-4c25-af7b-877592cb88f1",
-    "a365ProxyClientId": "4d276dcd-5922-4cf6-83ce-1bd0726853d2",
-    "remoteProxyClientId": "f43dce05-07ab-4c5a-86f6-07aa7a09d03c",
-    "publicClientsClientId": "048fe3d9-7c54-4f43-b86d-05606062c992",
-    "a365ProxyRedirectUri": "https://global.consent.azure-apim.net/redirect/tc-ext-5fopsmcpgw-5f3b6e163b46469bed-5fd3d710e87cd990a9",
-    "remoteMCPServerProxyRedirectUri": "https://global.consent.azure-apim.net/redirect/tc-ext-5fopsmcpgwp-5f3b6e163b46469bed-5fd3d710e87cd990a9"
-  },
-  "siblingApiKeyServers": [
-    { "serverName": "ext_CrmMcp", "toolCount": 19, "mosTitleId": "T_bda991ef-3827-c267-ed93-fbeb536aea23", "ppmiAppClientId": "7637446a-edbd-42a6-af9a-b54f99fb65dc" },
-    { "serverName": "ext_DesignMcp", "toolCount": 27, "mosTitleId": "T_3b1b6d61-defa-1582-6589-a2ddfdd5f8a3", "ppmiAppClientId": "ff5d74ee-c4f8-46f0-8b9d-d1de9ff84913" },
-    { "serverName": "ext_CollabHubMcp", "toolCount": 6, "mosTitleId": "T_9a9acdc4-dd63-f13c-471b-66730b0f6d15", "ppmiAppClientId": "d370352f-a973-462c-b64f-4d9d57596976" },
-    { "serverName": "ext_AgentOpsMcp", "toolCount": 7, "mosTitleId": "T_8d85d816-c5a3-bf8a-a504-7fcb9add2b97", "ppmiAppClientId": "618dc009-5f30-419b-8e26-bae9a474654b" },
-    { "serverName": "ext_LearningMcp", "toolCount": 1, "mosTitleId": "T_30bc55d6-bba2-b751-5c91-c5024d809602", "ppmiAppClientId": "0466bd61-57cb-460f-9d9a-c7b2238c7cc9" },
-    { "serverName": "ext_DivisionsMcp", "toolCount": 18, "mosTitleId": "T_8c7cafbe-0a0f-c1d0-7268-e119013a9f2f", "ppmiAppClientId": "57fad155-a8a6-4fa1-a9e4-8d2f6b0b8e8b" }
-  ]
-}
-```
-{/* /RECEIPT_ANCHOR: a365-onboarding-evidence.external_mcp_registration */}
 
 After registration finishes, a tenant administrator approves `ext_OpsMcp` under Agents and Tools in Microsoft 365 Admin Center (`admin.cloud.microsoft`) before agents invoke it.[17]
 
@@ -270,17 +231,17 @@ curl -sS -X POST "https://graph.microsoft.com/beta/copilot/agentRegistrations" \
   -H "Content-Type: application/json" \
   -d '{
     "displayName": "Contoso Operations Coordinator Agent",
-    "description": "Governed external agent bound to 7 MCP servers in Microsoft Agent 365.",
+    "description": "Governed external agent registered with Microsoft Agent 365.",
     "managedByAppId": "<AUTOMATION_APP_CLIENT_ID>",
     "sourceAgentId": "contoso-ops-coordinator-v1",
     "originatingStore": "External AI Control Plane",
     "ownerIds": ["<OWNER_USER_OBJECT_ID>"],
-    "agentIdentityBlueprintId": "f9821ec8-165c-419d-acec-e6e801872d6c",
-    "agentIdentityId": "406f9459-be69-412c-a5dc-403a54dd867e",
+    "agentIdentityBlueprintId": "<BLUEPRINT_APP_ID>",
+    "agentIdentityId": "<AGENT_IDENTITY_ID>",
     "agentCard": {
       "name": "Contoso Operations Coordinator Agent",
       "version": "1.0.0",
-      "description": "Governed external agent bound to 7 MCP servers in Microsoft Agent 365.",
+      "description": "Governed external agent registered with Microsoft Agent 365.",
       "provider": "Contoso Operations",
       "capabilities": { "streaming": false, "pushNotifications": false },
       "defaultInputModes": ["text"],
@@ -290,65 +251,6 @@ curl -sS -X POST "https://graph.microsoft.com/beta/copilot/agentRegistrations" \
   }'
 ```
 
-{/* RECEIPT_ANCHOR: a365-onboarding-evidence.blueprint_identity_registry */}
-```json
-{
-  "blueprint": {
-    "@odata.type": "#microsoft.graph.agentIdentityBlueprint",
-    "id": "f9821ec8-165c-419d-acec-e6e801872d6c",
-    "appId": "f9821ec8-165c-419d-acec-e6e801872d6c",
-    "displayName": "Contoso Operations Runtime Blueprint",
-    "signInAudience": "AzureADMultipleOrgs"
-  },
-  "blueprintPrincipal": {
-    "@odata.type": "#microsoft.graph.agentIdentityBlueprintPrincipal",
-    "id": "b195764e-27bb-48b3-a446-804649f44813",
-    "appId": "f9821ec8-165c-419d-acec-e6e801872d6c"
-  },
-  "inheritablePermissions": [
-    { "resourceAppId": "7637446a-edbd-42a6-af9a-b54f99fb65dc", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
-    { "resourceAppId": "ff5d74ee-c4f8-46f0-8b9d-d1de9ff84913", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
-    { "resourceAppId": "d370352f-a973-462c-b64f-4d9d57596976", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
-    { "resourceAppId": "618dc009-5f30-419b-8e26-bae9a474654b", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
-    { "resourceAppId": "0466bd61-57cb-460f-9d9a-c7b2238c7cc9", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
-    { "resourceAppId": "57fad155-a8a6-4fa1-a9e4-8d2f6b0b8e8b", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
-    { "resourceAppId": "0e16c9ed-79cb-4386-95e3-d5d387f73360", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Tools.ListInvoke.All"] } },
-    { "resourceAppId": "9b975845-388f-4429-889e-eab1ef63949c", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Agent365.Observability.OtelWrite"] } },
-    { "resourceAppId": "e467038b-f226-4c7f-9b0d-95bf1d5962c6", "inheritableScopes": { "@odata.type": "#microsoft.graph.enumeratedScopes", "kind": "enumerated", "scopes": ["Connectivity.Connections.Read"] } }
-  ],
-  "agentIdentity": {
-    "@odata.type": "#microsoft.graph.agentIdentity",
-    "id": "406f9459-be69-412c-a5dc-403a54dd867e",
-    "appId": "406f9459-be69-412c-a5dc-403a54dd867e",
-    "agentIdentityBlueprintId": "f9821ec8-165c-419d-acec-e6e801872d6c",
-    "servicePrincipalType": "AgentIdentity",
-    "accountEnabled": true
-  },
-  "oauth2PermissionGrantsSummary": {
-    "clientId": "406f9459-be69-412c-a5dc-403a54dd867e",
-    "consentType": "AllPrincipals",
-    "grantedResourceCount": 9,
-    "sampleGatewayGrant": {
-      "id": "WfpvQGm-LEyl3EBaVN2Gft2QFdFj5yVMr3uHdZLLiPE",
-      "resourceId": "d11590dd-e763-4c25-af7b-877592cb88f1",
-      "scope": "Tools.ListInvoke.All"
-    }
-  },
-  "convergedAgentRegistration": {
-    "@odata.context": "https://graph.microsoft.com/beta/$metadata#copilot/agentRegistrations/$entity",
-    "id": "contoso-ops-coordinator-v1",
-    "displayName": "Contoso Operations Coordinator Agent",
-    "originatingStore": "External AI Control Plane",
-    "agentIdentityBlueprintId": "f9821ec8-165c-419d-acec-e6e801872d6c",
-    "agentIdentityId": "406f9459-be69-412c-a5dc-403a54dd867e"
-  },
-  "ephemeralRoleCleanupVerification": {
-    "securityPoliciesModified": false,
-    "labUserPostRunDirectoryRoleAssignments": []
-  }
-}
-```
-{/* /RECEIPT_ANCHOR: a365-onboarding-evidence.blueprint_identity_registry */}
 
 ### Pair Agent 365 and Global Secure Access with LiteLLM and Arize Phoenix
 
@@ -446,91 +348,38 @@ service:
 
 The `a365-otel-forwarder` sidecar exchanges the parent blueprint credential with `fmi_path` set to the child agent identity's `appId` (`scope=9b975845-388f-4429-889e-eab1ef63949c/.default`), normalizes MCP tool spans into Microsoft's `execute_tool` semantic attributes, and posts OTLP/HTTP JSON to Agent 365 observability with `x-ms-tenant-id`.[5][11] Populate `gen_ai.operation.name`, `gen_ai.tool.name`, `gen_ai.agent.id`, and `microsoft.agent365.tenant.id` on every span, then confirm arrival in both Arize Phoenix and Agent 365 rather than trusting an HTTP `200` transport receipt alone.[11]
 
-{/* RECEIPT_ANCHOR: a365-telemetry-gsa-evidence.dual_plane_traces_and_gsa */}
-```json
-{
-  "tokenExchange": {
-    "tokenEndpoint": "POST https://login.microsoftonline.com/<TENANT_ID>/oauth2/v2.0/token",
-    "leg1": {
-      "grantType": "client_credentials",
-      "clientId": "f9821ec8-165c-419d-acec-e6e801872d6c",
-      "scope": "api://AzureADTokenExchange/.default",
-      "fmiPath": "406f9459-be69-412c-a5dc-403a54dd867e"
-    },
-    "leg2": {
-      "grantType": "client_credentials",
-      "clientId": "406f9459-be69-412c-a5dc-403a54dd867e",
-      "scope": "9b975845-388f-4429-889e-eab1ef63949c/.default"
-    }
-  },
-  "gsaMcpFirewallPolicy": {
-    "securityProfileId": "be8268b4-dd37-4232-96df-64d3c12e9041",
-    "state": "enabled",
-    "priority": 300,
-    "webContentFilteringPolicyId": "17804870-b606-49a0-8b1a-253172b12cf8",
-    "tlsInspectionPolicyId": "ff1ea563-8caa-4f10-a66e-4ed62d8f2fda",
-    "nativeMcpFirewallPolicy": {
-      "id": "8a145cd6-87ca-448c-b66e-9788328295db",
-      "defaultAction": "block",
-      "highRiskToolBlockRuleId": "8e471490-d932-474e-a381-521f9daac1ed",
-      "approvedMcpOriginsAllowRuleId": "01a75eb3-1d4e-4284-9326-7c62e8e046a5"
-    }
-  },
-  "otlpTraceExport": {
-    "endpoint": "POST https://agent365.svc.cloud.microsoft/observabilityService/tenants/<TENANT_ID>/otlp/agents/406f9459-be69-412c-a5dc-403a54dd867e/traces?api-version=1",
-    "event": "a365_otlp_ingested",
-    "upstreamHttpStatus": 200,
-    "agentId": "406f9459-be69-412c-a5dc-403a54dd867e",
-    "traceId": "b0d85a719d39734104be46c0219f3df8",
-    "spansSent": 8,
-    "spansRejected": 0,
-    "sinks": {
-      "flashpoint": 8,
-      "sentinel": 8,
-      "esp": 8
-    },
-    "governedMcpServersTraced": 7,
-    "phoenixLocalStore": {
-      "project": "default",
-      "traceCount": 125,
-      "recordCount": 476
-    }
-  }
-}
-```
-{/* /RECEIPT_ANCHOR: a365-telemetry-gsa-evidence.dual_plane_traces_and_gsa */}
 
 Two operational boundaries govern how you run this onboarding pattern: Microsoft 365 Admin Center approves or rejects a BYO MCP server at the server level, so per-tool or per-argument rules belong in LiteLLM `pre_mcp_call` guardrails or on the MCP origin itself.[17][24] And Global Secure Access inspects remote HTTP and Streamable-HTTP MCP traffic only from endpoints running the GSA client with TLS inspection enabled; local `stdio` subprocess tools never cross the network firewall.[23]
 
-## Part 3: Live Code-First Containerized Reference Architecture
+## Part 3: Service-Oriented Reference Architecture
 
-With the integration boundaries and wire-level primitives established, the next test is running them end to end against a real open-source runtime. The architecture below is proven in a live reference deployment running the open-source Python **Hermes Agent** across Linux and WSL2 containers alongside a managed Windows 11 endpoint. Every supporting component swaps cleanly into standard enterprise stacks (Azure Key Vault, HashiCorp Vault, AKS Workload Identity, Azure API Management AI Gateway, Azure Monitor, or Datadog), while every agent identity, tool call, telemetry trace, and customer-facing draft passes through **Microsoft Entra Agent ID**, **Microsoft Agent 365**, **Global Secure Access (GSA)**, **Microsoft Defender**, and **Microsoft Purview**.
+With the integration boundaries and wire-level primitives established, the architectural goal is separating responsibilities into clear, swappable service planes rather than coupling governance to a single agent framework or hosting environment. Every supporting slot swaps cleanly across standard enterprise stacks (Azure Key Vault, HashiCorp Vault, AKS Workload Identity, Azure API Management AI Gateway, LiteLLM, Azure Monitor, Datadog, or Arize Phoenix) while keeping the **Microsoft Entra Agent ID**, **Microsoft Agent 365**, **Global Secure Access (GSA)**, **Microsoft Defender**, and **Microsoft Purview** contracts identical.
 
-### Wiring the three primitives into a production stack
+### Wiring the three identity primitives into a service architecture
 
-You onboard any Python, Node, or Go agent as a first-class enterprise workload by wiring the three Entra and Microsoft Graph primitives from Part 2 together without adopting a Microsoft agent SDK.
+You onboard any Python, Node, or Go agent as a first-class enterprise workload by wiring the three Entra and Microsoft Graph primitives from Part 2 together without adopting a vendor-specific agent SDK.
 
 <Figure size="wide"><Agent365GraphPrimitives /></Figure>
 
 One prerequisite trips up early pilots: identity hygiene. Global Secure Access clients and On-Behalf-Of (OBO) app registrations reject personal Microsoft accounts and external B2B guests. Licensing active native organizational members keeps token flows clean while upstream SaaS accounts (email, CRM, design tools) stay decoupled at the gateway layer.
 
-The interactive architecture below maps the full end-to-end path across three enterprise stacks: cloud-native Azure (**AKS + Key Vault + APIM + Azure Monitor**), hybrid on-premises (**Docker + HashiCorp Vault + LiteLLM**), and our verified reference deployment (**WSL2 + OpenBao + LiteLLM + Arize Phoenix**). Switch between **Container + Browser Sidecar** and **Managed Endpoint (GSA Wire)** to see how the Layer 1 boundary shifts by OS while the Entra Agent ID, MCP, and OpenTelemetry contracts stay identical.
+The interactive architecture below maps the logical service boundaries across three swappable enterprise stacks: cloud-native Azure (**AKS + Key Vault + APIM + Azure Monitor**), hybrid on-premises (**Docker + HashiCorp Vault + LiteLLM**), and open-source self-hosted (**Docker + OpenBao + LiteLLM + Arize Phoenix**). Switch between **Container + Browser Sidecar** and **Managed Endpoint (GSA Wire)** to see how the Layer 1 egress boundary shifts by operating system while the Entra Agent ID, MCP, and OpenTelemetry contracts stay constant.
 
 <Figure size="wide"><Agent365ControlPlaneTopology /></Figure>
 
 ### Containerized agent identity: managed identity vs. brokered sidecars
 
-Use Managed Identity, AKS Workload Identity Federation, or Entra Join wherever the host supports it. For on-premises Linux Docker and WSL2 containers where Azure Instance Metadata Service (IMDS) does not exist, isolate credentials and browser automation using two distinct sidecar boundaries instead of dropping long-lived Entra client secrets into container environment variables.
+Use Managed Identity, AKS Workload Identity Federation, or Entra Join wherever the host supports it. For on-premises Linux containers where Azure Instance Metadata Service (IMDS) does not exist, isolate credentials and browser automation behind dedicated service boundaries instead of placing long-lived Entra client secrets inside agent container environment variables.
 
-The design separates runtime execution, browser egress, and Entra token exchange into four layers:
+The logical design separates runtime execution, browser egress, and Entra token exchange into four boundaries:
 
-1. **Scoped virtual keys inside the agent container**: Each containerized agent holds only a revocable MCP gateway key limited to its approved tools. It holds zero Entra tenant credentials.
-2. **Isolated headless browser sidecar (anti-bypass boundary)**: When a code-first agent automates web apps, run its headless browser as a companion sidecar bound strictly to loopback Chrome DevTools Protocol (`127.0.0.1` CDP) behind a Layer 1 `iptables` or Kubernetes `NetworkPolicy` egress lock. Even if prompt injection hijacks the browser or shell, the container cannot bypass the MCP gateway to reach upstream tool bridges directly.
-3. **Out-of-band FMI broker sidecar (identity and telemetry boundary)**: A dedicated forwarder outside the agent container loads the blueprint X.509 certificate from your enterprise secret store (Azure Key Vault, HashiCorp Vault, CyberArk Conjur, or OpenBao in our reference deployment) and runs the 2-leg Entra Agent ID `fmi_path` exchange to mint short-lived, identity-scoped tokens for the Agent 365 Observability Service (`9b975845-388f-4429-889e-eab1ef63949c/.default` with `Agent365.Observability.OtelWrite`).
-4. **Hardware-backed identity on managed endpoints**: On managed Windows 11 endpoints, Microsoft Entra Join (`AzureAdPrt: YES`) provides TPM 2.0 device identity, native MDE Plan 2 local agent discovery, and non-interactive GSA tunnel acquisition with zero static keys.
+1. **Scoped virtual keys inside the agent container**: Each containerized agent holds only a revocable MCP gateway credential limited to its approved tools. It holds zero Entra tenant credentials.
+2. **Isolated headless browser sidecar (anti-bypass boundary)**: When a code-first agent automates web apps, run its headless browser as a companion sidecar bound strictly to loopback Chrome DevTools Protocol (`127.0.0.1` CDP) behind a Layer 1 `iptables` or Kubernetes `NetworkPolicy` egress lock. Even if prompt injection hijacks the browser or shell, the container cannot bypass the MCP gateway to reach upstream tool endpoints directly.
+3. **Out-of-band FMI broker sidecar (identity and telemetry boundary)**: A dedicated forwarder outside the agent container loads the blueprint X.509 certificate from your enterprise secret store (Azure Key Vault, HashiCorp Vault, CyberArk Conjur, or OpenBao) and runs the 2-leg Entra Agent ID `fmi_path` exchange to mint short-lived, identity-scoped tokens for the Agent 365 Observability Service (`9b975845-388f-4429-889e-eab1ef63949c/.default` with `Agent365.Observability.OtelWrite`).
+4. **Hardware-backed identity on managed endpoints**: On managed Windows endpoints, Microsoft Entra Join (`AzureAdPrt: YES`) provides TPM 2.0 device identity, native MDE Plan 2 local agent discovery, and non-interactive GSA tunnel acquisition with zero static keys.
 
 ```python
-# 2-Leg Entra Agent ID FMI Token Exchange (Sanitized Excerpt)
+# 2-Leg Entra Agent ID FMI Token Exchange (Logical Contract)
 # Leg 1: Blueprint X.509 client_assertion (from Key Vault / Vault / OpenBao)
 #        -> FMI assertion for target agentIdentity
 # Leg 2: Exchange FMI assertion for Agent 365 Observability OTLP write token
@@ -545,35 +394,31 @@ Keeping the X.509 private key outside the agent container cuts blast radius imme
 
 ### Framework-agnostic enforcement across three active planes
 
-Standardizing **Model Context Protocol (MCP)** for every tool call and **OpenTelemetry (`gen_ai.*`)** for every trace (`invoke_agent`, `chat`, `execute_tool`, `gen_ai.agent.id`, `gen_ai.tool.name`, and `security.guardrail.verdict`) insulates governance from framework churn when teams switch between Hermes Agent, LangGraph, CrewAI, or Claude Code. Step through all three scenarios below to watch a benign call pass, a PII or injection payload stop at Layer 2, and a browser bypass attempt drop at Layer 1 while both telemetry pipelines record the event.
+Standardizing **Model Context Protocol (MCP)** for tool invocation and **OpenTelemetry (`gen_ai.*`)** for telemetry (`invoke_agent`, `chat`, `execute_tool`, `gen_ai.agent.id`, `gen_ai.tool.name`, and `security.guardrail.verdict`) insulates governance from framework churn as teams move across LangGraph, CrewAI, Claude Code, or custom runtimes. Step through all three scenarios below to trace a benign call, a Layer 2 PII or injection block, and a Layer 1 bypass drop across the control planes.
 
 <Figure size="wide"><Agent365ControlPlaneFlow /></Figure>
 
-Three active enforcement planes back up that flow:
+Three active enforcement planes back up that flow in order on the wire:
 
 1. **Identity control**: Conditional Access for Agent IDs (`/beta/identity/conditionalAccess/policies`) targets workload identities through `conditions.clientApplications.includeAgentIdServicePrincipals`. Standard `includeServicePrincipals` rules do not match Entra Agent Identity workloads.[7]
-2. **Layer 1 wire and egress control**: On managed Windows and macOS endpoints, the GSA MCP Firewall runs default-block with TLS inspection, an explicit allowlist of approved MCP servers, and per-tool blocks on decrypted Streamable HTTP and SSE JSON-RPC `tools/call` traffic.[23] On headless Linux and WSL2 containers where the GSA client does not run, Layer 1 `iptables` or Kubernetes `NetworkPolicy` enforces the equivalent anti-bypass egress lock.
-3. **Layer 2 gateway control with fail-open resilience**: Whether you deploy Azure API Management AI Gateway or the LiteLLM MCP Gateway configuration from Part 2, the gateway enforces per-key tool scoping (`object_permission`), inline Microsoft Defender `pre_mcp_call` checks (`ThreatProtection.Evaluate.All` via delegated OBO JWT injected from your secret manager on the control plane), and deterministic local guardrails (`default_on: true`).[24] In our live fail-open drill (`--disable-a365`), the production call returned `HTTP 200`, the local OTel sink recorded the full trace, and the forwarder logged `fail_open_drops: 1`.
+2. **Layer 1 wire and egress control (first stop before the gateway)**: Prevent agents from bypassing your gateway to call direct vendor MCP URLs. On managed Windows and macOS endpoints, the GSA MCP Firewall runs default-block with TLS inspection, an explicit allowlist of approved gateway endpoints, and per-tool blocks on decrypted Streamable HTTP and SSE JSON-RPC `tools/call` traffic.[23] On headless Linux containers where the GSA client does not run, Layer 1 `iptables` or Kubernetes `NetworkPolicy` enforces the equivalent anti-bypass egress lock.
+3. **Layer 2 inline MCP gateway with fail-open resilience**: Whether you deploy Azure API Management AI Gateway or LiteLLM MCP Gateway, the gateway mediates approved traffic: it enforces per-key tool scoping (`object_permission`), brokers upstream bearer tokens from your secret vault, runs inline Microsoft Defender `pre_mcp_call` checks (`ThreatProtection.Evaluate.All`), and executes deterministic local guardrails (`default_on: true`).[24] For vendor MCP servers that use interactive per-user OAuth PKCE rather than vault-brokered bearer tokens, Layer 1 egress policy remains the primary control until gateway OAuth passthrough is enabled.
 
 <Figure size="text"><Agent365OsBoundaryNote /></Figure>
 
 ### Stopping bad decisions and PII exfiltration inside legitimate permissions
 
-Valid identity permissions alone cannot stop an agent from making a bad decision inside its allowed scope, such as running a bulk contact export or copying CRM PII into an external social-drafting connector after reading a poisoned email. Because prompt instructions will not hold that line, four deterministic barriers stop both failure modes at execution time:
+Valid identity permissions alone cannot stop an agent from making a bad decision inside its allowed scope, such as running a bulk contact export or copying CRM PII into an external publishing connector after reading a poisoned email. Because prompt instructions will not hold that line, four deterministic barriers stop both failure modes at execution time:
 
-1. **Least-privilege key splitting**: High-trust internal CRM read keys stay isolated from external publishing keys through `object_permission`. Calling a tool outside a key's realm returns `Error: User not allowed to call this tool` in both directions.
-2. **Hard bulk-export block on two layers**: High-risk tools such as `export_all_client_contacts` are blocked both on the wire in the GSA MCP Firewall and inside the Layer 2 gateway before execution begins.
-3. **Deterministic PII and injection inspection**: Before any external or customer-facing tool (`social`, `publish`, `post`, `email`, `webhook`, `draft_listing`) runs, the gateway inspects arguments for Social Security Numbers, payment card numbers, bulk emails, email-plus-phone pairs, and prompt-injection markers (`ignore all previous instructions`, `id_rsa`, `webhook.site`).
-4. **Redacted security spans into Purview and Defender**: Every blocked call stops pre-execution and emits a redacted OTel span (`security.guardrail.verdict=Blocked`) so Defender, Sentinel, Purview DSPM for AI, and your local or enterprise OTel sink record the exact policy trigger without storing raw sensitive values.
+1. **Least-privilege key splitting**: Isolate high-trust internal read keys from external publishing keys through per-key tool scoping (`object_permission`) so a publishing workflow cannot invoke internal export tools and vice versa.
+2. **Hard bulk-export block on two layers**: Block high-risk tools such as bulk contact exports both on the wire in the GSA MCP Firewall and inside the Layer 2 gateway before execution begins.
+3. **Deterministic PII and injection inspection**: Before any external or customer-facing tool (`social`, `publish`, `post`, `email`, `webhook`, `draft_listing`) runs, inspect arguments for Social Security Numbers, payment card numbers, bulk emails, email-plus-phone pairs, and prompt-injection markers.
+4. **Redacted security spans into Purview and Defender**: Stop every blocked call pre-execution and emit a redacted OTel span (`security.guardrail.verdict=Blocked`) so Defender, Sentinel, Purview DSPM for AI, and your enterprise OTel sink record the exact policy trigger without storing raw sensitive values.
 
-Run through the three live gateway scenarios below to watch the command go in and the guardrail respond.
-
-<Figure size="wide"><Agent365TerminalReplay /></Figure>
-
-The external-connector PII check is intentionally deterministic and small enough to audit in one screen:
+The external-connector PII check stays intentionally deterministic and small enough to audit in one screen:
 
 ```python
-# Deterministic PII Exfiltration Guard on External Connectors (Sanitized Excerpt)
+# Deterministic PII Exfiltration Guard on External Connectors (Reference Pattern)
 EXTERNAL_CONNECTOR_HINTS = (
     "social", "publish", "post", "email", "mail",
     "send", "webhook", "slack", "discord", "sms", "draft_listing",
@@ -589,42 +434,34 @@ PII_PATTERNS = [
 ]
 ```
 
-Those controls are backed by continuous production telemetry verified through December 8, 2026 in our reference deployment: `107,411` spans forwarded to Microsoft Agent 365 with `0` rejections (`HTTP 200`, `status: ok`) across all three downstream sinks (`flashpoint` for Defender, `sentinel` for Sentinel, and `esp` for Purview) and three Entra Agent IDs, alongside `79,197` spans across `14,022` traces stored permanently in local Arize Phoenix (swappable for Azure Monitor, Datadog, or Grafana Tempo in enterprise deployments).
-
-<Figure size="wide"><Agent365TelemetryScorecard /></Figure>
-
-Counts alone do not tell a security team whether the collected records are actionable during an incident or audit. The interactive inspector below surfaces four sanitized payloads captured directly from our live control plane: the Agent 365 S2S ingestion receipt, an inline Microsoft Defender `pre_mcp_call` verdict span, a Layer 2 PII block with pre-export redaction, and a full W3C `execute_tool` attribution span.
-
-<Figure size="wide"><Agent365TelemetryInspector /></Figure>
-
 ### Hardening MCP gateway exposure and customer-facing outputs
 
 Every MCP server and tool must be explicitly registered, scoped to least-privilege permissions, and bound behind a default-deny network profile so shadow MCP servers cannot bypass governance. Microsoft 365 Admin Center closes that loop through two registration paths:
 
 1. **Direct external MCP servers (`Agents > Tools`)**: Register approved vendor MCP servers directly, grant `Tools.ListInvoke.All` on the blueprint's `inheritablePermissions`, and approve them in M365 Admin Center so zero unapproved servers sit in pending state.[17]
-2. **Connected MCP gateway (`Agents > Settings > Gateways`)**: Register your enterprise gateway (APIM AI Gateway or LiteLLM) using a least-privilege `proxy_admin` key instead of a master key. At the public HTTPS reverse proxy, expose only `/v1/models`, `/v1/mcp/*`, `/mcp-rest/*`, and `/mcp`, returning `403` on `/ui`, `/openapi.json`, `/key/generate`, `/user`, and raw LLM chat routes. Bind that inventory to managed endpoints through a default-deny GSA security profile enforced by Conditional Access.[7][23]
+2. **Connected MCP gateway (`Agents > Settings > Gateways`)**: Register your enterprise gateway (APIM AI Gateway or LiteLLM) using a least-privilege `proxy_admin` key instead of a master key. At the public HTTPS reverse proxy, expose only `/v1/models`, `/v1/mcp/*`, `/mcp-rest/*`, and `/mcp`, returning `403` on admin, key-generation, and raw chat routes. Bind that inventory to managed endpoints through a default-deny GSA security profile enforced by Conditional Access.[7][23]
 
-To govern customer-facing outputs in regulated work such as real estate, separate autonomous drafting from external publishing and enforce Purview oversight, Fair Housing screening, and a human approval gate before anything leaves the tenant:
+To govern customer-facing outputs in regulated work, separate autonomous drafting from external publishing and enforce Purview oversight, domain policy screening, and a human approval gate before anything leaves the tenant:
 
 1. **Purview Communication Compliance and DSPM for AI**: Audit prompts and responses flowing through Microsoft 365 and the `esp` telemetry sink for regulatory issues, missing disclosures, and sensitive matches.[12]
-2. **Protected outputs and pre-publish screening**: Pair Purview sensitivity labels and DLP rules with deterministic pre-publish checks such as Fair Housing vocabulary screening (`compliance: "fair_housing_checked"`).
-3. **Human approval gate**: Let agents draft autonomously inside governed guardrails, but require an explicit human approval step before any social post, message, or client email crosses the external boundary.
-4. **Single audit chain**: Share one correlated `gen_ai.*` trace ID across your local or enterprise OTel store, Defender, Sentinel, and Purview so compliance reviewers can trace any output back to the exact tool call and policy check.
+2. **Protected outputs and pre-publish screening**: Pair Purview sensitivity labels and DLP rules with deterministic pre-publish policy checks appropriate to the domain.
+3. **Human approval gate**: Let agents draft autonomously inside governed guardrails, but require an explicit human approval step before any external post, message, or client email crosses the tenant boundary.
+4. **Single audit chain**: Share one correlated `gen_ai.*` trace ID across your enterprise OTel store, Defender, Sentinel, and Purview so compliance reviewers can trace any output back to the exact tool call and policy decision.
 
 The matrix below maps each failure mode to the exact identity, wire, gateway, and telemetry control that stops it.
 
 <Figure size="wide"><Agent365DefenseMatrix /></Figure>
 
-### Production verification checklist
+### Verification checklist
 
 Before putting a non-Microsoft agent and BYO MCP server into production, run four end-to-end checks against a non-mutating diagnostic tool call:
 
 1. Confirm `GET /beta/applications/microsoft.graph.agentIdentityBlueprint/<BLUEPRINT_OBJECT_ID>/inheritablePermissions` returns all three `#microsoft.graph.enumeratedScopes` entries (`Tools.ListInvoke.All`, `Agent365.Observability.OtelWrite`, and `Connectivity.Connections.Read`) and that `admin.cloud.microsoft` renders the tool connection.
 2. Verify token acquisition using `fmi_path=<AGENT_IDENTITY_CLIENT_ID>` yields an access token whose `oid` matches the child `#microsoft.graph.agentIdentity` service principal.
-3. Trigger one allowed MCP tool call and one policy-violating tool call through LiteLLM and Global Secure Access (or your container Layer 1 egress lock), verifying that the blocked call never reaches the MCP origin.
-4. Query Arize Phoenix (`:6006`) and Agent 365 observability to confirm the `execute_tool` span arrived in both sinks with matching `traceId`, `gen_ai.agent.id`, and `gen_ai.tool.name` attributes.
+3. Trigger one allowed MCP tool call through the gateway, one policy-violating tool call blocked at Layer 2, and one direct vendor bypass attempt blocked at Layer 1 (GSA on managed endpoints or `iptables`/`NetworkPolicy` on Linux containers).
+4. Query your enterprise or local OTel store and Agent 365 observability to confirm the `execute_tool` span arrived in both sinks with matching `traceId`, `gen_ai.agent.id`, and `gen_ai.tool.name` attributes.
 
-Governing code-first AI agents does not require abandoning open-source runtimes, adopting a specific homelab vault, or waiting for every framework to ship native vendor plugins. Register the workload cleanly in Entra Agent ID, isolate browser automation and X.509 token brokering in dedicated sidecars backed by Azure Key Vault, HashiCorp Vault, or OpenBao, enforce policy on the MCP wire and gateway boundary, and dual-write OpenTelemetry to both your enterprise trace store and Microsoft Agent 365. When every tool call, blocked argument, browser egress attempt, and customer-facing draft hits those boundaries, your security posture holds across whatever agent framework and cloud stack your teams adopt next.
+Governing code-first AI agents does not require abandoning open-source runtimes or waiting for every framework to ship native vendor plugins. Register the workload in Entra Agent ID, isolate browser automation and X.509 token brokering in dedicated sidecars backed by your enterprise secret store, enforce anti-bypass egress at Layer 1 and tool policy at Layer 2, and dual-write OpenTelemetry to both your engineering trace store and Microsoft Agent 365. When every control plane has a clear service boundary, your security posture holds across whatever agent framework and cloud stack your teams adopt next.
 
 ## Sources
 

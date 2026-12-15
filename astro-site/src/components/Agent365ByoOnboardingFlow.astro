@@ -16,17 +16,17 @@ const stages = [
   },
   {
     index: '03',
-    name: 'LiteLLM MCP gateway',
-    role: 'Runtime policy point',
-    detail: 'Runs local pre_mcp_call schema checks and invokes the Agent 365 guardrail with fail_open reachability fallback.',
-    tone: 'gateway',
+    name: 'Network egress firewall',
+    role: 'GSA / container egress lock',
+    detail: 'Blocks direct agent bypass to vendor MCP endpoints and forces Streamable-HTTP traffic through the approved gateway.',
+    tone: 'network',
   },
   {
     index: '04',
-    name: 'GSA MCP firewall',
-    role: 'Covered network egress',
-    detail: 'Inspects outbound Streamable-HTTP MCP traffic over TLS and applies FQDN filtering rules before the MCP server executes.',
-    tone: 'network',
+    name: 'MCP gateway',
+    role: 'APIM / LiteLLM policy point',
+    detail: 'Brokers upstream credentials, runs local pre_mcp_call schema checks, and invokes the Agent 365 guardrail with fail_open fallback.',
+    tone: 'gateway',
   },
   {
     index: '05',
@@ -39,11 +39,11 @@ const stages = [
 
 const mermaidSource = `flowchart LR
   A[01 BYO MCP Registration<br/>ext_Name + MOS3 + PPMI] --> B[02 Entra Blueprint & Identity<br/>enumeratedScopes + agentRegistrations]
-  B --> C[03 LiteLLM MCP Gateway<br/>Local pre_mcp_call + agent_365 fail_open]
-  C -->|Covered Streamable-HTTP egress| D(04 GSA MCP Firewall<br/>TLS + FQDN policy)
+  B --> C(03 Network Egress Firewall<br/>GSA MCP Firewall / NetPol<br/>Blocks direct vendor bypass)
+  C -->|Approved gateway route only| D[04 MCP Gateway<br/>APIM / LiteLLM<br/>pre_mcp_call + agent_365 fail_open]
   D --> E[External MCP Server]
-  C -->|OTLP execute_tool spans| F[05 OTel Collector]
-  F -->|Full payload + latency| G[Arize Phoenix :6006]
+  D -->|OTLP execute_tool spans| F[05 OTel Collector]
+  F -->|Full payload + latency| G[Enterprise / Local OTel Sink]
   F -->|fmi_path bearer + x-ms-tenant-id| H[Agent 365 OTel Endpoint]`;
 ---
 
