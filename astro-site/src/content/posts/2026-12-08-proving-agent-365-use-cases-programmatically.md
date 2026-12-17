@@ -1,7 +1,7 @@
 ---
 title: "Programmatically Evaluating Microsoft Agent 365"
 date: 2026-12-08
-updated: 2026-12-14
+updated: 2026-12-17
 categories: [tech]
 tags: [technical, ai, security, governance, agent-365, entra, defender, purview, opentelemetry]
 draft: false
@@ -90,24 +90,36 @@ Each run writes `a365-eval-report.html` (UTC-stamped with coverage and gap badge
 ### Example live output from a governed Microsoft 365 E7 + Agent 365 tenant
 
 ```text
-Summary: 12 PASS | 3 READY | 1 GAP | 4 PORTAL/GATEWAY | 0 FAIL (20/20 covered)
+Microsoft Agent 365 PoV Scorecard (4 Pillars, 20 Domains)
+Summary: 12 PASS | 3 READY | 1 GAP | 0 NO PERMISSION | 4 PORTAL/GATEWAY | 0 FAIL (20/20 covered)
 
-UC-01  Discover agent sprawl & risk     PASS       16 agents, 10 blueprints; 0 hold high-risk Graph write roles
-UC-02  Mandatory human sponsor          PASS       16/16 agents have sponsors
-UC-03  Agent Conditional Access         READY      5 agent CA policies (4 report-only, 0 enforced) of 20 total
-UC-04  Defender KQL, alerts & incidents PASS       18 alerts (30d), 5 incidents, 569 AgentsInfo (40 Med/High risk indicators)
-UC-05  Sensitivity labels & DLP         READY      5/5 Purview labels enabled; validate PII block in gateway
-UC-06  Lifecycle workflows & audits     READY      2 workflows (leaver+mover, 0 enabled); agents: 16 provisioned, 0 disabled, 9 deprovisioned
-UC-07  Custom agent onboarding          PASS       10 custom blueprints (10 total blueprints)
-UC-08  Shadow AI & Intune endpoints     GAP        6 Intune devices (3 compliant, 3 non-compliant); 1 LocalAgents (OpenClaw (Deleted))
-UC-09  Ownerless agent audit            PASS       0 ownerless, 0 sponsorless (16 audited, 16/16 with M365 group cosponsor)
-UC-10  Secretless Entra token auth      PASS       RS256 X.509 client_assertion minted (0 client secrets)
-UC-11  OTel eligibility & span routing  PASS       Eligible; flashpoint=sent, sentinel=sent, esp=sent
-UC-12  Govern tools & MCP servers       PASS       3 GSA MCP policies, 3 TLS policies (2 linked & enabled)
-UC-14  JIT Entra Access Packages        PASS       5 agent packages (6 total); assignments: 0 provisioned, 1 expired
-UC-16  Prompt DLP & Purview ESP sink    PASS       Purview ESP sink live (esp=sent)
-UC-17  Network (GSA) & device posture   PASS       2/4 GSA profiles enabled; 3/6 compliant devices
-UC-20  Purview Audit & eDiscovery       PASS       0 eDiscovery cases
+[MANAGEMENT]
+UC-01  Discover agent sprawl & risk      PASS        16 agents, 10 blueprints; 0 hold high-risk Graph write roles
+UC-07  Custom agent onboarding           PASS        10 tenant-registered agent blueprints (Foundry / custom / 3P)
+UC-08  Shadow AI & Intune endpoints      GAP         6 Intune devices (3 compliant, 3 non-compliant); 1 LocalAgents (OpenClaw (Deleted))
+UC-18  External AI platforms             PORTAL UI   Configure external cloud connectors in Agent 365 portal
+
+[GOVERNANCE]
+UC-02  Mandatory human sponsor           PASS        16/16 agents have sponsors (run pov_controls.py to prove block)
+UC-09  Ownerless agent audit             PASS        0 ownerless, 0 sponsorless (16 audited, 16/16 with M365 group cosponsor)
+UC-06  Lifecycle workflows & audits      READY       4 workflows (leaver+mover, 0 enabled); agents: 16 provisioned, 0 disabled, 9 deprovisioned
+UC-14  JIT Entra Access Packages         PASS        4 agent-targeted packages (6 total); assignments: 0 provisioned, 1 expired
+UC-12  Govern tools & MCP servers        PASS        3 GSA MCP policies, 3 TLS policies (2 linked & enabled)
+UC-20  Purview Audit & eDiscovery        PASS        0 eDiscovery cases
+
+[SECURITY]
+UC-03  Agent Conditional Access          READY       5 agent CA policies (4 report-only, 0 enforced) of 20 total
+UC-10  Secretless Entra token auth       PASS        RS256 X.509 client_assertion minted (0 client secrets)
+UC-17  Network (GSA) & device posture    PASS        2/4 GSA profiles enabled; 3/6 compliant devices
+UC-04  Defender KQL, alerts & incidents  PASS        648 AgentsInfo (41 Med/High risk indicators); 5 Entra-backed published w/o instructions
+UC-13  Lateral attack paths (Defender)   PORTAL UI   Open Defender Portal > AI agents > Agent pane > Attack paths
+UC-15  Real-time pre_mcp_call check      GATEWAY     Test inline Agent Tools Threat Protection via MCP gateway
+UC-05  Sensitivity labels & DLP          READY       5/5 Purview labels enabled; validate PII block in gateway
+UC-16  Prompt DLP & Purview ESP sink     PASS        Purview ESP sink live (esp=sent); validate prompt block in gateway
+
+[BUSINESS VALUE]
+UC-11  OTel eligibility & span routing   PASS        Eligible; flashpoint=sent, sentinel=sent, esp=sent
+UC-19  AI spend & usage analytics        PORTAL UI   M365 Copilot Business Analytics (or set A365_OTEL_STATS_URL)
 ```
 
 ### How to read the verdict tiers
@@ -173,6 +185,15 @@ Before flipping each policy on, check who it affects:
 
 ## 5. Agent 365 evaluation use cases and live proof snippets
 
+`eval_a365.py` and `report_html.py` group all 20 evaluation domains (`UC-01` through `UC-20`) under Microsoft Agent 365's four official pillars ([Microsoft Agent 365 overview](https://learn.microsoft.com/en-us/microsoft-agent-365/overview)) while preserving stable `UC-XX` identifiers for tracking and before/after diffs:
+
+| Microsoft Agent 365 pillar | Evaluation domains | Primary focus |
+|---|---|---|
+| **Management** | `UC-01`, `UC-07`, `UC-08`, `UC-18` | Inventory, blueprint origin, endpoint Shadow AI discovery, external AI cloud connectors |
+| **Governance** | `UC-02`, `UC-09`, `UC-06`, `UC-14`, `UC-12`, `UC-20` | Human sponsors, ownerless audits, lifecycle workflows, JIT access packages, MCP governance, Purview eDiscovery |
+| **Security** | `UC-03`, `UC-10`, `UC-17`, `UC-04`, `UC-13`, `UC-15`, `UC-05`, `UC-16` | Risk-based Conditional Access, secretless auth, GSA/Intune posture, Defender XDR hunting, attack paths, inline protection, DLP |
+| **Business Value** | `UC-11`, `UC-19` | OpenTelemetry eligibility and multi-plane span routing, AI usage and ROI analytics |
+
 Each use case below covers what the check catches, what role it needs, and a live output snippet from a real tenant. `eval_a365.py` collects all of them into `a365-eval-report.html`.
 
 ---
@@ -220,20 +241,24 @@ Live proof snippet (Agent-targeted Conditional Access):
 
 ### UC-04: Hunt AI agent exposure, risk indicators, and alerts in Microsoft Defender XDR
 
-- **Why it matters**: Agent 365 adds the **`AgentsInfo`** table to Defender Advanced Hunting. Where Entra Graph only sees Entra-backed `agentIdentity` objects (`16`), `AgentsInfo` exposes the full catalog (`569` agents, including third-party Copilot Store agents, `AgentToolingGateway`, and endpoint-discovered `LocalAgents`) along with built-in **`RiskIndicators`** (`isBlastRadius=true` and `isExposure=true`), system `Instructions`, and `McpServers`. Global Secure Access MCP Firewall blocks also flow straight into **`AlertInfo`** as `Execution` alerts.
+- **Why it matters**: Agent 365 introduces the **`AgentsInfo`** table in Defender Advanced Hunting. Where Entra Graph only sees Entra-backed `agentIdentity` objects (`16`), `AgentsInfo` exposes the full catalog surface (`648` agents including third-party Copilot Store agents, `AgentToolingGateway`, and endpoint-discovered `LocalAgents`) along with built-in **`RiskIndicators`** (`isBlastRadius=true` and `isExposure=true`), system `Instructions`, runtime `Endpoints`, and `McpServers`. Because third-party and Microsoft Store catalog agents (`Platform == 'Other'`) do not receive an `EntraAgentID` ([Agent registry convergence](https://learn.microsoft.com/en-us/entra/agent-id/agent-registry-convergence)), `eval_a365.py` scopes its missing-instructions hygiene check (`UC-04_agentsInfoNoInstructions`) to `isnotempty(EntraAgentID)` and audits non-HTTPS runtime endpoints (`UC-04_agentsInfoEndpoints`) separately so security teams get actionable findings on tenant-owned published agents instead of Store-catalog noise.
 - **Required role**: `ThreatHunting.Read.All`, `SecurityAlert.Read.All`, `SecurityIncident.Read.All`
-- **Microsoft Learn**: [Detect AI agent threats in Defender](https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-detection-protection)
+- **Microsoft Learn**: [Detect AI agent threats in Defender](https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-detection-protection) | [Agent registry convergence](https://learn.microsoft.com/en-us/entra/agent-id/agent-registry-convergence)
 
 ```text
-Live proof snippet (AgentsInfo by Platform, top rows):
-- Other (Published Store/3P)  : 555 agents (3 with EntraAgentID)
+Live proof snippet (AgentsInfo by Platform, top rows, 648 total):
+- Other (Published Store/3P)  : 635 agents (3 with EntraAgentID)
 - AgentToolingGateway         :   8 agents
 - Copilot Studio (Published)  :   2 agents (2 with EntraAgentID, 1 with McpServers)
 - Custom Control Plane        :   2 agents (2 with EntraAgentID)
 - LocalAgents (Endpoint)      :   1 agent  (1 with McpServers)
 
+Live proof snippet (AgentsInfo Hygiene, Entra-backed published agents):
+- Published Entra-backed agents missing Instructions : 5 agents (scoped to isnotempty(EntraAgentID))
+- Published agents with non-HTTPS runtime endpoints  : 0 agents
+
 Live proof snippet (AgentsInfo RiskIndicators, top Med/Blast-Radius findings):
-- Weak Instructions                       | Medium | Exposure     | 23 agents
+- Weak Instructions                       | Medium | Exposure     | 24 agents
 - Privileged Business System Access       | Medium | Blast Radius | 11 agents
 - Privileged Software Development Access  | Medium | Blast Radius |  2 agents
 - Outdated Model / Dormant agent          | Medium | Exposure     |  2 each
@@ -246,6 +271,9 @@ Live proof snippet (AlertInfo, 30d top MCP enforcement alerts):
 - 3x Medium | Execution | GSA blocked MCP tools/call for pilot user
 ```
 
+#### Sentinel Workbook vs. Defender XDR streaming nuance
+
+The companion Sentinel workbook (`workbooks/agent365-governance-workbook.json`) queries Log Analytics directly. Enabling the classic **Microsoft Defender XDR** Sentinel data connector streams `AlertInfo`, `AlertEvidence`, and Microsoft Defender for Cloud Apps `CloudAppEvents` (`QueryUsers`, `MailItemsAccessed`, `Send`, `FileAccessed`) into Log Analytics forward-only, but **Agent 365 OTel `CloudAppEvents` (`InvokeAgent`, `InferenceCall`, `ExecuteToolBySDK`), `AgentsInfo`, and `BehaviorInfo` do not forward through the classic Defender XDR Log Analytics connector** (`AgentsInfo` stays in 30-day Defender XDR retention unless extended Sentinel Data Lake retention is configured). That is why `eval_a365.py` queries Defender Advanced Hunting directly via `POST /v1.0/security/runHuntingQuery`, surfacing live `AgentsInfo` posture and AI-agent `CloudAppEvents` on Day 1 without waiting on SIEM streaming.
 ---
 
 ### UC-05: Enforce Purview sensitivity labels and data-boundary DLP
@@ -472,4 +500,4 @@ python3 deploy_baseline_policies.py --delete
 python3 bootstrap_app.py --delete
 ```
 
-All scripts (`bootstrap_app.py`, `eval_a365.py`, `report_html.py`, `otel_probe.py`, `deploy_baseline_policies.py`, `pov_controls.py`, `bulk_assign_owners.py`, and `permissions.json`) are published at [Thor-DraperJr/agent365-eval-kit](https://github.com/Thor-DraperJr/agent365-eval-kit).
+All scripts (`bootstrap_app.py`, `eval_a365.py`, `report_html.py`, `otel_probe.py`, `deploy_baseline_policies.py`, `pov_controls.py`, `bulk_assign_owners.py`, `permissions.json`, and `workbooks/agent365-governance-workbook.json`) are published at [Thor-DraperJr/agent365-eval-kit](https://github.com/Thor-DraperJr/agent365-eval-kit).
