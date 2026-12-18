@@ -100,6 +100,10 @@ Open `after.html` locally or download it in Cloud Shell. Do not infer enforcemen
 
 Each run writes JSON evidence plus Markdown and HTML reports. `--compare before.json` compares the recorded scorecards by stable use-case ID; it does not rerun Before or attribute a difference to deployment. Use the same tenant, check selection, and evidence permissions, and account for different collection windows. A change in verdict or evidence is not necessarily a change in posture if collection coverage changed. The kit lists 20 domains; the number evaluated and the number supported by complete or partial API evidence can be lower. Portal and gateway steps are separate from automated evidence.
 
+![Sanitized Agent 365 HTML report showing evaluation totals, governance gaps, and Defender artifacts](/assets/images/posts/2026-12-08-proving-agent-365-use-cases-programmatically/a365-overview.png)
+
+This sanitized December 18, 2026 example shows real Defender telemetry: 47,594 `InvokeAgent` root events. It does not claim Sentinel or Purview sink delivery. [Open the full 20-domain scorecard screenshot](/assets/images/posts/2026-12-08-proving-agent-365-use-cases-programmatically/a365-scorecard.png). The historical excerpt below is a separate snapshot, not a promise of these counts in another tenant.
+
 ### Historical snapshot from one Microsoft 365 E7 + Agent 365 tenant
 
 These edited, sanitized evidence excerpts come from the December 17, 2026 article revision. They are not literal CLI output, a post-deployment rerun, or expected counts for other tenants. The exact collection time is not recorded here. Read the UTC timestamp and coverage in your own report.
