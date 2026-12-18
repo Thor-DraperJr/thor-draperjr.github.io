@@ -1,4 +1,6 @@
 ---
+import FigureScrollHint from './FigureScrollHint.astro';
+
 // Animated SVG state machine of a guarded Copilot PR session:
 // Scope & Verify -> Branch & Edit -> Proof & Review Feedback -> Merge,
 // with a toggle for the real-world stale-issue / settings-check re-scope path.
@@ -43,7 +45,8 @@
     </button>
   </div>
 
-  <div class="cpr-stage" data-mode="clean" data-active-node="0">
+  <FigureScrollHint id="cpr-scroll-hint" />
+  <div class="cpr-stage" data-diagram-scroll data-mode="clean" data-active-node="0" role="region" tabindex="0" aria-label="PR state diagram" aria-describedby="cpr-scroll-hint">
     <svg
       class="cpr-svg"
       viewBox="0 0 880 280"
@@ -114,15 +117,15 @@
         <text x="710" y="118" class="cpr-s">GitHub keeps record</text>
       </g>
     </svg>
+  </div>
 
-    <div class="cpr-readout" aria-live="polite">
-      <p class="cpr-note cpr-note--clean">
-        <strong>Verified path:</strong> The issue matches current repo state, the branch stays bounded to one change, the closest real proof passes (build, screenshot, or authenticated API), evidence is written back to GitHub, and the owner merges.
-      </p>
-      <p class="cpr-note cpr-note--stale">
-        <strong>Re-scope path:</strong> When an issue makes a stale claim (such as an outdated LinkedIn/email report) or a settings check fails (`build_type: legacy` still active), the session halts before merge, verifies reality in the UI/API, and loops back to Scope.
-      </p>
-    </div>
+  <div class="cpr-readout" aria-live="polite">
+    <p class="cpr-note cpr-note--clean">
+      <strong>Verified path:</strong> The issue matches current repo state, the branch stays bounded to one change, the closest real proof passes (build, screenshot, or authenticated API), evidence is written back to GitHub, and the owner merges.
+    </p>
+    <p class="cpr-note cpr-note--stale">
+      <strong>Re-scope path:</strong> When an issue makes a stale claim (such as an outdated LinkedIn/email report) or a settings check fails (`build_type: legacy` still active), the session halts before merge, verifies reality in the UI/API, and loops back to Scope.
+    </p>
   </div>
 
   <figcaption class="cpr-caption">
@@ -263,7 +266,7 @@
     color: #ffffff;
   }
   .cpr-stage {
-    padding: clamp(14px, 2.2vw, 24px);
+    padding: clamp(14px, 2.2vw, 24px) clamp(14px, 2.2vw, 24px) 0;
     overflow-x: auto;
   }
   .cpr-svg {
@@ -333,9 +336,9 @@
   .cpr-stage[data-mode='clean'] .cpr-edge--stale,
   .cpr-stage[data-mode='clean'] .cpr-loop-pill,
   .cpr-stage[data-mode='clean'] .cpr-loop-text {
-    opacity: 0.22;
+    visibility: hidden;
   }
-  .cpr-stage[data-mode='stale'] .cpr-node--merge {
+  .cpr-stage[data-mode='stale'] .cpr-node--merge .cpr-box {
     opacity: 0.3;
   }
   .cpr-stage[data-mode='stale'] .cpr-edge--stale {
@@ -358,7 +361,7 @@
   }
 
   .cpr-readout {
-    margin-top: 12px;
+    margin: 0 clamp(14px, 2.2vw, 24px) clamp(14px, 2.2vw, 24px);
     padding: 12px 16px;
     border-radius: 10px;
     background: #FCFAF2;
@@ -371,8 +374,8 @@
     line-height: 1.55;
     color: #1C1C1C;
   }
-  .cpr-stage[data-mode='clean'] .cpr-note--clean,
-  .cpr-stage[data-mode='stale'] .cpr-note--stale {
+  .cpr-stage[data-mode='clean'] + .cpr-readout .cpr-note--clean,
+  .cpr-stage[data-mode='stale'] + .cpr-readout .cpr-note--stale {
     display: block;
   }
   .cpr-caption {

@@ -155,4 +155,11 @@ const heroUpdated = Boolean(heroPost?.updated && heroPost.updated.getTime() !== 
 	.hero-read-link > span { display: inline; }
 	.feature-panel-title a:hover .hero-read-link,
 	.feature-panel-title a:focus-visible .hero-read-link { text-decoration: underline; text-underline-offset: 0.2em; }
+
+	@media (max-width: 48rem) {
+		.home-about-band::before {
+			/* Bound the cut to the padding, even as the copy wraps and the section grows. */
+			clip-path: polygon(0 24px, 22% 0, 51% 20px, 78% 4px, 100% 30px, 100% 100%, 0 100%);
+		}
+	}
 </style>

@@ -1,5 +1,6 @@
 ---
 import McpSourceRefs from './McpSourceRefs.astro';
+import FigureScrollHint from './FigureScrollHint.astro';
 
 const scenarios = [
   {
@@ -100,7 +101,8 @@ const mermaidSource = `flowchart LR
       </button>
     </div>
 
-    <div class="stage-canvas">
+    <FigureScrollHint id="mcp-flow-scroll-hint" />
+    <div class="stage-canvas" data-diagram-scroll role="region" tabindex="0" aria-label="MCP connection diagram" aria-describedby="mcp-flow-scroll-hint">
       <svg
         class="flow-svg"
         viewBox="0 0 1000 360"

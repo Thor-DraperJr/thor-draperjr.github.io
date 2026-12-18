@@ -1,0 +1,43 @@
+---
+interface Props {
+  id: string;
+  subject?: string;
+}
+const { id, subject = 'diagram' } = Astro.props;
+---
+
+<figure-scroll-hint id={id}>Scroll sideways if the {subject} extends past the edge.</figure-scroll-hint>
+
+<script>
+  class FigureScrollHint extends HTMLElement {
+    connectedCallback() {
+      const region = this.parentElement?.querySelector(`[data-diagram-scroll][aria-describedby="${CSS.escape(this.id)}"]`);
+      if (!region) return;
+      const sync = () => { this.hidden = region.scrollWidth <= region.clientWidth + 1; };
+      this.observer = new ResizeObserver(sync);
+      this.observer.observe(region);
+      if (region.firstElementChild) this.observer.observe(region.firstElementChild);
+      sync();
+    }
+
+    private observer?: ResizeObserver;
+    disconnectedCallback() { this.observer?.disconnect(); }
+  }
+
+  customElements.define('figure-scroll-hint', FigureScrollHint);
+</script>
+
+<style>
+  figure-scroll-hint {
+    display: block;
+    padding: .45rem .75rem;
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+    font: 700 .8125rem/1.4 'Manrope', sans-serif;
+  }
+  figure-scroll-hint[hidden] { display: none; }
+  figure-scroll-hint ~ :global([data-diagram-scroll]:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+</style>

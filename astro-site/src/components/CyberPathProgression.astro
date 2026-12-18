@@ -1,4 +1,6 @@
 ---
+import FigureScrollHint from './FigureScrollHint.astro';
+
 // Interactive cybersecurity career progression ladder grounded in the
 // post's Q&A: foundational IT/Security+, SOC/CySA+, focused specialization
 // (blue team/forensics vs. offensive CTFs/HackerOne), and mentor-guided
@@ -80,7 +82,8 @@ const stages = [
     </button>
   </div>
 
-  <div class="cp-stage" data-active-stage="foundation">
+  <FigureScrollHint id="cp-scroll-hint" subject="ladder" />
+  <div class="cp-stage" data-diagram-scroll data-active-stage="foundation" role="region" tabindex="0" aria-label="Career progression ladder diagram" aria-describedby="cp-scroll-hint">
     <svg
       class="cp-svg"
       viewBox="0 0 880 285"
