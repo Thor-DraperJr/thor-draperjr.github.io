@@ -1,14 +1,14 @@
 ---
 title: "Programmatically Evaluating Microsoft Agent 365"
 date: 2026-12-08
-updated: 2026-12-17
+updated: 2026-12-18
 categories: [tech]
 tags: [technical, ai, security, governance, agent-365, entra, defender, purview, opentelemetry]
 draft: false
-excerpt: "Audit Microsoft Agent 365 posture across Microsoft Graph, Defender Advanced Hunting, Global Secure Access, and OpenTelemetry without portal clicks or static secrets using agent365-eval-kit."
+excerpt: "Audit Microsoft Agent 365 posture across Microsoft Graph, Defender Advanced Hunting, Global Secure Access, and OpenTelemetry using agent365-eval-kit. Separate API evidence from portal and gateway validation."
 ---
 
-Once Microsoft Agent 365 is enabled in a tenant, you don't have to click through five admin portals to check your governance posture. You can audit most of it directly through Microsoft Graph, Microsoft Defender Advanced Hunting, Global Secure Access (GSA), and OpenTelemetry. Every script below lives in [Thor-DraperJr/agent365-eval-kit](https://github.com/Thor-DraperJr/agent365-eval-kit).
+Once Microsoft Agent 365 is enabled in a tenant, you don't have to click through five admin portals to check your governance posture. You can collect posture evidence through Microsoft Graph, Microsoft Defender Advanced Hunting, Global Secure Access (GSA), and OpenTelemetry. Some controls still require portal or runtime validation. Every script below lives in [Thor-DraperJr/agent365-eval-kit](https://github.com/Thor-DraperJr/agent365-eval-kit).
 
 ## 1. Prerequisites and permissions
 
@@ -33,15 +33,17 @@ Authentication uses a locally generated RS256 X.509 certificate (`client_asserti
 | **Read-only (default)** | Governance & Access | `Policy.Read.All`, `EntitlementManagement.Read.All`, `LifecycleWorkflows.Read.All`, `AuditLog.Read.All` |
 | **Read-only (default)** | Defender & Purview | `ThreatHunting.Read.All`, `SecurityAlert.Read.All`, `SecurityIncident.Read.All`, `SensitivityLabels.Read.All`, `AuditLogsQuery.Read.All`, `eDiscovery.Read.All` |
 | **Read-only (default)** | Network & Endpoints | `NetworkAccess.Read.All`, `DeviceManagementManagedDevices.Read.All` |
-| **Read-only (default)** | Observability (`UC-11`) | `Agent365.Observability.OtelWrite` (app `9b975845-388f-4429-889e-eab1ef63949c`) |
+| **Optional telemetry (`UC-11`)** | Eligibility and synthetic OTLP submission | `Agent365.Observability.OtelWrite` (app `9b975845-388f-4429-889e-eab1ef63949c`) |
 | **Optional (`UC-20`)** | Entra Directory Role | **Compliance Administrator** on the evaluation app service principal (required by Microsoft Graph for eDiscovery case reads) |
 | **Write (`--with-write`)** | Starter Policy Deployment | `AgentIdentity.ReadWrite.All`, `AgentIdentityBlueprint.ReadWrite.All`, `AgentInstance.ReadWrite.All`, `Policy.ReadWrite.ConditionalAccess`, `NetworkAccess.ReadWrite.All`, `LifecycleWorkflows.ReadWrite.All`, `EntitlementManagement.ReadWrite.All` |
 
-## 2. How to run the evaluation kit (< 5 minutes)
+Several checks use Microsoft Graph `/beta`, including registry and policy queries. Microsoft does not support [Graph beta APIs](https://learn.microsoft.com/en-us/graph/versioning-and-support) for production applications. Treat the kit as an evaluation tool and recheck schema and permissions in your tenant.
 
-Start with **Phase 1 (Read-Only)**. It makes no changes to your tenant and writes a self-contained HTML report (`a365-eval-report.html`) so you can review gaps before deploying any starter policies.
+## 2. How to run the evaluation kit
 
-### Phase 1: Read-only baseline (Azure Cloud Shell recommended)
+### Phase 1: Read-only baseline
+
+App registration and admin consent change Entra. After setup, the baseline below makes read-only evaluation requests, including Graph POSTs that submit hunting queries or batches of reads. It does not submit telemetry or deploy policies.
 
 Open [Azure Cloud Shell](https://shell.azure.com) in **Bash**. On a local workstation, run `az login --tenant "<your-tenant-id>" --allow-no-subscriptions` before Step 2.
 
@@ -57,41 +59,53 @@ pip install -q -r requirements.txt
 **Step 2. Register the read-only app (certificate auth, no client secrets):**
 
 ```bash
-python3 bootstrap_app.py --browser-consent
+python3 bootstrap_app.py --no-otel --browser-consent
 ```
 
 Open the printed Entra admin consent URL, or hand it to a **Privileged Role Administrator** to approve once.
 
-**Step 3. Run the 20-domain evaluation and download the HTML report:**
+**Step 3. Capture the baseline:**
 
 ```bash
-python3 eval_a365.py --probe-otel --out a365-eval-report.json
-download a365-eval-report.html
+A365_SKIP_OTEL=1 python3 eval_a365.py --out before.json
 ```
 
-Open `a365-eval-report.html` in Edge or Chrome (it prints cleanly to PDF). To remove the app and local certificates afterward, run `python3 bootstrap_app.py --delete`.
+Open `before.html` locally or run `download before.html` in Cloud Shell. `--no-otel` omits the observability permission at setup; `A365_SKIP_OTEL=1` skips the Agent 365 observability calls during evaluation. Leave `A365_OTEL_STATS_URL` unset unless you intend to query a collector you control.
 
-### Phase 2 (Optional): Deploy starter policies in safe mode
+**Optional telemetry proof:** With `Agent365.Observability.OtelWrite` consented and `A365_SKIP_OTEL` unset, `python3 eval_a365.py --probe-otel --out telemetry.json` sends a synthetic OTLP **POST** to the tenant. Keep this receipt separate from a strict read-only baseline. A `sent` result is a routing receipt, not proof of visibility in every downstream UI or Log Analytics workspace.
 
-After reviewing `a365-eval-report.html`, upgrade the same app in place (reusing the existing certificate) to deploy starter Entra and GSA policies in **Report-Only, Draft, or Disabled** mode and produce a Before vs. After delta report:
+### Phase 2 (optional): Deploy starter policies, then collect fresh evidence
+
+Only deploy after reviewing the baseline and approving the intended changes in the target tenant. Reuse the original certificate and grant the optional Graph write permissions. Complete the new admin consent before deploying. If the local certificate or key is missing, stop and confirm the credential recovery path first.
 
 ```bash
-python3 bootstrap_app.py --with-write --reuse-existing --browser-consent
-python3 eval_a365.py --probe-otel --deploy-gaps --compare a365-eval-report.json --out a365-after.json
-download a365-after.html
+python3 bootstrap_app.py --no-otel --with-write --reuse-existing --browser-consent
 ```
 
-To remove all `AI-*` starter policies later, run `python3 deploy_baseline_policies.py --delete`.
+Run the explicit deployment opt-in. Treat `pre-deploy.json` as pre-change evidence, never as the After report. Review the deployment results and allow time for the new configuration to become visible before collecting again.
+
+```bash
+A365_SKIP_OTEL=1 python3 eval_a365.py --deploy-gaps --out pre-deploy.json
+```
+
+Run a separate fresh evaluation with the same evidence scope as Before, without `--deploy-gaps`. Use equivalent read-side permissions for both snapshots where possible, and review any newly reachable checks as coverage changes. This is the report to compare and share after sanitization.
+
+```bash
+A365_SKIP_OTEL=1 python3 eval_a365.py --compare before.json --out after.json
+```
+
+Open `after.html` locally or download it in Cloud Shell. Do not infer enforcement from a successful deployment or a readback of a draft artifact.
 
 ## 3. Expected output and Before vs. After deltas
 
-Each run writes `a365-eval-report.html` (UTC-stamped with coverage and gap badges), `a365-eval-report.md`, and raw `a365-eval-report.json`. Passing `--compare before.json` on a follow-up run adds a **Before vs. After Posture Delta** table at the top of the HTML report.
+Each run writes JSON evidence plus Markdown and HTML reports. `--compare before.json` compares the recorded scorecards by stable use-case ID; it does not rerun Before or attribute a difference to deployment. Use the same tenant, check selection, and evidence permissions, and account for different collection windows. A change in verdict or evidence is not necessarily a change in posture if collection coverage changed. The kit lists 20 domains; the number evaluated and the number supported by complete or partial API evidence can be lower. Portal and gateway steps are separate from automated evidence.
 
-### Example live output from a governed Microsoft 365 E7 + Agent 365 tenant
+### Historical snapshot from one Microsoft 365 E7 + Agent 365 tenant
+
+These edited, sanitized evidence excerpts come from the December 17, 2026 article revision. They are not literal CLI output, a post-deployment rerun, or expected counts for other tenants. The exact collection time is not recorded here. Read the UTC timestamp and coverage in your own report.
 
 ```text
-Microsoft Agent 365 PoV Scorecard (4 Pillars, 20 Domains)
-Summary: 12 PASS | 3 READY | 1 GAP | 0 NO PERMISSION | 4 PORTAL/GATEWAY | 0 FAIL (20/20 covered)
+Microsoft Agent 365 PoV Scorecard excerpts (4 pillars, 20 listed domains)
 
 [MANAGEMENT]
 UC-01  Discover agent sprawl & risk      PASS        16 agents, 10 blueprints; 0 hold high-risk Graph write roles
@@ -100,18 +114,18 @@ UC-08  Shadow AI & Intune endpoints      GAP         6 Intune devices (3 complia
 UC-18  External AI platforms             PORTAL UI   Configure external cloud connectors in Agent 365 portal
 
 [GOVERNANCE]
-UC-02  Mandatory human sponsor           PASS        16/16 agents have sponsors (run pov_controls.py to prove block)
+UC-02  Sponsor bindings                  OBSERVED    16/16 agents returned at least one sponsor
 UC-09  Ownerless agent audit             PASS        0 ownerless, 0 sponsorless (16 audited, 16/16 with M365 group cosponsor)
 UC-06  Lifecycle workflows & audits      READY       4 workflows (leaver+mover, 0 enabled); agents: 16 provisioned, 0 disabled, 9 deprovisioned
-UC-14  JIT Entra Access Packages         PASS        4 agent-targeted packages (6 total); assignments: 0 provisioned, 1 expired
+UC-14  Entra Access Package artifacts    OBSERVED    4 agent-targeted packages; 0 provisioned assignments, 1 expired
 UC-12  Govern tools & MCP servers        PASS        3 GSA MCP policies, 3 TLS policies (2 linked & enabled)
-UC-20  Purview Audit & eDiscovery        PASS        0 eDiscovery cases
+UC-20  Purview eDiscovery case query    EMPTY       0 cases returned; holds and audit retention not checked
 
 [SECURITY]
 UC-03  Agent Conditional Access          READY       5 agent CA policies (4 report-only, 0 enforced) of 20 total
 UC-10  Secretless Entra token auth       PASS        RS256 X.509 client_assertion minted (0 client secrets)
 UC-17  Network (GSA) & device posture    PASS        2/4 GSA profiles enabled; 3/6 compliant devices
-UC-04  Defender KQL, alerts & incidents  PASS        648 AgentsInfo (41 Med/High risk indicators); 5 Entra-backed published w/o instructions
+UC-04  Defender KQL, alerts & incidents  PASS        648 AgentsInfo rows (41 Med/High risk indicators); 5 sampled agents missing instructions
 UC-13  Lateral attack paths (Defender)   PORTAL UI   Open Defender Portal > AI agents > Agent pane > Attack paths
 UC-15  Real-time pre_mcp_call check      GATEWAY     Test inline Agent Tools Threat Protection via MCP gateway
 UC-05  Sensitivity labels & DLP          READY       5/5 Purview labels enabled; validate PII block in gateway
@@ -119,16 +133,15 @@ UC-16  Prompt DLP & Purview ESP sink     PASS        Purview ESP sink live (esp=
 
 [BUSINESS VALUE]
 UC-11  OTel eligibility & span routing   PASS        Eligible; flashpoint=sent, sentinel=sent, esp=sent
-UC-19  AI spend & usage analytics        PORTAL UI   M365 Copilot Business Analytics (or set A365_OTEL_STATS_URL)
+UC-19  AI spend & usage analytics        PORTAL UI   Validate actual usage and ROI in Business Analytics
 ```
 
 ### How to read the verdict tiers
 
-1. **`PASS`**: The control is reachable and configured in the tenant (for example, zero ownerless agents, 100% M365 group cosponsor coverage, or live `flashpoint`/`sentinel`/`esp` OTel delivery).
-2. **`READY`**: The starter governance artifact is deployed in report-only, draft, or disabled mode (`AI-CA01-HighRisk`, `AI-LW01-SponsorLeaver`, disabled `AI-GSA01-MCP`) and ready for pilot validation before enforcement.
-3. **`GAP`**: An active risk or missing control that needs remediation (for example, `UC-08` flagging `3 of 6` non-compliant Intune devices, ownerless or sponsorless agents, or an agent holding high-risk Graph write roles).
-4. **`PORTAL UI` / `GATEWAY`**: Controls verified in the admin portal (`UC-13` Defender Attack Paths / Agent Map, `UC-18` Connected Platforms) or inline at the runtime MCP gateway (`UC-15`).
-5. **`NO PERMISSION`**: The evaluation app lacked consent for that Graph or Defender role (`401`/`403`). The report prints the missing permission instead of flagging an authorization error as a tenant `GAP`.
+1. **`PASS`, `READY`, and `GAP`** describe the specific check. `PASS` means the available evidence met its criteria; `READY` indicates a configuration or other prerequisite to validate, not enforcement; `GAP` means the evidence identified a missing control or risk.
+2. **`EMPTY` and `PARTIAL`** describe evidence limits. An empty successful query means no matching rows in that scope or window. Partial evidence can mean a sample, truncated pagination, or a failed dependency. Neither is a clean bill of health.
+3. **`NO PERMISSION`, `FAIL`, or skipped** mean the kit could not complete the check or did not attempt it. Do not count these as findings of zero.
+4. **`PORTAL UI` and `GATEWAY`** are instructions to collect evidence separately, not completed checks (`UC-13`, `UC-15`, `UC-18`, `UC-19`).
 
 ### Where to verify the controls in the portals
 
@@ -138,26 +151,15 @@ UC-19  AI spend & usage analytics        PORTAL UI   M365 Copilot Business Analy
 4. **GSA MCP Firewall (`UC-12`)**: `Entra Admin Center > Global Secure Access > Secure` (MCP Policies, TLS Inspection, Filtering Profiles).
 5. **Observability, Inventory & Attack Paths (`UC-01`, `UC-04`, `UC-11`, `UC-13`, `UC-16`)**: `M365 Admin Center > Agents > Overview / Agent Map` (inventory & topology), `Defender Portal > AI agents > Agent pane > Attack paths` (lateral blast radius), `Defender Portal > Hunting > Advanced Hunting` (`AgentsInfo`, `BehaviorInfo`, `CloudAppEvents`), and `Purview > DSPM > AI observability`.
 
-To capture a Before vs. After HTML report in one pass:
-
-```bash
-python3 eval_a365.py --probe-otel --out before.json
-```
-
-```bash
-python3 eval_a365.py --probe-otel --deploy-gaps --compare before.json --out after.json
-download after.html
-```
-
 ## 4. Starter policies the kit deploys
 
-Agents are usually already running before anyone audits them. When `eval_a365.py` finds missing controls, `python3 eval_a365.py --probe-otel --deploy-gaps` (or `python3 deploy_baseline_policies.py --apply`) deploys four starter policy groups in **report-only, draft, or disabled mode**. You can inspect and test them on pilot agents without touching existing production rules:
+The kit offers four starter policy groups. `--deploy-gaps` is an opt-in tenant write for eligible gaps, not part of evidence collection. Use `deploy_baseline_policies.py` to preview templates without `--apply`; when deploying lifecycle workflows directly, pass `--owner-group-id` to scope owner workflows to an approved group. Review targets and existing artifacts before writing. Report-only, draft, and disabled settings do not prove enforcement:
 
 | Policy group | Starter artifacts | Initial safe state | What it governs |
 |---|---|---|---|
 | **Agent Conditional Access** | `AI-CA01-HighRisk`, `AI-CA02-MedHighRisk` | `enabledForReportingButNotEnforced` (Report-Only) | Blocks high-risk and medium-risk autonomous `agentIdentity` sign-ins that cannot complete interactive MFA ([Microsoft Learn](https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-target-agent-identities)). |
 | **Sponsor Lifecycle Workflows** | `AI-LW01-SponsorLeaver`, `AI-LW02-SponsorMover` | `isEnabled: false` (Draft) | Transfers sponsorships to the departing sponsor's manager on offboarding (`leaver`) and notifies managers and cosponsors on moves (`mover`) ([Microsoft Learn](https://learn.microsoft.com/en-us/entra/id-governance/agent-sponsor-tasks)). |
-| **JIT Agent Access Packages** | `AI-Agents` catalog, `AI-AP01-Std-90d`, `AI-AP02-JIT-24h` | Approval required, unassigned | Separates 90-day recurring access from 24-hour JIT elevated access for agent Security Groups, OAuth roles, and Entra roles ([Microsoft Learn](https://learn.microsoft.com/en-us/entra/agent-id/agent-access-packages)). |
+| **Agent Access Package templates** | `AI-Agents` catalog, `AI-AP01-Std-90d`, `AI-AP02-JIT-24h` | Unassigned; no resource roles | Starter artifacts for 90-day recurring and 24-hour elevated access. Add real resource roles and configure a request policy with an explicit approver before verifying JIT access ([Microsoft Learn](https://learn.microsoft.com/en-us/entra/agent-id/agent-access-packages)). |
 | **GSA MCP Firewall** | `AI-MCP01-Policy`, `AI-TLS01-MCP`, `AI-GSA01-MCP` | `defaultAction: allow`, profile `disabled` | Network-edge MCP server and per-tool allow/block inspection once scoped to a pilot profile ([Microsoft Learn](https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-configure-mcp-firewall)). |
 
 ### Tenant policies to review before enforcement
@@ -168,7 +170,7 @@ Turning on Agent 365 doesn't block ownerless agents or restrict blueprint creati
 |---|---|---|---|
 | **Agent Conditional Access (`AI-CA01` / `AI-CA02`)** | Report-Only | `0 would-block` | Sampled last `50` service-principal sign-ins via `/beta/auditLogs/signIns`; `AI-CA01-HighRisk` and `AI-CA02-MedHighRisk` logged `0` `reportOnlyFailure` (`6` total `reportOnlyFailure` across other custom agent CA policies to review before enforcing). |
 | **Default Inactivity Policy (`60d` / `90d` / `455d`)** | Binary Toggle | `Review dormant` | `2` dormant agents detected in Defender `AgentsInfo`; `0` ownerless agents; `16/16` covered by M365 group cosponsor. |
-| **Minimum Sponsor Requirement** | Binary Toggle | `Safe to enable` | `0` sponsorless agents of `16` audited (if `> 0`, run `bulk_assign_owners.py` first). |
+| **Minimum Sponsor Requirement** | Binary Toggle | `Verify sponsor types and policy impact` | `0` sponsorless agents of `16` audited on the generic beta route; this does not establish that a human sponsor is active. |
 | **Restrict Blueprint Creation (`Users = No`)** | Binary Toggle | `Assign PIM role` | `10` agent blueprints registered; assign **Agent ID Developer** via PIM to Foundry/code-first devs before turning off self-service. |
 
 Before flipping each policy on, check who it affects:
@@ -178,7 +180,7 @@ Before flipping each policy on, check who it affects:
    - **Low-Code Makers**: Does not block Copilot Studio or M365 Copilot agent creation. Those run on Microsoft first-party blueprints and must be gated separately in Power Platform and M365 Admin Center.
 2. **Enable Default Agent Identity Inactivity Policy (`60d` notify, `90d` disable, `455d` delete)**: Toggle on in `Entra > ID Governance > Lifecycle Workflows > Lifecycle Policies > Agent ID (Preview)` ([Default inactivity policy](https://learn.microsoft.com/en-us/entra/id-governance/agent-default-inactivity-policy)).
    - **Sponsors & IT Ops**: Sponsors get day-60 warnings, but once Entra disables an agent at day 90 (for example, an idle quarter-end finance bot) or deletes it at day 455, **sponsors cannot re-enable or restore it**. Only an assigned **Owner** or Entra Admin can recover a disabled or soft-deleted agent during the 30-day recycle-bin window.
-   - **Centralized stale-agent offboarding**: Add a **Microsoft 365 group** or **dynamic membership group** (such as `AI-Governance-Ops`, up to 5 groups per agent; security-assigned and role-assignable groups are not supported) as a cosponsor via `bulk_assign_owners.py --cosponsor-group-id <groupId> --apply`, and set the Lifecycle Policy **fallback recipient** so IAM or AI Governance gets inactivity notices and can disable or delete stale agents directly.
+   - **Centralized stale-agent offboarding**: Add a **Microsoft 365 group** or **dynamic membership group** (such as `AI-Governance-Ops`, up to 5 groups per agent; security-assigned and role-assignable groups are not supported) as a cosponsor via `bulk_assign_owners.py --cosponsor-group-id <groupId>` in dry-run mode first. Add `--apply` only after approval. Set the Lifecycle Policy **fallback recipient** so IAM or AI Governance gets inactivity notices and can disable or delete stale agents directly.
 3. **Enable Minimum Sponsor Requirement & Periodic Reconfirmation**: Create a custom Agent ID Lifecycle Policy in the same blade requiring at least `1` sponsor and periodic sponsor reconfirmation at `https://myaccount.microsoft.com/agents` ([Agent ID lifecycle policies](https://learn.microsoft.com/en-us/entra/id-governance/agent-lifecycle-policies)). Backfill legacy and Azure AI Foundry agents with `bulk_assign_owners.py` **before** enforcing so live workloads aren't disabled unexpectedly.
 4. **Enforce Conditional Access, GSA MCP Firewall, and Shadow AI blocking**: Review Conditional Access Insights and GSA MCP logs on pilot agents first. Prepare a **SOC Risky Agents triage runbook** (hunt in Defender `AgentsInfo`, `BehaviorInfo`, and `CloudAppEvents`, rotate credentials before re-enabling, or retire), exclude agent identities from broad "All users require MFA" policies, and communicate approved tools before pushing Intune Shadow AI blocks (`UC-08`) to managed Windows devices. Do not disable all agent identities tenant-wide: Microsoft warns this breaks first-party Microsoft experiences and pushes builders toward opaque plain service principals ([Manage agent identities](https://learn.microsoft.com/en-us/entra/agent-id/manage-agent-identities-admin)).
 5. **Bind controls into Agent 365 Policy Templates & Modern Purview DSPM**: Map Entra, Purview, Defender, and SharePoint controls into reusable **Agent 365 Policy Templates** so new agents inherit governance at activation ([Policy templates](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/policy-template)). Confirm Purview uses modern **Purview DSPM > AI observability**, because classic DSPM does not support Agent 365 ([Purview for Agent 365](https://learn.microsoft.com/en-us/purview/ai-agent-365)).
@@ -194,13 +196,13 @@ Before flipping each policy on, check who it affects:
 | **Security** | `UC-03`, `UC-10`, `UC-17`, `UC-04`, `UC-13`, `UC-15`, `UC-05`, `UC-16` | Risk-based Conditional Access, secretless auth, GSA/Intune posture, Defender XDR hunting, attack paths, inline protection, DLP |
 | **Business Value** | `UC-11`, `UC-19` | OpenTelemetry eligibility and multi-plane span routing, AI usage and ROI analytics |
 
-Each use case below covers what the check catches, what role it needs, and a live output snippet from a real tenant. `eval_a365.py` collects all of them into `a365-eval-report.html`.
+Each use case below identifies the evidence and its limits. API examples are sanitized observations from one tenant. Portal and gateway checks are manual unless noted. The kit is reusable with your own single-tenant app, licenses, and consent, not with another tenant’s credentials or evidence. Keep `.env`, private keys, and raw JSON, Markdown, and HTML reports private. Share only reviewed excerpts with tenant and object IDs, user data, internal URLs, and sensitive event details removed.
 
 ---
 
-### UC-01: Inventory every agent identity, blueprint, and direct Graph privilege
+### UC-01: Inventory discovered agent identities, blueprints, and direct Graph privileges
 
-- **Why it matters**: Gives security teams one Entra Agent ID Registry inventory of every agent identity, blueprint, and assigned Microsoft Graph write privilege (`Mail.Send`, `Sites.FullControl`, `RoleManagement.ReadWrite`) so shadow agents don't quietly accumulate high-privilege access (lateral attack-path blast radius is mapped in `UC-13`).
+- **Why it matters**: Identifies selected high-risk Microsoft Graph application roles assigned directly to discovered agents. It does not check delegated scopes, group-derived access, other APIs, or lateral attack paths (`UC-13`). A failed lookup or truncated inventory limits the result.
 - **Required role**: `AgentIdentity.Read.All`, `AgentIdentityBlueprint.Read.All`, `Application.Read.All`
 - **Microsoft Learn**: [Agent Registry overview](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-registry-overview)
 
@@ -214,13 +216,15 @@ Live proof snippet (Entra Agent Registry):
 
 ### UC-02: Require human sponsor accountability on autonomous agents
 
-- **Why it matters**: Binds every autonomous agent to an accountable human sponsor (and optional M365 group cosponsor) so no agent runs without a named owner responsible for risk and periodic reconfirmation.
-- **Required role**: `AgentIdentity.Read.All` (`AgentIdentity.ReadWrite.All` for active negative test in `pov_controls.py`)
+- **Why it matters**: Binds every autonomous agent to an accountable human sponsor (and optional M365 group cosponsor) so a person is responsible for risk and periodic reconfirmation. Sponsor bindings alone do not verify enforcement.
+- **API and permission boundary**: The kit probes the generic `/beta/servicePrincipals/{id}/sponsors` route with its current Graph grants. The read-only result below is tenant-specific. The [documented typed beta route](https://learn.microsoft.com/en-us/graph/api/agentidentity-list-sponsors?view=graph-rest-beta), `GET /servicePrincipals/{id}/microsoft.graph.agentIdentity/sponsors`, lists `AgentIdentity.ReadWrite.All` for application access and no read-only alternative. A failed sponsor read is not an empty sponsor list.
+- **Active proof**: A sponsor enforcement test in `pov_controls.py` attempts a tenant write. Run it only as a separately approved sandbox test, and verify the cleanup outcome.
 - **Microsoft Learn**: [Entra Agent ID lifecycle policies](https://learn.microsoft.com/en-us/entra/id-governance/agent-lifecycle-policies)
 
 ```text
 Live proof snippet (Sponsor bindings):
-- 16/16 agent identities have an active human sponsor plus M365 group cosponsor (AI-Governance-Ops)
+- 16/16 discovered identities returned at least one sponsor; a separate check found group cosponsors.
+- The counts do not establish that a human sponsor is present and active, or that creation without a sponsor is blocked.
 ```
 
 ---
@@ -254,8 +258,8 @@ Live proof snippet (AgentsInfo by Platform, top rows, 648 total):
 - LocalAgents (Endpoint)      :   1 agent  (1 with McpServers)
 
 Live proof snippet (AgentsInfo Hygiene, Entra-backed published agents):
-- Published Entra-backed agents missing Instructions : 5 agents (scoped to isnotempty(EntraAgentID))
-- Published agents with non-HTTPS runtime endpoints  : 0 agents
+- Published Entra-backed agents missing Instructions : 5 in a top-25 sample (scoped to isnotempty(EntraAgentID))
+- Published agents with non-HTTPS runtime endpoints  : 0 in the sampled rows; unobserved endpoints remain unknown
 
 Live proof snippet (AgentsInfo RiskIndicators, top Med/Blast-Radius findings):
 - Weak Instructions                       | Medium | Exposure     | 24 agents
@@ -267,13 +271,16 @@ Live proof snippet (AgentsInfo RiskIndicators, top Med/Blast-Radius findings):
 
 Live proof snippet (AlertInfo, 30d top MCP enforcement alerts):
 - 6x Medium | Execution | GSA blocked initialize on shadow MCP server
-- 6x Medium | Execution | GSA blocked tools/call export_patient_records on approved MCP server
+- 6x Medium | Execution | GSA blocked tools/call [redacted tool] on approved MCP server
 - 3x Medium | Execution | GSA blocked MCP tools/call for pilot user
 ```
 
-#### Sentinel Workbook vs. Defender XDR streaming nuance
+#### Sentinel workbook and Defender Advanced Hunting
 
-The companion Sentinel workbook (`workbooks/agent365-governance-workbook.json`) queries Log Analytics directly. Enabling the classic **Microsoft Defender XDR** Sentinel data connector streams `AlertInfo`, `AlertEvidence`, and Microsoft Defender for Cloud Apps `CloudAppEvents` (`QueryUsers`, `MailItemsAccessed`, `Send`, `FileAccessed`) into Log Analytics forward-only, but **Agent 365 OTel `CloudAppEvents` (`InvokeAgent`, `InferenceCall`, `ExecuteToolBySDK`), `AgentsInfo`, and `BehaviorInfo` do not forward through the classic Defender XDR Log Analytics connector** (`AgentsInfo` stays in 30-day Defender XDR retention unless extended Sentinel Data Lake retention is configured). That is why `eval_a365.py` queries Defender Advanced Hunting directly via `POST /v1.0/security/runHuntingQuery`, surfacing live `AgentsInfo` posture and AI-agent `CloudAppEvents` on Day 1 without waiting on SIEM streaming.
+The Sentinel workbook (`workbooks/agent365-governance-workbook.json`) queries the selected Log Analytics workspace using `TimeGenerated`. Its working data sources depend on workspace ingestion: Entra and GSA diagnostic tables need their own routes, and `AlertInfo` needs Defender XDR data streaming to the workspace. The [Defender event streaming matrix](https://learn.microsoft.com/en-us/defender-xdr/supported-event-types) lists `AlertInfo`, `AlertEvidence`, and `CloudAppEvents`, but that does not mean every Defender event source is forwarded. In the evaluated tenant, the classic connector did not supply `AgentsInfo`, `BehaviorInfo`, or Agent 365 OTLP events in `CloudAppEvents` (`InvokeAgent`, `InferenceCall`, `ExecuteToolBySDK`). Microsoft lists `BehaviorInfo` as unavailable for XDR event streaming. These data sets are unavailable to workbook panels unless independently ingested and mapped in that workspace. No matching rows do not prove no activity.
+
+Use **Defender > Hunting > Advanced Hunting** for these agent-specific tables. The evaluator reads Defender through `POST /v1.0/security/runHuntingQuery`. Defender queries use `Timestamp`, not the workbook's `TimeGenerated`. The live `AgentsInfo` sample returned `Name`, `EntraAgentID`, and `EntraBlueprintID`; the [Microsoft schema reference](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-agentsinfo-table) lists `AgentName`, `EntraAgentId`, and `EntraBlueprintId`. Inspect the actual schema before projecting fields. A `sent` OTLP receipt does not verify workbook import, ingestion, or query results.
+
 ---
 
 ### UC-05: Enforce Purview sensitivity labels and data-boundary DLP
@@ -284,14 +291,14 @@ The companion Sentinel workbook (`workbooks/agent365-governance-workbook.json`) 
 
 ```text
 Live proof snippet (Purview sensitivity labels):
-- 5/5 sensitivity labels enabled in tenant; inline gateway PII probe returns HTTP 403 Blocked with pre-export redaction
+- 5/5 sensitivity labels enabled in tenant. Test PII blocking and pre-export redaction separately in the gateway.
 ```
 
 ---
 
 ### UC-06: Automate agent lifecycle transitions, sponsor handoffs, and stale-agent deletion
 
-- **Why it matters**: Automates sponsor offboarding and mover handoffs (`AI-LW01-SponsorLeaver`, `AI-LW02-SponsorMover`) and stale-agent cleanup via Entra Agent ID Lifecycle Policies (`60d` notify, `90d` disable, `455d` auto-delete, customizable thresholds, with `30d` Owner/Admin soft-delete recovery) alongside immutable directory audit logs.
+- **Why it matters**: Automates sponsor offboarding and mover handoffs (`AI-LW01-SponsorLeaver`, `AI-LW02-SponsorMover`) and stale-agent cleanup via Entra Agent ID Lifecycle Policies (`60d` notify, `90d` disable, `455d` auto-delete, customizable thresholds, with `30d` Owner/Admin soft-delete recovery) alongside directory audit evidence. Workflow presence does not prove the built-in Agent ID lifecycle policies are enabled or that every transition ran.
 - **Required role**: `LifecycleWorkflows.Read.All`, `AuditLog.Read.All` (`LifecycleWorkflows.ReadWrite.All`, `AgentIdentity.ReadWrite.All` for template deployment and kill-switch proof)
 - **Microsoft Learn**: [Agent sponsor Lifecycle Workflows](https://learn.microsoft.com/en-us/entra/id-governance/agent-sponsor-tasks)
 
@@ -317,9 +324,9 @@ Live proof snippet (Origin classification):
 
 ---
 
-### UC-08: Discover and block Shadow AI agents on Intune-managed endpoints
+### UC-08: Discover Shadow AI agents on Intune-managed endpoints
 
-- **Why it matters**: Combines Intune endpoint compliance with Defender Advanced Hunting **`AgentsInfo` (`Platform == 'LocalAgents'`)** and **`DeviceTvmSoftwareInventory`** to surface local Shadow AI agents (name, version, model, lifecycle status, and remote MCP server endpoints) alongside unmanaged desktop AI apps (`OpenClaw`, `Ollama`, `Claude`, `ChatGPT`, `Cursor`). Today, OpenClaw is blockable via Intune policy while ChatGPT, Claude, and Ollama Desktop are detection-only.
+- **Why it matters**: Combines Intune endpoint compliance with Defender Advanced Hunting **`AgentsInfo` (`Platform == 'LocalAgents'`)** and **`DeviceTvmSoftwareInventory`** to surface local Shadow AI agents (name, version, model, lifecycle status, and remote MCP server endpoints) alongside unmanaged desktop AI apps (`OpenClaw`, `Ollama`, `Claude`, `ChatGPT`, `Cursor`). The kit does not deploy or exercise Intune blocking. If the Defender queries fail, an Intune result alone is not evidence of zero local agents.
 - **Required role**: `DeviceManagementManagedDevices.Read.All`, `ThreatHunting.Read.All`
 - **Microsoft Learn**: [Shadow AI in M365 admin center](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-shadow-ai)
 
@@ -327,7 +334,7 @@ Live proof snippet (Origin classification):
 Live proof snippet (Local Shadow AI + Intune compliance):
 - Intune managed devices: 6 total (3 compliant, 3 non-compliant)
 - Defender AgentsInfo (Platform == LocalAgents): 1 discovered
-  -> OpenClaw v26.7.0 | LifecycleStatus: Deleted | Model: github-copilot/gpt-5.6-luna | McpServers: https://learn.microsoft.com/api/mcp
+  -> OpenClaw | LifecycleStatus: Deleted | MCP server present
 - Defender TVM desktop AI apps (ollama/claude/chatgpt/openclaw/cursor): 0 active installs
 ```
 
@@ -336,19 +343,19 @@ Live proof snippet (Local Shadow AI + Intune compliance):
 ### UC-09: Audit and bulk-remediate ownerless and sponsorless agents
 
 - **Why it matters**: Audits both `/owners` (technical identity control: configuration, credentials, lifecycle settings) and `/sponsors` (human business accountability: Lifecycle Workflow offboarding transfers, inactivity alerts, and Access Package requests) so neither role sits empty on existing or migrated agents. **Agent Registry Owner** in M365 Admin Center is separate metadata, and Entra groups can serve as `/sponsors` (M365 or dynamic groups) but never as `/owners`.
-- **Required role**: `AgentIdentity.Read.All` (`AgentIdentity.ReadWrite.All` for `bulk_assign_owners.py --apply`)
+- **Permission boundary**: The Graph audit uses `AgentIdentity.Read.All` for inventory. The sponsor probe has the generic beta limitations described in `UC-02`. Backfill with `bulk_assign_owners.py --apply` is a separate write requiring `AgentIdentity.ReadWrite.All`; verify by reading back the changed bindings.
 - **Microsoft Learn**: [Manage agent owners and sponsors](https://learn.microsoft.com/en-us/entra/agent-id/manage-owners-sponsors-agents)
 
 ```text
 Live proof snippet (Accountability audit):
-- Total agents: 16 | Missing owner: 0 | Missing sponsor: 0 | M365 group cosponsor (AI-Governance-Ops): 16/16
+- Total agents: 16 | Missing owner: 0 | Missing sponsor: 0 | M365 group cosponsor: 16/16
 ```
 
 ---
 
 ### UC-10: Authenticate agents secretlessly with X.509 certificate or FMI assertions
 
-- **Why it matters**: Most tenants don't enforce certificate-only auth on every agent on day one. This check verifies your tenant accepts Entra RS256 X.509 `client_assertion` token exchange with zero static client secrets that could leak in source control or CI logs.
+- **Why it matters**: Most tenants don't enforce certificate-only auth on every agent on day one. This check verifies the kit itself minted a Graph token using an Entra RS256 X.509 `client_assertion`. It does not audit other agents’ credentials or establish tenant-wide certificate-only authentication.
 - **Required role**: Certificate credential uploaded on the Entra application / blueprint (zero client secrets)
 - **Microsoft Learn**: [Autonomous agent OAuth flow](https://learn.microsoft.com/en-us/entra/agent-id/agent-autonomous-app-oauth-flow)
 
@@ -361,7 +368,7 @@ Live proof snippet (Token exchange):
 
 ### UC-11: Verify live OpenTelemetry ingestion into Defender, Sentinel, and Purview
 
-- **Why it matters**: Early in a rollout, most tenants don't have custom OTel-instrumented agents emitting traces yet. Running `--probe-otel` sends a synthetic root `invoke_agent` span directly to your tenant's observability endpoint to confirm eligibility and check whether Defender (`flashpoint`), Sentinel (`sentinel`), and Purview (`esp`) are licensed and accepting spans.
+- **Why it matters**: Early in a rollout, most tenants don't have custom OTel-instrumented agents emitting traces yet. Running `--probe-otel` sends a synthetic root `invoke_agent` span directly to your tenant's observability endpoint to confirm eligibility and inspect the reported routing status for Defender (`flashpoint`), Sentinel (`sentinel`), and Purview (`esp`). Check each expected sink and distinguish rejection, no route, and skipped submission. Confirm downstream visibility separately.
 - **Required role**: Registered Agent 365 instances exporting on `/observabilityService/...` do not require `Agent365.Observability.OtelWrite` consent; standard unregistered Entra apps (such as this evaluation kit) require `Agent365.Observability.OtelWrite` on resource `9b975845-388f-4429-889e-eab1ef63949c`.
 - **Microsoft Learn**: [Microsoft OpenTelemetry Distro](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/microsoft-opentelemetry) | [Direct OpenTelemetry integration](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/direct-open-telemetry-integration)
 
@@ -399,11 +406,11 @@ Live proof snippet (GSA MCP Firewall):
 
 ---
 
-### UC-14: Replace standing privileges with JIT Entra Access Packages
+### UC-14: Inspect Entra Access Packages before validating JIT
 
-- **Why it matters**: Replaces standing privileges with time-bound, approval-gated Entra Access Packages (`AI-AP01-Std-90d`, `AI-AP02-JIT-24h`) in a dedicated `AI-Agents` catalog.
+- **Why it matters**: Time-bound access can replace standing privileges, but the kit’s baseline creates package artifacts, not effective JIT access. Attach actual group, directory, or OAuth resource roles, configure and verify an explicit approver, then test a pilot request through approval, delivery, and revocation. Package existence or an agent-targeted policy does not verify that flow.
 - **How the approval flow works**:
-  1. **Request**: The agent's **Owner or Sponsor** signs in to `https://myaccess.microsoft.com > Access packages > Request`, selects **Requesting for Sponsored agent** or **Requesting for Owned agent**, and enters business justification (or the agent requests JIT access via Graph, or an Admin assigns directly with `deploy_baseline_policies.py --assign-agent <agentId>`).
+  1. **Request**: The agent's **Owner or Sponsor** signs in to `https://myaccess.microsoft.com > Access packages > Request`, selects **Requesting for Sponsored agent** or **Requesting for Owned agent**, and enters business justification. An administrative direct assignment, if used, is not evidence that the request approval path works.
   2. **Separation-of-duties approval**: The request routes to the **designated approvers configured on the Access Package policy** (typically the resource or data owner, IAM/Security, or a 2-stage flow with Sponsor + Resource Owner) instead of letting an agent owner self-approve privileged access.
   3. **Automatic expiry**: Before expiration (`90d` or `24h`), Entra notifies the Sponsor to extend (re-triggering approval) or let the assignment expire, revoking Security Groups, OAuth API roles, and Entra roles automatically.
 - **Required role**: `EntitlementManagement.Read.All` (`EntitlementManagement.ReadWrite.All` with `--with-write`)
@@ -411,7 +418,7 @@ Live proof snippet (GSA MCP Firewall):
 
 ```text
 Live proof snippet (Agent Access Packages & Provisioning State):
-- Catalog: AI-Agents | Packages: AI-AP01-Std-90d (90d recurring), AI-AP02-JIT-24h (24h JIT, approval required)
+- Catalog: AI-Agents | Starter packages: AI-AP01-Std-90d, AI-AP02-JIT-24h
 - Assignment history: 0 currently provisioned (delivered), 1 auto-expired (deprovisioned)
 ```
 
@@ -424,7 +431,7 @@ Live proof snippet (Agent Access Packages & Provisioning State):
 - **Microsoft Learn**: [Defender real-time agent protection](https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-real-time-protection)
 
 ```text
-Live proof snippet (Inline pre_mcp_call hook):
+Separate gateway proof (not collected by eval_a365.py):
 - Malicious exfiltration tool call -> Verdict: Blocked prior to downstream MCP tool execution
 ```
 
@@ -432,13 +439,13 @@ Live proof snippet (Inline pre_mcp_call hook):
 
 ### UC-16: Route prompts and responses into Purview DSPM for AI (`esp` sink)
 
-- **Why it matters**: Routes agent prompts and responses into modern Purview DSPM for AI (`esp`) so data security policies catch and block PII, credentials, or sensitive IP at the prompt boundary.
+- **Why it matters**: The `esp` routing receipt helps validate the Purview telemetry path. It does not prove prompt blocking; verify downstream visibility in modern Purview DSPM and test enforcement separately.
 - **Required role**: `Agent365.Observability.OtelWrite` (verified automatically by `eval_a365.py --probe-otel`)
 - **Microsoft Learn**: [Purview DSPM for AI](https://learn.microsoft.com/en-us/purview/dspm-for-ai)
 
 ```text
 Live proof snippet (Purview DSPM for AI):
-- OTLP esp sink: sent | Visible in Purview > DSPM > AI observability
+- OTLP esp sink: sent | Check visibility separately in Purview > DSPM > AI observability
 ```
 
 ---
@@ -460,7 +467,7 @@ Live proof snippet (SSE & endpoint posture):
 
 - **Why it matters**: Extends agent inventory and governance to external AI clouds (AWS, GCP, third-party SaaS) from one control plane so multi-cloud agents don't turn into shadow IT.
 - **Required role**: AI Administrator / Global Administrator in M365 Admin Center
-- **Portal check**: `M365 Admin Center > Agents > Connected Platforms`
+- **Manual portal check**: `M365 Admin Center > Agents > Connected Platforms`. Confirm connector health and reconcile an external agent against its source inventory. The evaluator does not verify either.
 - **Microsoft Learn**: [Agent 365 Connected Platforms](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
 
 ---
@@ -468,36 +475,24 @@ Live proof snippet (SSE & endpoint posture):
 ### UC-19: Track agent usage, adoption, and ROI in Business Analytics
 
 - **Why it matters**: Tracks per-agent usage, active users, and token or request volume so you can tie AI spend to real adoption and catch runaway loops early.
-- **Required role**: Reports Reader / AI Administrator (requires minimum Copilot seat threshold in M365 Admin Center, or `A365_OTEL_STATS_URL` for local collector metrics)
+- **Manual portal check**: Use Business Analytics with the appropriate license and reporting role. If `A365_OTEL_STATS_URL` is configured, an evaluator response shows only that the configured endpoint was reachable. It does not validate usage, adoption, spend, or ROI.
 - **Microsoft Learn**: [Agent 365 Business Analytics](https://learn.microsoft.com/en-us/a365-business-analytics/introduction)
 
 ---
 
-### UC-20: Preserve immutable agent audit logs for Purview eDiscovery and legal hold
+### UC-20: Check Purview eDiscovery case visibility
 
-- **Why it matters**: Preserves immutable agent audit records for Purview eDiscovery cases and legal holds so AI-assisted workflows meet regulatory retention and litigation requirements.
-- **Required role**: `AuditLogsQuery.Read.All`, `eDiscovery.Read.All` plus Entra **Compliance Administrator** (or Purview `eDiscoveryManager` / `eDiscoveryCaseAdmin` SP role assignment via `Connect-IPPSSession`)
+- **Why it matters**: The kit checks whether it can list eDiscovery cases. Zero visible cases is an empty result, not proof of no holds, audit event availability, retention, or immutable storage. Validate those controls separately in Purview.
+- **Required role for the case check**: `eDiscovery.Read.All` and the applicable Purview or Entra compliance role assignment for this app. Audit access is separate.
 - **Microsoft Learn**: [Purview Audit for Copilot & AI](https://learn.microsoft.com/en-us/purview/audit-copilot)
 
 ```text
 Live proof snippet (Purview Audit & eDiscovery):
-- Audit log queries endpoint: reachable | eDiscovery cases endpoint: reachable (0 active holds)
+- eDiscovery case query succeeded and returned 0 cases in this sample. Holds and audit retention were not checked.
 ```
 
-## 6. Clean teardown and companion repository
+## 6. Teardown and companion repository
 
-Every starter artifact uses the `AI-*` prefix and deletes cleanly without touching existing policies.
-
-**Remove all `AI-*` starter policies:**
-
-```bash
-python3 deploy_baseline_policies.py --delete
-```
-
-**Remove the temporary evaluation Entra application and local certificates:**
-
-```bash
-python3 bootstrap_app.py --delete
-```
+Delete only specifically approved kit-owned artifacts. An `AI-*` prefix or shared display name does not prove ownership. Follow the companion README for version-specific cleanup, confirm the active tenant and target IDs, then verify the exact intended objects are gone. Local `.env` and credential files are a separate cleanup scope; remove them only when authorized and when no active evaluation relies on them. Keep or dispose of raw reports under your evidence retention policy.
 
 All scripts (`bootstrap_app.py`, `eval_a365.py`, `report_html.py`, `otel_probe.py`, `deploy_baseline_policies.py`, `pov_controls.py`, `bulk_assign_owners.py`, `permissions.json`, and `workbooks/agent365-governance-workbook.json`) are published at [Thor-DraperJr/agent365-eval-kit](https://github.com/Thor-DraperJr/agent365-eval-kit).
