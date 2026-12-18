@@ -21,8 +21,11 @@
       <button
         type="button"
         class="rac-tab is-active"
+        id="rac-tab-actual"
         role="tab"
         aria-selected="true"
+        aria-controls="rac-panel-actual"
+        tabindex="0"
         data-rac-scenario="actual"
       >
         Actual Outcome (2015-2025)
@@ -30,8 +33,11 @@
       <button
         type="button"
         class="rac-tab"
+        id="rac-tab-naive"
         role="tab"
         aria-selected="false"
+        aria-controls="rac-panel-naive"
+        tabindex="-1"
         data-rac-scenario="naive"
       >
         Naive Replacement Forecast (2016)
@@ -40,6 +46,7 @@
     <button type="button" class="rac-replay" data-rac-replay>
       Replay curve
     </button>
+    <a class="rac-text-link" href="#rac-data">Read chart as text</a>
   </div>
 
   <div class="rac-stage" data-scenario="actual">
@@ -84,7 +91,7 @@
         d="M 90 162 C 210 164, 340 198, 490 228 C 610 246, 700 252, 792 254"
       />
       <circle cx="792" cy="254" r="5" class="rac-dot rac-dot--naive" />
-      <text x="782" y="244" text-anchor="end" class="rac-label rac-label--naive">
+      <text x="782" y="225" text-anchor="end" class="rac-label rac-label--naive">
         Naive forecast: stop training
       </text>
 
@@ -94,7 +101,7 @@
         d="M 90 162 C 220 150, 360 132, 510 108 C 630 88, 710 74, 792 64"
       />
       <circle cx="792" cy="64" r="6" class="rac-dot rac-dot--actual" />
-      <text x="782" y="88" text-anchor="end" class="rac-label rac-label--actual">
+      <text x="782" y="125" text-anchor="end" class="rac-label rac-label--actual">
         Actual: 1,208 residencies, ~$520K avg
       </text>
 
@@ -104,8 +111,40 @@
       <text x="178" y="58" class="rac-marker-text">2016: "Stop training"</text>
     </svg>
 
+    <svg
+      class="rac-svg rac-svg--mobile"
+      viewBox="0 0 320 228"
+      role="img"
+      aria-label="2015 to 2025: AI scan-reading capability rises; the naive forecast drops toward low demand, while actual radiologist demand rises. The 2016 forecast said to stop training."
+    >
+      <line x1="40" y1="40" x2="306" y2="40" class="rac-grid" />
+      <line x1="40" y1="110" x2="306" y2="110" class="rac-grid" />
+      <line x1="40" y1="180" x2="306" y2="180" class="rac-axis" />
+      <line x1="40" y1="40" x2="40" y2="180" class="rac-axis" />
+      <text x="34" y="45" text-anchor="end" class="rac-axis-label">High</text>
+      <text x="34" y="115" text-anchor="end" class="rac-axis-label">Base</text>
+      <text x="34" y="180" text-anchor="end" class="rac-axis-label">Low</text>
+      <text x="40" y="204" class="rac-axis-label">2015</text>
+      <text x="170" y="204" text-anchor="middle" class="rac-axis-label">2020</text>
+      <text x="306" y="204" text-anchor="end" class="rac-axis-label">2025</text>
+      <line x1="68" y1="34" x2="68" y2="180" class="rac-marker-line" />
+      <text x="75" y="22" class="rac-marker-text">2016: “Stop training”</text>
+      <path class="rac-line rac-line--ai" d="M 44 163 C 91 152, 142 114, 200 79 C 244 57, 273 51, 299 48" />
+      <path class="rac-line rac-line--naive" d="M 44 117 C 87 118, 135 139, 189 158 C 233 169, 266 173, 299 174" />
+      <circle cx="299" cy="174" r="4" class="rac-dot rac-dot--naive" />
+      <path class="rac-line rac-line--actual" d="M 44 117 C 91 110, 142 99, 197 84 C 241 72, 270 63, 299 58" />
+      <circle cx="299" cy="58" r="5" class="rac-dot rac-dot--actual" />
+    </svg>
+
+    <ul class="rac-legend" aria-label="Chart legend">
+      <li><span class="rac-swatch rac-swatch--ai" aria-hidden="true"></span><span><strong>AI scan-reading benchmark:</strong> rises</span></li>
+      <li class="rac-legend-actual"><span class="rac-swatch rac-swatch--actual" aria-hidden="true"></span><span><strong>Actual:</strong> 1,208 residencies, ~$520K avg</span></li>
+      <li class="rac-legend-naive"><span class="rac-swatch rac-swatch--naive" aria-hidden="true"></span><span><strong>Naive forecast:</strong> stop training; demand falls</span></li>
+    </ul>
+
+    <p class="rac-text-summary" id="rac-data" tabindex="-1">2015 to 2025: AI scan-reading capability rises. The 2016 forecast expected demand to fall; the actual outcome was 1,208 US radiology residency positions in 2025 and average pay near $520,000.</p>
     <div class="rac-metrics" aria-live="polite">
-      <div class="rac-panel rac-panel--actual">
+      <div class="rac-panel rac-panel--actual" id="rac-panel-actual" role="tabpanel" aria-labelledby="rac-tab-actual">
         <div class="rac-stat">
           <span class="rac-stat-val">1,208</span>
           <span class="rac-stat-label">US radiology residency positions in 2025 (record high, +4% YoY)</span>
@@ -120,7 +159,7 @@
         </div>
       </div>
 
-      <div class="rac-panel rac-panel--naive">
+      <div class="rac-panel rac-panel--naive" id="rac-panel-naive" role="tabpanel" aria-labelledby="rac-tab-naive">
         <div class="rac-stat">
           <span class="rac-stat-val">1st Move</span>
           <span class="rac-stat-label">Assumes fixed scan volume: faster reading means fewer humans needed</span>
@@ -163,13 +202,31 @@
           const active = btn === tab;
           btn.classList.toggle('is-active', active);
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.setAttribute('tabindex', active ? '0' : '-1');
         });
         triggerDraw();
+      });
+      tab.addEventListener('keydown', (event) => {
+        const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+        if (!keys.includes(event.key)) return;
+        event.preventDefault();
+        const index = Array.from(tabs).indexOf(tab);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[next].focus();
+        tabs[next].click();
       });
     });
 
     if (replayBtn) {
       replayBtn.addEventListener('click', triggerDraw);
+    }
+    if (stage) {
+      stage.addEventListener('animationend', (event) => {
+        if (event.animationName === 'rac-draw' && event.target.classList.contains('rac-line--actual')) {
+          stage.classList.remove('is-replaying');
+        }
+      });
     }
   });
 </script>
@@ -246,6 +303,13 @@
     border-color: #006284;
     background: #EEF6F7;
   }
+  .rac-text-link { color: #006284; font-size: 13px; font-weight: 700; text-underline-offset: 3px; }
+  .rac-text-link:focus-visible { outline: 2px solid #006284; outline-offset: 3px; }
+  .rac-tab:focus-visible,
+  .rac-replay:focus-visible {
+    outline: 2px solid #006284;
+    outline-offset: 2px;
+  }
   .rac-tab.is-active[data-rac-scenario='actual'] {
     background: #2B5F75;
     border-color: #2B5F75;
@@ -263,6 +327,10 @@
     display: block;
     width: 100%;
     height: auto;
+  }
+  .rac-svg--mobile,
+  .rac-legend {
+    display: none;
   }
   .rac-grid {
     stroke: #EAE3D2;
@@ -323,21 +391,31 @@
   }
   .rac-label--actual {
     fill: #1D4557;
+    paint-order: stroke;
+    stroke: #FCFAF2;
+    stroke-width: 4px;
+    stroke-linejoin: round;
   }
   .rac-label--naive {
-    fill: #CC543A;
+    fill: #1C1C1C;
+    paint-order: stroke;
+    stroke: #FCFAF2;
+    stroke-width: 4px;
+    stroke-linejoin: round;
   }
 
   .rac-stage[data-scenario='actual'] .rac-line--naive,
   .rac-stage[data-scenario='actual'] .rac-dot--naive,
   .rac-stage[data-scenario='actual'] .rac-label--naive {
-    opacity: 0.25;
+    opacity: 1;
   }
   .rac-stage[data-scenario='naive'] .rac-line--actual,
   .rac-stage[data-scenario='naive'] .rac-dot--actual,
   .rac-stage[data-scenario='naive'] .rac-label--actual {
-    opacity: 0.25;
+    opacity: 1;
   }
+  .rac-stage[data-scenario='actual'] .rac-line--naive,
+  .rac-stage[data-scenario='naive'] .rac-line--actual { stroke-width: 2.5; }
 
   .rac-stage.is-replaying .rac-line--actual,
   .rac-stage.is-replaying .rac-line--naive {
@@ -354,6 +432,8 @@
   .rac-metrics {
     margin-top: 16px;
   }
+  .rac-text-summary { margin: 14px 0 0; color: #434343; font-size: 14px; line-height: 1.5; }
+  .rac-text-summary:focus-visible { outline: 2px solid #006284; outline-offset: 4px; }
   .rac-panel {
     display: none;
     grid-template-columns: repeat(3, 1fr);
@@ -395,9 +475,30 @@
   }
 
   @media (max-width: 720px) {
-    .rac-panel {
-      grid-template-columns: 1fr;
-    }
+    .rac-svg:not(.rac-svg--mobile) { display: none; }
+    .rac-svg--mobile { display: block; }
+    .rac-svg--mobile .rac-axis-label { font-size: 15px; }
+    .rac-svg--mobile .rac-marker-text { font-size: 15px; }
+    .rac-svg--mobile .rac-line--ai { stroke-dasharray: 2 4; }
+    .rac-legend { display: grid; gap: 8px; list-style: none; margin: 6px 0 0; padding: 0; }
+    .rac-legend li { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.4; color: #1C1C1C; }
+    .rac-swatch { flex: 0 0 22px; height: 0; margin-top: 8px; border-top: 3px solid; }
+    .rac-swatch--ai { border-color: #006284; border-top-style: dotted; }
+    .rac-swatch--actual { border-color: #2B5F75; }
+    .rac-swatch--naive { border-color: #CC543A; border-top-style: dashed; }
+    .rac-stage[data-scenario='actual'] .rac-legend-naive,
+    .rac-stage[data-scenario='naive'] .rac-legend-actual { color: #434343; }
+    .rac-stage[data-scenario='actual'] .rac-legend-naive .rac-swatch,
+    .rac-stage[data-scenario='naive'] .rac-legend-actual .rac-swatch { opacity: 1; }
+    .rac-stage[data-scenario='actual'] .rac-svg--mobile .rac-line--naive,
+    .rac-stage[data-scenario='actual'] .rac-svg--mobile .rac-dot--naive,
+    .rac-stage[data-scenario='naive'] .rac-svg--mobile .rac-line--actual,
+    .rac-stage[data-scenario='naive'] .rac-svg--mobile .rac-dot--actual { opacity: 1; }
+    .rac-panel { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 721px) and (max-width: 900px) {
+    .rac-svg:not(.rac-svg--mobile) .rac-axis-label,
+    .rac-svg:not(.rac-svg--mobile) .rac-label { font-size: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .rac-stage.is-replaying .rac-line--actual,
@@ -405,5 +506,7 @@
       animation: none;
       stroke-dashoffset: 0;
     }
+    .rac-stage.is-replaying .rac-line--actual { stroke-dasharray: none; }
+    .rac-stage.is-replaying .rac-line--naive { stroke-dasharray: 8 5; }
   }
 </style>

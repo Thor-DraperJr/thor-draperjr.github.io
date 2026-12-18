@@ -133,7 +133,7 @@ function decodeHtmlEntities(value: string): string {
 }
 
 function headingId(value: string): string {
-  return normalizeSegment(decodeHtmlEntities(value.replace(/<[^>]+>/g, ' '))) || 'section';
+  return normalizeSegment(decodeHtmlEntities(value.replace(/<(?:[^>"']|"[^"]*"|'[^']*')+>/g, ' '))) || 'section';
 }
 
 function escapeAttribute(value: string): string {
@@ -142,12 +142,42 @@ function escapeAttribute(value: string): string {
 
 export type Heading = { depth: number; id: string; text: string };
 
+// Figure wrappers (including the site's div.article-figure) are not prose sections.
+// Track their boundaries separately so their headings keep IDs and anchors, but
+// never enter the reading map. Raw text and comments must not affect nesting.
+function figureHeadings(html: string): Map<number, boolean> {
+  const scopes = new Map<number, boolean>();
+  const stack: Array<{ tag: string; figure: boolean }> = [];
+  const tokens = /<!--[\s\S]*?-->|<(script|style|textarea|title)(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<(\/?)(figure|div|h[2-4])(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+  for (const token of html.matchAll(tokens)) {
+    if (token[1] || !token[3]) continue;
+    const closing = token[2] === '/';
+    const tag = token[3].toLowerCase();
+    const attributes = token[4];
+    if (tag.startsWith('h')) {
+      if (!closing) scopes.set(token.index!, stack.some((entry) => entry.figure));
+      continue;
+    }
+    if (closing) {
+      const index = stack.findLastIndex((entry) => entry.tag === tag);
+      if (index >= 0) stack.splice(index);
+    } else if (!/\/\s*$/.test(attributes)) {
+      const className = attributes.match(/\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      const isFigure = tag === 'figure' || (className?.[1] ?? className?.[2] ?? className?.[3] ?? '').split(/\s+/).includes('article-figure');
+      stack.push({ tag, figure: isFigure });
+    }
+  }
+  return scopes;
+}
+
 export function enhanceHeadings(html: string): { html: string; headings: Heading[] } {
   const headings: Heading[] = [];
   const seen = new Map<string, number>();
-  const enhanced = html.replace(/<h([2-4])([^>]*)>([\s\S]*?)<\/h\1>/gi, (_, depthValue, attributes, content) => {
+  const scopes = figureHeadings(html);
+  const enhanced = html.replace(/<!--[\s\S]*?-->|<(script|style|textarea|title)(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<h([2-4])(?=[\s>])((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/h\2>/gi, (match, rawTag, depthValue, attributes, content, offset) => {
+    if (rawTag || !scopes.has(offset)) return match;
     const depth = Number(depthValue);
-    const text = decodeHtmlEntities(String(content).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+    const text = decodeHtmlEntities(String(content).replace(/<(?:[^>"']|"[^"]*"|'[^']*')+>/g, ' ').replace(/\s+/g, ' ').trim());
     const attributeText = String(attributes);
     const existingIdMatch = attributeText.match(/\sid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
     const existingId = existingIdMatch?.[1] ?? existingIdMatch?.[2] ?? existingIdMatch?.[3];
@@ -155,7 +185,7 @@ export function enhanceHeadings(html: string): { html: string; headings: Heading
     const occurrence = (seen.get(baseId) ?? 0) + 1;
     seen.set(baseId, occurrence);
     const id = occurrence === 1 ? baseId : `${baseId}-${occurrence}`;
-    headings.push({ depth, id, text });
+    if (!scopes.get(offset)) headings.push({ depth, id, text });
     const nextAttributes = existingIdMatch
       ? attributeText.replace(existingIdMatch[0], ` id="${escapeAttribute(id)}"`)
       : `${attributeText} id="${escapeAttribute(id)}"`;

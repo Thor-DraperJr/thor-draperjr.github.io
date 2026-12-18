@@ -320,11 +320,11 @@ const slides = [
   .vw-controls { display:flex; gap:.35rem; margin-left:auto; }
   .vw-cue { position:absolute; top:calc(100% + .4rem); right:0; display:none; width:min(30rem,80vw); padding:.75rem; border-left:3px solid var(--gold); background:color-mix(in srgb, var(--ink-depth) 96%, transparent); color:#D9EFF2; font-size:.75rem; line-height:1.5; }
   .vw-deck[data-present='true'][data-cues='true'] .vw-cue { display:block; }
-  .vw-deck[data-present='true'] .vw-slide { position:fixed; inset:0; margin:0; min-height:100dvh; border:0; border-radius:0; opacity:0; visibility:hidden; pointer-events:none; transform:translateX(4%); transition:opacity 360ms ease,transform 520ms cubic-bezier(.2,.8,.2,1),visibility 0s linear 520ms; }
+  .vw-deck[data-present='true'] .vw-slide { position:fixed; inset:0; margin:0; min-height:100dvh; border:0; border-radius:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scroll-padding-block:4.5rem 1rem; opacity:0; visibility:hidden; pointer-events:none; transform:translateX(4%); transition:opacity 360ms ease,transform 520ms cubic-bezier(.2,.8,.2,1),visibility 0s linear 520ms; }
   .vw-deck[data-present='true'][data-present-dir='back'] .vw-slide { transform:translateX(-4%); }
   .vw-deck[data-present='true'] .vw-slide.is-current { z-index:10000; opacity:1; visibility:visible; pointer-events:auto; transform:none; transition-delay:0s; }
   .vw-deck[data-present='true'] .vw-slide.is-leaving { z-index:9999; opacity:0; visibility:visible; }
-  .vw-deck[data-present='true'] .vw-slide-inner { height:100dvh; min-height:0; padding:clamp(4.8rem,7vh,6rem) clamp(2rem,6vw,6rem) clamp(1.25rem,3vh,2.5rem); }
+  .vw-deck[data-present='true'] .vw-slide-inner { height:auto; min-height:100dvh; padding:clamp(4.8rem,7vh,6rem) clamp(2rem,6vw,6rem) clamp(1.25rem,3vh,2.5rem); }
   @media (min-width:1400px) and (min-height:800px) {
     .vw-deck[data-present='true'] .vw-slide-inner { align-content:center; }
     .vw-deck[data-present='true'] .vw-ask-stage,.vw-deck[data-present='true'] .vw-control-plane { min-height:min(64vh,43rem); }
@@ -358,11 +358,14 @@ const slides = [
     .vw-deck { width:100%; margin:0 auto; }
     .vw-links { display:none; }
     .vw-present { margin-left:auto; }
-    .vw-deck[data-present='true'] .vw-hud { top:.35rem; right:.35rem; left:.35rem; }
-    .vw-deck[data-present='true'] .vw-status span,.vw-controls button[data-present-cues] { display:none; }
+    .vw-deck[data-present='true'] .vw-hud { top:.35rem; right:.35rem; left:.35rem; gap:.4rem; padding:.3rem .4rem; }
+    .vw-deck[data-present='true'] .vw-status { flex-direction:column; align-items:flex-start; gap:.05rem; flex:1; }
+    .vw-deck[data-present='true'] .vw-status span { display:block; font-size:.62rem; white-space:nowrap; }
+    .vw-deck[data-present='true'] .vw-controls { gap:.2rem; }
+    .vw-deck[data-present='true'] .vw-controls button { min-width:2.75rem; padding:.3rem .4rem; }
+    .vw-deck[data-present='true'] .vw-controls button[data-present-cues] { display:inline-flex; font-size:.68rem; }
     .vw-deck[data-present='true'] .vw-status strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .vw-deck[data-present='true'] .vw-slide { overflow:hidden; }
-    .vw-deck[data-present='true'] .vw-slide-inner { display:grid; height:100dvh; padding:4.5rem .85rem .65rem; gap:.65rem; }
+    .vw-deck[data-present='true'] .vw-slide-inner { display:grid; padding:4.5rem .85rem .65rem; gap:.65rem; }
     .vw-deck[data-present='true'] .vw-split { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
     .vw-deck[data-present='true'] .vw-copy h2,.vw-deck[data-present='true'] .vw-copy.compact h2 { max-width:15ch; font-size:clamp(1.75rem,8.5cqw,2.2rem); }
     .vw-deck[data-present='true'] .vw-copy p { margin-top:.4rem; font-size:.78rem; line-height:1.35; }
@@ -449,7 +452,7 @@ const slides = [
     .vw-deck[data-present='true'] .vw-hud { top:.25rem; right:.25rem; left:.25rem; min-height:2.75rem; padding:.2rem .4rem; }
     .vw-deck[data-present='true'] .vw-controls button { min-width:2.75rem; min-height:2.75rem; padding:.25rem; }
     .vw-deck[data-present='true'] .vw-controls button[data-present-cues] { display:none; }
-    .vw-deck[data-present='true'] .vw-slide-inner { height:100dvh; padding:3.35rem 1rem .55rem; gap:.7rem; }
+    .vw-deck[data-present='true'] .vw-slide-inner { padding:3.35rem 1rem .55rem; gap:.7rem; }
     .vw-deck[data-present='true'] .vw-copy h2,.vw-deck[data-present='true'] .vw-copy.compact h2 { font-size:clamp(1.45rem,4vw,2rem); }
     .vw-deck[data-present='true'] .vw-copy p { margin-top:.35rem; font-size:.72rem; line-height:1.25; }
     .vw-deck[data-present='true'] .vw-kicker { margin-bottom:.25rem; font-size:.7rem; }
@@ -489,7 +492,7 @@ const slides = [
   }
   @keyframes vw-travel { from { left:0; } to { left:calc(100% - .65rem); } }
   @media (prefers-reduced-motion:reduce) {
-    .vw-deck *,.vw-deck *::before,.vw-deck *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; }
+    .vw-deck *,.vw-deck *::before,.vw-deck *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; transition-delay:0s!important; }
     .vw-deck[data-present='true'] .vw-slide { transform:none; }
   }
 </style>

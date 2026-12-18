@@ -142,16 +142,16 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
         scrollWheelZoom: false,
       });
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
-        maxZoom: 20,
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
       }).addTo(map);
 
       map.attributionControl.setPrefix(false);
 
       const stationMarkers = new Map();
       const venueMarkers = new Map();
+      const markerOffsets = new WeakMap();
       let activeRouteLine = null;
       let activeVenueId = null;
       let activeFilter = 'all';
@@ -165,23 +165,23 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
           .replace(/'/g, '&#39;');
       }
 
-      function createVenueIcon(category) {
+      function createVenueIcon(category, offset = [0, 0]) {
         return L.divIcon({
           className: '',
           iconSize: [20, 20],
-          iconAnchor: [10, 10],
-          popupAnchor: [0, -10],
+          iconAnchor: [10 - offset[0], 10 - offset[1]],
+          popupAnchor: [offset[0], -10 + offset[1]],
           html: `<span class="arts-map-marker-shell arts-map-marker-shell-${category}"><span class="arts-map-marker-core"></span></span>`,
         });
       }
 
-      function createStationIcon(lines) {
+      function createStationIcon(lines, offset = [0, 0]) {
         const dualLine = lines.length > 1 ? ' arts-map-rail-shell-dual' : '';
         return L.divIcon({
           className: '',
           iconSize: [20, 20],
-          iconAnchor: [10, 10],
-          popupAnchor: [0, -10],
+          iconAnchor: [10 - offset[0], 10 - offset[1]],
+          popupAnchor: [offset[0], -10 + offset[1]],
           html: `<span class="arts-map-rail-shell${dualLine}"><span class="arts-map-rail-core"></span></span>`,
         });
       }
@@ -216,6 +216,8 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
       stations.forEach((station) => {
         const marker = L.marker([station.lat, station.lng], {
           icon: createStationIcon(station.lines),
+          title: station.name,
+          alt: station.name,
         }).addTo(map);
 
         marker.bindPopup(renderStationPopup(station));
@@ -225,6 +227,8 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
       venues.forEach((venue) => {
         const marker = L.marker([venue.lat, venue.lng], {
           icon: createVenueIcon(venue.category),
+          title: venue.name,
+          alt: venue.name,
         }).addTo(map);
 
         marker.bindPopup(renderVenuePopup(venue));
@@ -234,6 +238,37 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
 
         venueMarkers.set(venue.id, marker);
       });
+
+      function spreadMarkers() {
+        const visible = [
+          ...[...stationMarkers].map(([id, marker]) => ({ id, marker, station: stationLookup.get(id) })),
+          ...[...venueMarkers].map(([id, marker]) => ({ id, marker, venue: venueLookup.get(id) })),
+        ].filter(({ marker }) => map.hasLayer(marker));
+        const placed = [];
+        for (const entry of visible) {
+          const point = map.latLngToLayerPoint(entry.marker.getLatLng());
+          let offset = [0, 0];
+          const free = ([x, y]) => placed.every(item => Math.hypot(point.x + x - item.x, point.y + y - item.y) >= 36);
+          if (!free(offset)) {
+            for (let radius = 36; radius <= 120 && !free(offset); radius += 10) {
+              for (let index = 0; index < 12; index++) {
+                const angle = index * Math.PI / 6 - Math.PI / 2;
+                const candidate = [Math.round(Math.cos(angle) * radius), Math.round(Math.sin(angle) * radius)];
+                if (free(candidate)) { offset = candidate; break; }
+              }
+            }
+          }
+          placed.push({ x: point.x + offset[0], y: point.y + offset[1] });
+          const previous = markerOffsets.get(entry.marker);
+          if (previous?.[0] === offset[0] && previous?.[1] === offset[1]) continue;
+          markerOffsets.set(entry.marker, offset);
+          entry.marker.setIcon(entry.venue ? createVenueIcon(entry.venue.category, offset) : createStationIcon(entry.station.lines, offset));
+        }
+        updateCardState();
+        if (activeVenueId) drawRouteLine(venueLookup.get(activeVenueId));
+      }
+
+      map.on('zoomend moveend', spreadMarkers);
 
       function visibleVenuesForFilter(filterId) {
         if (filterId === 'all') return venues;
@@ -259,17 +294,25 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
         activeRouteLine = null;
       }
 
+      function displayedMarkerPoint(marker) {
+        const point = map.latLngToLayerPoint(marker.getLatLng());
+        const offset = markerOffsets.get(marker) || [0, 0];
+        return map.layerPointToLatLng(point.add(L.point(offset[0], offset[1])));
+      }
+
       function drawRouteLine(venue) {
         clearRouteLine();
         if (!venue || !venue.primaryRailGuide) return;
 
         const station = stationLookup.get(venue.primaryRailGuide.stationId);
-        if (!station) return;
+        const stationMarker = stationMarkers.get(venue.primaryRailGuide.stationId);
+        const venueMarker = venueMarkers.get(venue.id);
+        if (!station || !stationMarker || !venueMarker) return;
 
         activeRouteLine = L.polyline(
           [
-            [station.lat, station.lng],
-            [venue.lat, venue.lng],
+            displayedMarkerPoint(stationMarker),
+            displayedMarkerPoint(venueMarker),
           ],
           {
             color: '#CC543A',
@@ -354,6 +397,7 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
         }
 
         fitMapToVenues(currentVenues);
+        spreadMarkers();
       }
 
       function setActiveVenue(venueId, flyToMarker) {
@@ -499,6 +543,10 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
     gap: 0.45rem;
   }
 
+  @media (max-width: 720px) {
+    .arts-map-legend { position: sticky; top: 5rem; z-index: 600; padding: 0.5rem; border-radius: 8px; background: #FCFAF2; }
+  }
+
   .arts-map-legend-dot {
     width: 0.8rem;
     height: 0.8rem;
@@ -515,7 +563,9 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
   }
 
   .arts-map-legend-dot-studio {
-    background: #5A626A;
+    background: #91989F;
+    border: 1px solid #1C1C1C;
+    border-radius: 3px;
   }
 
   .arts-map-legend-dot-rail {
@@ -533,6 +583,7 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
   .arts-map-canvas .leaflet-control-attribution {
     font-size: 0.68rem;
   }
+  .arts-map-canvas .leaflet-tile-pane { filter: grayscale(1) contrast(0.9) brightness(1.08); }
 
   .arts-map-fallback {
     margin: 0;
@@ -749,8 +800,12 @@ const mapCanvasId = 'charlotte-arts-map-canvas';
   }
 
   .arts-map-marker-shell-studio {
-    background: linear-gradient(180deg, #5A626A 0%, #434343 100%);
+    border-color: #1C1C1C;
+    border-radius: 4px;
+    background: #91989F;
+    box-shadow: 0 0 0 1px #FCFAF2;
   }
+  .arts-map-marker-shell-studio .arts-map-marker-core { border-radius: 2px; }
 
   .arts-map-marker-core,
   .arts-map-rail-core {

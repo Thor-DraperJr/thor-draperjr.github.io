@@ -405,17 +405,19 @@ const slides = [
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    counter-reset: workshop-step;
   }
 
   .fpr-chip-row span {
-    border: 1px solid color-mix(in srgb, var(--signal-yellow) 40%, transparent);
-    border-radius: 999px;
-    padding: 0.38rem 0.68rem;
+    border: 0;
+    border-radius: 0;
+    padding: 0.15rem 0.25rem 0.15rem 0;
     color: #EAE3D2;
-    background: color-mix(in srgb, var(--signal-yellow) 10%, transparent);
+    background: none;
     font-size: 0.84rem;
     font-weight: 800;
   }
+  .fpr-chip-row span::before { counter-increment: workshop-step; content: counter(workshop-step, decimal-leading-zero) ' / '; color: #A5DEE4; }
 
   .branch-lab {
     position: relative;
@@ -919,7 +921,10 @@ const slides = [
   @media (max-width: 44rem) {
     .approval-gate { grid-template-columns: 1fr; }
     .fpr-hud { width: min(calc(100vw - 0.6rem), 35rem); grid-template-columns: 1fr auto; }
-    .fpr-counter { display: none; }
+    .fpr-counter { display: block; grid-column: 1; font-size: 0.65rem; }
+    .fpr-title { grid-column: 1; grid-row: 2; }
+    .fpr-controls { grid-column: 2; grid-row: 1 / 3; }
+    .fpr-btn { min-width: 2.75rem; min-height: 2.75rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,21 +1,19 @@
 # Visual Style Index for thordraperjr.com
 
-Authoritative catalog of every visual, diagram, interactive explainer, and presentation deck component in `astro-site/src/components/`. Maintain this index whenever a visual archetype or Astro visual component is added, modified, or refactored.
+Catalog of visual, diagram, interactive explainer, and presentation deck components in `astro-site/src/components/`. The canonical palette and motion rules live in `.github/instructions/visual-system.instructions.md`. Historical component rows below are not a route manifest; verify current source and the route tests before treating a listed post as live.
 
 ## 1. Design Token Baseline
 
-Every visual component on `thordraperjr.com` uses the Wada Sanzo #281 palette family and scoped component CSS (`<style>`). Never self-reference CSS custom properties (`--token: var(--token, ...)` fails `tests/palette.test.mjs`).
+Every visual component on `thordraperjr.com` uses the Paper-First Japanese Traditional palette and scoped component CSS (`<style>`). Never self-reference CSS custom properties (`--token: var(--token, ...)` fails `tests/palette.test.mjs`). The allowlist is not a contrast check; verify rendered text on its actual background.
 
 | Role | Token / Hex | Usage rule |
 | --- | --- | --- |
-| Primary accent (Antwerp Blue) | `#006E93` | Borders, active tabs, primary flow edges, interactive controls, headings on light paper |
-| Secondary accent (Benzol Green) | `#009087` | ALLOW / success paths, completed stages, secondary accents, contrast-safe labels |
-| Surface highlight (Cobalt Green) | `#A0D2A8` | Surface tint, badge backgrounds, dark-stage accents (never body text on light ground) |
-| Warm highlight (Pale Lemon) | `#FFF3B2` | Callout washes, active step highlights, dark-stage highlights (never body text on light ground) |
-| Paper ground | `#f8f6f1` / `#ffffff` | Light-surface cards, diagrams, and tables |
-| Dark stage | `#0f172a` / `#132033` | Terminal replays, orbital loops, and full-screen dark decks |
-| Ink | `#1a2332` / `#475569` | Primary and muted body text on paper surfaces |
-| Alert / Block | `#b42323` | Blocked execution paths, risk/drift callouts |
+| Primary accent (Hanada) | `#006284` / `#004B66` | Navigation and interactive controls on paper; use Mizu on dark stages |
+| Dark-stage accent (Mizu) | `#A5DEE4` | Kickers, active controls, signal lines and readable labels on dark stages |
+| Signal (Shu) | `#CC543A` | Sparing key proof, active markers, and callout borders; verify small text contrast |
+| Paper ground (Shironeri) | `#FCFAF2` / `#F7F3E6` / `#FFFDF4` / `#EAE3D2` | Reading surfaces, elevated cards and dividers |
+| Dark stage (Kon / Ai) | `#0F2540` / `#0B1B30` / `#2B5F75` / `#1D4557` | Terminal replays, orbital loops, and full-screen dark decks |
+| Ink (Sumi) | `#1C1C1C` / `#434343` / `#5A626A` | Primary, secondary and muted text on paper; `#91989F` is Ginnezumi for dark-stage metadata |
 
 Standing visual rules:
 1. Embed every article visual inside `<Figure size="text|feature|wide|full"><ComponentName /></Figure>` (enforced by `tests/visualizations.test.mjs`).
@@ -25,7 +23,7 @@ Standing visual rules:
 
 ## 2. Visual Archetype Summary
 
-As of Phase 2 site-wide upgrade:
+Historical Phase 2 snapshot; not current route, component or publication counts:
 - **Total Astro components:** 61 (7 layout/chrome components + 54 visual/diagram/deck components)
 - **Visual component breakdown:** 38 interactive/animated (20 interactive+animated, 9 interactive, 9 CSS-animated) and 16 static
 - **Article visual coverage:** 36 of 52 published posts (69.2%) embed 71 `<Figure>` blocks; 16 shorter/narrative `.md` posts remain intentionally text-first.
@@ -80,7 +78,7 @@ Filterable comparison explorers, rubric matrices, architecture diffs, and geogra
 | `CharlotteArtsMap.astro` | Interactive (Blue Line venue filter and map) | No (non-animated) | `2026-04-12-charlotte-arts-things-to-do.mdx` |
 | `DigitalIndependenceMatrix.astro` | Interactive (Level 1/2/3 sovereignty rubric filter) | Yes | `2026-09-22-digital-independence-rubric.mdx` |
 | `M365CoverageMatrix.astro` | Interactive (E3 / E5 / E7 capability matrix) | Yes | `2026-10-06-m365-e3-e5-e7-security-coverage.mdx` |
-| `M365ZtaMap.astro` | Interactive (embed wrapper for `/visuals/m365-zta-map.html`) | No (iframe host) | `2026-10-08-m365-e3-e5-e7-zero-trust-map.mdx` |
+| `M365ZtaMap.astro` | Interactive (embed wrapper for `/visuals/m365-zta-map.html`) | No (iframe host) | `2026-10-06-m365-e3-e5-e7-security-coverage.mdx` |
 | `PortableSkillAnatomy.astro` | Interactive (4-layer Context vs. Capability inspector) | Yes | `2026-06-09-agentic-tool-the-agent-can-carry.mdx` |
 
 ### Archetype E: CSS-Animated Process Loops and Workflow Maps (Animated)
@@ -107,7 +105,7 @@ Dual-mode read/present decks wired to `src/scripts/presentationDeck.client.ts` (
 
 | Component | Pattern | Reduced Motion | Posts / Routes Using It |
 | --- | --- | --- | --- |
-| `WalkingDeck.astro` | Interactive + animated 6-slide navy deck | Yes | `2026-05-01-walking-deck.mdx`, `/career/walking-deck/present/` |
+| `WalkingDeck.astro` | Interactive + animated 5-slide navy deck | Yes | `2026-05-01-walking-deck.mdx`, `/career/walking-deck/present/` |
 | `FirstPullRequestDeck.astro` | Interactive + animated workshop deck | Yes | `/tech/first-pull-request/present/` |
 | `AllAboardRichSlide.astro` | CSS animated slide renderer (invoked by `AllAboardSlide.astro`) | Yes | `2026-05-28-all-aboard.mdx` |
 | `AllAboardSlide.astro` | Static wrapper delegating to `AllAboardRichSlide.astro` | N/A | `2026-05-28-all-aboard.mdx` |
@@ -141,7 +139,14 @@ High-clarity static diagrams, Graph primitive stacks, scorecards, and platform b
 
 ## 4. Guidance for Future Wholesale Refactors
 
-1. **Palette swaps:** All visual components use Wada Sanzo #281 hex values or non-self-referencing local aliases (`--v-blue`, `--v-green`, etc.). To shift the site palette wholesale, update global tokens in `src/styles/global.css` first, then sweep component `<style>` blocks by archetype and verify with `npm test` (`tests/palette.test.mjs`).
+1. **Palette swaps:** Use canonical Japanese Traditional hex values or non-self-referencing local aliases. To shift the site palette wholesale, update global tokens in `src/styles/global.css` first, then sweep component `<style>` blocks by archetype and verify with `npm test` (`tests/palette.test.mjs`).
 2. **Motion and accessibility audits:** Filter this index by Archetypes A, B, C, E, and F when auditing animation timings or keyboard navigation. Every interactive script initializes cleanly on both `DOMContentLoaded` and `astro:page-load`.
 3. **Bundle and CSS budget:** Keep visual CSS scoped inside each component and avoid importing shared heavyweight JS libraries. Verify `tests/asset-ownership.test.mjs` after any refactor so ordinary articles remain under the 90 KB CSS cap.
 4. **Adding a new visual:** Choose the lightest archetype that carries the structural load, place the component in `src/components/`, wrap it in `<Figure size="wide">` inside an `.mdx` post (removing any legacy `layout: post` frontmatter key), run `voice_lint.py`, `npm run build`, and `npm test`, and append one row to the matching archetype table in this document.
+
+## 5. Visual QA and Evidence
+
+- Run `npm run check` from `astro-site/`. The browser gate discovers all non-redirect HTML routes, including standalone HTML and `/404.html`. It records route counts separately from test counts, checks rendered clipping and selected contrast, and saves failures under ignored `astro-site/.artifacts/visual-qa/`.
+- Run `node scripts/deck-audit.mjs --deck=walking` (or `first-pr` / `website-presentation`), optionally with `--viewport=mobile-port` or `--url=...`. It discovers section IDs from the rendered DOM, navigates real controls, checks boundaries and ink clipping, and exits nonzero on failures. It uses the dev server when available or starts a static server from `dist/`.
+- Review rendered desktop `1280x900`, laptop `1214x770`, and mobile `390x844` screenshots. Separate layout/overlap, contrast/typography, and duplicate-CTA review. Exercise changed states, keyboard and touch paths, and reduced motion; DOM metrics alone are not a visual pass.
+- The weekly website job keeps selected screenshots and a short summary under ignored `astro-site/.artifacts/visual-qa/<date>-<sha>/`, and delivers selected images to `#website`. Routine output is not committed; keep it for 14 days. Promote only important written reviews to `.github/reviews/`.

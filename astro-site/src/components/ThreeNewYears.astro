@@ -201,9 +201,10 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
         const y = -depth * 14 - 10;
         const t = (depth + 1) / 2;
         const scale = BACK_SCALE + (FRONT_SCALE - BACK_SCALE) * t;
-        const opacity = 0.32 + 0.68 * t;
+        const opacity = 0.75 + 0.25 * t;
         const z = Math.round(t * 100);
         orb.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+        orb.style.setProperty('--label-scale', String(1 / scale));
         orb.style.opacity = String(opacity);
         orb.style.zIndex = String(z);
       });
@@ -545,14 +546,15 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
     position: absolute;
     left: 50%;
     bottom: -1.6rem;
-    transform: translateX(-50%);
+    transform: translateX(-50%) scale(var(--label-scale, 1));
+    transform-origin: top center;
     font-family: 'Manrope', system-ui, sans-serif;
-    font-size: 0.62rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--tone) 75%, white 25%);
-    opacity: 0;
+    color: #FCFAF2;
+    opacity: 1;
     transition: opacity 320ms var(--motion-ease);
     pointer-events: none;
     white-space: nowrap;
@@ -568,6 +570,7 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
   }
   .tny-orb.is-active .tny-orb-tag {
     opacity: 1;
+    color: #A5DEE4;
   }
   .tny-orb.is-active .tny-orb-glyph {
     animation: tny-glyph-spin 14s linear infinite;
@@ -596,8 +599,8 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
   }
   .tny-nav {
     pointer-events: auto;
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 50%;
     border: 1px solid color-mix(in srgb, var(--viz-amber) 30%, transparent);
     background: rgba(7, 18, 32, 0.65);
@@ -624,6 +627,10 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
     outline: none;
     transform: translateY(-1px);
   }
+  .tny-nav:focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 3px;
+  }
 
   .tny-hint {
     position: absolute;
@@ -631,11 +638,11 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
     top: 1rem;
     transform: translateX(-50%);
     font-family: 'Manrope', system-ui, sans-serif;
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: rgba(255, 247, 226, 0.6);
+    color: #A5DEE4;
     padding: 0.35rem 0.75rem;
     border-radius: 999px;
     border: 1px solid color-mix(in srgb, var(--viz-amber) 30%, transparent);

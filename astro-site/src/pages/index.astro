@@ -45,7 +45,7 @@ const heroUpdated = Boolean(heroPost?.updated && heroPost.updated.getTime() !== 
 								</span>
 							)}
 						</div>
-						<h2 class="feature-panel-title"><a href={heroPost.permalink}>{heroPost.title}</a></h2>
+						<h2 class="feature-panel-title"><a href={heroPost.permalink}>{heroPost.title}<span class="hero-read-link">Read article <span aria-hidden="true">&rarr;</span></span></a></h2>
 						<p class="card-copy">{heroPost.excerpt}</p>
 						<div class="meta-row">
 							<span>{heroPost.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</span>
@@ -141,4 +141,18 @@ const heroUpdated = Boolean(heroPost?.updated && heroPost.updated.getTime() !== 
 		padding: 0.16rem 0.55rem;
 		letter-spacing: 0.02em;
 	}
+
+	.hero-read-link {
+		display: block;
+		margin-top: 0.65rem;
+		color: #A5DEE4;
+		font-family: var(--font-sans, 'Manrope', sans-serif);
+		font-size: 0.88rem;
+		font-weight: 700;
+		line-height: 1.25;
+	}
+
+	.hero-read-link > span { display: inline; }
+	.feature-panel-title a:hover .hero-read-link,
+	.feature-panel-title a:focus-visible .hero-read-link { text-decoration: underline; text-underline-offset: 0.2em; }
 </style>

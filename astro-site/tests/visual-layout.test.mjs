@@ -1,218 +1,114 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { readdir, readFile, stat } from 'node:fs/promises';
-import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
-import astroConfig from '../astro.config.mjs';
+import { ARTIFACT_DIR, DIST_DIR, STANDALONE_ROUTES, VIEWPORTS, browserOptions, closeServer, discoverRoutes, evidence, expectedRoutes, launchBrowser, layoutMetrics, startStaticServer, visit } from './helpers/visual-qa.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DIST_DIR = path.resolve(__dirname, '../dist');
+const baselineRoutes = ['/', '/archive/', '/career/walking-deck/present/', '/tech/first-pull-request/present/', '/tech/how-my-website-becomes-a-presentation/present/'];
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.woff2': 'font/woff2',
-  '.woff': 'font/woff',
-  '.ico': 'image/x-icon',
-};
-
-async function startStaticServer(rootDir) {
-  const server = createServer(async (req, res) => {
-    try {
-      const urlPath = new URL(req.url || '/', 'http://127.0.0.1').pathname;
-      const safeRel = path.normalize(decodeURIComponent(urlPath)).replace(/^(\.\.[/\\])+/, '');
-      let filePath = path.join(rootDir, safeRel);
-      let info = await stat(filePath).catch(() => null);
-      if (info && info.isDirectory()) {
-        filePath = path.join(filePath, 'index.html');
-        info = await stat(filePath).catch(() => null);
-      }
-      if (!info || !info.isFile()) {
-        res.writeHead(404);
-        res.end('Not found');
-        return;
-      }
-      const ext = path.extname(filePath).toLowerCase();
-      const body = await readFile(filePath);
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-      res.end(body);
-    } catch {
-      res.writeHead(500);
-      res.end('Server error');
-    }
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const addr = server.address();
-  return { server, baseUrl: `http://127.0.0.1:${addr.port}` };
-}
-
-async function launchBrowser() {
-  try {
-    return await chromium.launch({ headless: true });
-  } catch {
-    return await chromium.launch({ headless: true, channel: 'chrome' });
+function validate(metrics, route) {
+  const failures = [];
+  if (metrics.overflow > 2) failures.push(`horizontal overflow: ${metrics.overflow}px`);
+  if (metrics.slideOverflows.length) failures.push(`slide internal overflow: ${JSON.stringify(metrics.slideOverflows)}`);
+  if (metrics.overlaps.length) failures.push(`overlapping text/card elements: ${JSON.stringify(metrics.overlaps)}`);
+  if (metrics.clipping.length) failures.push(`component/control clipping: ${JSON.stringify(metrics.clipping)}`);
+  for (const cta of metrics.ctas) {
+    if (!cta.href || cta.box < 24 || cta.height < 18) failures.push(`invalid CTA: ${JSON.stringify(cta)}`);
   }
+  if (route === '/' && metrics.walkingDeckCount > 2) failures.push(`Walking Deck linked ${metrics.walkingDeckCount} times (max 2)`);
+  return failures;
 }
 
-async function discoverRoutes(rootDir) {
-  const redirectSet = new Set(
-    Object.keys(astroConfig.redirects ?? {}).map(
-      (route) => `/${route.replace(/^\/|\/$/g, '')}/`,
-    ),
-  );
+test('visual route discovery matches the accessibility manifest and includes standalone HTML', async () => {
+  const [actual, expected] = await Promise.all([discoverRoutes(), expectedRoutes()]);
+  assert.ok(actual.length >= 30, `Expected full-site route discovery, found only ${actual.length}`);
+  for (const route of STANDALONE_ROUTES) assert.ok(actual.includes(route), `Missing standalone route: ${route}`);
+  assert.deepEqual(actual, expected, 'Visual discovery must match the accessibility route manifest (including standalone HTML)');
+  assert.equal(new Set(actual).size, actual.length);
+  console.log(`Visual routes: ${actual.length}; evidence: ${ARTIFACT_DIR}`);
+});
 
-  async function walk(dir) {
-    const entries = await readdir(dir, { withFileTypes: true });
-    const out = [];
-    for (const entry of entries) {
-      const fullPath = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        out.push(...(await walk(fullPath)));
-      } else if (entry.name === 'index.html') {
-        const rel = path.relative(rootDir, fullPath).split(path.sep).join('/');
-        const route = rel === 'index.html' ? '/' : `/${rel.slice(0, -'index.html'.length)}`;
-        if (redirectSet.has(route)) continue;
-        const html = await readFile(fullPath, 'utf8');
-        if (/http-equiv=["']?refresh/i.test(html)) continue;
-        out.push(route);
-      }
-    }
-    return out;
-  }
-
-  return (await walk(rootDir)).sort();
-}
-
-const VIEWPORTS = [
-  { name: 'desktop', width: 1280, height: 900 },
-  { name: 'tablet', width: 960, height: 900 },
-  { name: 'mobile', width: 390, height: 844 },
-];
-
-test('every built non-redirect route has zero horizontal overflow, zero text/card overlap, zero pageerrors, and no duplicate homepage CTAs', async () => {
+test('all built non-redirect routes are bounded, legible and error-free at four viewports', { timeout: 240000 }, async () => {
   const routes = await discoverRoutes(DIST_DIR);
-  assert.ok(routes.length >= 30, `Expected full-site route discovery, found only ${routes.length}`);
-  const { server, baseUrl } = await startStaticServer(DIST_DIR);
+  const { server, baseUrl } = await startStaticServer();
   const browser = await launchBrowser();
   const failures = [];
   try {
     for (const vp of VIEWPORTS) {
-      const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
+      const page = await browser.newPage(browserOptions(vp));
       const pageErrors = [];
       page.on('pageerror', (err) => pageErrors.push(err.message));
-
       for (const route of routes) {
         pageErrors.length = 0;
-        const resp = await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
-        if (resp?.status() !== 200) {
-          failures.push(`${route} (${vp.name}) returned HTTP ${resp?.status()}`);
-          continue;
-        }
-        if (pageErrors.length > 0) {
-          failures.push(`${route} (${vp.name}) pageerrors: ${pageErrors.join('; ')}`);
-        }
-
-        const metrics = await page.evaluate(() => {
-          const overflow = document.documentElement.scrollWidth - window.innerWidth;
-
-          // Check overlapping visible text/interactive blocks inside key sections, slides, and across page bands
-          const containers = [
-            ...document.querySelectorAll('.home-body, .showcase-band, .home-stage, .home-writing-section, .home-about-band, .prose table, main > section, article header, .aa-slide .aas'),
-          ];
-          const overlaps = [];
-          for (const container of containers) {
-            const isSlide = container.matches('.aa-slide .aas');
-            const selector = isSlide
-              ? 'h1, h2, h3, h4, p, span, a, button, strong, b, small, em, li'
-              : 'h1, h2, h3, h4, p, span, a, button, th, td, li';
-            const nodes = [...container.querySelectorAll(selector)].filter((el) => {
-              if (el.closest('[aria-hidden="true"]')) return false;
-              if (el.closest('details:not([open])') && !el.closest('summary')) return false;
-              const style = getComputedStyle(el);
-              if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
-              if (style.pointerEvents === 'none' && !el.textContent?.trim()) return false;
-              const childTags = isSlide
-                ? ['H1','H2','H3','H4','P','DIV','SPAN','A','BUTTON','TABLE','STRONG','B','SMALL','EM','LI']
-                : ['H1','H2','H3','H4','P','DIV','SPAN','A','BUTTON','TABLE','LI'];
-              const hasBlockChild = [...el.children].some((c) => childTags.includes(c.tagName) && c.textContent?.trim());
-              if (hasBlockChild) return false;
-              const txt = (el.textContent || '').trim();
-              if (!txt) return false;
-              const r = el.getBoundingClientRect();
-              return r.width > 2 && r.height > 2;
-            });
-
-            for (let i = 0; i < nodes.length; i++) {
-              const a = nodes[i];
-              const rectsA = [...a.getClientRects()].filter((r) => r.width > 2 && r.height > 2);
-              for (let j = i + 1; j < nodes.length; j++) {
-                const b = nodes[j];
-                if (a.contains(b) || b.contains(a)) continue;
-                const rectsB = [...b.getClientRects()].filter((r) => r.width > 2 && r.height > 2);
-                let maxArea = 0;
-                for (const ra of rectsA) {
-                  for (const rb of rectsB) {
-                    const ix = Math.max(0, Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left));
-                    const iy = Math.max(0, Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top));
-                    if (ix > 4 && iy > 4 && ix * iy > maxArea) maxArea = ix * iy;
-                  }
-                }
-                if (maxArea > 24) {
-                  overlaps.push({
-                    a: (a.textContent || '').trim().slice(0, 40),
-                    b: (b.textContent || '').trim().slice(0, 40),
-                    area: Math.round(maxArea),
-                  });
-                }
-              }
-            }
+        const routeFailures = [];
+        try {
+          const response = await visit(page, baseUrl, route);
+          if (response?.status() !== 200) routeFailures.push(`HTTP ${response?.status()}`);
+          if (pageErrors.length) routeFailures.push(`pageerrors: ${pageErrors.join('; ')}`);
+          if (vp.name === 'mobile') {
+            const touch = await page.evaluate(() => ({ touch: navigator.maxTouchPoints, viewport: innerWidth }));
+            if (!touch.touch || touch.viewport !== vp.width) routeFailures.push(`phone touch/viewport mismatch: ${JSON.stringify(touch)}`);
           }
-
-          const slideOverflows = [...document.querySelectorAll('.aa-slide .aas')]
-            .map((el) => ({
-              slide: el.getAttribute('data-deck-slide') || '?',
-              overflow: Math.round(el.scrollWidth - el.clientWidth),
-            }))
-            .filter((entry) => entry.overflow > 2);
-
-          let walkingDeckCount = 0;
-          if (location.pathname === '/') {
-            walkingDeckCount = [...document.querySelectorAll('a')]
-              .filter((a) => /\/career\/walking-deck(\/|$)/i.test(a.getAttribute('href') || ''))
-              .length;
+          const metrics = await layoutMetrics(page);
+          routeFailures.push(...validate(metrics, route));
+          if (route === '/' && vp.name === 'laptop') {
+            await evidence(page, 'home-laptop-initial');
           }
-
-          return { overflow, slideOverflows, overlaps: overlaps.slice(0, 10), walkingDeckCount };
-        });
-
-        if (metrics.overflow > 2) {
-          failures.push(`${route} (${vp.name}) horizontal overflow: ${metrics.overflow}px`);
+          if (routeFailures.length) await evidence(page, `failure-${vp.name}-${route}`, { details: { route, viewport: vp.name, failures: routeFailures, metrics } });
+        } catch (error) {
+          routeFailures.push(`inspection failed: ${error.message}`);
+          await evidence(page, `error-${vp.name}-${route}`, { details: { route, viewport: vp.name, error: error.stack } });
         }
-        if (metrics.slideOverflows.length > 0) {
-          failures.push(`${route} (${vp.name}) slide internal overflow: ${JSON.stringify(metrics.slideOverflows)}`);
-        }
-        if (metrics.overlaps.length > 0) {
-          failures.push(`${route} (${vp.name}) overlapping text/card elements: ${JSON.stringify(metrics.overlaps)}`);
-        }
-        if (route === '/' && metrics.walkingDeckCount > 2) {
-          failures.push(`Homepage (${vp.name}) links to Walking Deck ${metrics.walkingDeckCount} times (max 2 allowed)`);
-        }
+        failures.push(...routeFailures.map((failure) => `${route} (${vp.name}): ${failure}`));
       }
       await page.close();
     }
   } finally {
     await browser.close();
-    await new Promise((resolve) => server.close(resolve));
+    await closeServer(server);
   }
   assert.equal(failures.length, 0, `Visual layout failures across ${routes.length} routes:\n${failures.join('\n')}`);
+});
+
+test('no-JS and reduced-motion baselines retain key content and bounded layout', { timeout: 120000 }, async () => {
+  const { server, baseUrl } = await startStaticServer();
+  const browser = await launchBrowser();
+  const failures = [];
+  const baseline = [
+    ['/', 'h1', 'What holds up after the meeting.'],
+    ['/archive/', '.archive-record:not([hidden])', ''],
+    ['/career/walking-deck/present/', '#signal-human h2', 'Start with the person.'],
+    ['/tech/first-pull-request/present/', '#fpr-cover h2', 'Your first pull request'],
+    ['/tech/how-my-website-becomes-a-presentation/present/', '#vw-ask h2', 'I start with the article'],
+    ['/404.html', 'h1', 'Page not found'],
+    ['/visuals/m365-zta-map.html', 'h1', 'Zero Trust Architecture Map'],
+  ];
+  try {
+    for (const vp of VIEWPORTS.filter((v) => ['desktop', 'mobile', 'laptop'].includes(v.name))) {
+      for (const mode of ['no-js', 'reduced-motion']) {
+        const page = await browser.newPage(browserOptions(vp, mode === 'no-js' ? { javaScriptEnabled: false } : { reducedMotion: 'reduce' }));
+        for (const [route, selector, content] of baseline) {
+          if (!baselineRoutes.includes(route) && mode === 'reduced-motion') continue;
+          const response = await visit(page, baseUrl, route);
+          const checks = [];
+          if (response?.status() !== 200) checks.push(`HTTP ${response?.status()}`);
+          if (await page.locator(selector).count() === 0) checks.push(`missing ${selector}`);
+          else if (content && !(await page.locator(selector).first().textContent()).includes(content)) checks.push(`missing content ${content}`);
+          if (mode === 'no-js' && route === '/tech/first-pull-request/present/' && !(await page.locator('.presentation-fallback-nav a[href="/tech/first-pull-request/"]').isVisible())) checks.push('missing no-JS return-to-article link');
+          if (mode === 'reduced-motion') {
+            const motion = await page.evaluate(() => ({ matches: matchMedia('(prefers-reduced-motion: reduce)').matches, moving: [...document.querySelectorAll('.home-stage-energy, .home-body-field, .site-footer-energy, .showcase-card')].filter((el) => getComputedStyle(el).animationName !== 'none').map((el) => el.className) }));
+            if (!motion.matches || motion.moving.length) checks.push(`unexpected motion: ${JSON.stringify(motion)}`);
+          }
+          const metrics = await layoutMetrics(page);
+          checks.push(...validate(metrics, route));
+          if (checks.length) await evidence(page, `failure-${mode}-${vp.name}-${route}`, { details: { route, viewport: vp.name, mode, checks, metrics } });
+          failures.push(...checks.map((check) => `${route} (${vp.name}, ${mode}): ${check}`));
+        }
+        if (mode === 'reduced-motion' && vp.name === 'laptop') {
+          await visit(page, baseUrl, '/');
+          await evidence(page, 'home-laptop-reduced-motion');
+        }
+        await page.close();
+      }
+    }
+  } finally { await browser.close(); await closeServer(server); }
+  assert.equal(failures.length, 0, failures.join('\n'));
 });

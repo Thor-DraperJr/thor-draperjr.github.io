@@ -13,7 +13,7 @@
   --cp-surface: #FFFDF4;       /* SHIRONERI bright */
   --cp-surface-soft: #F7F3E6;  /* SHIRONERI warm */
   --cp-border: #EAE3D2;        /* SHIRONERI sand */
-  --cp-border-strong: #91989F; /* GINNEZUMI */
+  --cp-border-strong: #5A626A; /* GINNEZUMI ink */
   --cp-text: #1C1C1C;          /* SUMI */
   --cp-text-muted: #434343;    /* SUMI soft */
   --cp-text-soft: #5A626A;     /* GINNEZUMI ink */
@@ -86,18 +86,43 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
 .card .hint { color: var(--cp-text-muted); font-size: 12px; margin: 0 0 12px; }
 .section { margin-top: 16px; }
 
-/* ---------- ZTA stage (fixed 1440 × 840 coordinate space, scaled to fit) ---------- */
-.zwrap-cue { display: none; margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: var(--cp-surface-soft); border: 1px solid var(--cp-border); color: var(--cp-link); font-size: 12px; font-weight: 700; }
+/* ---------- ZTA stage (1440 × 840 coordinate space, scaled to fit on large screens) ---------- */
+.zwrap-cue { display: none; margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--cp-surface-soft); border: 1px solid var(--cp-border); color: var(--cp-text); font-size: 13px; font-weight: 600; }
 .zwrap { position: relative; width: 100%; overflow: hidden; }
+.zwrap:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: -2px; }
 .zcanvas { position: relative; overflow: hidden; }
-@media (max-width: 760px) {
+.ztext { display: block; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--cp-border); border-radius: 8px; background: var(--cp-surface-soft); }
+.ztext summary { color: var(--cp-link); cursor: pointer; font-size: 14px; font-weight: 700; min-height: 44px; line-height: 44px; }
+.ztext summary:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 2px; }
+.ztext p { margin: 8px 0; }
+.ztext h3 { margin: 12px 0 4px; font-size: 14px; }
+.ztext ul { list-style: none; margin: 0; padding: 0; }
+.ztext li { margin: 4px 0; }
+.ztext button { width: 100%; min-height: 44px; padding: 6px 8px; border: 1px solid var(--cp-border-strong); border-radius: 6px; background: var(--cp-surface); color: var(--cp-text); font: inherit; text-align: left; cursor: pointer; }
+.ztext button[aria-pressed="true"] { border-color: var(--cp-accent); box-shadow: inset 3px 0 var(--cp-accent); }
+.ztext button:hover, .ztext button:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: -2px; }
+.ztext .zstatus { display: block; color: var(--cp-text-muted); font-size: 13px; }
+.ztext-jump { display: inline-block; color: var(--cp-link); font-weight: 700; text-underline-offset: 3px; }
+.ztext-jump:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 3px; }
+.ztier-help { margin: 0; color: var(--cp-text-muted); font-size: 13px; }
+@media (max-width: 1000px) {
   .zwrap-cue { display: block; }
-  .zwrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+  .zwrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; padding-bottom: 6px; scrollbar-color: var(--cp-accent) var(--cp-surface-soft); }
+  .ztext { display: block; }
+  .zc.row { height: 24px; font-size: 13px; }
+  .pillar.g-src { width: 140px; }
+  .zc.row .nm { white-space: normal; overflow: visible; line-height: 1.15; }
+  .zc.node { font-size: 13px; min-height: 54px; }
+  .zc.node[data-id="strongauth"], .zc.node[data-id="devcomp"], .zc.node[data-id="risk"] { margin-top: -4px; }
+  .stage .zc .st { font-size: 12px; line-height: 17px; }
+  .stage .callout { font-size: 12px; line-height: 17px; }
+  .callout .tb { font-size: 11px; }
+  .stage .zlegend { top: 816px; }
 }
 .stage { position: absolute; left: 0; top: 0; width: 1440px; height: 840px; transform-origin: 0 0; background: var(--cp-bg); border-radius: 12px; }
 .stage svg.lines { position: absolute; left: 0; top: 0; width: 1440px; height: 840px; overflow: visible; }
-.lines path { fill: none; stroke: var(--cp-border-strong); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.lines marker path { fill: var(--cp-border-strong); stroke: none; stroke-dasharray: none; }
+.lines path { fill: none; stroke: var(--cp-text-soft); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.lines marker path { fill: var(--cp-text-soft); stroke: none; stroke-dasharray: none; }
 .ztitle { position: absolute; left: 40px; top: 24px; font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; }
 .map-toolbar { padding: 12px 0 0; margin: 0 0 12px; }
 .map-toolbar h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 10px; }
@@ -114,7 +139,7 @@ body.base .ztoggles { visibility: hidden; }
 .ztier { display: none; }
 body.export .ztier { display: block; }
 
-.pillar { position: absolute; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 10px; box-shadow: var(--card-shadow); overflow: hidden; }
+.pillar { position: absolute; width: var(--pillar-width); background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 10px; box-shadow: var(--card-shadow); overflow: hidden; }
 .pillar .ph {
   height: 36px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;
   border-top: 5px solid var(--grp); background: color-mix(in srgb, var(--grp) 16%, var(--cp-surface));
@@ -124,7 +149,7 @@ body.export .ztier { display: block; }
 .pillar.g-net { --grp: var(--grp-net); }
 .pillar.g-res { --grp: var(--grp-res); }
 
-.zc { font: inherit; color: var(--cp-text); cursor: pointer; transition: background .5s ease, border-color .5s ease, box-shadow .3s, opacity .3s; }
+.zc { font: inherit; color: var(--cp-text); cursor: pointer; transition: border-color .5s ease, box-shadow .3s, opacity .3s; }
 .zc:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: -2px; }
 .zc .st {
   font-size: 9px; font-weight: 700; padding: 0 5px; border-radius: 999px; line-height: 15px; white-space: nowrap; flex: none;
@@ -231,7 +256,7 @@ body.embed footer { margin-top: 16px; }
 body.embed footer p:last-child { margin-bottom: 0; }
 /* ?export=1 shows only the diagram at 1440 × 840 for slide images */
 body.export header, body.export .kpis, body.export .lower, body.export .section, body.export footer,
-body.export .card > h2, body.export .card > .hint { display: none; }
+body.export .card > h2, body.export .card > .hint, body.export .zwrap-cue, body.export .ztext { display: none; }
 body.export .wrap { max-width: none; padding: 0; }
 body.export .card { border: 0; padding: 0; box-shadow: none; border-radius: 0; background: var(--cp-bg); }
 body.export .stage { border-radius: 0; }
@@ -359,14 +384,16 @@ footer { margin-top: 20px; color: var(--cp-text-muted); font-size: 12px; }
             <button data-tier="E5" aria-pressed="false">E5</button>
             <button data-tier="E7" aria-pressed="false">E7</button>
           </div>
+          <p class="ztier-help">E3, E5, and E7 are Microsoft 365 licensing tiers. Select one to see coverage; Zero Trust shows the framework.</p>
+          <a class="ztext-jump" href="#ztext" data-ztext-jump>Read all components as a text list</a>
           <div class="ztoggles">
             <label class="toggle"><input type="checkbox" id="showProducts" checked /> Show products</label>
             <label class="toggle"><input type="checkbox" id="onlyNew" /> Show only new</label>
           </div>
         </div>
     </div>
-    <p class="zwrap-cue" aria-hidden="true">Swipe horizontally to inspect the full architecture map &rarr;</p>
-    <div class="zwrap" id="zwrap">
+    <p class="zwrap-cue" id="zwrapCue">Scroll horizontally to inspect the full architecture map &rarr; On a keyboard, focus the map and use the arrow keys. The text list below is another way to explore.</p>
+    <div class="zwrap" id="zwrap" role="region" tabindex="0" aria-label="Zero Trust architecture diagram" aria-describedby="zwrapCue">
       <div class="zcanvas" id="zcanvas">
       <div class="stage" id="stage">
         <svg class="lines" id="lines" viewBox="0 0 1440 840" aria-hidden="true"></svg>
@@ -376,6 +403,11 @@ footer { margin-top: 20px; color: var(--cp-text-muted); font-size: 12px; }
       </div>
       </div>
     </div>
+    <details class="ztext" id="ztext">
+      <summary>Read all components as a text list</summary>
+      <p>No horizontal scrolling needed. Select a component for its details.</p>
+      <div id="ztextList"></div>
+    </details>
   </section>
 
   <div class="lower">
@@ -385,7 +417,7 @@ footer { margin-top: 20px; color: var(--cp-text-muted); font-size: 12px; }
       <div class="gcols" id="gaps"></div>
       <div id="framework"></div>
     </section>
-    <aside class="card detail" id="detail">
+    <aside class="card detail" id="detail" tabindex="-1" aria-label="Component details">
       <div class="crumb">Component details</div>
       <h3>Select a component</h3>
       <p class="empty">Select a component in the diagram or in the gap list to see which products cover it at each tier, with links to the Microsoft Learn pages.</p>
@@ -730,7 +762,7 @@ function buildStage() {
   BOXES.forEach(b => {
     const el = document.createElement("div");
     el.className = `pillar g-${b.g}`;
-    el.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px`;
+    el.style.cssText = `left:${b.x}px;top:${b.y}px;--pillar-width:${b.w}px`;
     el.innerHTML = `<div class="ph">${b.title}</div>` + b.rows.map(id =>
       `<button class="zc row" data-id="${id}"><span class="nm">${b.jit ? `<span class="jit" aria-hidden="true">${BRANCH_SVG}</span>` : ""}${COMP[id].label}</span><span class="st"></span></button>`).join("");
     stage.appendChild(el);
@@ -779,7 +811,8 @@ function buildStage() {
 function fit() {
   const wrap = document.getElementById("zwrap");
   const canvas = document.getElementById("zcanvas");
-  const targetWidth = Math.max(wrap.clientWidth, window.innerWidth <= 760 ? 760 : wrap.clientWidth);
+  const mobile = window.innerWidth <= 1000;
+  const targetWidth = Math.max(wrap.clientWidth, mobile ? 1440 : 0);
   const s = document.body.classList.contains("export") ? 1 : Math.min(1.15, targetWidth / 1440);
   document.getElementById("stage").style.transform = `scale(${s})`;
   const scaledW = Math.round(1440 * s);
@@ -788,7 +821,7 @@ function fit() {
     canvas.style.width = scaledW + "px";
     canvas.style.height = scaledH + "px";
   }
-  wrap.style.height = (window.innerWidth <= 760 ? scaledH + 10 : scaledH) + "px";
+  wrap.style.height = (mobile ? scaledH + 10 : scaledH) + "px";
 }
 
 function stateClasses(c) {
@@ -840,8 +873,23 @@ function renderBase() {
   renderDetail();
 }
 
+function renderTextList() {
+  const list = document.getElementById("ztextList");
+  const focusedId = document.activeElement?.closest?.("#ztextList button")?.dataset.gid;
+  list.innerHTML = PILLAR_ORDER.map(pillar => {
+    const ids = IDS.filter(id => COMP[id].pillar === pillar);
+    return `<h3>${pillar}</h3><ul>${ids.map(id => {
+      const c = COMP[id];
+      const status = isBase() ? "" : `<span class="zstatus">${esc(badge(c))} at ${current}</span>`;
+      return `<li><button type="button" data-gid="${id}" aria-pressed="${selected === id}">${esc(c.label)}${status}</button></li>`;
+    }).join("")}</ul>`;
+  }).join("");
+  if (focusedId) list.querySelector(`[data-gid="${focusedId}"]`)?.focus({ preventScroll: true });
+}
+
 function render() {
   document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tier === current)));
+  renderTextList();
   if (isBase()) return renderBase();
   setChrome("tier");
   document.getElementById("gapHint").textContent = "Each open component, sorted by the step that closes it. Select a component to see the details.";
@@ -998,10 +1046,29 @@ document.querySelector(".lower").addEventListener("click", e => {
   selected = b.dataset.gid; render();
   if (innerWidth <= 1180) document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
 });
+document.getElementById("ztextList").addEventListener("click", e => {
+  const b = e.target.closest("[data-gid]"); if (!b) return;
+  selected = b.dataset.gid; render();
+  const detail = document.getElementById("detail");
+  detail.focus({ preventScroll: true });
+  detail.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.querySelector("[data-ztext-jump]").addEventListener("click", e => {
+  e.preventDefault();
+  const text = document.getElementById("ztext");
+  text.open = true;
+  history.replaceState(null, "", "#ztext");
+  text.querySelector("summary").focus({ preventScroll: true });
+  text.scrollIntoView({ behavior: "instant", block: "start" });
+});
 document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { current = b.dataset.tier; render(); }));
 // Presenter keys: ← / → (or PageUp / PageDown, as sent by most clickers) step through the views; 1–4 jump to a view
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input:not([type="checkbox"]), textarea, select, [contenteditable="true"]')) return;
+  if (e.target.closest?.("#zwrap") && ["ArrowLeft", "ArrowRight", "PageUp", "PageDown"].includes(e.key)) {
+    const wrap = document.getElementById("zwrap");
+    if (wrap.scrollWidth > wrap.clientWidth) return;
+  }
   const i = STEPS.indexOf(current);
   let next = null;
   if (e.key === "ArrowRight" || e.key === "PageDown") next = STEPS[Math.min(i + 1, STEPS.length - 1)];

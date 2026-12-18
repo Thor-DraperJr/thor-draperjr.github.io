@@ -1,280 +1,212 @@
 #!/usr/bin/env node
 /**
- * Walking Deck visual + metrics audit.
- *
- * Usage:
- *   node scripts/deck-audit.mjs                    # all viewports
- *   node scripts/deck-audit.mjs --viewport=mobile  # one viewport
- *   node scripts/deck-audit.mjs --deck=first-pr    # first PR deck
- *   node scripts/deck-audit.mjs --url=...          # override URL
- *
- * Writes screenshots + report.json to ./deck-audit/<viewport>/
+ * Rendered, interactive deck audit. Usage:
+ * node scripts/deck-audit.mjs [--deck=walking|first-pr|website-presentation]
+ *   [--viewport=mobile-port] [--url=http://127.0.0.1:4321/...]
+ * Without --url, an existing dev server is used if available; otherwise the built dist/ is served.
+ * Reports and screenshots live under the ignored deck-specific output directory.
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
 const VIEWPORTS = {
-    desktop: { width: 1920, height: 1080, deviceScaleFactor: 1 },
-    'laptop-large': { width: 1440, height: 900, deviceScaleFactor: 1 },
-    laptop: { width: 1366, height: 768, deviceScaleFactor: 1 },
-    'laptop-chrome': { width: 1214, height: 770, deviceScaleFactor: 1 },
-    'half-screen': { width: 960, height: 1080, deviceScaleFactor: 1 },
-    'half-laptop': { width: 720, height: 900, deviceScaleFactor: 1 },
-    'mobile-land': { width: 844, height: 390, deviceScaleFactor: 2, isMobile: true },
-    'mobile-port': { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true },
+  desktop: { width: 1920, height: 1080, deviceScaleFactor: 1 },
+  'laptop-large': { width: 1440, height: 900, deviceScaleFactor: 1 },
+  laptop: { width: 1366, height: 768, deviceScaleFactor: 1 },
+  'laptop-chrome': { width: 1214, height: 770, deviceScaleFactor: 1 },
+  'half-screen': { width: 960, height: 1080, deviceScaleFactor: 1 },
+  'half-laptop': { width: 720, height: 900, deviceScaleFactor: 1 },
+  'mobile-land': { width: 844, height: 390, deviceScaleFactor: 2, isMobile: true },
+  'mobile-port': { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true },
 };
 
 const DECKS = {
-    walking: {
-        label: 'Walking Deck',
-        url: 'http://localhost:4321/career/walking-deck/present',
-        outRoot: 'deck-audit',
-        presentSelector: '.walking-signal[data-present="true"]',
-        sectionSelector: '[data-signal-section]',
-        sections: [
-            'signal-cover', 'signal-human', 'signal-strengths', 'signal-impact',
-            'signal-recognition', 'signal-voices', 'signal-ask',
-        ],
-    },
-    'first-pr': {
-        label: 'First Pull Request Deck',
-        url: 'http://localhost:4321/tech/first-pull-request/present/',
-        outRoot: 'first-pr-audit',
-        presentSelector: '.fpr-deck[data-present="true"]',
-        sectionSelector: '[data-presentation-section]',
-        sections: [
-            'fpr-cover', 'fpr-safety', 'fpr-github', 'fpr-path', 'fpr-tools',
-            'fpr-loop', 'fpr-diff', 'fpr-correction', 'fpr-recap', 'fpr-finish',
-        ],
-    },
-    'website-presentation': {
-        label: 'Website Presentation Deck',
-        url: 'http://localhost:4321/tech/how-my-website-becomes-a-presentation/present/',
-        outRoot: '.artifacts/website-presentation-audit',
-        presentSelector: '.pw-deck[data-present="true"]',
-        sectionSelector: '[data-presentation-section]',
-        sections: [
-            'vw-ask', 'vw-rules', 'vw-team', 'vw-proof', 'vw-gate',
-        ],
-    },
+  walking: { label: 'Walking Deck', route: '/career/walking-deck/present/', outRoot: 'deck-audit', presentSelector: '.wd[data-present="true"]' },
+  'first-pr': { label: 'First Pull Request Deck', route: '/tech/first-pull-request/present/', outRoot: 'first-pr-audit', presentSelector: '.fpr-deck[data-present="true"]' },
+  'website-presentation': { label: 'Website Presentation Deck', route: '/tech/how-my-website-becomes-a-presentation/present/', outRoot: '.artifacts/website-presentation-audit', presentSelector: '.pw-deck[data-present="true"]' },
 };
 
-const args = Object.fromEntries(process.argv.slice(2).map(a => {
-    const [k, ...rest] = a.replace(/^--/, '').split('=');
-    return [k, rest.join('=') || true];
+const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
+  const [key, ...value] = arg.replace(/^--/, '').split('=');
+  return [key, value.join('=') || true];
 }));
-
 const deckName = args.deck || 'walking';
-const deckProfile = DECKS[deckName];
-if (!deckProfile) {
-    console.error(`Unknown deck: ${deckName}`);
-    console.error(`Available: ${Object.keys(DECKS).join(', ')}`);
-    process.exit(1);
+const deck = DECKS[deckName];
+if (!deck) throw new Error(`Unknown deck: ${deckName}. Available: ${Object.keys(DECKS).join(', ')}`);
+const wanted = args.viewport ? [args.viewport] : Object.keys(VIEWPORTS);
+const unknown = wanted.filter((name) => !VIEWPORTS[name]);
+if (unknown.length) throw new Error(`Unknown viewport(s): ${unknown.join(', ')}. Available: ${Object.keys(VIEWPORTS).join(', ')}`);
+const outRoot = path.resolve(deck.outRoot);
+
+const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ico': 'image/x-icon' };
+async function startStaticServer() {
+  const root = path.resolve('dist');
+  if (!(await stat(path.join(root, 'index.html')).catch(() => null))) throw new Error('No dist/index.html. Run npm run build first, or pass --url for an existing server.');
+  const server = createServer(async (req, res) => {
+    try {
+      const pathname = decodeURIComponent(new URL(req.url || '/', 'http://127.0.0.1').pathname);
+      const relative = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
+      let file = path.join(root, relative);
+      if ((await stat(file).catch(() => null))?.isDirectory()) file = path.join(file, 'index.html');
+      const content = await readFile(file);
+      res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+      res.end(content);
+    } catch {
+      res.writeHead(404);
+      res.end('Not found');
+    }
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return { server, url: `http://127.0.0.1:${server.address().port}` };
 }
 
-const url = args.url || deckProfile.url;
-const wanted = args.viewport ? [args.viewport] : Object.keys(VIEWPORTS);
-const unknown = wanted.filter(v => !VIEWPORTS[v]);
-if (unknown.length) {
-    console.error(`Unknown viewport(s): ${unknown.join(', ')}`);
-    console.error(`Available: ${Object.keys(VIEWPORTS).join(', ')}`);
-    process.exit(1);
+async function resolveUrl() {
+  if (args.url) return { url: args.url, server: null };
+  const dev = 'http://127.0.0.1:4321';
+  try {
+    const response = await fetch(`${dev}${deck.route}`, { signal: AbortSignal.timeout(1500) });
+    if (response.ok) return { url: `${dev}${deck.route}`, server: null };
+  } catch { /* Fall back to the existing production build. */ }
+  const staticServer = await startStaticServer();
+  return { url: `${staticServer.url}${deck.route}`, server: staticServer.server };
 }
-const outRoot = path.resolve(deckProfile.outRoot);
+
+async function discoverSections(page) {
+  return page.locator(deck.presentSelector).evaluate((root) => {
+    const selector = root.dataset.sectionSelector || '[data-presentation-section]';
+    return [...root.querySelectorAll(selector)].map((section) => section.id);
+  });
+}
+
+async function expectCurrent(page, id, count, index) {
+  await page.waitForFunction(({ id, selector }) => {
+    const root = document.querySelector(selector);
+    const active = root?.querySelector('.is-current');
+    return active?.id === id && active.getAttribute('aria-hidden') === 'false' && !active.inert;
+  }, { id, selector: deck.presentSelector }, { timeout: 6000 });
+  const hud = await page.locator(`${deck.presentSelector} [data-present-counter]`).textContent();
+  if (!hud?.includes(`Section ${String(index + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`)) {
+    throw new Error(`HUD did not follow navigation to ${id}: ${hud}`);
+  }
+}
 
 async function measureSection(page, sectionId) {
-    return page.evaluate((sid) => {
-        const section = document.getElementById(sid);
-        if (!section) return { error: 'section-missing' };
-        const sr = section.getBoundingClientRect();
-        const allElems = [...section.querySelectorAll('*')];
-        const textElems = allElems.filter(el => {
-            const cs = getComputedStyle(el);
-            if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-            const txt = (el.childNodes.length === 1 && el.firstChild?.nodeType === 3)
-                ? el.textContent.trim() : '';
-            if (!txt) return false;
-            const r = el.getBoundingClientRect();
-            return r.width > 0 && r.height > 0;
-        });
-        const fontSizes = textElems.map(el => parseFloat(getComputedStyle(el).fontSize));
-        const minFontPx = fontSizes.length ? Math.min(...fontSizes) : 0;
-        const overflows = allElems.filter(el => {
-            const cs = getComputedStyle(el);
-            if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-            const r = el.getBoundingClientRect();
-            return r.right > sr.right + 1 || r.bottom > sr.bottom + 1;
-        }).map(el => ({
-            tag: el.tagName.toLowerCase(),
-            cls: el.className?.toString().slice(0, 60) || '',
-            txt: (el.textContent || '').trim().slice(0, 40),
-        }));
-        // viewport clip: ink elements whose bottom falls below the visible viewport,
-        // or whose right falls past it. Section may "fit" its own box but extend off-screen.
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const viewportClips = allElems.filter(el => {
-            const cs = getComputedStyle(el);
-            if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-            const r = el.getBoundingClientRect();
-            if (r.width === 0 || r.height === 0) return false;
-            const isInk = el.tagName === 'IMG' || el.tagName === 'svg'
-                || (el.childNodes.length === 1 && el.firstChild?.nodeType === 3
-                    && el.textContent.trim().length > 0);
-            if (!isInk) return false;
-            return r.bottom > vh + 1 || r.right > vw + 1 || r.top < -1;
-        }).map(el => ({
-            tag: el.tagName.toLowerCase(),
-            cls: el.className?.toString().slice(0, 60) || '',
-            txt: (el.textContent || '').trim().slice(0, 50),
-        }));
-        // ink coverage: union bbox of text/image elements vs section
-        const inkElems = allElems.filter(el => {
-            const cs = getComputedStyle(el);
-            if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-            if (el.tagName === 'IMG' || el.tagName === 'svg') return true;
-            const txt = (el.childNodes.length === 1 && el.firstChild?.nodeType === 3)
-                ? el.textContent.trim() : '';
-            return !!txt;
-        });
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        inkElems.forEach(el => {
-            const r = el.getBoundingClientRect();
-            if (r.width === 0 || r.height === 0) return;
-            minX = Math.min(minX, r.left);
-            minY = Math.min(minY, r.top);
-            maxX = Math.max(maxX, r.right);
-            maxY = Math.max(maxY, r.bottom);
-        });
-        const inkW = isFinite(minX) ? maxX - minX : 0;
-        const inkH = isFinite(minY) ? maxY - minY : 0;
-        const fillRatio = sr.width > 0 ? (inkW * inkH) / (sr.width * sr.height) : 0;
-        return {
-            sectionRect: [Math.round(sr.width), Math.round(sr.height)],
-            minFontPx: Math.round(minFontPx * 10) / 10,
-            overflowCount: overflows.length,
-            overflowExamples: overflows.slice(0, 3),
-            viewportClipCount: viewportClips.length,
-            viewportClipExamples: viewportClips.slice(0, 3),
-            fillRatio: Math.round(fillRatio * 100) / 100,
-            scrollOverflow: section.scrollHeight - section.clientHeight,
-        };
-    }, sectionId);
-}
-
-async function activateSection(page, sectionId) {
-    await page.evaluate(({ sid, selector }) => {
-        const sections = document.querySelectorAll(selector);
-        const activeIndex = [...sections].findIndex(s => s.id === sid);
-        const active = sections[activeIndex];
-        sections.forEach(s => {
-            s.classList.toggle('is-current', s.id === sid);
-            s.classList.remove('is-leaving');
-            s.setAttribute('data-signal-state', s.id === sid ? 'active' : 'inactive');
-            s.setAttribute('data-presentation-state', s.id === sid ? 'active' : 'inactive');
-        });
-        const counter = document.querySelector('[data-present-counter]');
-        const title = document.querySelector('[data-present-title]');
-        const note = document.querySelector('[data-presentation-note-display]');
-        if (counter && activeIndex >= 0) {
-            counter.textContent = `Section ${String(activeIndex + 1).padStart(2, '0')} / ${String(sections.length).padStart(2, '0')}`;
-        }
-        if (title && active) {
-            title.textContent = active.dataset.presentationTitle
-                || document.querySelector(`[href="#${sid}"]`)?.textContent?.trim()
-                || active.querySelector('h2')?.textContent?.trim()
-                || sid;
-        }
-        if (note && active) {
-            note.textContent = active.dataset.presentationNote || '';
-        }
-    }, { sid: sectionId, selector: deckProfile.sectionSelector });
-    await page.waitForTimeout(700);
+  return page.evaluate((id) => {
+    const section = document.getElementById(id);
+    if (!section) return { error: 'section-missing' };
+    const sr = section.getBoundingClientRect();
+    const cs = getComputedStyle(section);
+    const scrollable = /auto|scroll/.test(cs.overflowY);
+    const elements = [...section.querySelectorAll('*')].filter((el) => {
+      const style = getComputedStyle(el);
+      return !el.closest('[hidden], [aria-hidden="true"]') && style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) !== 0 && el.getClientRects().length > 0;
+    });
+    const ink = elements.filter((el) => el.matches('h1,h2,h3,h4,p,li,button,a,strong,b,em,span,figcaption,cite,blockquote,img,svg text') &&
+      (el.matches('img,svg text') || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())));
+    const desc = (el) => ({ tag: el.tagName.toLowerCase(), cls: el.className?.toString().slice(0, 60) || '', txt: (el.textContent || '').trim().slice(0, 65) });
+    const viewportClips = ink.filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && (r.right > innerWidth + 2 || r.left < -2 || (!scrollable && (r.bottom > innerHeight + 2 || r.top < -2)));
+    });
+    const text = ink.filter((el) => el.textContent?.trim() && !el.closest('svg') && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0);
+    const fontSizes = text.map((el) => parseFloat(getComputedStyle(el).fontSize));
+    const minFontPx = fontSizes.length ? Math.min(...fontSizes) : 0;
+    const overflows = ink.filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && (r.right > sr.right + 2 || r.left < sr.left - 2 || (!scrollable && (r.bottom > sr.bottom + 2 || r.top < sr.top - 2)));
+    });
+    const scrollOverflow = Math.max(0, section.scrollHeight - section.clientHeight);
+    return { sectionRect: [Math.round(sr.width), Math.round(sr.height)], minFontPx: Math.round(minFontPx * 10) / 10, overflowCount: overflows.length, overflowExamples: overflows.slice(0, 5).map(desc), viewportClipCount: viewportClips.length, viewportClipExamples: viewportClips.slice(0, 5).map(desc), scrollOverflow, scrollable, hiddenScroll: !scrollable && scrollOverflow > 2 };
+  }, sectionId);
 }
 
 async function waitForSectionImages(page, sectionId) {
-    await page.evaluate(async (sid) => {
-        const images = [...document.querySelectorAll(`#${sid} img`)];
-        await Promise.all(images.map(async (image) => {
-            if (!image.complete) {
-                await Promise.race([
-                    new Promise((resolve) => {
-                        image.addEventListener('load', resolve, { once: true });
-                        image.addEventListener('error', resolve, { once: true });
-                    }),
-                    new Promise((resolve) => setTimeout(resolve, 5000)),
-                ]);
-            }
-            if (image.complete && image.naturalWidth > 0 && typeof image.decode === 'function') {
-                await Promise.race([
-                    image.decode().catch(() => undefined),
-                    new Promise((resolve) => setTimeout(resolve, 5000)),
-                ]);
-            }
-        }));
-    }, sectionId);
+  await page.evaluate(async (id) => {
+    const images = [...document.querySelectorAll(`#${id} img`)];
+    await Promise.all(images.map(async (image) => {
+      if (image.loading === 'lazy') image.loading = 'eager';
+      if (!image.complete) await new Promise((resolve) => {
+        image.addEventListener('load', resolve, { once: true });
+        image.addEventListener('error', resolve, { once: true });
+        setTimeout(resolve, 5000);
+      });
+      if (image.complete && image.naturalWidth > 0 && typeof image.decode === 'function') await image.decode().catch(() => undefined);
+    }));
+  }, sectionId);
 }
 
-async function runViewport(browser, name) {
-    const vp = VIEWPORTS[name];
-    if (!vp) throw new Error(`Unknown viewport: ${name}`);
-    const outDir = path.join(outRoot, name);
-    await rm(outDir, { recursive: true, force: true });
-    await mkdir(outDir, { recursive: true });
-
-    const ctx = await browser.newContext({
-        viewport: { width: vp.width, height: vp.height },
-        deviceScaleFactor: vp.deviceScaleFactor,
-        isMobile: !!vp.isMobile,
-        hasTouch: !!vp.isMobile,
-    });
-    const page = await ctx.newPage();
-    await page.goto(url, { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector(deckProfile.presentSelector, { timeout: 5000 }).catch(() => { });
-    await page.waitForTimeout(500);
-
-    const results = {};
-    for (const sid of deckProfile.sections) {
-        await activateSection(page, sid);
-        await waitForSectionImages(page, sid);
-        const m = await measureSection(page, sid);
-        results[sid] = m;
-        await page.screenshot({ path: path.join(outDir, `${sid}.png`), fullPage: false });
-    }
-
-    await writeFile(path.join(outDir, 'report.json'),
-        JSON.stringify({ deck: deckName, deckLabel: deckProfile.label, viewport: name, vp, url, results }, null, 2));
-    await ctx.close();
-
-    // console summary
-    console.log(`\n[${name}] ${vp.width}x${vp.height}`);
-    let anyBad = false;
-    for (const sid of deckProfile.sections) {
-        const r = results[sid];
-        const bad = r.overflowCount > 0 || r.viewportClipCount > 0 || r.minFontPx < 11;
-        if (bad) anyBad = true;
-        const flag = bad ? '  !' : '   ';
-        console.log(`${flag} ${sid.padEnd(18)} font=${String(r.minFontPx).padStart(5)}px  overflow=${r.overflowCount}  clip=${r.viewportClipCount}  fill=${r.fillRatio}`);
-    }
-    if (anyBad) {
-        for (const sid of deckProfile.sections) {
-            const r = results[sid];
-            if (r.viewportClipCount > 0) {
-                console.log(`    ${sid} clipped off viewport:`, r.viewportClipExamples.map(e => `${e.tag}.${e.cls.split(' ')[0]}="${e.txt}"`).join(' | '));
-            }
-        }
-    }
-    return results;
+function failuresFor(result) {
+  if (result.error) return [result.error];
+  const failures = [];
+  if (result.overflowCount) failures.push(`${result.overflowCount} ink element(s) overflow their slide`);
+  if (result.viewportClipCount) failures.push(`${result.viewportClipCount} ink element(s) clip at the viewport`);
+  if (result.hiddenScroll) failures.push(`${result.scrollOverflow}px of hidden vertical scroll`);
+  if (result.minFontPx && result.minFontPx < 10) failures.push(`smallest semantic text ${result.minFontPx}px`);
+  return failures;
 }
 
-const browser = await chromium.launch();
+async function runViewport(browser, name, url) {
+  const vp = VIEWPORTS[name];
+  const outDir = path.join(outRoot, name);
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(outDir, { recursive: true });
+  const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.deviceScaleFactor, isMobile: !!vp.isMobile, hasTouch: !!vp.isMobile, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const response = await page.goto(url, { waitUntil: 'networkidle' });
+  if (response?.status() !== 200) throw new Error(`${url} returned HTTP ${response?.status()}`);
+  await page.waitForSelector(deck.presentSelector, { timeout: 7000 });
+  await page.evaluate(() => document.fonts.ready);
+  const sections = await discoverSections(page);
+  if (!sections.length || sections.some((id) => !id) || new Set(sections).size !== sections.length) throw new Error(`Invalid live section IDs: ${JSON.stringify(sections)}`);
+  const root = page.locator(deck.presentSelector);
+  const previous = root.locator('[data-present-prev]');
+  const next = root.locator('[data-present-next]');
+  if (await next.count() !== 1 || await previous.count() !== 1) throw new Error('Presentation requires working previous and next controls.');
+  await expectCurrent(page, sections[0], sections.length, 0);
+  if (!await previous.isDisabled()) throw new Error('Previous must be disabled on the first section.');
+  const results = {};
+  for (const [index, id] of sections.entries()) {
+    if (index) {
+      await next.click();
+      await expectCurrent(page, id, sections.length, index);
+    }
+    await waitForSectionImages(page, id);
+    const metrics = await measureSection(page, id);
+    const failures = failuresFor(metrics);
+    results[id] = { ...metrics, failures };
+    await page.screenshot({ path: path.join(outDir, `${id}.png`) });
+  }
+  if (!await next.isDisabled()) throw new Error('Next must be disabled on the last section.');
+  await previous.click();
+  await expectCurrent(page, sections.at(-2), sections.length, sections.length - 2);
+  await page.keyboard.press('Home');
+  await expectCurrent(page, sections[0], sections.length, 0);
+  await page.keyboard.press('End');
+  await expectCurrent(page, sections.at(-1), sections.length, sections.length - 1);
+  const totalFailures = Object.values(results).flatMap((result) => result.failures);
+  if (errors.length) totalFailures.push(...errors.map((error) => `pageerror: ${error}`));
+  await writeFile(path.join(outDir, 'report.json'), JSON.stringify({ deck: deckName, label: deck.label, viewport: name, vp, url, sections, results, failures: totalFailures }, null, 2));
+  await context.close();
+  console.log(`\n[${name}] ${vp.width}x${vp.height}: ${sections.length} sections (${sections.join(', ')})`);
+  for (const [id, result] of Object.entries(results)) console.log(`${result.failures.length ? '!' : '✓'} ${id}: font=${result.minFontPx}px overflow=${result.overflowCount} clip=${result.viewportClipCount} scroll=${result.scrollOverflow}px${result.scrollable ? ' (scrollable)' : ''}`);
+  for (const failure of totalFailures) console.log(`  ${failure}`);
+  return totalFailures;
+}
+
+const { url, server } = await resolveUrl();
+let browser;
+let failures = [];
 try {
-    console.log(`Auditing ${deckProfile.label}: ${url}`);
-    for (const name of wanted) {
-        await runViewport(browser, name);
-    }
+  browser = await chromium.launch({ headless: true });
+  console.log(`Auditing ${deck.label}: ${url}`);
+  for (const name of wanted) failures.push(...await runViewport(browser, name, url));
 } finally {
-    await browser.close();
+  await browser?.close();
+  if (server) await new Promise((resolve) => server.close(resolve));
 }
-console.log(`\nReports + screenshots written to ${outRoot}`);
+console.log(`\n${failures.length ? 'FAIL' : 'PASS'}: ${failures.length} failures. Reports and screenshots: ${outRoot}`);
+if (failures.length) process.exitCode = 1;

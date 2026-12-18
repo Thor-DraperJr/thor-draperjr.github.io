@@ -837,7 +837,7 @@ img {
 
 .home-stage .button-ghost {
   background: color-mix(in srgb, var(--paper) 8%, transparent);
-  border-color: color-mix(in srgb, var(--paper) 20%, transparent);
+  border-color: var(--accent-bright);
   color: color-mix(in srgb, var(--paper) 88%, transparent);
 }
 
