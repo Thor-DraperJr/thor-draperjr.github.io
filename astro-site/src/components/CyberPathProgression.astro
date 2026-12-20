@@ -62,14 +62,13 @@ const stages = [
     </p>
   </header>
 
-  <div class="cp-controls" role="toolbar" aria-label="Career progression stages">
-    <div class="cp-tabs" role="tablist" aria-label="Select a career stage">
+  <div class="cp-controls">
+    <div class="cp-tabs" role="group" aria-label="Select a career stage">
       {stages.map((stage, idx) => (
         <button
           type="button"
           class={`cp-tab ${idx === 0 ? 'is-active' : ''}`}
-          role="tab"
-          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
           data-stage-btn={stage.id}
         >
           <span class="cp-tab-num">{stage.step}</span>
@@ -163,13 +162,10 @@ const stages = [
         <text x="698" y="106" class="svg-sub">15-min Mentor Chats</text>
       </g>
 
-      <!-- Anchor note for Thor's own path -->
-      <rect x="248" y="220" width="606" height="32" rx="6" fill="#F7F3E6" stroke="#91989F" />
-      <text x="262" y="240" class="svg-callout">
-        Real example from this post: Career switch at 29 -> First IT job (2020) -> Sr. Security Technical Specialist
-      </text>
     </svg>
   </div>
+
+  <p class="cp-example">Real example from this post: Career switch at 29 → First IT job (2020) → Sr. Security Technical Specialist</p>
 
   <div class="cp-detail" aria-live="polite" data-stage-detail>
     <div class="cp-detail-head">
@@ -231,7 +227,7 @@ const stages = [
         }
       }
 
-      function setStage(id) {
+      function setStage(id, reveal = false) {
         const item = byId[id];
         if (!item) return;
 
@@ -240,7 +236,7 @@ const stages = [
         tabs.forEach((btn) => {
           const active = btn.getAttribute('data-stage-btn') === id;
           btn.classList.toggle('is-active', active);
-          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.setAttribute('aria-pressed', String(active));
         });
 
         const activeIndex = order.indexOf(id);
@@ -250,6 +246,15 @@ const stages = [
           node.classList.toggle('is-active', nodeId === id);
           node.classList.toggle('is-reached', idx >= 0 && idx <= activeIndex);
         });
+
+        const currentCard = nodes[activeIndex]?.querySelector('.cp-card');
+        if (reveal && stageEl && currentCard && stageEl.scrollWidth > stageEl.clientWidth) {
+          const bounds = stageEl.getBoundingClientRect();
+          const box = currentCard.getBoundingClientRect();
+          if (box.left < bounds.left + 12 || box.right > bounds.right - 12) {
+            stageEl.scrollTo({ left: stageEl.scrollLeft + box.left - bounds.left - 14, behavior: 'instant' });
+          }
+        }
 
         if (detailStep) detailStep.textContent = `Stage ${item.step}`;
         if (detailTitle) detailTitle.textContent = item.title;
@@ -263,7 +268,7 @@ const stages = [
         btn.addEventListener('click', () => {
           clearTimer();
           const id = btn.getAttribute('data-stage-btn');
-          if (id) setStage(id);
+          if (id) setStage(id, true);
         });
       });
 
@@ -285,7 +290,7 @@ const stages = [
       stepBtn?.addEventListener('click', () => {
         clearTimer();
         let idx = 0;
-        setStage(order[idx]);
+        setStage(order[idx], true);
         const delay = reducedMotion ? 900 : 1250;
         timerId = window.setInterval(() => {
           idx += 1;
@@ -293,7 +298,7 @@ const stages = [
             clearTimer();
             return;
           }
-          setStage(order[idx]);
+          setStage(order[idx], true);
         }, delay);
       });
 
@@ -425,7 +430,7 @@ const stages = [
   .cp-svg {
     display: block;
     width: 100%;
-    min-width: 640px;
+    min-width: 880px;
     height: auto;
   }
   .svg-zone-label {
@@ -459,10 +464,15 @@ const stages = [
     fill: #173554;
     font-family: ui-monospace, 'JetBrains Mono', monospace;
   }
-  .svg-callout {
-    font-size: 11.5px;
+  .cp-example {
+    margin: 0 clamp(16px, 2.5vw, 28px) 0.8rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    background: var(--cp-lemon);
+    color: var(--cp-ink);
+    font-size: 0.83rem;
     font-weight: 700;
-    fill: var(--cp-ink);
+    line-height: 1.45;
   }
   .cp-edge {
     fill: none;

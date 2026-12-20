@@ -94,7 +94,7 @@ const repos = [
           <span class="fr-step-dot" aria-hidden="true">{idx + 1}</span>
           <span class="fr-step-meta">
             <span class="fr-step-year">{repo.year}</span>
-            <span class="fr-step-name">{repo.name}</span>
+            <span class="fr-step-name">{repo.name === 'BoardGameWebAppWedding2025' ? <>BoardGameWebApp<wbr />Wedding2025</> : repo.name}</span>
           </span>
         </button>
       ))}

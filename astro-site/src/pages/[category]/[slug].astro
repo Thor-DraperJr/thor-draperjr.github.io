@@ -33,7 +33,8 @@ const { Content } = await render(post.entry);
   modifiedTime={(post.updated ?? post.date).toISOString()}
 >
   <article class="article-grid prose">
-    <PostHeader post={post} showPresentAction={Boolean(post.presentHref)} />
+    {/* The website presentation article supplies its own launch strip. */}
+    <PostHeader post={post} showPresentAction={Boolean(post.presentHref) && post.presentation !== 'website-presentation'} />
     <ArticleBody post={post}><Content /></ArticleBody>
     <PostPagination previous={previous} next={next} />
   </article>

@@ -19,13 +19,12 @@ import FigureScrollHint from './FigureScrollHint.astro';
     </p>
   </header>
 
-  <div class="cpr-toolbar" role="toolbar" aria-label="PR state machine controls">
-    <div class="cpr-tabs" role="tablist" aria-label="Select PR path">
+  <div class="cpr-toolbar">
+    <div class="cpr-tabs" role="group" aria-label="Select PR path">
       <button
         type="button"
         class="cpr-tab is-active"
-        role="tab"
-        aria-selected="true"
+        aria-pressed="true"
         data-cpr-mode="clean"
       >
         Verified Issue (Clean Merge)
@@ -33,8 +32,7 @@ import FigureScrollHint from './FigureScrollHint.astro';
       <button
         type="button"
         class="cpr-tab"
-        role="tab"
-        aria-selected="false"
+        aria-pressed="false"
         data-cpr-mode="stale"
       >
         Stale Claim / Proof Fail (Re-scope)
@@ -135,15 +133,27 @@ import FigureScrollHint from './FigureScrollHint.astro';
 
 <script>
   document.querySelectorAll('[data-cpr-root]').forEach((root) => {
-    const stage = root.querySelector('.cpr-stage');
+    const stage = root.querySelector<HTMLElement>('.cpr-stage');
     const tabs = root.querySelectorAll('[data-cpr-mode]');
     const replayBtn = root.querySelector('[data-cpr-replay]');
-    let timer = null;
+    let timer: ReturnType<typeof setInterval> | null = null;
 
     function stopReplay() {
       if (timer) {
         clearInterval(timer);
         timer = null;
+      }
+    }
+
+    function showNode(step: number) {
+      if (!stage) return;
+      stage.setAttribute('data-active-node', String(step));
+      const node = stage.querySelector(`[data-cpr-node="${step}"] .cpr-box`);
+      if (!node || stage.scrollWidth <= stage.clientWidth) return;
+      const bounds = stage.getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      if (box.left < bounds.left + 12 || box.right > bounds.right - 12) {
+        stage.scrollTo({ left: stage.scrollLeft + box.left - bounds.left - 14, behavior: 'instant' });
       }
     }
 
@@ -153,14 +163,14 @@ import FigureScrollHint from './FigureScrollHint.astro';
       const mode = stage.getAttribute('data-mode') || 'clean';
       const seq = mode === 'stale' ? [0, 1, 2, 0] : [0, 1, 2, 3];
       let step = 0;
-      stage.setAttribute('data-active-node', String(seq[0]));
+      showNode(seq[0]);
       timer = setInterval(() => {
         step += 1;
         if (step >= seq.length) {
           stopReplay();
           return;
         }
-        stage.setAttribute('data-active-node', String(seq[step]));
+        showNode(seq[step]);
       }, 950);
     }
 
@@ -171,7 +181,7 @@ import FigureScrollHint from './FigureScrollHint.astro';
         tabs.forEach((btn) => {
           const active = btn === tab;
           btn.classList.toggle('is-active', active);
-          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.setAttribute('aria-pressed', String(active));
         });
         runSequence();
       });
@@ -261,9 +271,10 @@ import FigureScrollHint from './FigureScrollHint.astro';
     color: #ffffff;
   }
   .cpr-tab.is-active[data-cpr-mode='stale'] {
-    background: #CC543A;
+    background: #F7F3E6;
     border-color: #CC543A;
-    color: #ffffff;
+    color: #1C1C1C;
+    box-shadow: inset 0 -2px #CC543A;
   }
   .cpr-stage {
     padding: clamp(14px, 2.2vw, 24px) clamp(14px, 2.2vw, 24px) 0;
@@ -272,7 +283,7 @@ import FigureScrollHint from './FigureScrollHint.astro';
   .cpr-svg {
     display: block;
     width: 100%;
-    min-width: 640px;
+    min-width: 880px;
     height: auto;
   }
   .cpr-box {
@@ -329,7 +340,7 @@ import FigureScrollHint from './FigureScrollHint.astro';
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.08em;
-    fill: #CC543A;
+    fill: #1C1C1C;
     transition: opacity 200ms ease;
   }
 

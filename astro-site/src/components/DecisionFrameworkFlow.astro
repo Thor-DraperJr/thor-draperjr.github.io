@@ -159,10 +159,6 @@ const modes = {
         d="M 774 88 C 774 136, 86 136, 86 88"
         marker-end="url(#df-arrow-blue)"
       />
-      <text x="430" y="138" text-anchor="middle" class="df-arc-label" data-df-arc-label>
-        COMPOUNDS BACK INTO YOUR MENTAL MODEL
-      </text>
-
       <!-- Step dots on the SVG rail -->
       {[86, 258, 430, 602, 774].map((x, idx) => (
         <g class={`df-rail-node ${idx === 0 ? 'is-active' : ''}`} data-df-rail={idx}>
@@ -172,6 +168,7 @@ const modes = {
         </g>
       ))}
     </svg>
+    <p class="df-arc-label" data-df-arc-label>Compounds back into your mental model</p>
 
     <div class="df-cards" role="list">
       {modes.framework.steps.map((step, idx) => (
@@ -249,8 +246,8 @@ const modes = {
         if (arcLabelEl) {
           arcLabelEl.textContent =
             currentMode === 'framework'
-              ? 'COMPOUNDS BACK INTO YOUR MENTAL MODEL'
-              : 'NO RETURN LOOP: STARTS OVER ON THE NEXT ISSUE';
+              ? 'Compounds back into your mental model'
+              : 'No return loop: starts over on the next issue';
         }
 
         stepCards.forEach((card, idx) => {
@@ -473,14 +470,15 @@ const modes = {
   }
 
   .df-arc-label {
-    font-size: 10px;
+    margin: 0 0 0.8rem;
+    text-align: center;
+    font-size: 0.8rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
-    fill: #006284;
+    color: #006284;
   }
 
   .df-fig[data-mode='lookup'] .df-arc-label {
-    fill: #5A626A;
+    color: #5A626A;
   }
 
   .df-rail-outer {

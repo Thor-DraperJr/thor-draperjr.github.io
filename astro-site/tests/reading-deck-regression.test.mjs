@@ -186,8 +186,12 @@ test('mobile TOC opens, navigates to prose, and never lists the visual headings'
     assert.equal(await details.isVisible(), true);
     assert.equal(await details.evaluate((element) => element.open), false);
     assert.equal(await page.locator('.reading-map').isVisible(), false);
+    const cue = details.locator('.reading-map-chevron');
+    assert.ok(await cue.isVisible());
+    assert.equal(await cue.evaluate(el => getComputedStyle(el).transform), 'none');
     await details.locator('summary').tap();
     assert.equal(await details.evaluate((element) => element.open), true);
+    assert.equal(await cue.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).d), -1);
     assert.deepEqual(await details.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), proseHeadings.copilot.map((id) => `#${id}`));
     await details.getByRole('link', { name: /Which decisions stay under human approval/ }).tap();
     await page.waitForFunction(() => location.hash === '#which-decisions-stay-under-human-approval' && Math.abs(document.getElementById('which-decisions-stay-under-human-approval').getBoundingClientRect().top - 96) < 5);
@@ -235,6 +239,7 @@ test('all Copilot scenes stay scrollable, readable and keyboard navigable on mob
       if (metrics.scroll > metrics.client) {
         await active.evaluate((slide) => slide.scrollTop = slide.scrollHeight);
         assert.ok(await active.evaluate((slide) => slide.scrollTop > 0), `${id}: did not scroll`);
+        assert.ok(await active.evaluate((slide) => slide.getBoundingClientRect().top >= document.querySelector('.vw-hud').getBoundingClientRect().bottom), `${id}: scrollport paints under the HUD`);
         scrolled++;
         assert.ok(await active.evaluate((slide) => slide.querySelector('.vw-slide-inner > :last-child').getBoundingClientRect().bottom <= innerHeight + 2), `${id}: visual bottom is unreachable`);
         assert.ok(await page.locator('.vw-hud').evaluate((hud) => hud.getBoundingClientRect().top >= 0 && hud.getBoundingClientRect().bottom < 80), `${id}: controls scrolled away`);

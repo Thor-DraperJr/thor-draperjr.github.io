@@ -1596,7 +1596,7 @@ img {
 
 .archive-record {
   display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
   padding: 1.2rem 1.35rem;
@@ -1690,9 +1690,11 @@ img {
   font-weight: 700;
 }
 
-.archive-record-link {
-  align-self: center;
-  white-space: nowrap;
+.archive-record-title .archive-record-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 0.065em;
+  text-underline-offset: 0.14em;
 }
 
 .ab-drive-item,
@@ -2447,10 +2449,6 @@ img {
   .archive-year-header {
     gap: 0.35rem;
   }
-
-  .archive-record-link {
-    align-self: start;
-  }
 }
 
 /* ── Resume Timeline ─────────────────────────────── */
@@ -2471,18 +2469,24 @@ img {
   justify-content: center;
 }
 
-.hero-dark .rt-contact a,
 .hero-dark .rt-contact .rt-location {
   color: color-mix(in srgb, var(--white) 70%, transparent);
-}
-
-.hero-dark .rt-contact .rt-location {
   font-weight: 700;
   font-size: 0.92rem;
 }
 
+.hero-dark .rt-contact a {
+  color: var(--accent-bright);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .hero-dark .rt-contact a:hover {
   color: white;
+}
+
+.hero-dark .rt-contact a:focus-visible {
+  outline-color: var(--accent-bright);
 }
 
 .rt-contact {

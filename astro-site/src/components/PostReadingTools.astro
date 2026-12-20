@@ -17,6 +17,9 @@ const mapHeadings = headings.filter((heading) => heading.depth === 2);
       <summary>
         <span>On this page</span>
         <span class="reading-map-count">{mapHeadings.length} sections</span>
+        <svg class="reading-map-chevron" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none">
+          <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </summary>
       <ol>
         {mapHeadings.map((heading, index) => (
@@ -268,11 +271,21 @@ const mapHeadings = headings.filter((heading) => heading.depth === 2);
   }
 
   .reading-map-count {
+    margin-inline-start: auto;
     color: var(--ink-muted);
     font-size: 0.76rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: none;
+  }
+
+  .reading-map-chevron {
+    flex: none;
+    color: var(--accent);
+  }
+
+  .reading-map-mobile[open] .reading-map-chevron {
+    transform: rotate(180deg);
   }
 
   .reading-map-mobile ol {

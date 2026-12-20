@@ -40,6 +40,11 @@ test('wide figures announce side scrolling and respond to a focused keyboard', {
       await page.locator('[data-cpr-mode="stale"]').tap();
       assert.ok(await page.locator('.cpr-note--stale').isVisible());
       assert.equal(await region.locator('.cpr-readout').count(), 0, 'Readout must not move with the diagram');
+      assert.equal(await page.locator('[data-cpr-mode="stale"]').getAttribute('aria-pressed'), 'true');
+      const colors = await page.locator('.cpr-loop-text').evaluate(el => [getComputedStyle(el).fill, getComputedStyle(el.previousElementSibling).fill]);
+      assert.ok(contrast(...colors) >= 4.5, `Re-scope SVG label: ${colors.join(' on ')}`);
+      const button = await new AxeBuilder({ page }).include('[data-cpr-mode="stale"]').withRules(['color-contrast']).analyze();
+      assert.deepEqual(button.violations.map(v => v.id), []);
     }
     const result = await new AxeBuilder({ page }).include(`#${hintId}`).withRules(['color-contrast']).analyze();
     assert.deepEqual(result.violations.map(v => v.id), [], route);
@@ -54,6 +59,82 @@ test('wide figures announce side scrolling and respond to a focused keyboard', {
   const fallbackRegion = fallback.getByRole('region', { name: scrollFigures[0][1] });
   assert.ok(await fallbackRegion.evaluate(el => el.tabIndex === 0 && el.scrollWidth > el.clientWidth));
   assert.ok(await fallback.locator('.cpr-note--clean').isVisible());
+});
+
+function contrast(a, b) {
+  const lum = rgb => rgb.match(/\d+/g).slice(0, 3).reduce((sum, x, i) => {
+    const v = Number(x) / 255;
+    return sum + (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][i];
+  }, 0);
+  const [dark, light] = [lum(a), lum(b)].sort((x, y) => x - y);
+  return (light + .05) / (dark + .05);
+}
+
+test('figure playback keeps the active mobile diagram card in view without moving focus', { timeout: 30000 }, async t => {
+  const { page, baseUrl } = await setup(t, mobile);
+  for (const [route, button, region, current, card] of [
+    [scrollFigures[0][0], '[data-cpr-replay]', '.cpr-stage', '[data-active-node="3"]', '[data-cpr-node="3"] .cpr-box'],
+    [scrollFigures[1][0], '[data-stage-stepthrough]', '.cp-stage', '[data-active-stage="senior"]', '[data-node="senior"] .cp-card'],
+  ]) {
+    await visit(page, baseUrl, route);
+    await page.locator(button).press('Enter');
+    await page.waitForSelector(`${region}${current}`);
+    const result = await page.locator(region).evaluate((el, card) => {
+      const frame = el.getBoundingClientRect();
+      const active = el.querySelector(card).getBoundingClientRect();
+      return { left: el.scrollLeft, fits: active.left >= frame.left && active.right <= frame.right + 1 };
+    }, card);
+    assert.ok(result.left > 0 && result.fits, `${route}: ${JSON.stringify(result)}`);
+    assert.ok(await page.locator(button).evaluate(el => el === document.activeElement));
+    if (region === '.cp-stage') {
+      const example = page.locator('.cp-example');
+      assert.match(await example.innerText(), /Sr\. Security Technical Specialist/);
+      assert.ok(await example.evaluate(el => !el.closest('[data-diagram-scroll]') && el.scrollWidth <= el.clientWidth));
+    }
+  }
+});
+
+test('archive and website presentation expose one link per reader destination', { timeout: 20000 }, async t => {
+  const { page, baseUrl } = await setup(t, mobile, { javaScriptEnabled: false });
+  await visit(page, baseUrl, '/archive/');
+  const records = await page.locator('.archive-record').evaluateAll(els => els.map(el => ({
+    href: el.dataset.permalink,
+    links: [...el.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
+    title: el.querySelector('h3 a')?.textContent?.trim(),
+  })));
+  assert.ok(records.length);
+  for (const { href, links, title } of records) {
+    assert.deepEqual(links, [href]);
+    assert.ok(title);
+  }
+  const article = '/tech/how-my-website-becomes-a-presentation/';
+  await visit(page, baseUrl, article);
+  assert.equal(await page.locator(`a[href="${article}present/"]`).count(), 1);
+});
+
+test('figure and source labels stay legible and bounded at phone width', { timeout: 45000 }, async t => {
+  const { page, baseUrl } = await setup(t, mobile);
+  await visit(page, baseUrl, '/tech/first-pull-request/');
+  assert.ok(await page.locator('.wig-label').evaluateAll(els => els.length > 0 && els.every(el => {
+    const text = el.getBoundingClientRect();
+    const plot = el.ownerSVGElement.getBoundingClientRect();
+    const renderedFont = parseFloat(getComputedStyle(el).fontSize) * el.getScreenCTM().a;
+    return renderedFont >= 11 && text.left >= plot.left && text.right <= plot.right;
+  })));
+  await visit(page, baseUrl, '/business/learning/');
+  const arc = page.locator('.df-arc-label');
+  assert.match(await arc.innerText(), /Compounds back/);
+  await page.locator('[data-df-mode="lookup"]').tap();
+  assert.match(await arc.innerText(), /No return loop/);
+  assert.ok(await arc.evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 12));
+  await visit(page, baseUrl, '/tech/m365-e3-e5-e7-security-coverage/');
+  assert.equal(await page.locator('.cell.partial').first().evaluate(el => getComputedStyle(el).backgroundSize.split(',')[0]), '5px 100%');
+  await visit(page, baseUrl, '/tech/entra-agent-id-agent-365-visibility-observability/');
+  const signals = page.locator('a[href="https://opentelemetry.io/docs/concepts/signals"]');
+  assert.equal(await signals.innerText(), 'OpenTelemetry: Signals');
+  assert.ok(await signals.evaluate(el => [...el.getClientRects()].every(r => r.right < innerWidth - 12)));
+  await visit(page, baseUrl, '/tech/ai-transformation-is-not-a-second-stack/');
+  assert.ok(await page.locator('.ts-era--now .ts-unit').evaluateAll(els => els.length > 0 && els.every(el => getComputedStyle(el).borderTopColor === 'rgb(252, 250, 242)')));
 });
 
 test('repository timeline fits complete names and resume annotations do not cross text', { timeout: 30000 }, async t => {

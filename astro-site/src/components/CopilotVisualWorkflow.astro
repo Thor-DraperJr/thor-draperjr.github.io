@@ -227,7 +227,7 @@ const slides = [
   .vw-brief-ticket { grid-column:2/4; justify-self:end; min-width:15rem; padding:.8rem 1rem; border-left:4px solid var(--gold); }
   .vw-brief-ticket strong,.vw-brief-ticket em { display:block; }
   .vw-brief-ticket strong { margin:.3rem 0; color:white; font-family:'Lora',serif; font-size:1.15rem; }
-  .vw-brief-ticket em { color:var(--viz-slate); font-size:.75rem; font-style:normal; }
+  .vw-brief-ticket em { color:var(--accent-bright); font-size:.82rem; font-style:normal; }
   .vw-control-plane { display:grid; grid-template-columns:.72fr 2rem 1.6fr; align-items:center; }
   .vw-control-root { padding:1.1rem; border-top:4px solid var(--bright); }
   .vw-control-root strong,.vw-control-root em { display:block; }
@@ -365,7 +365,8 @@ const slides = [
     .vw-deck[data-present='true'] .vw-controls button { min-width:2.75rem; padding:.3rem .4rem; }
     .vw-deck[data-present='true'] .vw-controls button[data-present-cues] { display:inline-flex; font-size:.68rem; }
     .vw-deck[data-present='true'] .vw-status strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .vw-deck[data-present='true'] .vw-slide-inner { display:grid; padding:4.5rem .85rem .65rem; gap:.65rem; }
+    .vw-deck[data-present='true'] .vw-slide { inset-block-start:4.5rem; min-height:0; scroll-padding-block:1rem; }
+    .vw-deck[data-present='true'] .vw-slide-inner { display:grid; min-height:calc(100dvh - 4.5rem); padding:0 .85rem .65rem; gap:.65rem; }
     .vw-deck[data-present='true'] .vw-split { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
     .vw-deck[data-present='true'] .vw-copy h2,.vw-deck[data-present='true'] .vw-copy.compact h2 { max-width:15ch; font-size:clamp(1.75rem,8.5cqw,2.2rem); }
     .vw-deck[data-present='true'] .vw-copy p { margin-top:.4rem; font-size:.78rem; line-height:1.35; }
@@ -452,7 +453,8 @@ const slides = [
     .vw-deck[data-present='true'] .vw-hud { top:.25rem; right:.25rem; left:.25rem; min-height:2.75rem; padding:.2rem .4rem; }
     .vw-deck[data-present='true'] .vw-controls button { min-width:2.75rem; min-height:2.75rem; padding:.25rem; }
     .vw-deck[data-present='true'] .vw-controls button[data-present-cues] { display:none; }
-    .vw-deck[data-present='true'] .vw-slide-inner { padding:3.35rem 1rem .55rem; gap:.7rem; }
+    .vw-deck[data-present='true'] .vw-slide { inset-block-start:3.35rem; min-height:0; scroll-padding-block:1rem; }
+    .vw-deck[data-present='true'] .vw-slide-inner { min-height:calc(100dvh - 3.35rem); padding:0 1rem .55rem; gap:.7rem; }
     .vw-deck[data-present='true'] .vw-copy h2,.vw-deck[data-present='true'] .vw-copy.compact h2 { font-size:clamp(1.45rem,4vw,2rem); }
     .vw-deck[data-present='true'] .vw-copy p { margin-top:.35rem; font-size:.72rem; line-height:1.25; }
     .vw-deck[data-present='true'] .vw-kicker { margin-bottom:.25rem; font-size:.7rem; }

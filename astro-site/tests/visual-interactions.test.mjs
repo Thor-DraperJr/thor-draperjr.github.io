@@ -257,6 +257,7 @@ test('no-JS keeps the homepage, archive, and website deck reading paths availabl
 const contrastSurfaces = [
   ['/', ['.home-stage .button', '.home-stage .button-ghost', '.track-tab', '.track-tab-count', '.showcase-cta']],
   ['/archive/', ['.archive-desk-button', '.archive-topic-button', '.archive-record-updated', '.archive-record-link']],
+  ['/resume/', ['.hero-dark .rt-contact a']],
   ['/career/walking-deck/', ['.wd-present']],
   ['/career/walking-deck/present/', ['.wd-hud button']],
   ['/tech/how-my-website-becomes-a-presentation/present/', ['.vw-hud button']],
@@ -282,6 +283,18 @@ test('mobile deck orientation and figure categories stay discoverable', { timeou
   assert.ok(labels.every(label => Number(label.opacity) === 1));
   assert.ok(labels.every(label => label.size >= 12), JSON.stringify(labels));
   assert.ok(await page.locator('.tny-hint').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 12));
+  assert.deepEqual(await page.locator('.tny-nav svg').evaluateAll(icons => icons.map(el => getComputedStyle(el).color)), [
+    'rgb(165, 222, 228)', 'rgb(165, 222, 228)',
+  ]);
+  await page.locator('.tny-nav').first().press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  const chrome = await page.locator('.tny-stage').evaluate(stage => {
+    const header = document.querySelector('.site-header');
+    const { x, y, width, height } = header.querySelector('.brand-lockup').getBoundingClientRect();
+    window.scrollTo({ top: scrollY + stage.getBoundingClientRect().top + 25, behavior: 'instant' });
+    return { background: getComputedStyle(header).backgroundColor, headerOnTop: header.contains(document.elementFromPoint(x + width / 2, y + height / 2)) };
+  });
+  assert.deepEqual(chrome, { background: 'rgb(252, 250, 242)', headerOnTop: true });
 });
 
 test('targeted axe contrast checks actual paper and dark-stage controls', { timeout: 90000 }, async (t) => {

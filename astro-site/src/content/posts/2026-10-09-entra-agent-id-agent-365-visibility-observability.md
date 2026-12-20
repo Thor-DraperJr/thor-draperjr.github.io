@@ -124,6 +124,6 @@ Thanks for reading!
 
 [6] <https://learn.microsoft.com/en-us/microsoft-agent-365/builder/observability>
 
-[7] <https://opentelemetry.io/docs/concepts/signals>
+[7] [OpenTelemetry: Signals](https://opentelemetry.io/docs/concepts/signals)
 
 [8] <https://learn.microsoft.com/en-us/entra/agent-id/identity-platform/agent-registry-convergence>

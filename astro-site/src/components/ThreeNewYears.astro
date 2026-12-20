@@ -371,11 +371,17 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
 </script>
 
 <style is:inline>
+  /* Keep moving wheel art from showing through the sticky navigation. */
+  body:has(.tny) .site-header {
+    background: var(--paper);
+  }
+
   .tny {
     width: min(100%, 64rem);
     margin: 2.5rem auto;
     display: grid;
     gap: 1rem;
+    isolation: isolate;
   }
 
   .tny-stage {
@@ -604,7 +610,7 @@ const markPayload = marks.map((m, i) => ({ ...m, slot: i }));
     border-radius: 50%;
     border: 1px solid color-mix(in srgb, var(--viz-amber) 30%, transparent);
     background: rgba(7, 18, 32, 0.65);
-    color: color-mix(in srgb, var(--viz-amber) 85%, transparent);
+    color: var(--accent-bright);
     cursor: pointer;
     display: grid;
     place-items: center;

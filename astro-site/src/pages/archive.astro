@@ -47,7 +47,7 @@ const archiveVolumes = [...archivePosts.reduce((map, post) => {
 
         <label class="archive-search-field" for="archive-search-input">
           <span class="archive-search-label">Search the archive</span>
-          <input id="archive-search-input" class="archive-search-input" type="search" placeholder="Try: agent, momentum, Azure, feedback, planning..." autocomplete="off" data-archive-search />
+          <input id="archive-search-input" class="archive-search-input" type="search" placeholder="Try: agent or Azure" autocomplete="off" data-archive-search />
         </label>
 
         <div class="archive-desk-switch" role="group" aria-label="Filter by desk">
@@ -118,7 +118,9 @@ const archiveVolumes = [...archivePosts.reduce((map, post) => {
                       <span class="archive-record-time">{post.readingTime} min read</span>
                     </div>
 
-                    <h3 class="archive-record-title"><a href={post.permalink}>{post.title}</a></h3>
+                    <h3 class="archive-record-title">
+                      <a class="archive-record-link" href={post.permalink}>{post.title}</a>
+                    </h3>
                     <p class="archive-record-excerpt">{post.excerpt}</p>
 
                     <div class="archive-record-index">
@@ -128,8 +130,6 @@ const archiveVolumes = [...archivePosts.reduce((map, post) => {
                       </div>
                     </div>
                   </div>
-
-                  <a class="read-link archive-record-link" href={post.permalink}>Open article</a>
                 </article>
               ))}
             </div>
