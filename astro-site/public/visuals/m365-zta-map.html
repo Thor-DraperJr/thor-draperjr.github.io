@@ -823,10 +823,10 @@ function fit() {
   // Stack the left-side entry and its signals in the first phone viewport without shrinking the map.
   // Desktop and export retain the original coordinates; reconnect moved source edges on mobile.
   const mobilePositions = [
-    ['.pillar[data-pillar="Identities"]', 16, 296], ['.pillar[data-pillar="Endpoints"]', 540, 540],
+    ['.pillar[data-pillar="Identities"]', 16, 296], ['.pillar[data-pillar="Endpoints"]', 424, 540],
     ['.node[data-id="strongauth"]', 136, 314], ['.node[data-id="reqenh"]', 201, 420],
-    ['.node[data-id="devcomp"]', 396, 566], ['.node[data-id="risk"]', 466, 566],
-    ['.callout[data-callout="1"]', 680, 178], ['.callout[data-callout="3"]', 820, 658],
+    ['.node[data-id="devcomp"]', 280, 566], ['.node[data-id="risk"]', 350, 566],
+    ['.callout[data-callout="1"]', 560, 178], ['.callout[data-callout="3"]', 700, 658],
   ];
   for (const [selector, phone, desktop] of mobilePositions) {
     const element = document.querySelector(`#stage ${selector}`);
@@ -836,14 +836,14 @@ function fit() {
     const element = document.querySelector(`#stage .node[data-id="${id}"]`);
     if (element) element.style.left = (mobile ? phone : desktop) + 'px';
   }
-  const mobilePaths = { 0: 'M165,124 V136', 1: 'M175,190 V201', 2: 'M220,423 H250 V257 H175', 3: 'M165,540 H80 V450 H165', 4: 'M240,229 H280 V448 H494', 7: 'M494,700 H452 V493 H206', 8: 'M158,466 V452 H270 V257 H240' };
+  const mobilePaths = { 0: 'M165,124 V136', 1: 'M175,190 V201', 2: 'M220,307 H250 V257 H175', 3: 'M165,424 H80 V334 H165', 4: 'M240,229 H280 V448 H494', 7: 'M494,700 H452 V377 H206', 8: 'M158,350 V336 H270 V257 H240' };
   for (const [index, d] of Object.entries(mobilePaths)) document.querySelector(`#lines [data-path-index="${index}"]`)?.setAttribute('d', mobile ? d : PATHS[index]);
   const scaledW = Math.round(1440 * s);
-  const stageHeight = mobile ? 980 : 840;
+  const stageHeight = mobile ? 880 : 840;
   const scaledH = Math.round(stageHeight * s);
   document.getElementById("stage").style.height = stageHeight + 'px';
   const legend = document.querySelector('#stage .zlegend');
-  if (legend) legend.style.top = mobile ? '940px' : '';
+  if (legend) legend.style.top = mobile ? '820px' : '';
   if (canvas) {
     canvas.style.width = scaledW + "px";
     canvas.style.height = scaledH + "px";

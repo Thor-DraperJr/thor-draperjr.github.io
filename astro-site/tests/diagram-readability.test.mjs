@@ -206,13 +206,16 @@ test('ZTA mobile map has a labeled keyboard scroll region, readable scale, and a
         const endpoints = el.querySelector('[data-pillar="Endpoints"]').getBoundingClientRect();
         const others = ['reqenh', 'devcomp', 'risk'].map(id => {
           const box = el.querySelector(`[data-id="${id}"]`).getBoundingClientRect();
-          return { id, top: box.top - rect.top, right: box.right - rect.left };
+          return { id, top: box.top - rect.top, bottom: box.bottom - rect.top, right: box.right - rect.left };
         });
         return { strong: strong.top - rect.top, right: strong.right - rect.left, endpoints: endpoints.top - rect.top, others };
       });
-      assert.ok(signals.strong <= 150 && signals.right <= metrics.width && signals.endpoints <= 550, `${width}: initial signals do not fit ${JSON.stringify(signals)}`);
+      assert.ok(signals.strong <= 150 && signals.right <= metrics.width && signals.endpoints <= 440, `${width}: initial signals do not fit ${JSON.stringify(signals)}`);
       assert.ok(signals.others.every(signal => signal.right <= metrics.width && signal.top <= 480), `${width}: remaining signals are off-screen ${JSON.stringify(signals)}`);
       assert.ok(signals.endpoints >= signals.others.find(signal => signal.id === 'risk').top + 50, `${width}: endpoints interrupt the signals ${JSON.stringify(signals)}`);
+      const request = signals.others.find(signal => signal.id === 'reqenh');
+      const device = signals.others.find(signal => signal.id === 'devcomp');
+      assert.ok(device.top - request.bottom >= 8 && device.top - request.bottom <= 30, `${width}: gap between Signals is too large ${JSON.stringify(signals)}`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       const initialTier = await page.locator('[data-tier="ZTA"]').getAttribute('aria-pressed');
       assert.equal(initialTier, 'true');
@@ -251,7 +254,7 @@ test('ZTA mobile map has a labeled keyboard scroll region, readable scale, and a
         const next = el.querySelector('[data-callout="3"]').getBoundingClientRect();
         return { top: box.top - rect.top, gap: box.top - endpoints.bottom, legendGap: next.top - box.bottom, visible: getComputedStyle(callout).display !== 'none' };
       });
-      assert.ok(products.visible && products.top >= 670 && products.gap >= 8 && products.legendGap >= 8, `${width}: product callout overlaps or is hidden ${JSON.stringify(products)}`);
+      assert.ok(products.visible && products.top >= 550 && products.gap >= 8 && products.legendGap >= 8, `${width}: product callout overlaps or is hidden ${JSON.stringify(products)}`);
       assert.deepEqual(await page.locator('#stage .row[data-id="agent"]').evaluate(el => ({ text: getComputedStyle(el.querySelector('.nm')).color, background: getComputedStyle(el).backgroundColor })), { text: 'rgb(252, 250, 242)', background: 'rgb(15, 37, 64)' });
       const clipped = await page.locator('#stage .row').evaluateAll(rows => rows.filter(row => {
         const name = row.querySelector('.nm').getBoundingClientRect();
