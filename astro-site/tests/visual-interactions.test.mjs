@@ -45,6 +45,13 @@ for (const vp of [laptop, mobile]) {
       assert.equal(await page.locator('.home-latest-card a').count(), 1);
       assert.equal(await page.locator('.home-latest-card a').getAttribute('href'), '/tech/when-ai-app-becomes-an-agent/');
       assert.equal(await page.locator('.home-stage .button-ghost').evaluate(el => getComputedStyle(el).borderTopColor), 'rgb(165, 222, 228)');
+      if (vp.name === 'mobile') {
+        const credential = await page.locator('.home-cred-strip li span').evaluate(el => {
+          const range = document.createRange(); range.selectNodeContents(el);
+          return { text: el.textContent, lines: range.getClientRects().length };
+        });
+        assert.deepEqual(credential, { text: 'Microsoft (HLS)', lines: 1 });
+      }
       await focus(page, '[data-track-tab="ai-agents"]');
       if (vp.name === 'mobile') {
         await touch(page, '[data-track-tab="security-cloud"]');

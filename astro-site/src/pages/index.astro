@@ -23,7 +23,7 @@ const heroUpdated = Boolean(heroPost?.updated && heroPost.updated.getTime() !== 
 				</p>
 
 				<ul class="home-cred-strip" aria-label="Background highlights" data-reveal data-reveal-delay="2">
-					<li>Senior Security Solution Engineer, Microsoft (HLS)</li>
+					<li>Senior Security Solution Engineer, <span>Microsoft (HLS)</span></li>
 					<li>Former Founder &amp; P&amp;L Leader</li>
 					<li>Army National Guard Veteran</li>
 				</ul>
@@ -122,6 +122,7 @@ const heroUpdated = Boolean(heroPost?.updated && heroPost.updated.getTime() !== 
 		border-radius: 999px;
 		padding: 0.28rem 0.7rem;
 	}
+	.home-cred-strip li span { white-space: nowrap; }
 
 	.hero-card-topline {
 		display: flex;
