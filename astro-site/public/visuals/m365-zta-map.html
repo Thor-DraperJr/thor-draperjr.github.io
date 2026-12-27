@@ -67,9 +67,12 @@ h1 { font-size: 24px; margin: 0 0 4px; font-weight: 600; }
 .seg { display: inline-flex; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 0.625rem; padding: 4px; box-shadow: var(--card-shadow); }
 .seg button {
   border: 0; background: transparent; color: var(--cp-text); font: inherit; font-weight: 600;
-  padding: 8px 18px; border-radius: 0.5rem; cursor: pointer; transition: background .2s, color .2s;
+  padding: 8px 18px; border-radius: 0.5rem; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .seg button:hover { background: var(--cp-accent-soft); }
+.seg button:focus-visible { outline: 2px solid var(--cp-accent-hover); outline-offset: 2px; }
+/* The tier label swaps between dark-on-paper and paper-on-dark as a pair. */
 .seg button[aria-pressed="true"] { background: var(--cp-accent); color: var(--cp-accent-fg); }
 label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--cp-text-muted); cursor: pointer; user-select: none; }
 

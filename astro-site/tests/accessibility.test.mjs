@@ -48,6 +48,9 @@ test('the shared shell exposes keyboard-first navigation', async () => {
   const html = await readFile(path.join(dist, 'index.html'), 'utf8');
   assert.match(html, /class="skip-link" href="#main-content"/);
   assert.match(html, /<main id="main-content"/);
+  assert.match(html, /class="site-nav-link is-active" href="\/"/);
+  const notFound = await readFile(path.join(dist, '404.html'), 'utf8');
+  assert.doesNotMatch(notFound, /class="site-nav-link is-active"/);
 });
 
 test('archive filtering announces changes and preserves no-JavaScript content', async () => {

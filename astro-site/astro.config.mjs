@@ -6,6 +6,19 @@ import mdx from '@astrojs/mdx';
 export default defineConfig({
 	site: 'https://thordraperjr.com',
 	integrations: [mdx()],
+	markdown: {
+		shikiConfig: {
+			transformers: [{
+				name: 'readable-dark-code-comments',
+				span(node) {
+					// GitHub Dark's default gray falls below AA for comments on its code surface.
+					if (node.properties.style === 'color:#6A737D') {
+						node.properties.style = 'color:#91989F;color:color-mix(in srgb,#91989F 75%,#FCFAF2)';
+					}
+				},
+			}],
+		},
+	},
 	redirects: {
 		// Wave 1: 2026 consolidations
 		'/tech/m365-e3-e5-e7-zero-trust-map/': '/tech/m365-e3-e5-e7-security-coverage/',

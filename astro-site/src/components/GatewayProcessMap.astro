@@ -40,7 +40,6 @@ const stages = [
 
 <figure
   class="gpm-figure"
-  role="img"
   aria-label="Gateway Station process map showing five stages: vision, land, rail work, station, and district. Each stage names what is known, what friction may be slowing the work, and the next decision the public should be able to see."
 >
   <div class="gpm-topline">
@@ -49,7 +48,7 @@ const stages = [
     <p>The useful question: which handoff owns the next move?</p>
   </div>
 
-  <div class="gpm-board" aria-hidden="true">
+  <div class="gpm-board">
     <div class="gpm-board-head">
       <span>Stage</span>
       <span>What we know</span>
@@ -81,6 +80,7 @@ const stages = [
         <span class="gpm-index">{String(index + 1).padStart(2, '0')}</span>
         <h4>{item.stage}</h4>
         <p><strong>Status:</strong> {item.status}</p>
+        <p><strong>What we know:</strong> <span class="gpm-known">{item.known}</span></p>
         <p><strong>Friction:</strong> {item.friction}</p>
         <p><strong>Next:</strong> {item.next}</p>
       </section>

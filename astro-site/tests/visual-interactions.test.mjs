@@ -252,8 +252,6 @@ test('no-JS keeps the homepage, archive, and website deck reading paths availabl
 });
 
 // Scope axe to actual authored surfaces (not unrelated global component/third-party issues).
-// The standalone map and embedded complex diagrams are deliberately outside this contrast gate;
-// they have separate rendering/interaction checks and are not simple text-on-paper surfaces.
 const contrastSurfaces = [
   ['/', ['.home-stage .button', '.home-stage .button-ghost', '.track-tab', '.track-tab-count', '.showcase-cta']],
   ['/archive/', ['.archive-desk-button', '.archive-topic-button', '.archive-record-updated', '.archive-record-link']],
@@ -261,9 +259,14 @@ const contrastSurfaces = [
   ['/career/walking-deck/', ['.wd-present']],
   ['/career/walking-deck/present/', ['.wd-hud button']],
   ['/tech/how-my-website-becomes-a-presentation/present/', ['.vw-hud button']],
+  ['/career/my-resume-forgot-i-could-sell/', ['.replacement-note']],
+  ['/tech/all-aboard/', ['.ticket-stops', '.step-card header']],
+  ['/tech/governing-code-first-agents-agent-365/', ['.editorial-callout--warning', 'pre.astro-code']],
+  ['/tech/when-ai-app-becomes-an-agent/', ['.aeg-axis-labels', '.aeg-risk-end']],
+  ['/visuals/m365-zta-map.html', ['.seg']],
 ];
 
-test('mobile deck orientation and figure categories stay discoverable', { timeout: 60000 }, async (t) => {
+test('mobile decks and figures keep orientation, labels and supporting detail', { timeout: 60000 }, async (t) => {
   const { page, baseUrl } = await setup(t, mobile, { reducedMotion: 'reduce' });
   await visit(page, baseUrl, '/tech/how-my-website-becomes-a-presentation/present/');
   await visible(page, '.vw-status [data-present-counter]');
@@ -295,6 +298,13 @@ test('mobile deck orientation and figure categories stay discoverable', { timeou
     return { background: getComputedStyle(header).backgroundColor, headerOnTop: header.contains(document.elementFromPoint(x + width / 2, y + height / 2)) };
   });
   assert.deepEqual(chrome, { background: 'rgb(252, 250, 242)', headerOnTop: true });
+  await visit(page, baseUrl, '/life/price-the-curb-finish-the-station/');
+  await visible(page, '.gpm-known >> nth=0');
+  const known = await page.locator('.gpm-mobile-card .gpm-known').allTextContents();
+  const desktopKnown = await page.locator('.gpm-row > p:first-of-type').allTextContents();
+  assert.ok(known.length > 0);
+  assert.deepEqual(known, desktopKnown);
+  assert.equal(await page.locator('.gpm-figure[role="img"], .gpm-board[aria-hidden="true"]').count(), 0);
 });
 
 test('targeted axe contrast checks actual paper and dark-stage controls', { timeout: 90000 }, async (t) => {
@@ -302,6 +312,14 @@ test('targeted axe contrast checks actual paper and dark-stage controls', { time
   for (const [route, selectors] of contrastSurfaces) {
     await visit(page, baseUrl, route);
     await check(page, `contrast-${route}`, async () => {
+      if (route === '/visuals/m365-zta-map.html') {
+        const tier = page.locator('.seg button[data-tier="E7"]');
+        await tier.focus();
+        await tier.press('Enter');
+        assert.equal(await tier.getAttribute('aria-pressed'), 'true');
+        assert.ok(await tier.evaluate(el => getComputedStyle(el).transitionDuration.split(',').every(value => parseFloat(value) === 0)), 'switch light/dark label colors together');
+        assert.equal(await tier.evaluate(el => getComputedStyle(el).webkitTapHighlightColor), 'rgba(0, 0, 0, 0)');
+      }
       let axe = new AxeBuilder({ page }).withRules(['color-contrast']);
       for (const selector of selectors) axe = axe.include(selector);
       const result = await axe.analyze();

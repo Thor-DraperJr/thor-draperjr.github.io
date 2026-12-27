@@ -160,13 +160,15 @@ test('repository timeline fits complete names and resume annotations do not cros
     assert.equal(marks.length, 2);
     assert.ok(marks.every(({ gap, border }) => gap >= 3 && parseFloat(border) >= 2), JSON.stringify(marks));
     assert.match(marks[1].note, /^Keep all 20/);
+    const noteGap = await view.locator('.replacement-note').evaluate(note => note.closest('.resume-page').getBoundingClientRect().bottom - note.getBoundingClientRect().bottom);
+    assert.ok(noteGap >= 0 && noteGap < 64, `Last annotated page ends ${noteGap}px below its final note`);
     const result = await new AxeBuilder({ page: view }).include('.annotated-education + aside').withRules(['color-contrast']).analyze();
     assert.deepEqual(result.violations.map(v => v.id), []);
   }
 });
 
-test('Walking Deck keeps the mobile scrollport above its HUD and loads intro photos', { timeout: 30000 }, async t => {
-  const { page, baseUrl } = await setup(t, mobile);
+test('Walking Deck keeps slide content above its HUD and loads intro photos', { timeout: 30000 }, async t => {
+  const { page, baseUrl, browser } = await setup(t, mobile);
   await visit(page, baseUrl, '/career/walking-deck/present/');
   await page.waitForFunction(() => [...document.querySelectorAll('.wd-collage img')].every(img => img.complete && img.naturalWidth));
   const safe = await page.locator('.wd-slide.is-current').evaluate(el => {
@@ -179,6 +181,21 @@ test('Walking Deck keeps the mobile scrollport above its HUD and loads intro pho
   assert.ok(safe.bottom < safe.hud && safe.caption.bottom < safe.hud && safe.caption.top > 0, JSON.stringify(safe));
   await page.locator('[data-present-next]').tap();
   await page.waitForSelector('#signal-cover.is-current', { timeout: 5000 });
+  const signalFlow = await page.locator('#signal-cover').evaluate(el => {
+    const thesis = el.querySelector('.wd-thesis').getBoundingClientRect();
+    const portrait = el.querySelector('.wd-portrait').getBoundingClientRect();
+    return { thesisBottom: thesis.bottom, portraitTop: portrait.top };
+  });
+  assert.ok(signalFlow.thesisBottom < signalFlow.portraitTop, JSON.stringify(signalFlow));
+  const widePage = await browser.newPage(browserOptions(desktop, { reducedMotion: 'reduce' }));
+  await visit(widePage, baseUrl, '/career/walking-deck/present/');
+  await widePage.locator('[data-present-next]').press('Enter');
+  const bounds = await widePage.locator('#signal-cover.is-current').evaluate(el => {
+    const bottom = el.getBoundingClientRect().bottom;
+    const hud = document.querySelector('.wd-hud').getBoundingClientRect().top;
+    return { bottom, hud };
+  });
+  assert.ok(bounds.bottom < bounds.hud, JSON.stringify(bounds));
 });
 
 test('homepage links to its main archive at most twice, apart from the distinct notebook view', { timeout: 20000 }, async t => {
