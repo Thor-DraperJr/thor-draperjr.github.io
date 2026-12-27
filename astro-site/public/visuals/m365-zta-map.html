@@ -124,7 +124,7 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
 }
 .stage { position: absolute; left: 0; top: 0; width: 1440px; height: 840px; transform-origin: 0 0; background: var(--cp-bg); border-radius: 12px; }
 .stage svg.lines { position: absolute; left: 0; top: 0; width: 1440px; height: 840px; overflow: visible; }
-.lines path { fill: none; stroke: var(--cp-text-soft); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.lines path { fill: none; stroke: var(--cp-text-soft); stroke-width: 2; stroke-dasharray: 5 4; }
 .lines marker path { fill: var(--cp-text-soft); stroke: none; stroke-dasharray: none; }
 .ztitle { position: absolute; left: 40px; top: 24px; font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; }
 .map-toolbar { padding: 12px 0 0; margin: 0 0 12px; }
@@ -759,12 +759,13 @@ function buildStage() {
   const stage = document.getElementById("stage");
   const svg = document.getElementById("lines");
   svg.innerHTML = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"></path></marker></defs>` +
-    PATHS.map(d => `<path d="${d}"${ARROWS.has(d) ? ' marker-end="url(#arr)"' : ""}></path>`).join("") +
+    PATHS.map((d, index) => `<path data-path-index="${index}" d="${d}"${ARROWS.has(d) || index === 1 ? ' marker-end="url(#arr)"' : ""}></path>`).join("") +
     GAUGES.map(([x, y]) => `<g class="tele" data-id="telemetry" transform="translate(${x},${y})" tabindex="0" role="button" aria-label="Telemetry, analytics, and assessment">${GAUGE_SVG}</g>`).join("");
 
   BOXES.forEach(b => {
     const el = document.createElement("div");
     el.className = `pillar g-${b.g}`;
+    el.dataset.pillar = b.title;
     el.style.cssText = `left:${b.x}px;top:${b.y}px;--pillar-width:${b.w}px`;
     el.innerHTML = `<div class="ph">${b.title}</div>` + b.rows.map(id =>
       `<button class="zc row" data-id="${id}"><span class="nm">${b.jit ? `<span class="jit" aria-hidden="true">${BRANCH_SVG}</span>` : ""}${COMP[id].label}</span><span class="st"></span></button>`).join("");
@@ -778,9 +779,10 @@ function buildStage() {
     el.innerHTML = `<span class="nm">${COMP[n.id].label}</span><span class="st"></span>`;
     stage.appendChild(el);
   });
-  CALLOUTS.forEach(c => {
+  CALLOUTS.forEach((c, index) => {
     const el = document.createElement("div");
     el.className = "callout";
+    el.dataset.callout = index;
     el.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px`;
     el.innerHTML = c.items.map(([name, t, n26]) => `<span class="pc${n26 ? ` n26 n26-${t}` : ""}" data-t="${t}"${n26 ? ` title="${STAR_TITLE(t)}"` : ""}><i class="tb t-${t}">${t === "SEP" ? "↗" : t}</i>${esc(name)}</span>`).join("");
     stage.appendChild(el);
@@ -814,10 +816,28 @@ function buildStage() {
 function fit() {
   const wrap = document.getElementById("zwrap");
   const canvas = document.getElementById("zcanvas");
-  const mobile = window.innerWidth <= 1000;
+  const mobile = window.innerWidth <= 1000 && !document.body.classList.contains("export");
   const targetWidth = Math.max(wrap.clientWidth, mobile ? 1440 : 0);
   const s = document.body.classList.contains("export") ? 1 : Math.min(1.15, targetWidth / 1440);
   document.getElementById("stage").style.transform = `scale(${s})`;
+  // Stack the left-side entry and its signals in the first phone viewport without shrinking the map.
+  // Desktop and export retain the original coordinates; reconnect moved source edges on mobile.
+  const mobilePositions = [
+    ['.pillar[data-pillar="Identities"]', 16, 296], ['.pillar[data-pillar="Endpoints"]', 266, 540],
+    ['.node[data-id="strongauth"]', 136, 314], ['.node[data-id="reqenh"]', 201, 420],
+    ['.node[data-id="devcomp"]', 396, 566], ['.node[data-id="risk"]', 466, 566],
+    ['.callout[data-callout="1"]', 540, 178], ['.callout[data-callout="3"]', 680, 658],
+  ];
+  for (const [selector, phone, desktop] of mobilePositions) {
+    const element = document.querySelector(`#stage ${selector}`);
+    if (element) element.style.top = (mobile ? phone : desktop) + 'px';
+  }
+  for (const [id, phone, desktop] of [['strongauth', 110, 278], ['reqenh', 110, 330], ['devcomp', 110, 278], ['risk', 110, 404]]) {
+    const element = document.querySelector(`#stage .node[data-id="${id}"]`);
+    if (element) element.style.left = (mobile ? phone : desktop) + 'px';
+  }
+  const mobilePaths = { 0: 'M165,124 V136', 1: 'M175,190 V201', 2: 'M220,423 H250 V257 H175', 3: 'M165,374 V396', 4: 'M240,229 H280 V448 H494', 7: 'M494,700 H452 V493 H206', 8: 'M158,466 V452 H270 V257 H240' };
+  for (const [index, d] of Object.entries(mobilePaths)) document.querySelector(`#lines [data-path-index="${index}"]`)?.setAttribute('d', mobile ? d : PATHS[index]);
   const scaledW = Math.round(1440 * s);
   const scaledH = Math.round(840 * s);
   if (canvas) {

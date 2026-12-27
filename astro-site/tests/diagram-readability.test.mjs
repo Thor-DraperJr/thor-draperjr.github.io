@@ -190,6 +190,28 @@ test('ZTA mobile map has a labeled keyboard scroll region, readable scale, and a
       assert.ok(metrics.scale >= 1, `${width}: scale ${metrics.scale}`);
       assert.ok(metrics.font >= 13, `${width}: map font ${metrics.font}`);
       assert.ok(metrics.title >= 16, `${width}: pillar title ${metrics.title}`);
+      const firstView = await region.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        const identities = el.querySelector('[data-pillar="Identities"]').getBoundingClientRect();
+        const connector = el.querySelector('[data-path-index="1"]');
+        const mobilePath = connector.getAttribute('d');
+        return { identities: identities.top - rect.top, mobilePath, arrow: connector.getAttribute('marker-end') };
+      });
+      assert.ok(firstView.identities <= 20, `${width}: identity entry is ${firstView.identities}px below the scrollport`);
+      assert.equal(firstView.mobilePath, 'M175,190 V201');
+      assert.equal(firstView.arrow, 'url(#arr)');
+      const signals = await region.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        const strong = el.querySelector('[data-id="strongauth"]').getBoundingClientRect();
+        const endpoints = el.querySelector('[data-pillar="Endpoints"]').getBoundingClientRect();
+        const others = ['reqenh', 'devcomp', 'risk'].map(id => {
+          const box = el.querySelector(`[data-id="${id}"]`).getBoundingClientRect();
+          return { id, top: box.top - rect.top, right: box.right - rect.left };
+        });
+        return { strong: strong.top - rect.top, right: strong.right - rect.left, endpoints: endpoints.top - rect.top, others };
+      });
+      assert.ok(signals.strong <= 150 && signals.right <= metrics.width && signals.endpoints <= 280, `${width}: initial signals do not fit ${JSON.stringify(signals)}`);
+      assert.ok(signals.others.every(signal => signal.right <= metrics.width && signal.top <= 480), `${width}: remaining signals are off-screen ${JSON.stringify(signals)}`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       const initialTier = await page.locator('[data-tier="ZTA"]').getAttribute('aria-pressed');
       assert.equal(initialTier, 'true');
@@ -220,6 +242,15 @@ test('ZTA mobile map has a labeled keyboard scroll region, readable scale, and a
       await page.locator('[data-tier="E7"]').click();
       assert.equal(await page.locator('#ztextList button[data-gid="agent"]').getByText('Full at E7').count(), 1);
       assert.equal(await page.locator('#detail .status').innerText(), 'E7: Full coverage (from E5)');
+      const products = await region.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        const risk = el.querySelector('[data-id="risk"]').getBoundingClientRect();
+        const callout = el.querySelector('[data-callout="1"]');
+        const box = callout.getBoundingClientRect();
+        const next = el.querySelector('[data-callout="3"]').getBoundingClientRect();
+        return { top: box.top - rect.top, gap: box.top - risk.bottom, legendGap: next.top - box.bottom, visible: getComputedStyle(callout).display !== 'none' };
+      });
+      assert.ok(products.visible && products.top >= 530 && products.gap >= 8 && products.legendGap >= 8, `${width}: product callout overlaps or is hidden ${JSON.stringify(products)}`);
       assert.deepEqual(await page.locator('#stage .row[data-id="agent"]').evaluate(el => ({ text: getComputedStyle(el.querySelector('.nm')).color, background: getComputedStyle(el).backgroundColor })), { text: 'rgb(252, 250, 242)', background: 'rgb(15, 37, 64)' });
       const clipped = await page.locator('#stage .row').evaluateAll(rows => rows.filter(row => {
         const name = row.querySelector('.nm').getBoundingClientRect();
@@ -249,8 +280,11 @@ test('ZTA desktop fit and radiology desktop chart stay available', async () => {
     assert.equal(await page.locator('#ztext').isVisible(), true);
     assert.equal(await page.locator('[data-ztext-jump]').isVisible(), true);
     assert.equal(await page.locator('.ztier-help').isVisible(), true);
-    const connector = await page.locator('#lines > path').first().evaluate(el => ({ stroke: getComputedStyle(el).stroke, paper: getComputedStyle(document.querySelector('#stage')).backgroundColor }));
+    const desktopPosition = await page.locator('[data-pillar="Identities"]').evaluate(el => ({ top: el.style.top, callout: document.querySelector('[data-callout="1"]').style.top, path: document.querySelector('[data-path-index="1"]').getAttribute('d') }));
+    assert.deepEqual(desktopPosition, { top: '296px', callout: '178px', path: 'M300,360 V448 H330' });
+    const connector = await page.locator('#lines > path').first().evaluate(el => ({ stroke: getComputedStyle(el).stroke, width: parseFloat(getComputedStyle(el).strokeWidth), paper: getComputedStyle(document.querySelector('#stage')).backgroundColor }));
     assert.ok(contrast(connector.stroke, connector.paper) >= 3, `connector contrast ${JSON.stringify(connector)}`);
+    assert.ok(connector.width >= 2, `connector width ${JSON.stringify(connector)}`);
     const node = await page.locator('#stage .node').first().evaluate(el => ({ border: getComputedStyle(el).borderTopColor, paper: getComputedStyle(document.querySelector('#stage')).backgroundColor }));
     assert.ok(contrast(node.border, node.paper) >= 3, `node outline contrast ${JSON.stringify(node)}`);
     await page.locator('[data-ztext-jump]').click();
